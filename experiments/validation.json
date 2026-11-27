@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "baseline": "c34d1777e4a26c62e3f250a2794b5049615811bf",
+  "repetitions": [1, 2, 3, 4],
+  "noise_budgets": [[0, 0], [1, 0], [0, 1], [1, 1]],
+  "noise_order": "key then repeat, increasing flip position then erasure position, including no fault",
+  "families": {
+    "transition": {"tables": 16, "initial_states": [0, 1], "held_out_lengths": [2, 3, 4], "conditions": 19712},
+    "topology": {"edges": [[0, 1], [0, 2], [1, 2]], "graphs": 8, "conditions": 3008},
+    "adaptive": {"labels": 4, "opportunities": [1, 2, 3, 4], "conditions": 16}
+  },
+  "controls": ["blocked_observation", "no_growth", "cut_feedback", "swapped_model"],
+  "control_donors": [[1, 0, 1, 0], [0, 1, 0, 1]],
+  "schedules": ["fifo", "lifo", "seed:17", "seed:71"],
+  "exhaustive_graph": {"keys": 2, "values": 4, "max_states": 16384, "max_transitions": 131072},
+  "native": {
+    "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+    "values": [0, 1],
+    "feedback_cut": [false, true],
+    "max_states": 16384,
+    "max_transitions": 131072,
+    "max_cells": 256
+  },
+  "claims": [
+    "fixed-word alternatives overlap exactly at cross-label distance at most 2F+E",
+    "all known record bits agree with the actual system; all runs identify at or above 2F+E+1",
+    "transition predictions cover all 56 unseen words when identified; partial results never assert a false outcome",
+    "boundary behavior does not uniquely identify the internal directed graph",
+    "adaptive diagnosis can outperform fixed probes; lost opportunities and noise leave explicit ambiguous histories",
+    "two terminal answers can require three distinguishable intermediate memories",
+    "matched model replacement can change the selected action and actual two-step outcome",
+    "permitted complete schedules preserve readiness and the declared terminal observations",
+    "native feedback cut retains the learned carrier and changes its consumer outcome for bit 1"
+  ],
+  "acceptance": {
+    "condition_count": 22720,
+    "required": ["full_matrix", "independent_oracles", "replayable_examples", "complete_schedule_subsets", "both_old_studies", "byte_reproduction"],
+    "negative_results": "Keep the first reproducible refutation or ambiguity per declared hypothesis and configuration.",
+    "cutoffs": "Record as incomplete; do not infer success or impossibility."
+  }
+}
