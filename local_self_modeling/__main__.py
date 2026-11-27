@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+from subprocess import CalledProcessError
 import sys
 
 from .evidence import encode_report, read_report, verify_report
@@ -17,10 +18,24 @@ def main(argv: list[str] | None = None) -> int:
     verify = commands.add_parser("verify", help="replay and check an experiment report")
     verify.add_argument("report", type=Path)
     for command in (run, verify):
-        command.add_argument("--study", choices=("baseline", "formation"), default="baseline")
+        command.add_argument("--study", choices=("baseline", "formation", "validation"), default="baseline")
+        command.add_argument("--upstream", type=Path, help="pinned upstream checkout for validation")
     args = parser.parse_args(argv)
 
     try:
+        if args.study == "validation":
+            from .validation import build_report, read_validation, verify_validation, write_validation
+
+            if args.upstream is None:
+                parser.error("--study validation requires --upstream")
+            if args.command == "run":
+                evidence = build_report(args.upstream)
+                write_validation(args.output, evidence)
+                print(f"Wrote {evidence['summary']['total_trials']} validation trials to {args.output}")
+            else:
+                count = verify_validation(read_validation(args.report), args.upstream)
+                print(f"Verified {count} primary conditions and auxiliary witnesses in {args.report}")
+            return 0
         if args.command == "run":
             report = generate_formation_report() if args.study == "formation" else generate_report()
             args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -37,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 count = verify_report(report)
                 print(f"Verified {count} cases and their complete traces in {args.report}")
-    except (OSError, ValueError, RecursionError) as error:
+    except (OSError, ValueError, RecursionError, KeyError, TypeError, IndexError, CalledProcessError) as error:
         print(f"{args.command}: {error}", file=sys.stderr)
         return 1
     return 0

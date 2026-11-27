@@ -12,15 +12,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Check out pinned IC sources
+        uses: actions/checkout@v5
+        with:
+          repository: zhixuanlyu-beep/local-native-computing
+          ref: 75e2201b4bbbf484ed2bb2260581b9b8ae8368e6
+          path: upstream-ic
+          sparse-checkout: |
+            /*.py
+            /requirements.txt
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+      - run: python -m pip install -r upstream-ic/requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
+      - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
       - name: Check byte-for-byte reproducibility
         run: |
           python -m local_self_modeling run --output "$RUNNER_TEMP/self-modeling-v1.json"
           cmp results/v1.json "$RUNNER_TEMP/self-modeling-v1.json"
           python -m local_self_modeling run --study formation --output "$RUNNER_TEMP/self-modeling-formation.json"
           cmp results/formation.json "$RUNNER_TEMP/self-modeling-formation.json"
+          python -m local_self_modeling run --study validation --upstream upstream-ic --output "$RUNNER_TEMP/self-modeling-validation.json.gz"
+          cmp results/validation.json.gz "$RUNNER_TEMP/self-modeling-validation.json.gz"
