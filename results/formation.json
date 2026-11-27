@@ -1,0 +1,970 @@
+{
+  "diagnosis": {
+    "adaptive_branching": {
+      "adaptive_runs": [
+        {
+          "inferred_label": "00",
+          "initial_state": "00:start",
+          "trace": [
+            {
+              "action": "branch",
+              "observation": 0,
+              "possible_states": [
+                "00:probe",
+                "01:probe"
+              ]
+            },
+            {
+              "action": "left",
+              "observation": 0,
+              "possible_states": [
+                "00:locked"
+              ]
+            }
+          ]
+        },
+        {
+          "inferred_label": "01",
+          "initial_state": "01:start",
+          "trace": [
+            {
+              "action": "branch",
+              "observation": 0,
+              "possible_states": [
+                "00:probe",
+                "01:probe"
+              ]
+            },
+            {
+              "action": "left",
+              "observation": 1,
+              "possible_states": [
+                "01:locked"
+              ]
+            }
+          ]
+        },
+        {
+          "inferred_label": "10",
+          "initial_state": "10:start",
+          "trace": [
+            {
+              "action": "branch",
+              "observation": 1,
+              "possible_states": [
+                "10:probe",
+                "11:probe"
+              ]
+            },
+            {
+              "action": "right",
+              "observation": 0,
+              "possible_states": [
+                "10:locked"
+              ]
+            }
+          ]
+        },
+        {
+          "inferred_label": "11",
+          "initial_state": "11:start",
+          "trace": [
+            {
+              "action": "branch",
+              "observation": 1,
+              "possible_states": [
+                "10:probe",
+                "11:probe"
+              ]
+            },
+            {
+              "action": "right",
+              "observation": 1,
+              "possible_states": [
+                "11:locked"
+              ]
+            }
+          ]
+        }
+      ],
+      "initial_states": [
+        "00:start",
+        "01:start",
+        "10:start",
+        "11:start"
+      ],
+      "minimum_adaptive_probes": 2,
+      "reachable_beliefs": 10,
+      "shortest_fixed_probes": null,
+      "target_labels": {
+        "00:locked": "00",
+        "00:probe": "00",
+        "00:start": "00",
+        "01:locked": "01",
+        "01:probe": "01",
+        "01:start": "01",
+        "10:locked": "10",
+        "10:probe": "10",
+        "10:start": "10",
+        "11:locked": "11",
+        "11:probe": "11",
+        "11:start": "11"
+      },
+      "winning_beliefs": 7
+    },
+    "hidden_twins_behavior": {
+      "adaptive_runs": [
+        {
+          "inferred_label": "identity_response",
+          "initial_state": "direct",
+          "trace": []
+        },
+        {
+          "inferred_label": "identity_response",
+          "initial_state": "double_inversion",
+          "trace": []
+        }
+      ],
+      "initial_states": [
+        "direct",
+        "double_inversion"
+      ],
+      "minimum_adaptive_probes": 0,
+      "reachable_beliefs": 1,
+      "shortest_fixed_probes": [],
+      "target_labels": {
+        "direct": "identity_response",
+        "double_inversion": "identity_response"
+      },
+      "winning_beliefs": 1
+    },
+    "hidden_twins_structure": {
+      "adaptive_runs": [],
+      "initial_states": [
+        "direct",
+        "double_inversion"
+      ],
+      "minimum_adaptive_probes": null,
+      "reachable_beliefs": 1,
+      "shortest_fixed_probes": null,
+      "target_labels": {
+        "direct": "direct",
+        "double_inversion": "double_inversion"
+      },
+      "winning_beliefs": 0
+    },
+    "hidden_wirings": {
+      "direct": [
+        0
+      ],
+      "double_inversion": [
+        1,
+        1
+      ]
+    },
+    "irreversible_pairs": {
+      "a,b": {
+        "adaptive_runs": [
+          {
+            "inferred_label": "a",
+            "initial_state": "a",
+            "trace": [
+              {
+                "action": "right",
+                "observation": 0,
+                "possible_states": [
+                  "a:locked"
+                ]
+              }
+            ]
+          },
+          {
+            "inferred_label": "b",
+            "initial_state": "b",
+            "trace": [
+              {
+                "action": "right",
+                "observation": 1,
+                "possible_states": [
+                  "b:locked"
+                ]
+              }
+            ]
+          }
+        ],
+        "initial_states": [
+          "a",
+          "b"
+        ],
+        "minimum_adaptive_probes": 1,
+        "reachable_beliefs": 4,
+        "shortest_fixed_probes": [
+          "right"
+        ],
+        "target_labels": {
+          "a": "a",
+          "a:locked": "a",
+          "b": "b",
+          "b:locked": "b",
+          "c": "c",
+          "c:locked": "c"
+        },
+        "winning_beliefs": 3
+      },
+      "a,c": {
+        "adaptive_runs": [
+          {
+            "inferred_label": "a",
+            "initial_state": "a",
+            "trace": [
+              {
+                "action": "left",
+                "observation": 0,
+                "possible_states": [
+                  "a:locked"
+                ]
+              }
+            ]
+          },
+          {
+            "inferred_label": "c",
+            "initial_state": "c",
+            "trace": [
+              {
+                "action": "left",
+                "observation": 1,
+                "possible_states": [
+                  "c:locked"
+                ]
+              }
+            ]
+          }
+        ],
+        "initial_states": [
+          "a",
+          "c"
+        ],
+        "minimum_adaptive_probes": 1,
+        "reachable_beliefs": 4,
+        "shortest_fixed_probes": [
+          "left"
+        ],
+        "target_labels": {
+          "a": "a",
+          "a:locked": "a",
+          "b": "b",
+          "b:locked": "b",
+          "c": "c",
+          "c:locked": "c"
+        },
+        "winning_beliefs": 3
+      },
+      "b,c": {
+        "adaptive_runs": [
+          {
+            "inferred_label": "b",
+            "initial_state": "b",
+            "trace": [
+              {
+                "action": "left",
+                "observation": 0,
+                "possible_states": [
+                  "b:locked"
+                ]
+              }
+            ]
+          },
+          {
+            "inferred_label": "c",
+            "initial_state": "c",
+            "trace": [
+              {
+                "action": "left",
+                "observation": 1,
+                "possible_states": [
+                  "c:locked"
+                ]
+              }
+            ]
+          }
+        ],
+        "initial_states": [
+          "b",
+          "c"
+        ],
+        "minimum_adaptive_probes": 1,
+        "reachable_beliefs": 3,
+        "shortest_fixed_probes": [
+          "left"
+        ],
+        "target_labels": {
+          "a": "a",
+          "a:locked": "a",
+          "b": "b",
+          "b:locked": "b",
+          "c": "c",
+          "c:locked": "c"
+        },
+        "winning_beliefs": 3
+      }
+    },
+    "irreversible_probes": {
+      "adaptive_runs": [],
+      "initial_states": [
+        "a",
+        "b",
+        "c"
+      ],
+      "minimum_adaptive_probes": null,
+      "reachable_beliefs": 5,
+      "shortest_fixed_probes": null,
+      "target_labels": {
+        "a": "a",
+        "a:locked": "a",
+        "b": "b",
+        "b:locked": "b",
+        "c": "c",
+        "c:locked": "c"
+      },
+      "winning_beliefs": 2
+    }
+  },
+  "memory": {
+    "census": [
+      {
+        "predictive_tables": 0,
+        "states": 1,
+        "tables": 1
+      },
+      {
+        "predictive_tables": 0,
+        "states": 2,
+        "tables": 16
+      },
+      {
+        "predictive_tables": 0,
+        "states": 3,
+        "tables": 729
+      },
+      {
+        "predictive_tables": 5376,
+        "states": 4,
+        "tables": 65536
+      }
+    ],
+    "intact": [
+      {
+        "action": 0,
+        "after": 0,
+        "before": 0,
+        "control_memory": 0,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 1,
+            "prediction": 1,
+            "state": 1
+          },
+          {
+            "action": 1,
+            "actual": 1,
+            "prediction": 1,
+            "state": 1
+          }
+        ],
+        "initial_state": 0,
+        "law": [
+          0,
+          0
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 0,
+            "signal": 0
+          },
+          {
+            "action": 1,
+            "memory": 0,
+            "signal": 0
+          }
+        ]
+      },
+      {
+        "action": 0,
+        "after": 1,
+        "before": 1,
+        "control_memory": 0,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 0,
+            "prediction": 0,
+            "state": 0
+          },
+          {
+            "action": 1,
+            "actual": 0,
+            "prediction": 0,
+            "state": 0
+          }
+        ],
+        "initial_state": 1,
+        "law": [
+          0,
+          0
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 0,
+            "signal": 0
+          },
+          {
+            "action": 1,
+            "memory": 0,
+            "signal": 0
+          }
+        ]
+      },
+      {
+        "action": 1,
+        "after": 0,
+        "before": 1,
+        "control_memory": 1,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 1,
+            "prediction": 1,
+            "state": 1
+          },
+          {
+            "action": 1,
+            "actual": 0,
+            "prediction": 0,
+            "state": 1
+          }
+        ],
+        "initial_state": 0,
+        "law": [
+          0,
+          1
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 0,
+            "signal": 0
+          },
+          {
+            "action": 1,
+            "memory": 1,
+            "signal": 1
+          }
+        ]
+      },
+      {
+        "action": 1,
+        "after": 1,
+        "before": 0,
+        "control_memory": 1,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 0,
+            "prediction": 0,
+            "state": 0
+          },
+          {
+            "action": 1,
+            "actual": 1,
+            "prediction": 1,
+            "state": 0
+          }
+        ],
+        "initial_state": 1,
+        "law": [
+          0,
+          1
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 0,
+            "signal": 0
+          },
+          {
+            "action": 1,
+            "memory": 1,
+            "signal": 1
+          }
+        ]
+      },
+      {
+        "action": 0,
+        "after": 0,
+        "before": 1,
+        "control_memory": 2,
+        "held_out": [
+          {
+            "action": 1,
+            "actual": 0,
+            "prediction": 0,
+            "state": 0
+          },
+          {
+            "action": 0,
+            "actual": 0,
+            "prediction": 0,
+            "state": 1
+          }
+        ],
+        "initial_state": 0,
+        "law": [
+          1,
+          0
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 1,
+            "signal": 1
+          },
+          {
+            "action": 1,
+            "memory": 2,
+            "signal": 0
+          }
+        ]
+      },
+      {
+        "action": 0,
+        "after": 1,
+        "before": 0,
+        "control_memory": 2,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 1,
+            "prediction": 1,
+            "state": 0
+          },
+          {
+            "action": 1,
+            "actual": 1,
+            "prediction": 1,
+            "state": 1
+          }
+        ],
+        "initial_state": 1,
+        "law": [
+          1,
+          0
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 1,
+            "signal": 1
+          },
+          {
+            "action": 1,
+            "memory": 2,
+            "signal": 0
+          }
+        ]
+      },
+      {
+        "action": 0,
+        "after": 1,
+        "before": 0,
+        "control_memory": 3,
+        "held_out": [
+          {
+            "action": 1,
+            "actual": 1,
+            "prediction": 1,
+            "state": 0
+          },
+          {
+            "action": 0,
+            "actual": 0,
+            "prediction": 0,
+            "state": 1
+          }
+        ],
+        "initial_state": 0,
+        "law": [
+          1,
+          1
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 1,
+            "signal": 1
+          },
+          {
+            "action": 1,
+            "memory": 3,
+            "signal": 1
+          }
+        ]
+      },
+      {
+        "action": 0,
+        "after": 0,
+        "before": 1,
+        "control_memory": 3,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 1,
+            "prediction": 1,
+            "state": 0
+          },
+          {
+            "action": 1,
+            "actual": 0,
+            "prediction": 0,
+            "state": 1
+          }
+        ],
+        "initial_state": 1,
+        "law": [
+          1,
+          1
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 1,
+            "signal": 1
+          },
+          {
+            "action": 1,
+            "memory": 3,
+            "signal": 1
+          }
+        ]
+      }
+    ],
+    "selected_table": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      0,
+      0,
+      0
+    ],
+    "swapped": [
+      {
+        "action": 0,
+        "after": 0,
+        "before": 0,
+        "control_memory": 0,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 1,
+            "prediction": 1,
+            "state": 1
+          },
+          {
+            "action": 1,
+            "actual": 1,
+            "prediction": 1,
+            "state": 1
+          }
+        ],
+        "initial_state": 0,
+        "law": [
+          0,
+          0
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 0,
+            "signal": 0
+          },
+          {
+            "action": 1,
+            "memory": 0,
+            "signal": 0
+          }
+        ]
+      },
+      {
+        "action": 0,
+        "after": 1,
+        "before": 1,
+        "control_memory": 0,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 0,
+            "prediction": 0,
+            "state": 0
+          },
+          {
+            "action": 1,
+            "actual": 0,
+            "prediction": 0,
+            "state": 0
+          }
+        ],
+        "initial_state": 1,
+        "law": [
+          0,
+          0
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 0,
+            "signal": 0
+          },
+          {
+            "action": 1,
+            "memory": 0,
+            "signal": 0
+          }
+        ]
+      },
+      {
+        "action": 0,
+        "after": 1,
+        "before": 1,
+        "control_memory": 2,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 1,
+            "prediction": 1,
+            "state": 1
+          },
+          {
+            "action": 1,
+            "actual": 0,
+            "prediction": 0,
+            "state": 1
+          }
+        ],
+        "initial_state": 0,
+        "law": [
+          0,
+          1
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 0,
+            "signal": 0
+          },
+          {
+            "action": 1,
+            "memory": 1,
+            "signal": 1
+          }
+        ]
+      },
+      {
+        "action": 0,
+        "after": 0,
+        "before": 0,
+        "control_memory": 2,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 0,
+            "prediction": 0,
+            "state": 0
+          },
+          {
+            "action": 1,
+            "actual": 1,
+            "prediction": 1,
+            "state": 0
+          }
+        ],
+        "initial_state": 1,
+        "law": [
+          0,
+          1
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 0,
+            "signal": 0
+          },
+          {
+            "action": 1,
+            "memory": 1,
+            "signal": 1
+          }
+        ]
+      },
+      {
+        "action": 1,
+        "after": 1,
+        "before": 1,
+        "control_memory": 1,
+        "held_out": [
+          {
+            "action": 1,
+            "actual": 0,
+            "prediction": 0,
+            "state": 0
+          },
+          {
+            "action": 0,
+            "actual": 0,
+            "prediction": 0,
+            "state": 1
+          }
+        ],
+        "initial_state": 0,
+        "law": [
+          1,
+          0
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 1,
+            "signal": 1
+          },
+          {
+            "action": 1,
+            "memory": 2,
+            "signal": 0
+          }
+        ]
+      },
+      {
+        "action": 1,
+        "after": 0,
+        "before": 0,
+        "control_memory": 1,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 1,
+            "prediction": 1,
+            "state": 0
+          },
+          {
+            "action": 1,
+            "actual": 1,
+            "prediction": 1,
+            "state": 1
+          }
+        ],
+        "initial_state": 1,
+        "law": [
+          1,
+          0
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 1,
+            "signal": 1
+          },
+          {
+            "action": 1,
+            "memory": 2,
+            "signal": 0
+          }
+        ]
+      },
+      {
+        "action": 0,
+        "after": 1,
+        "before": 0,
+        "control_memory": 3,
+        "held_out": [
+          {
+            "action": 1,
+            "actual": 1,
+            "prediction": 1,
+            "state": 0
+          },
+          {
+            "action": 0,
+            "actual": 0,
+            "prediction": 0,
+            "state": 1
+          }
+        ],
+        "initial_state": 0,
+        "law": [
+          1,
+          1
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 1,
+            "signal": 1
+          },
+          {
+            "action": 1,
+            "memory": 3,
+            "signal": 1
+          }
+        ]
+      },
+      {
+        "action": 0,
+        "after": 0,
+        "before": 1,
+        "control_memory": 3,
+        "held_out": [
+          {
+            "action": 0,
+            "actual": 1,
+            "prediction": 1,
+            "state": 0
+          },
+          {
+            "action": 1,
+            "actual": 0,
+            "prediction": 0,
+            "state": 1
+          }
+        ],
+        "initial_state": 1,
+        "law": [
+          1,
+          1
+        ],
+        "training": [
+          {
+            "action": 0,
+            "memory": 1,
+            "signal": 1
+          },
+          {
+            "action": 1,
+            "memory": 3,
+            "signal": 1
+          }
+        ]
+      }
+    ],
+    "terminal_states": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "schema_version": 1,
+  "study": "formation"
+}
