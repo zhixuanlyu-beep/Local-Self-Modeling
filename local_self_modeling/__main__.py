@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     studies = ("baseline", "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
                "framework-local-progress", "framework-fair-admission", "framework-native-admission",
-               "framework-native-control", "framework-native-noise")
+               "framework-native-control", "framework-native-noise", "framework-native-queue-control")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -54,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--native-control-report", type=Path,
                              default=Path("results/framework-native-control.json.gz"),
                              help="source archive for primitive IC noisy observation")
+        command.add_argument("--native-noise-report", type=Path, default=Path("results/framework-native-noise.json.gz"),
+                             help="source archive for composed native queue control")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -75,6 +77,20 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "framework-native-queue-control":
+            from .framework_native_queue_control_study import evidence, verify_native_queue
+            from .validation import read_validation, write_validation
+
+            if args.upstream is None:
+                parser.error("--study framework-native-queue-control requires --upstream")
+            inputs = args.framework_report, args.native_admission_report, args.native_noise_report, args.upstream
+            if args.command == "run":
+                write_validation(args.output, evidence(*inputs))
+                print(f"Wrote composed native queue control evidence to {args.output}")
+            else:
+                count = verify_native_queue(read_validation(args.report), *inputs)
+                print(f"Verified {count} composed fault placements and live native queue cases")
             return 0
         if args.study == "framework-native-noise":
             from .framework_native_noise_study import evidence, verify_native_noise

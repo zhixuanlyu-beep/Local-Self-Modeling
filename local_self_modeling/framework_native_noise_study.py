@@ -30,11 +30,13 @@ VERIFY = "guard"
 POSITIONS = tuple(range(FRAME_SIZE))
 
 
-def normalize(net, *, last=False):
+def normalize(net, *, last=False, observe=None):
     net.check()
     trace = []
     rank = weight(net)
     check_replay(set(net.nodes.values()) <= {"g", "e"}, True, "terminating native fragment")
+    if observe is not None:
+        observe(net)
     while choices := net.active():
         redex = choices[-1 if last else 0]
         net.reduce(*redex)
@@ -43,6 +45,8 @@ def normalize(net, *, last=False):
             raise ValueError("gamma/epsilon reduction did not decrease the termination measure")
         rank = next_rank
         trace.append(redex)
+        if observe is not None:
+            observe(net)
     return trace
 
 

@@ -36,11 +36,15 @@ def append(net, macros, lane, ticket, branches):
         pair(net, packet(net, macros, effect), payload(net, macros, bits)) for effect, bits in branches
     ])
     bundle = choose(net, macros, ("F", tail(lane)), menu.principal)
-    release = net.cell("g")
-    macros.macro_connect(net, bundle, (release, 0))
+    release(net, macros, lane, ticket, bundle)
+
+
+def release(net, macros, lane, ticket, bundle):
+    root = net.cell("g")
+    macros.macro_connect(net, bundle, (root, 0))
     # Gamma annihilation crosses the auxiliaries. Both continuations open at once.
-    net.link((release, 1), net.boundary(receipt(lane, ticket)))
-    net.link((release, 2), net.boundary(tail(lane)))
+    net.link((root, 1), net.boundary(receipt(lane, ticket)))
+    net.link((root, 2), net.boundary(tail(lane)))
 
 
 def write_rows(effect):

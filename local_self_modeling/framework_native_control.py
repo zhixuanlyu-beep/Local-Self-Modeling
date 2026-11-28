@@ -43,17 +43,17 @@ def acquire(Net, macros, profile, actuator_effect, invert):
     return net
 
 
-def freeze_pulse(net, macros, pulse, invert):
+def freeze_pulse(net, macros, pulse, invert, *, prefix=""):
     copies = macros.build_menu(net, [
         pair(net, macros, packet(net, macros, bit ^ invert), packet(net, macros, bit ^ invert)) for bit in BITS
     ])
     model, dispatch = split(net, macros, choose(net, macros, pulse, copies.principal))
-    expose(net, macros, model, MODEL)
-    expose(net, macros, dispatch, DISPATCH)
+    expose(net, macros, model, prefix + MODEL)
+    expose(net, macros, dispatch, prefix + DISPATCH)
 
 
-def prepare_readout(net, macros, router, *, override=False):
-    signal = ("F", DISPATCH)
+def prepare_readout(net, macros, router, *, override=False, prefix=""):
+    signal = ("F", prefix + DISPATCH)
     if override:
         signal = choose(net, macros, signal, bit_menu(net, macros, (1, 0)))
     menus = macros.build_menu(net, [
@@ -61,8 +61,8 @@ def prepare_readout(net, macros, router, *, override=False):
         for i in (0, 2)
     ])
     predicted, row = split(net, macros, choose(net, macros, signal, menus.principal))
-    expose(net, macros, predicted, PREDICTED)
-    expose(net, macros, choose(net, macros, net.boundary(GOAL), row), COMMAND)
+    expose(net, macros, predicted, prefix + PREDICTED)
+    expose(net, macros, choose(net, macros, net.boundary(prefix + GOAL), row), prefix + COMMAND)
 
 
 def prepare_guard(net, macros):
