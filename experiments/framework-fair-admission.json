@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "baseline": "96f977d52c519787bf7f19575233373d0621481f",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "local_progress_sha256": "abe7293ab93b637b746afc259ad5e79385e4fa7821775920aee2bfaa31a80db0",
+  "contract": {
+    "admission": "each actuator owns a FIFO queue of writes and bounded action requests; arrivals may occur between admitted operations",
+    "writes": "each absolute write receives a FIFO receipt and consumes one admitted operation, including idempotent writes",
+    "actions": "a selected actuator admits up to twelve operations for its head action, preserving the previously validated bounded-fault protocol",
+    "progress": "with finite enqueue prefixes and continued actuator steps, every queued operation completes regardless of subsequent arrivals; no cross-actuator arbitration",
+    "obstruction": "the guarantee covers mediated writes; uncontrollable physical changes can still cancel every commit"
+  },
+  "operations_per_action": 12,
+  "continuous_pressure_cases": 56448,
+  "short_interleaving_cases": 46080,
+  "unmediated_cycle_cases": 128
+}
