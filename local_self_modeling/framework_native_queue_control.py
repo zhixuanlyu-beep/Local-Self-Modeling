@@ -67,17 +67,23 @@ def guarded_response(net, macros, physical, current, predicted, command):
     return choose(net, macros, command, ready)
 
 
-def append_action(net, macros, lane, ticket, profile, invert, router, acquisition, verification, *, override=False):
+def append_action(net, macros, lane, ticket, profile, invert, router, acquisition, verification, *,
+                  override=False, policy=None):
     """Compile a request without knowing the lane state or the late target."""
     if profile not in ("standard", "repaired"):
         raise ValueError("unknown native queue sensor profile")
+    if (router is None) == (policy is None):
+        raise ValueError("provide either a router table or a learned policy port")
     name = prefix(lane, ticket)
     forks = [pack(net, macros, (packet(net, macros, effect) for _ in range(3))) for effect in BITS]
     chosen = choose(net, macros, ("F", admission.tail(lane)), macros.build_menu(net, forks).principal)
     physical, sensor, check = unpack(net, macros, chosen, 3)
     pulse = measure(net, macros, sensor, name + "acq", int(profile == "repaired"), acquisition)
     control.freeze_pulse(net, macros, pulse, invert, prefix=name)
-    control.prepare_readout(net, macros, router, override=override, prefix=name)
+    if policy is None:
+        control.prepare_readout(net, macros, router, override=override, prefix=name)
+    else:
+        control.prepare_policy_readout(net, macros, policy, override=override, prefix=name)
     current = measure(net, macros, check, name + "guard", 0, verification)
     bundle = guarded_response(net, macros, physical, current, ("F", name + control.PREDICTED),
                               ("F", name + control.COMMAND))

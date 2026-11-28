@@ -52,17 +52,34 @@ def freeze_pulse(net, macros, pulse, invert, *, prefix=""):
     expose(net, macros, dispatch, prefix + DISPATCH)
 
 
-def prepare_readout(net, macros, router, *, override=False, prefix=""):
+def readout_signal(net, macros, override, prefix):
     signal = ("F", prefix + DISPATCH)
     if override:
         signal = choose(net, macros, signal, bit_menu(net, macros, (1, 0)))
-    menus = macros.build_menu(net, [
+    return signal
+
+
+def policy_menu(net, macros, router):
+    return macros.build_menu(net, [
         pair(net, macros, packet(net, macros, router[i]), bit_menu(net, macros, router[i:i + 2]))
         for i in (0, 2)
-    ])
-    predicted, row = split(net, macros, choose(net, macros, signal, menus.principal))
+    ]).principal
+
+
+def route(net, macros, signal, menu, prefix):
+    predicted, row = split(net, macros, choose(net, macros, signal, menu))
     expose(net, macros, predicted, prefix + PREDICTED)
     expose(net, macros, choose(net, macros, net.boundary(prefix + GOAL), row), prefix + COMMAND)
+
+
+def prepare_readout(net, macros, router, *, override=False, prefix=""):
+    signal = readout_signal(net, macros, override, prefix)
+    route(net, macros, signal, policy_menu(net, macros, router), prefix)
+
+
+def prepare_policy_readout(net, macros, policy, *, override=False, prefix=""):
+    signal = readout_signal(net, macros, override, prefix)
+    route(net, macros, signal, policy, prefix)
 
 
 def prepare_guard(net, macros):
