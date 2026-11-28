@@ -10,7 +10,9 @@
   "acquisition_graphs": 12,
   "closed_goal_graphs": 8,
   "late_goal_graphs": 16,
+  "unbound_guard_graphs": 16,
   "physical_guard_graphs": 32,
+  "physical_guard_shapes": 8,
   "guard_bypass_graphs": 8,
   "masked_observation_pairs": 4,
   "retained_circuit_cases": 128,
@@ -18,7 +20,7 @@
     "acquisition": "literal clean local binary sensor and projected model; standard, repaired, and masked profiles",
     "goal": "reduce the native model and readout with an open goal port, attach only a goal packet after that cut, preserve the original frozen model through a matched readout inversion",
     "guard": "the guard receives the native predicted effect and command and a separate current physical bit, with no goal input; mismatch emits rejection and no outcome, match applies the unchanged command",
-    "cuts": "exhaustive primitive interleavings within each certified phase; continue from the actual native terminal with no host-level value reconstruction",
+    "cuts": "exhaustive primitive interleavings within each certified phase; continue from the actual native terminal with no host-level value reconstruction; check guard dormancy before the physical packet and reuse only exactly isomorphic active cores with a disconnected frozen model packet",
     "controls": "masked input aliases distinct effects; bypassing native comparison can execute a stale command"
   }
 }
