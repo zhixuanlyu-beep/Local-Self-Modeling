@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "baseline": "08c16d1a29b2444b222b60df01ca99435f6bfc3b",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "permit_sha256": "5f0a2caf6e67113a902751ea52d0160b78f09afb6584b5f821830d38541debc0",
+  "contract": {
+    "acquisition": "one redundancy frame on the selected actuator's original sensor phase; use a fixed zero pulse in the unselected phase and audit both possible completions",
+    "permit": "register before acquisition, revoke synchronously on any selected effect change, execute the unchanged model proposal once by the same local atomic commit",
+    "faults": "at most one substitution and one explicit erasure per acquisition frame and per probe frame",
+    "safety": "no wrong task action under arbitrary changes of either effect",
+    "progress": "with controller steps admitted, a full attempt without change of the selected effect suffices; the unselected effect may change at every operation and the number of preceding attempts is unbounded",
+    "obstruction": "a change immediately before every commit can sustain a two-attempt cycle with no action; paired legacy obstruction uses only unselected writes"
+  },
+  "boundaries": ["open", "sample:0", "sample:1", "sample:2", "sample:3", "seal", "probe:0", "probe:1", "probe:2", "probe:3", "confirm", "commit"],
+  "failed_attempts_in_recovery": 7,
+  "projection_cases": 256,
+  "irrelevant_churn_cases": 56448,
+  "prefix_recovery_cases": 2688,
+  "aba_revocation_cases": 1408,
+  "late_flip_cycle_cases": 128,
+  "legacy_churn_cases": 128
+}
