@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "baseline": "aaa158887bddcc35b539b6bf946229cf38232941",
+  "task_memory_sha256": "b852f6f53b4096f01952ad74dc133d16381dd88a9df80143f3357880893609ba",
+  "finite_plant_cases": 4096,
+  "fixtures": ["feedback_only", "strict_tradeoff", "prepare_essential", "blind_multistep", "late_trap"],
+  "contract": {
+    "formation": "use only the declared probe menu before the task goal is known, then freeze the current candidate states",
+    "deployment": "after any declared goal is revealed, use only the task command menu and its physical feedback; stop in a belief entirely inside the goal states",
+    "objectives": "exact nondominated rectangular bounds on worst-case pre-goal probes and post-goal commands; count zero-command completion when the goal is already guaranteed",
+    "controls": "feedback versus erased feedback changes only observation labels; compare pre-goal preparation, post-goal feedback, blind multistep control, and an irreversible late-goal obstruction",
+    "census": "reuse the earlier 4096 binary latch profiles, treating the task command's prior physical output as the new latch and feedback",
+    "verification": "independently reconstruct both reachable belief graphs, verify each rank and closed failure certificate, and replay every winning frontier bound against every true start and goal"
+  }
+}
