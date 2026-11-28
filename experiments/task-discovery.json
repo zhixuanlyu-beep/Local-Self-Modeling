@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "baseline": "9e0b063e9e3bd4feb7e902210115e80e32e3ed03",
+  "task_transfer_sha256": "4b74ef8aa2908a61709e646b212238ed020ac2af5156b89e60825384a100e1dc",
+  "census_sizes": [1, 2, 3],
+  "census_cases": 46916,
+  "sharp_depth_bounds": [1, 2, 3, 4, 5, 6, 7, 8],
+  "hidden_word_bounds": [2, 3, 4, 5, 6, 7, 8],
+  "contract": {
+    "interface": "learner receives only the command alphabet, an upper bound N on deterministic states, and reset-to-the-same-start receipt queries; physical states and transition tables remain in the audit harness",
+    "reconstruction": "query every word of length 2N-1, reconstruct access and extension signatures from exact suffixes of length N-1, and freeze a minimal all-length receipt model",
+    "sharpness": "a unary period-N body and a one-step transient plus period-(N-1) body agree through 2N-2 and disagree at 2N-1; check N=1 separately",
+    "reset_lower_bound": "on the all-zero body, a binary hidden-prefix family of length N-1 forces at least 2^(N-1) reset-to-start episodes in the worst case; breaking reset can permanently hide even a first-step difference",
+    "no_bound_control": "for each tested finite horizon, a larger unary body agrees with the zero body through that horizon and first disagrees one step later",
+    "census": "exhaust every labeled binary-command, binary-receipt transition table with one to three physical states, with initial state 0; fixing the initial label covers all starts up to relabeling",
+    "verification": "independently traverse the physical-model product to prove equivalence on every future word and check minimality via reachable-state pair separation; verify transcript consistency and artifact reproducibility"
+  }
+}
