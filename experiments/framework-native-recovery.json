@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "baseline": "6cd74bffb69d226e7875d3b9a1249a7cb7c6ce24",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "exploration_sha256": "55c6fd63a3d52f29c8f4f199ac7e5aeb330af29c839cac538d1c2b1fa3cb77f8",
+  "resource_cases": 32,
+  "inert_command_cases": 4,
+  "end_to_end_deployments": 8,
+  "contract": {
+    "initial": "one initial physical bit; primary and alternate changers and primary and return sensors are physical fixture resources",
+    "first_repair": "only the native missing-tag diagnosis admits another calibration, using the alternate changer and original sensor",
+    "second_repair": "only the latest native conflict diagnosis admits return-based calibration; retain the changer that reached the conflicting observations",
+    "completion": "at most three calibrations; success for working task commands exactly when at least one changer and one sensor are informative; unavailable resources and inert commands remain failures",
+    "deployment": "connect the final learned policy and physical sensor selection as native ports into the later noisy queued action; the host only injects the late task goal",
+    "evidence": "all sixteen resource combinations at both initial effects; four inert-command controls; four repair paths with both goals; inactive graphs cannot emit probe receipts"
+  }
+}
