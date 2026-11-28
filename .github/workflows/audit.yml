@@ -133,3 +133,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study framework-permit --output "$RUNNER_TEMP/framework-permit.json.gz"
           cmp results/framework-permit.json.gz "$RUNNER_TEMP/framework-permit.json.gz"
+  framework-local-progress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study framework-local-progress results/framework-local-progress.json.gz
+      - name: Rebuild local progress evidence
+        run: |
+          python -m local_self_modeling run --study framework-local-progress --output "$RUNNER_TEMP/framework-local-progress.json.gz"
+          cmp results/framework-local-progress.json.gz "$RUNNER_TEMP/framework-local-progress.json.gz"

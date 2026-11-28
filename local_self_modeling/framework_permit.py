@@ -75,6 +75,25 @@ class PermitBody(PhysicalBody):
             return result
 
 
+def execute_permit(body, permit, step, fault, advance, first_probe):
+    step["probes"] = 0
+    for position in range(FRAME_SIZE):
+        advance(first_probe + position)
+        if not body.probe(permit, position, fault):
+            step["failure"] = "probe_revoked"
+            return None
+        step["probes"] += 1
+    confirm = first_probe + FRAME_SIZE
+    advance(confirm)
+    step["failure"] = body.confirm(permit, step["predicted_effect"], step["command"])
+    if step["failure"] is not None:
+        return None
+    advance(confirm + 1)
+    outcome = body.fire(permit)
+    step["failure"] = "commit_revoked" if outcome is None else None
+    return outcome
+
+
 def control(profile, context, wiring, router, revisions, fault, probe_fault, *, override=False):
     body = PermitBody(profile, context[:2], context[2])
     changes = Changes(revisions)
@@ -86,22 +105,7 @@ def control(profile, context, wiring, router, revisions, fault, probe_fault, *, 
         if "failure" in step:
             continue
         advance(OPEN)
-        permit = body.open()
-        step["probes"] = 0
-        for position in range(FRAME_SIZE):
-            advance(FIRST_PROBE + position)
-            if not body.probe(permit, position, probe_fault):
-                step["failure"] = "probe_revoked"
-                break
-            step["probes"] += 1
-        else:
-            advance(CONFIRM)
-            step["failure"] = body.confirm(permit, step["predicted_effect"], step["command"])
-            if step["failure"] is not None:
-                continue
-            advance(COMMIT)
-            outcome = body.fire(permit)
-            step["failure"] = "commit_revoked" if outcome is None else None
-            if outcome is not None:
-                return {"status": "fired", "outcome": outcome, "history": history, "revisions": changes.count}
+        outcome = execute_permit(body, body.open(), step, probe_fault, advance, FIRST_PROBE)
+        if outcome is not None:
+            return {"status": "fired", "outcome": outcome, "history": history, "revisions": changes.count}
     return {"status": "exhausted", "outcome": None, "history": history, "revisions": changes.count}
