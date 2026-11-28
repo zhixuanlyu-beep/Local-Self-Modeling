@@ -402,3 +402,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study task-passive --output "$RUNNER_TEMP/task-passive.json.gz"
           cmp results/task-passive.json.gz "$RUNNER_TEMP/task-passive.json.gz"
+  task-revision:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study task-revision results/task-revision.json.gz
+      - name: Rebuild self-model maintenance evidence
+        run: |
+          python -m local_self_modeling run --study task-revision --output "$RUNNER_TEMP/task-revision.json.gz"
+          cmp results/task-revision.json.gz "$RUNNER_TEMP/task-revision.json.gz"
