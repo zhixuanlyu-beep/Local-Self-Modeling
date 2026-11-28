@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "baseline": "bf28e1d88b6b2212592142e33a5aa3a30ef91117",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "native_admission_sha256": "83d7d56972f8ba00dbf88d684f4910040f277af657316d39365bd8e135bca4d8",
+  "max_states": 32768,
+  "max_transitions": 262144,
+  "max_cells": 192,
+  "acquisition_graphs": 12,
+  "closed_goal_graphs": 8,
+  "late_goal_graphs": 16,
+  "physical_guard_graphs": 32,
+  "guard_bypass_graphs": 8,
+  "masked_observation_pairs": 4,
+  "retained_circuit_cases": 128,
+  "contract": {
+    "acquisition": "literal clean local binary sensor and projected model; standard, repaired, and masked profiles",
+    "goal": "reduce the native model and readout with an open goal port, attach only a goal packet after that cut, preserve the original frozen model through a matched readout inversion",
+    "guard": "the guard receives the native predicted effect and command and a separate current physical bit, with no goal input; mismatch emits rejection and no outcome, match applies the unchanged command",
+    "cuts": "exhaustive primitive interleavings within each certified phase; continue from the actual native terminal with no host-level value reconstruction",
+    "controls": "masked input aliases distinct effects; bypassing native comparison can execute a stale command"
+  }
+}
