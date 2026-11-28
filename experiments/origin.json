@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "baseline": "df7e4975c6cab230c8f018785005a4a95e82669b",
+  "task": {
+    "body": "two hidden actuator effects; both effects can vary independently per episode",
+    "acquisition": "two ordered actuator pulses from the current body; registers start at zero",
+    "decision": "query actuator a and target t; route c yields the physical effect theta[a] XOR c",
+    "fitness": "count physical outcomes matching the target over all 16 contexts",
+    "held_out_assay": "intermediate signal predicts the physical effect of the unmodified actuator, independent of target, up to one fixed inversion; complement that signal and replay action and outcome"
+  },
+  "grammar": {
+    "registers": 2,
+    "register_sources": ["0", "1", "m0", "not m0", "m1", "not m1", "pulse", "not pulse"],
+    "decision_inputs": ["m0", "m1", "a", "target"],
+    "gates": 3,
+    "gate_arity": 3,
+    "gate_function": "arbitrary Boolean lookup table, gate inputs chosen from external wires and earlier gates",
+    "initial_controller": "all registers and gate outputs constant zero"
+  },
+  "selection": {
+    "arms": ["reward", "compact", "neutral", "ablated"],
+    "seeds": 48,
+    "evaluations_per_seed": 4096,
+    "population": 12,
+    "tournament": 3,
+    "mutation": "uniform register-source, gate-wiring or gate-function locus; gate mutations flip one table bit, with probability 1/8 redrawing the table",
+    "replacement": "sample a parent and a replacement tournament; select the best parent and weakest replacement; accept offspring when at least tied",
+    "compact": "physical reward first and then the number of live gates",
+    "neutral": "draw and replace under the same tournament protocol with equal fitness",
+    "ablated": "observation pulses are zero while the real body still supplies the final effect"
+  },
+  "exact_comparisons": [
+    "enumerate all 64 register updates",
+    "find perfect constructive witnesses with and without a distinct predictive gate",
+    "count perfect two-gate implementations with each gate class, counting syntax and not equivalence classes",
+    "enumerate a one-bit pre-goal gate and a post-goal router; all perfect implementations must encode the body effect before the target exists"
+  ],
+  "acceptance": [
+    "save every seed outcome, including suboptimal or model-free controllers",
+    "replay each reported predictive gate under a matched internal intervention",
+    "independently validate physical rollouts, assay and exact counts",
+    "separate evolutionary frequency from logical possibility and architectural guarantee",
+    "report task-only results even if no predictive gate evolves"
+  ]
+}
