@@ -85,3 +85,15 @@ jobs:
           cmp results/framework.json.gz "$RUNNER_TEMP/framework.json.gz"
           python -m local_self_modeling trace-framework --profile repaired --seed 16384 --output "$RUNNER_TEMP/framework-seed.json.gz"
           python -m local_self_modeling verify --study framework-trace "$RUNNER_TEMP/framework-seed.json.gz"
+  framework-noise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study framework-noise results/framework-noise.json.gz
+      - name: Rebuild bounded-fault evidence
+        run: |
+          python -m local_self_modeling run --study framework-noise --output "$RUNNER_TEMP/framework-noise.json.gz"
+          cmp results/framework-noise.json.gz "$RUNNER_TEMP/framework-noise.json.gz"

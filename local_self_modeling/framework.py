@@ -109,6 +109,8 @@ class Receipt:
 class BodyEpisode:
     """The body exposes pulse and action ports. Its configuration stays here."""
 
+    samples_per_pulse = 1
+
     def __init__(self, profile, physical_context):
         first, second, actuator, target = physical_context
         self._effect = first, second
@@ -126,8 +128,11 @@ class BodyEpisode:
     def pulse(self, socket):
         if self.phase >= 2 or self.goal_open:
             raise ValueError("pulse is out of phase")
-        phase = self.phase
+        sample = self._read_phase(socket, self.phase)
         self.phase += 1
+        return sample
+
+    def _read_phase(self, socket, phase):
         returned = self._apply(phase, 1)
         if socket == 0:
             return self._effect[phase] if self.profile == "standard" else 0
@@ -176,14 +181,14 @@ def acquire(wiring, episode, write_order, *, details=None):
     return episode.commit(wiring, memory)
 
 
-def try_candidate(profile, candidate, *, reverse=False, detail=False):
+def try_candidate(profile, candidate, *, reverse=False, detail=False, episode_factory=BodyEpisode):
     wiring = assemble(candidate, SLOTS[::-1] if reverse else SLOTS)
     order = (1, 0) if reverse else BITS
     masks = [3] * 4
     first = [None] * 4
     trace = [] if detail else None
     for index, context in enumerate(CONTEXTS):
-        episode = BodyEpisode(profile, context)
+        episode = episode_factory(profile, context)
         acquisition = [] if detail else None
         signal = acquire(wiring, episode, order, details=acquisition)
         target = episode.reveal(signal)
@@ -209,11 +214,11 @@ def try_candidate(profile, candidate, *, reverse=False, detail=False):
     return {"attempt": candidate, "episodes": len(CONTEXTS), "router": router, "collision": None}, trace
 
 
-def deploy(profile, candidate, router):
+def deploy(profile, candidate, router, *, episode_factory=BodyEpisode):
     wiring = assemble(candidate, SLOTS)
     cases = []
     for context in CONTEXTS:
-        episode = BodyEpisode(profile, context)
+        episode = episode_factory(profile, context)
         signal = acquire(wiring, episode, BITS)
         target = episode.reveal(signal)
         action = router[2 * signal.bit + target]

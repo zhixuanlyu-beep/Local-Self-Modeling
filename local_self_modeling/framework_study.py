@@ -5,7 +5,7 @@ from pathlib import Path
 
 from . import framework_reference as reference
 from .evidence import check_replay
-from .framework import CAPACITY, CONTEXTS, CandidateRing, deploy, start_offset, try_candidate
+from .framework import CAPACITY, CONTEXTS, BodyEpisode, CandidateRing, deploy, start_offset, try_candidate
 from .framework_native import native_report
 from .framework_schedule import explore
 from .validation import canonical_json, read_json
@@ -45,7 +45,7 @@ def archive_lines(cases):
     return [canonical_json(row) + b"\n" for row in cases]
 
 
-def formation(profile, seed, *, receipts=None, raw=None, full=False):
+def formation(profile, seed, *, receipts=None, raw=None, full=False, episode_factory=BodyEpisode):
     ring = CandidateRing(seed)
     digest = sha256()
     first = last = None
@@ -54,7 +54,7 @@ def formation(profile, seed, *, receipts=None, raw=None, full=False):
     while ring.active():
         index = ring.next
         if receipts is None:
-            row, _ = try_candidate(profile, index)
+            row, _ = try_candidate(profile, index, episode_factory=episode_factory)
         else:
             row = receipts[index]
         digest.update(canonical_json(row) + b"\n" if raw is None else raw[index])
@@ -66,11 +66,14 @@ def formation(profile, seed, *, receipts=None, raw=None, full=False):
         ring.advance(row)
     report = {
         "seed": seed, "offset": start_offset(seed), **ring.result(), "trial_digest": digest.hexdigest(),
-        "physical_operations": 4 * context_count, "first": first, "last": last,
+        "physical_operations": (2 + 2 * episode_factory.samples_per_pulse) * context_count,
+        "first": first, "last": last,
     }
     if rows is not None:
         report["receipts"] = rows
-        report["last_episode_trace"] = try_candidate(profile, last["attempt"], detail=True)[1]
+        report["last_episode_trace"] = try_candidate(
+            profile, last["attempt"], detail=True, episode_factory=episode_factory
+        )[1]
     return report
 
 

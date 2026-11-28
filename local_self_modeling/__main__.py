@@ -25,11 +25,14 @@ def main(argv: list[str] | None = None) -> int:
     framework_trace.add_argument("--profile", required=True)
     framework_trace.add_argument("--seed", type=int, required=True)
     framework_trace.add_argument("--output", type=Path, required=True)
-    studies = ("baseline", "formation", "validation", "origin", "origin-audit", "origin-extension", "framework")
+    studies = ("baseline", "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
+               "framework-noise")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
         command.add_argument("--upstream", type=Path, help="pinned upstream checkout for validation")
+        command.add_argument("--framework-report", type=Path, default=Path("results/framework.json.gz"),
+                             help="source archive for bounded framework faults")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -51,6 +54,18 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "framework-noise":
+            from .framework_noise_study import evidence, verify_noise
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                report = evidence(args.framework_report, execute=True)
+                write_validation(args.output, report)
+                print(f"Wrote all-seed bounded-fault evidence to {args.output}")
+            else:
+                count = verify_noise(read_validation(args.report), args.framework_report)
+                print(f"Verified {count} noisy sensor cases and the all-seed refinement")
             return 0
         if args.study in ("framework", "framework-trace"):
             from .framework_study import build_framework, verify_framework, verify_trace

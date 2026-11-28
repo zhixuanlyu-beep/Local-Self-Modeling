@@ -43,3 +43,5 @@ python -m local_self_modeling verify --study framework-trace /tmp/framework-seed
 ```
 
 完整框架复验使用 [README 中的固定上游检出步骤](../README.md#复现)。单种子形成轨迹只需 Python 标准库。
+
+下一轮将观测改为实际重复测量，证明所有种子在一次错读和一次擦除下仍保持同样的形成与控制结果。[有界观测故障复验](FRAMEWORK_NOISE.md)
