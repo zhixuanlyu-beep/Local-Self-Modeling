@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "baseline": "9d6c18b1b82b3dd618d801287687f4ce43769af4",
+  "task_sequence_sha256": "4529a13a4d408ba1d8bc8eabca2fa7fcf849f39dfbc5d674a646ca4055e50c82",
+  "finite_plant_cases": 4096,
+  "fixtures": ["hidden_twins", "delayed_distinction", "inaccessible_distinction", "synchronize", "equal_probe_cost", "four_step_distinction"],
+  "contract": {
+    "formation": "use the previous finite deterministic preparation interface; probes can change the body, and the prediction target is the body at the freeze point",
+    "held_out": "after freezing, receive any command word and predict its entire receipt without executing it or acquiring fresh observations",
+    "necessity": "a frozen memory shared by two reachable states can answer all words up to horizon h exactly iff the states have the same h-step receipt behavior; unrestricted exact prediction forces the stable quotient, up to memory refinements and recoding",
+    "controls": "vary delayed behavioral differences, probe access, physical synchronization, and equal-cost early compression; separate the tested horizon from unrelated structural labels",
+    "census": "reuse all 4096 binary latch bodies and visible physical command transitions; compare bounded and unrestricted prediction, retained belief versus horizon class under the same one-step-optimal probe policy, and unrestricted prediction versus previous feedback-control feasibility",
+    "verification": "check horizon partitions against shortest separating words from an independent pair search, verify the stable quotient against raw transitions, independently verify optimal probe ranks, and replay on every true start"
+  }
+}
