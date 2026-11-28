@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "baseline": "b10db9fc9726e943d9ee4fcdafbf1f25dde096d6",
+  "task_revision_sha256": "2714351805e0acef0c03e8124e902ae50daaa73ae085232e98819fc89c1e4d70",
+  "game_cases": 33092,
+  "passive_revision_cases": 840,
+  "fixtures": ["opaque", "active_read", "bounded_without_durability", "durability_without_reaching_an_invariant", "destructive_read", "finite_recovery", "causal_feedback"],
+  "contract": {
+    "information": "finite partially observed plant with a fixed receipt interface and a declared current query; a correct guaranteed answer exists exactly when compatible states agree",
+    "synthesis": "solve safe first formation, repeated formation, eventual permanent knowledge, invariant knowledge, and a specified bound on consecutive unknown boundaries over finite belief games",
+    "distinctions": "compare available strategies, the guarantees of a fixed operating rule, and information that must be represented in every successful implementation; include a preservation guard and a causal forecast that can alter its own target",
+    "census": "all two-position games with two commands and nonempty arbitrary successor sets, plus all three-position games with two commands and each successor set either a singleton or the complete set; include every assignment of known positions",
+    "verification": "compare synthesized regions with independent enumeration of stationary policies and recurrent-path checks; verify bounded recovery and recheck all 840 passive rewrite configurations against the earlier observer product"
+  }
+}
