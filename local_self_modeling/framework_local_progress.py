@@ -5,7 +5,7 @@ from itertools import count
 
 from .framework import BITS, Memory
 from .framework_noise import FRAME_SIZE, SampleFrame, UnresolvedFrame
-from .framework_permit import execute_permit
+from .framework_permit import drive, permit_steps
 
 
 OPEN = 0
@@ -25,26 +25,34 @@ def projected_signal(wiring, actuator, observed):
     return wiring.freeze(memory, actuator).bit
 
 
-def attempt(body, wiring, router, target, acquisition_fault, probe_fault, advance):
+def validate_faults(acquisition_fault, probe_fault):
     if max(acquisition_fault.flip, acquisition_fault.erase,
            probe_fault.flip, probe_fault.erase) >= FRAME_SIZE:
         raise ValueError("local fault is outside its four-sample frame")
-    advance(OPEN)
+
+
+def attempt_steps(body, wiring, router, target, acquisition_fault, probe_fault):
+    validate_faults(acquisition_fault, probe_fault)
+    yield OPEN
     permit = body.open()
     frame = SampleFrame()
     for position in range(FRAME_SIZE):
-        advance(FIRST_SAMPLE + position)
+        yield FIRST_SAMPLE + position
         raw = body.sample(wiring.sensor, body.actuator)
         frame.receive(position, acquisition_fault.deliver(position, raw))
     try:
         observed = frame.close()
     except UnresolvedFrame:
         return {"failure": "ambiguous_measurement", "outcome": None}
-    advance(SEAL)
+    yield SEAL
     signal = projected_signal(wiring, body.actuator, observed)
     step = {"signal": signal, "predicted_effect": router[2 * signal], "command": router[2 * signal + target]}
-    step["outcome"] = execute_permit(body, permit, step, probe_fault, advance, FIRST_PROBE)
+    step["outcome"] = yield from permit_steps(body, permit, step, probe_fault, FIRST_PROBE)
     return step
+
+
+def attempt(body, wiring, router, target, acquisition_fault, probe_fault, advance):
+    return drive(attempt_steps(body, wiring, router, target, acquisition_fault, probe_fault), advance)
 
 
 def attempts(body, wiring, router, target, advance, faults):

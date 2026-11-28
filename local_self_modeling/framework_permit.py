@@ -75,23 +75,36 @@ class PermitBody(PhysicalBody):
             return result
 
 
-def execute_permit(body, permit, step, fault, advance, first_probe):
+def permit_steps(body, permit, step, fault, first_probe):
     step["probes"] = 0
     for position in range(FRAME_SIZE):
-        advance(first_probe + position)
+        yield first_probe + position
         if not body.probe(permit, position, fault):
             step["failure"] = "probe_revoked"
             return None
         step["probes"] += 1
     confirm = first_probe + FRAME_SIZE
-    advance(confirm)
+    yield confirm
     step["failure"] = body.confirm(permit, step["predicted_effect"], step["command"])
     if step["failure"] is not None:
         return None
-    advance(confirm + 1)
+    yield confirm + 1
     outcome = body.fire(permit)
     step["failure"] = "commit_revoked" if outcome is None else None
     return outcome
+
+
+def drive(steps, advance):
+    while True:
+        try:
+            boundary = next(steps)
+        except StopIteration as complete:
+            return complete.value
+        advance(boundary)
+
+
+def execute_permit(body, permit, step, fault, advance, first_probe):
+    return drive(permit_steps(body, permit, step, fault, first_probe), advance)
 
 
 def control(profile, context, wiring, router, revisions, fault, probe_fault, *, override=False):

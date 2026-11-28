@@ -145,3 +145,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study framework-local-progress --output "$RUNNER_TEMP/framework-local-progress.json.gz"
           cmp results/framework-local-progress.json.gz "$RUNNER_TEMP/framework-local-progress.json.gz"
+  framework-fair-admission:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study framework-fair-admission results/framework-fair-admission.json.gz
+      - name: Rebuild independent admission evidence
+        run: |
+          python -m local_self_modeling run --study framework-fair-admission --output "$RUNNER_TEMP/framework-fair-admission.json.gz"
+          cmp results/framework-fair-admission.json.gz "$RUNNER_TEMP/framework-fair-admission.json.gz"
