@@ -39,13 +39,17 @@ def acquire(Net, macros, profile, actuator_effect, invert):
     senses = {"standard": (0, 1), "repaired": (1, 0), "masked": (0, 0)}
     net = Net()
     pulse = choose(net, macros, packet(net, macros, actuator_effect), bit_menu(net, macros, senses[profile]))
+    freeze_pulse(net, macros, pulse, invert)
+    return net
+
+
+def freeze_pulse(net, macros, pulse, invert):
     copies = macros.build_menu(net, [
         pair(net, macros, packet(net, macros, bit ^ invert), packet(net, macros, bit ^ invert)) for bit in BITS
     ])
     model, dispatch = split(net, macros, choose(net, macros, pulse, copies.principal))
     expose(net, macros, model, MODEL)
     expose(net, macros, dispatch, DISPATCH)
-    return net
 
 
 def prepare_readout(net, macros, router, *, override=False):

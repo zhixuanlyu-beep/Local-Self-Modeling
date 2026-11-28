@@ -8,8 +8,8 @@ from .framework_reference import course
 from .native_validation import modules
 
 
-def packet(net, macros, bit):
-    selector = macros.build_selector(net, 2, 1 + bit)
+def packet(net, macros, bit, arity=2):
+    selector = macros.build_selector(net, arity, 1 + bit)
     frame = macros.build_M(net, 2)
     for slot, port in zip(frame.auxiliaries, (selector.principal, selector.auxiliaries[0])):
         macros.macro_connect(net, slot, port)

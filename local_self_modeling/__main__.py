@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     studies = ("baseline", "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
                "framework-local-progress", "framework-fair-admission", "framework-native-admission",
-               "framework-native-control")
+               "framework-native-control", "framework-native-noise")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -51,6 +51,9 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--native-admission-report", type=Path,
                              default=Path("results/framework-native-admission.json.gz"),
                              help="source archive for staged primitive IC control")
+        command.add_argument("--native-control-report", type=Path,
+                             default=Path("results/framework-native-control.json.gz"),
+                             help="source archive for primitive IC noisy observation")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -72,6 +75,21 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "framework-native-noise":
+            from .framework_native_noise_study import evidence, verify_native_noise
+            from .validation import read_validation, write_validation
+
+            if args.upstream is None:
+                parser.error("--study framework-native-noise requires --upstream")
+            if args.command == "run":
+                report = evidence(args.framework_report, args.native_control_report, args.noise_report, args.upstream)
+                write_validation(args.output, report)
+                print(f"Wrote primitive IC noise evidence to {args.output}")
+            else:
+                count = verify_native_noise(read_validation(args.report), args.framework_report,
+                                            args.native_control_report, args.noise_report, args.upstream)
+                print(f"Verified {count} paired fault placements and exact native frame evidence")
             return 0
         if args.study == "framework-native-control":
             from .framework_native_control_study import evidence, verify_native_control
