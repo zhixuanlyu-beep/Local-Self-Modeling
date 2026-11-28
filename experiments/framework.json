@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "baseline": "87c446b8ed0fb7030065d78ade194e21fba83f7c",
+  "profiles": ["standard", "repaired", "blocked"],
+  "positive_profiles": ["standard", "repaired"],
+  "sockets": ["primary", "acknowledgment", "pulse_phase", "physical_return"],
+  "memory_sources": ["zero", "sample", "old_first", "old_second"],
+  "candidate_count": 16384,
+  "index": "socket * 4096 + first_source * 1024 + second_source * 256 + lookup",
+  "seed": "any nonnegative integer; rotate the fixed ring by seed modulo candidate_count",
+  "body": "four fixture configurations, two actuator queries, two late targets; physical outcome is actuator effect XOR route",
+  "acquisition": "two physical actuations with route 1, in actuator order 0, 1; primary senses the input to the reversing stage; physical_return senses its actual output",
+  "calibration": "configure from blank; independently try routes 0 and 1 in each frozen-message context; intersect success masks; retain only four singleton entries",
+  "progress": "one-shot assembly; isolated old memory snapshot; independently scheduled latch stores; message ready before goal; bounded ring with no repeated attempt",
+  "physical_operations_per_attempt": 64,
+  "historical_seeds": [0, 95],
+  "fresh_seed_offsets": [0, 95, 4095, 4096, 8191, 8192, 12287, 12288, 16383, 16384],
+  "accepted_per_profile": {"standard": 4, "repaired": 4, "blocked": 0},
+  "expected_max_attempts": 14403,
+  "local_exploration": {"max_states": 4096, "max_transitions": 32768},
+  "native": {
+    "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+    "max_states": 16384,
+    "max_transitions": 131072,
+    "max_cells": 256,
+    "acquisition_cases": 32,
+    "router_graph_classes": 16,
+    "comparison": "one accepted memory orientation per socket and polarity; stage two uses only the checked normalized memory packet"
+  },
+  "acceptance": "every seed class passes both positive profiles; blocked exhausts with alias evidence; all retained structures score all 16 contexts and change physical outcome under matched signal override; native cutoffs are incomplete"
+}
