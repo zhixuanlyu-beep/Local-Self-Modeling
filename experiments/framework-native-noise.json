@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "baseline": "baf53630a6f899c166b4bebb924a0f16b29d0bb1",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "native_control_sha256": "1c6c1cdd4df35e370381cecb443896a74b7d7b93216cf9d89d1cb830e80feaf9",
+  "noise_sha256": "c9c598ddaf6c94c062565c7fb73b8eff87a3033401e13fa93722180ba50a12db",
+  "complete_words": 81,
+  "partial_words": 175,
+  "online_orders_per_word": 2,
+  "primitive_diamonds": 863,
+  "three_sample_collisions": 6,
+  "literal_control_cases": 32,
+  "stable_fault_pairs": 7056,
+  "changed_fault_pairs": 7056,
+  "retained_circuit_cases": 128,
+  "contract": {
+    "inputs": "four position-labeled ternary packets 0, 1, or explicit erasure; a missing input is a distinct open boundary",
+    "decoder": "one fixed gamma/epsilon network, valid only when at most one erasure and exactly one bit disagrees with at most one received symbol",
+    "execution": "termination by weighted cell count and disjoint-redex diamonds; complete words use both direct scheduler orders and two streaming arrival orders",
+    "control": "wire decoded payloads directly into frozen model and independent physical check ports, with goal late; verify stable and changed selected effects",
+    "fault_matrix": "all acquisition and guard fault pairs covered by exact decoder terminal equivalence and literal composed representatives",
+    "limits": "simulated binary samples, reliable position labels, stable effect during each frame and from guard observation to modeled action"
+  }
+}
