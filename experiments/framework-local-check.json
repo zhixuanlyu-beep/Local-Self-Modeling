@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "baseline": "ed33de5b1be1f6419112b99a3768ead6b98e3b52",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "drift_sha256": "c35d7a8fb372e4787e88ef3d4878a694e87ef9736577a6eee688791cc8284f08",
+  "contract": {
+    "interface": "no body generation or change notification; guard compares predicted physical effect with four live local probes and can only reject or execute the proposed command",
+    "budget": "up to two actual body changes per request; each acquisition and each protected guard frame permits one substitution and one explicit erasure",
+    "atomicity": "the four guard probes, comparison and conditional action are one protected body operation; a change cannot take effect within it",
+    "target": "released after a complete acquisition freezes the model; inaccessible to the actuator guard",
+    "failure": "at most three attempts; ambiguous acquisition or differing current effect cancels the attempt before the command"
+  },
+  "reliable_histories_per_context": 1426,
+  "reliable_cases": 182528,
+  "noisy_stress_cases": 18688,
+  "stable_intervention_pairs": 9344,
+  "guard_cases": 168,
+  "stress": ["two late changes of the selected effect on separate attempts", "within-frame change and return"],
+  "control": "without protected comparison and execution, a change after the probes can invalidate the command",
+  "acceptance": "independent transcript and output checks for both positive profiles and every retained circuit; scope is deployment after formation"
+}
