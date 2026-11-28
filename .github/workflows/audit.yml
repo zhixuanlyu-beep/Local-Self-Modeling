@@ -97,3 +97,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study framework-noise --output "$RUNNER_TEMP/framework-noise.json.gz"
           cmp results/framework-noise.json.gz "$RUNNER_TEMP/framework-noise.json.gz"
+  framework-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study framework-drift results/framework-drift.json.gz
+      - name: Rebuild versioned control evidence
+        run: |
+          python -m local_self_modeling run --study framework-drift --output "$RUNNER_TEMP/framework-drift.json.gz"
+          cmp results/framework-drift.json.gz "$RUNNER_TEMP/framework-drift.json.gz"
