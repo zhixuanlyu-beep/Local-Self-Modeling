@@ -10,11 +10,12 @@
   "physical_calibrations": 12,
   "accepted_calibrations": 8,
   "queued_deployments": 32,
+  "receipt_intervention_deployments": 4,
   "retained_circuit_cases": 128,
   "contract": {
     "formation": "same blank native accumulator accepts only two complete probe records covering both signal bits, each recording distinct outcomes for experimental routes zero and one; compiles each signal row from outcomes",
     "information": "training has no task goals or selected router; the modeled physical body provides the probe outcomes independently of the encoder",
-    "controls": "masked sensors alias two distinct effects; incomplete, repeat-tag, and unreachable-target probe records cannot publish a policy",
+    "controls": "masked sensors alias distinct effects; incomplete, repeat-tag, and unreachable-target records cannot publish a policy; swapping the two outcomes for one fixed tag changes only its learned row",
     "deployment": "the learned port menu is connected directly to a later native queued action with noisy sampling and a late target, without extracting a router into the host",
     "scope": "finite training schedule with two physical configurations and pre-existing binary observation/probe wiring; no search over arbitrary IC topologies"
   }
