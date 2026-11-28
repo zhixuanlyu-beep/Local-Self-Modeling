@@ -21,14 +21,14 @@ def main(argv: list[str] | None = None) -> int:
     trace.add_argument("--arm", required=True)
     trace.add_argument("--seed", type=int, required=True)
     trace.add_argument("--output", type=Path, required=True)
-    studies = ("baseline", "formation", "validation", "origin", "origin-audit")
+    studies = ("baseline", "formation", "validation", "origin", "origin-audit", "origin-extension")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace"), default="baseline")
     for command in (run, verify):
         command.add_argument("--upstream", type=Path, help="pinned upstream checkout for validation")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
-                             help="source archive for origin audits and traces")
+                             help="source archive for origin audits, traces and replications")
     args = parser.parse_args(argv)
 
     try:
@@ -39,6 +39,18 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "origin-extension":
+            from .origin_extension import build_extension, verify_extension
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                evidence = build_extension(args.origin_report)
+                write_validation(args.output, evidence)
+                print(f"Wrote {len(evidence['runs'])} new-seed runs and interface counts to {args.output}")
+            else:
+                count = verify_extension(read_validation(args.report), args.origin_report)
+                print(f"Verified {count} new-seed evaluations and interface counts in {args.report}")
             return 0
         if args.study in ("origin-audit", "origin-trace"):
             from .origin_audit import build_origin_audit, verify_origin_audit, verify_origin_trace

@@ -48,3 +48,15 @@ jobs:
           cmp results/origin.json.gz "$RUNNER_TEMP/self-modeling-origin.json.gz"
           python -m local_self_modeling run --study origin-audit --output "$RUNNER_TEMP/self-modeling-origin-audit.json.gz"
           cmp results/origin-audit.json.gz "$RUNNER_TEMP/self-modeling-origin-audit.json.gz"
+  origin-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study origin-extension results/origin-extension.json.gz
+      - name: Check byte-for-byte replication report
+        run: |
+          python -m local_self_modeling run --study origin-extension --output "$RUNNER_TEMP/self-modeling-origin-extension.json.gz"
+          cmp results/origin-extension.json.gz "$RUNNER_TEMP/self-modeling-origin-extension.json.gz"
