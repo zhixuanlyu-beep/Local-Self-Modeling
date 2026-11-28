@@ -1,6 +1,7 @@
 """Guard commands using current physical effects, without epoch information."""
 
 from collections import defaultdict
+from functools import partial
 from threading import Lock
 
 from .framework import BodyEpisode, Memory
@@ -8,7 +9,7 @@ from .framework_drift import ACT, MAX_ATTEMPTS, SEAL
 from .framework_noise import ACQUISITION_SIZE, FRAME_SIZE, SampleFrame, UnresolvedFrame
 
 
-class LocalBody:
+class PhysicalBody:
     def __init__(self, profile, body, actuator):
         self.profile = profile
         self.actuator = actuator
@@ -19,15 +20,20 @@ class LocalBody:
 
     def revise(self, body):
         with self._lock:
-            if body == self._configuration:
-                raise ValueError("revision must change the body")
-            self._configuration = body
-            self._body = BodyEpisode(self.profile, (*body, self.actuator, 0))
+            self._replace(body)
+
+    def _replace(self, body):
+        if body == self._configuration:
+            raise ValueError("revision must change the body")
+        self._configuration = body
+        self._body = BodyEpisode(self.profile, (*body, self.actuator, 0))
 
     def sample(self, socket, phase):
         with self._lock:
             return self._body._read_phase(socket, phase)
 
+
+class LocalBody(PhysicalBody):
     def guarded_act(self, predicted_effect, command, fault):
         if max(fault.flip, fault.erase) >= FRAME_SIZE:
             raise ValueError("guard fault is outside its four-sample frame")
@@ -46,50 +52,58 @@ class LocalBody:
             return outcome
 
 
+class Changes:
+    def __init__(self, revisions):
+        self.by_boundary = defaultdict(list)
+        for event in revisions:
+            self.by_boundary[event.attempt, event.boundary].append(event.body)
+        self.count = 0
+
+    def apply(self, body, attempt, boundary):
+        for following in self.by_boundary[attempt, boundary]:
+            body.revise(following)
+            self.count += 1
+
+
+def prepare(body, context, wiring, router, fault, advance, *, override):
+    memory = Memory(wiring)
+    frame = SampleFrame()
+    for position in range(ACQUISITION_SIZE):
+        advance(position)
+        sample = body.sample(wiring.sensor, position // FRAME_SIZE)
+        slot = position % FRAME_SIZE
+        frame.receive(slot, fault.deliver(position, sample))
+        if slot != FRAME_SIZE - 1:
+            continue
+        try:
+            decoded = frame.close()
+        except UnresolvedFrame:
+            return {"samples": position + 1, "failure": "ambiguous_measurement"}
+        memory.receive(decoded)
+        memory.write(0)
+        memory.write(1)
+        frame = SampleFrame()
+    advance(SEAL)
+    signal = wiring.freeze(memory, context[2]).bit ^ override
+    target = context[3]
+    return {"samples": ACQUISITION_SIZE, "signal": signal,
+            "predicted_effect": router[2 * signal], "command": router[2 * signal + target]}
+
+
 def control(profile, context, wiring, router, revisions, fault, guard_fault, *, override=False):
     body = LocalBody(profile, context[:2], context[2])
-    by_boundary = defaultdict(list)
-    for event in revisions:
-        by_boundary[event.attempt, event.boundary].append(event.body)
-    changes = 0
-
-    def advance(attempt, boundary):
-        nonlocal changes
-        for following in by_boundary[attempt, boundary]:
-            body.revise(following)
-            changes += 1
+    changes = Changes(revisions)
 
     history = []
     for attempt in range(MAX_ATTEMPTS):
-        memory = Memory(wiring)
-        frame = SampleFrame()
-        for position in range(ACQUISITION_SIZE):
-            advance(attempt, position)
-            sample = body.sample(wiring.sensor, position // FRAME_SIZE)
-            slot = position % FRAME_SIZE
-            frame.receive(slot, fault.deliver(position, sample))
-            if slot != FRAME_SIZE - 1:
-                continue
-            try:
-                decoded = frame.close()
-            except UnresolvedFrame:
-                history.append({"samples": position + 1, "failure": "ambiguous_measurement"})
-                break
-            memory.receive(decoded)
-            memory.write(0)
-            memory.write(1)
-            frame = SampleFrame()
-        else:
-            advance(attempt, SEAL)
-            signal = wiring.freeze(memory, context[2]).bit ^ override
-            target = context[3]  # Only the routing stage can see the target.
-            predicted = router[2 * signal]
-            command = router[2 * signal + target]
-            advance(attempt, ACT)
-            outcome = body.guarded_act(predicted, command, guard_fault)
-            history.append({"samples": ACQUISITION_SIZE,
-                            "failure": "effect_changed" if outcome is None else None,
-                            "signal": signal, "predicted_effect": predicted, "command": command})
-            if outcome is not None:
-                return {"status": "fired", "outcome": outcome, "history": history, "revisions": changes}
-    return {"status": "exhausted", "outcome": None, "history": history, "revisions": changes}
+        advance = partial(changes.apply, body, attempt)
+        result = prepare(body, context, wiring, router, fault, advance, override=override)
+        history.append(result)
+        if "failure" in result:
+            continue
+        advance(ACT)
+        outcome = body.guarded_act(result["predicted_effect"], result["command"], guard_fault)
+        result["failure"] = "effect_changed" if outcome is None else None
+        if outcome is not None:
+            return {"status": "fired", "outcome": outcome, "history": history, "revisions": changes.count}
+    return {"status": "exhausted", "outcome": None, "history": history, "revisions": changes.count}

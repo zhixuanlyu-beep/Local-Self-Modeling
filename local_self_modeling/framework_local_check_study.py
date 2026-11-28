@@ -21,20 +21,20 @@ PLAN = Path(__file__).resolve().parents[1] / "experiments" / "framework-local-ch
 NO_FAULT = Faults()
 
 
-def schedules(initial):
+def schedules(initial, last=ACT):
     yield ()
     for first in WORLDS:
         if first == initial:
             continue
-        for first_slot in range(ACT + 1):
+        for first_slot in range(last + 1):
             revision = Revision(0, first_slot, first)
             yield (revision,)
             for second in WORLDS:
                 if second == first:
                     continue
-                for slot in range(first_slot, ACT + 1):
+                for slot in range(first_slot, last + 1):
                     yield revision, Revision(0, slot, second)
-                for slot in range(ACT + 1):
+                for slot in range(last + 1):
                     yield revision, Revision(1, slot, second)
 
 
@@ -47,10 +47,38 @@ def stressed(context):
     )
 
 
-def exact(profile, context, candidate, router, script, fault, *, override=False):
-    body = context[:2]
+def reference_preparation(profile, context, candidate, router, fault, body_at, *, override):
     actuator, goal = context[2:]
     socket, sources, table = ports(candidate)
+    recovered = []
+    for phase in BITS:
+        word = []
+        for slot in range(FRAME_SIZE):
+            position = phase * FRAME_SIZE + slot
+            body = body_at(position)
+            raw = (body[phase] if profile == "standard" else 0, 1, phase,
+                   1 - body[phase] if profile == "repaired" else 0)[socket]
+            word.append(None if position == fault.erase else
+                        (1 - raw if position == fault.flip else raw))
+        candidates = [
+            bit for bit in BITS if sum(raw is not None and raw != bit for raw in word) <= 1
+        ]
+        if len(candidates) != 1:
+            return {"samples": FRAME_SIZE * (phase + 1), "failure": "ambiguous_measurement"}
+        recovered.append(candidates[0])
+    memory = (0, 0)
+    for bit in recovered:
+        inputs = (0, bit, *memory)
+        memory = inputs[sources[0]], inputs[sources[1]]
+    body_at(SEAL)
+    signal = (table >> (4 * memory[0] + 2 * memory[1] + actuator) & 1) ^ override
+    return {"samples": ACQUISITION_SIZE, "signal": signal,
+            "predicted_effect": router[2 * signal], "command": router[2 * signal + goal]}
+
+
+def exact(profile, context, candidate, router, script, fault, *, override=False):
+    body = context[:2]
+    actuator = context[2]
     by_slot = defaultdict(list)
     for event in script:
         by_slot[event.attempt, event.boundary].append(event.body)
@@ -62,41 +90,20 @@ def exact(profile, context, candidate, router, script, fault, *, override=False)
         if updates:
             body = updates[-1]
             revisions += len(updates)
+        return body
 
     history = []
     for attempt in range(MAX_ATTEMPTS):
-        recovered = []
-        for phase in BITS:
-            word = []
-            for slot in range(FRAME_SIZE):
-                position = phase * FRAME_SIZE + slot
-                advance(attempt, position)
-                raw = (body[phase] if profile == "standard" else 0, 1, phase,
-                       1 - body[phase] if profile == "repaired" else 0)[socket]
-                word.append(None if position == fault.erase else
-                            (1 - raw if position == fault.flip else raw))
-            candidates = [
-                bit for bit in BITS if sum(raw is not None and raw != bit for raw in word) <= 1
-            ]
-            if len(candidates) != 1:
-                history.append({"samples": FRAME_SIZE * (phase + 1), "failure": "ambiguous_measurement"})
-                break
-            recovered.append(candidates[0])
-        if len(recovered) != 2:
+        row = reference_preparation(profile, context, candidate, router, fault,
+                                    lambda boundary: advance(attempt, boundary), override=override)
+        history.append(row)
+        if "failure" in row:
             continue
-        memory = (0, 0)
-        for bit in recovered:
-            inputs = (0, bit, *memory)
-            memory = inputs[sources[0]], inputs[sources[1]]
-        advance(attempt, SEAL)
-        signal = (table >> (4 * memory[0] + 2 * memory[1] + actuator) & 1) ^ override
-        effect, command = router[2 * signal], router[2 * signal + goal]
         advance(attempt, ACT)
-        mismatch = effect != body[actuator]
-        history.append({"samples": ACQUISITION_SIZE, "failure": "effect_changed" if mismatch else None,
-                        "signal": signal, "predicted_effect": effect, "command": command})
+        mismatch = row["predicted_effect"] != body[actuator]
+        row["failure"] = "effect_changed" if mismatch else None
         if not mismatch:
-            return {"status": "fired", "outcome": int(body[actuator] != command),
+            return {"status": "fired", "outcome": int(body[actuator] != row["command"]),
                     "history": history, "revisions": revisions}
     return {"status": "exhausted", "outcome": None, "history": history, "revisions": revisions}
 

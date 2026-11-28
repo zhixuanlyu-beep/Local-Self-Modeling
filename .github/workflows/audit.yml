@@ -121,3 +121,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study framework-local-check --output "$RUNNER_TEMP/framework-local-check.json.gz"
           cmp results/framework-local-check.json.gz "$RUNNER_TEMP/framework-local-check.json.gz"
+  framework-permit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study framework-permit results/framework-permit.json.gz
+      - name: Rebuild split-operation evidence
+        run: |
+          python -m local_self_modeling run --study framework-permit --output "$RUNNER_TEMP/framework-permit.json.gz"
+          cmp results/framework-permit.json.gz "$RUNNER_TEMP/framework-permit.json.gz"

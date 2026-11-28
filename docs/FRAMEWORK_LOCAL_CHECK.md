@@ -27,3 +27,5 @@ python -m local_self_modeling verify --study framework-local-check results/frame
 python -m local_self_modeling run --study framework-local-check --output /tmp/framework-local-check.json.gz
 cmp results/framework-local-check.json.gz /tmp/framework-local-check.json.gz
 ```
+
+后续框架用致动器本地撤销取代长保护窗口，允许变化在四次探测之间发生。[局部执行许可](FRAMEWORK_PERMIT.md)
