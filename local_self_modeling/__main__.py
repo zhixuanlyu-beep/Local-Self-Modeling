@@ -27,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     framework_trace.add_argument("--output", type=Path, required=True)
     studies = ("baseline", "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
-               "framework-local-progress", "framework-fair-admission")
+               "framework-local-progress", "framework-fair-admission", "framework-native-admission")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -45,6 +45,8 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--local-progress-report", type=Path,
                              default=Path("results/framework-local-progress.json.gz"),
                              help="source archive for fair admission of writes and actions")
+        command.add_argument("--fair-admission-report", type=Path, default=Path("results/framework-fair-admission.json.gz"),
+                             help="source archive for primitive IC admission")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -66,6 +68,21 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "framework-native-admission":
+            from .framework_native_admission_study import evidence, verify_native_admission
+            from .validation import read_validation, write_validation
+
+            if args.upstream is None:
+                parser.error("--study framework-native-admission requires --upstream")
+            if args.command == "run":
+                report = evidence(args.framework_report, args.fair_admission_report, args.upstream)
+                write_validation(args.output, report)
+                print(f"Wrote primitive IC admission evidence to {args.output}")
+            else:
+                count = verify_native_admission(read_validation(args.report), args.framework_report,
+                                                args.fair_admission_report, args.upstream)
+                print(f"Verified {count} primitive IC admission graphs and append certificates")
             return 0
         if args.study == "framework-fair-admission":
             from .framework_fair_admission_study import evidence, verify_admission
