@@ -390,3 +390,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study task-live --output "$RUNNER_TEMP/task-live.json.gz"
           cmp results/task-live.json.gz "$RUNNER_TEMP/task-live.json.gz"
+  task-passive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study task-passive results/task-passive.json.gz
+      - name: Rebuild passive formation evidence
+        run: |
+          python -m local_self_modeling run --study task-passive --output "$RUNNER_TEMP/task-passive.json.gz"
+          cmp results/task-passive.json.gz "$RUNNER_TEMP/task-passive.json.gz"

@@ -30,7 +30,8 @@ def main(argv: list[str] | None = None) -> int:
                "framework-local-progress", "framework-fair-admission", "framework-native-admission",
                "framework-native-control", "framework-native-noise", "framework-native-queue-control",
                "framework-native-formation", "framework-native-exploration", "framework-native-recovery",
-               "task-formation", "task-memory", "task-sequence", "task-transfer", "task-discovery", "task-live")
+               "task-formation", "task-memory", "task-sequence", "task-transfer", "task-discovery", "task-live",
+               "task-passive")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -80,6 +81,8 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for black-box predictive discovery")
         command.add_argument("--task-discovery-report", type=Path, default=Path("results/task-discovery.json.gz"),
                              help="source archive for continuous discovery without resets")
+        command.add_argument("--task-live-report", type=Path, default=Path("results/task-live.json.gz"),
+                             help="source archive for passive recognition under ambient schedules")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -101,6 +104,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "task-passive":
+            from .task_passive_study import evidence, verify_task_passive
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.task_live_report))
+                print(f"Wrote passive self-model formation evidence to {args.output}")
+            else:
+                count = verify_task_passive(read_validation(args.report), args.task_live_report)
+                print(f"Verified exact passive formation under {count} ambient schedules")
             return 0
         if args.study == "task-live":
             from .task_live_study import evidence, verify_task_live
