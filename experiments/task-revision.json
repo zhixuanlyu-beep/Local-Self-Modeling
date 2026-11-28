@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "baseline": "67624575ecf500ee54b303b7365baaf37b59177c",
+  "task_passive_sha256": "c7708240690f87219770e24aab66a9256c8c928cbdc50671b56b60adb68db0be",
+  "fixtures": ["static", "silent_unlimited", "marker_unlimited", "marker_guarded", "value_visible", "scheduled_reacquisition", "permanent_blindness", "silent_guarded"],
+  "schedule_lengths": [1, 2, 3],
+  "write_gaps": [0, 1, 2],
+  "observation_arms": ["silent", "marker", "value"],
+  "census_cases": 840,
+  "contract": {
+    "physical_timing": "each tick executes the scheduled command under the old profile, then may hold or write either profile; a write opens a fixed no-write interval after the tick, and the observer reports about the post-write profile",
+    "target": "only report a unique current receipt profile if all compatible physical states agree; the profile predicts reactions while the current rule is kept fixed",
+    "controls": "hold the physical write relation and schedule fixed while giving the observer no write information, a marker of occurrence, or the written value; vary the guaranteed gap for observing an informative command",
+    "verification": "track actual physical state beside the exact observer belief; classify eventual permanent knowledge and longest contiguous blackout on unrestricted runs and on write-free suffixes separately; replay recurrent and maximum-blackout witnesses using an independent belief update and closure check",
+    "census": "all unordered pairs of distinct binary two-command profiles and all binary schedules of lengths one through three, with a static baseline and every gap crossed with each observation arm"
+  }
+}
