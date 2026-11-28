@@ -17,13 +17,42 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--output", type=Path, required=True)
     verify = commands.add_parser("verify", help="replay and check an experiment report")
     verify.add_argument("report", type=Path)
+    trace = commands.add_parser("trace-origin", help="export every evaluation for one origin run")
+    trace.add_argument("--arm", required=True)
+    trace.add_argument("--seed", type=int, required=True)
+    trace.add_argument("--output", type=Path, required=True)
+    studies = ("baseline", "formation", "validation", "origin", "origin-audit")
+    run.add_argument("--study", choices=studies, default="baseline")
+    verify.add_argument("--study", choices=(*studies, "origin-trace"), default="baseline")
     for command in (run, verify):
-        command.add_argument("--study", choices=("baseline", "formation", "validation", "origin"),
-                             default="baseline")
         command.add_argument("--upstream", type=Path, help="pinned upstream checkout for validation")
+    for command in (run, verify, trace):
+        command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
+                             help="source archive for origin audits and traces")
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "trace-origin":
+            from .origin_audit import build_origin_trace
+            from .validation import write_validation
+
+            evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
+            write_validation(args.output, evidence)
+            print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study in ("origin-audit", "origin-trace"):
+            from .origin_audit import build_origin_audit, verify_origin_audit, verify_origin_trace
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                evidence = build_origin_audit(args.origin_report)
+                write_validation(args.output, evidence)
+                print(f"Wrote checkpoints for {evidence['summary']['evaluations']} evaluations to {args.output}")
+            else:
+                audit = verify_origin_trace if args.study == "origin-trace" else verify_origin_audit
+                count = audit(read_validation(args.report), args.origin_report)
+                print(f"Independently verified {count} origin evaluations in {args.report}")
+            return 0
         if args.study == "origin":
             from .origin import generate_origin_report, verify_origin_report
             from .validation import read_validation, write_validation

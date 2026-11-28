@@ -31,6 +31,11 @@ jobs:
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
       - run: python -m local_self_modeling verify --study origin results/origin.json.gz
+      - run: python -m local_self_modeling verify --study origin-audit results/origin-audit.json.gz
+      - name: Verify a complete lineage run
+        run: |
+          python -m local_self_modeling trace-origin --arm reward --seed 4 --output "$RUNNER_TEMP/self-modeling-reward-4.json.gz"
+          python -m local_self_modeling verify --study origin-trace "$RUNNER_TEMP/self-modeling-reward-4.json.gz"
       - name: Check byte-for-byte reproducibility
         run: |
           python -m local_self_modeling run --output "$RUNNER_TEMP/self-modeling-v1.json"
@@ -41,3 +46,5 @@ jobs:
           cmp results/validation.json.gz "$RUNNER_TEMP/self-modeling-validation.json.gz"
           python -m local_self_modeling run --study origin --output "$RUNNER_TEMP/self-modeling-origin.json.gz"
           cmp results/origin.json.gz "$RUNNER_TEMP/self-modeling-origin.json.gz"
+          python -m local_self_modeling run --study origin-audit --output "$RUNNER_TEMP/self-modeling-origin-audit.json.gz"
+          cmp results/origin-audit.json.gz "$RUNNER_TEMP/self-modeling-origin-audit.json.gz"

@@ -131,7 +131,7 @@ class Individual:
     parent: "Individual | None"
 
 
-def evolution(settings, arm, seed):
+def evolution(settings, arm, seed, *, observer=None):
     random = Random(seed)
     observe = arm != "ablated"
     compact = arm == "compact"
@@ -151,11 +151,29 @@ def evolution(settings, arm, seed):
     for index in range(1, settings["evaluations_per_seed"] + 1):
         parents = random.sample(slots, settings["tournament"])
         replacements = random.sample(slots, settings["tournament"])
-        parent = max((population[slot] for slot in parents), key=lambda member: member.rank)
+        parent_slot = max(parents, key=lambda slot: population[slot].rank)
+        parent = population[parent_slot]
         replacement = min(replacements, key=lambda slot: population[slot].rank)
         child = individual(mutate(parent.genome, random), index, parent)
-        if child.rank >= population[replacement].rank:
+        incumbent = population[replacement]
+        accepted = child.rank >= incumbent.rank
+        if accepted:
             population[replacement] = child
+        if observer is not None:
+            observer({
+                "evaluation": index,
+                "parent_tournament": parents,
+                "replacement_tournament": replacements,
+                "parent_slot": parent_slot,
+                "parent_birth": parent.evaluation,
+                "replacement_slot": replacement,
+                "incumbent_birth": incumbent.evaluation,
+                "genome": child.genome,
+                "physical_reward": child.reward,
+                "live_gates": live_gates(child.genome),
+                "rank": child.rank,
+                "accepted": accepted,
+            })
         if child.reward > best.reward:
             milestones.append([index, child.reward])
             best = child
