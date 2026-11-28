@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "baseline": "4e3515ddd74429968628a0791b30f87ea7f5212e",
+  "native_recovery_sha256": "abd669d585bbae3e7338aba71f7e6a7799105df39f659b9893d25600e9df6c6d",
+  "worlds_per_position": 64,
+  "finite_plant_cases": 4096,
+  "fixtures": ["hidden_twins", "partial_identification", "adaptive_only", "early_only", "pairwise_trap"],
+  "contract": {
+    "plant": "finite deterministic hidden states, total labeled probes with state transitions, and one physical command after the goal arrives",
+    "formation": "before the goal is known, stop only where every goal has a common legal successful command for all remaining hidden states",
+    "comparison": "minimize worst-case probes for late-goal formation, known-goal formation, and full hidden-label identification on the same plant",
+    "certificate": "independently validate exact minimal ranks, actual command intersection, and a closed set with one defeating observation for every probe",
+    "census": "two unknown bodies with one unknown binary latch, all sensor maps and response maps, an independently working changer and task command per body",
+    "controls": "a complete model can be unnecessary, adaptive probes can be necessary, late goals can remove a guarantee, and all pairs can share a command while the full belief cannot"
+  }
+}
