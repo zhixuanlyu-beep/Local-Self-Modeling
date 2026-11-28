@@ -1,7 +1,7 @@
 """Explore gamma/epsilon nets using their exact ordered-port structure."""
 
 from collections import deque
-from copy import deepcopy
+from copy import copy
 
 from .evidence import check_replay
 
@@ -57,6 +57,15 @@ def weight(net):
     return 2 * sum(kind == "g" for kind in net.nodes.values()) + sum(kind == "e" for kind in net.nodes.values())
 
 
+def clone(net):
+    """Copy the pinned Net's mutable containers; cells, ports and counters are immutable."""
+    branch = copy(net)
+    branch.nodes = net.nodes.copy()
+    branch.adj = net.adj.copy()
+    branch.free = net.free.copy()
+    return branch
+
+
 def explore(initial, execution, limits):
     initial.check()
     graph = execution.Exploration(states=[initial], parents=[None], peak_cells=len(initial.nodes))
@@ -69,15 +78,16 @@ def explore(initial, execution, limits):
         index = pending.popleft()
         source = graph.states[index]
         choices = source.active()
+        source_weight = weight(source)
         if not choices:
             graph.terminal_ids.append(index)
         for redex in choices:
             graph.attempted_transitions += 1
             if graph.attempted_transitions > limits["max_transitions"]:
                 raise ValueError("incomplete native admission exploration: transitions")
-            child = deepcopy(source)
+            child = clone(source)
             child.reduce(*redex)
-            if weight(child) >= weight(source):
+            if weight(child) >= source_weight:
                 raise ValueError("native admission interaction did not decrease the termination measure")
             graph.peak_cells = max(graph.peak_cells, len(child.nodes))
             if graph.peak_cells > limits["max_cells"]:

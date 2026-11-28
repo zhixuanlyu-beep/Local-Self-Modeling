@@ -2,7 +2,7 @@ from types import SimpleNamespace
 import unittest
 
 from local_self_modeling.framework_native_admission_study import read_payload
-from local_self_modeling.native_admission_explore import fingerprint
+from local_self_modeling.native_admission_explore import clone, fingerprint
 
 
 def graph(nodes, links, *, cycles=0):
@@ -22,6 +22,16 @@ def exposed_packet(bit, root, selector, eraser):
 
 
 class NativeAdmissionTests(unittest.TestCase):
+    def test_each_exploration_branch_owns_its_mutable_graph(self):
+        original = exposed_packet(0, "root", "sel", "eraser")
+        branch = clone(original)
+        branch.nodes.pop("root")
+        branch.adj.pop(("root", 0))
+        branch.free.clear()
+        self.assertIn("root", original.nodes)
+        self.assertIn(("root", 0), original.adj)
+        self.assertEqual(original.free, {("F", "receipt")})
+
     def test_port_key_ignores_cell_names_but_distinguishes_packet_bits(self):
         zero = exposed_packet(0, "root", "sel", "eraser")
         same = exposed_packet(0, "new-root", "new-sel", "new-eraser")
