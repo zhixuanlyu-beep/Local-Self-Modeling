@@ -330,3 +330,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study task-formation --output "$RUNNER_TEMP/task-formation.json.gz"
           cmp results/task-formation.json.gz "$RUNNER_TEMP/task-formation.json.gz"
+  task-memory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study task-memory results/task-memory.json.gz
+      - name: Rebuild minimal memory evidence
+        run: |
+          python -m local_self_modeling run --study task-memory --output "$RUNNER_TEMP/task-memory.json.gz"
+          cmp results/task-memory.json.gz "$RUNNER_TEMP/task-memory.json.gz"
