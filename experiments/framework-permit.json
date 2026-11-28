@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "baseline": "5e9d89a8332854a59c42ed085c9af81e86f7c527",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "local_check_sha256": "201c377e16162db42abea0ea6643a93257cff9f06ae9e0beeb562c467d496d9f",
+  "contract": {
+    "notification": "body updates revoke the current permit synchronously if they change the selected actuator effect; unrelated updates preserve it",
+    "probes": "four independently protected non-committing probes, with changes allowed between probes",
+    "commit": "probes and confirmation are outside the final protected operation; checking the same armed permit and executing its bound command are atomic",
+    "budget": "at most two actual body changes per request; at most one substitution and one explicit erasure per acquisition and per confirmation frame",
+    "controller": "all already formed structures; after a complete acquisition the target may be used to propose a command; the guard receives no target"
+  },
+  "boundaries": ["sample:0", "sample:1", "sample:2", "sample:3", "sample:4", "sample:5", "sample:6", "sample:7", "seal", "open", "probe:0", "probe:1", "probe:2", "probe:3", "confirm", "commit"],
+  "schedules_per_context": 3577,
+  "reliable_cases": 457856,
+  "noisy_stress_cases": 18688,
+  "stable_intervention_pairs": 9344,
+  "permit_frame_cases": 168,
+  "controls": ["direct confirmation without local revocation can become stale", "a revoked permit cannot be rearmed when the original effect returns", "a permit can commit at most once"],
+  "acceptance": "independent replay across all revision scripts and retained structures, including changes between probes and between confirmation and actuation"
+}
