@@ -22,6 +22,13 @@ class ReceiptModel:
         return tuple(predict_receipts(self.commands, self.transitions, 0, word))
 
 
+def labeled_tables(command_count, alphabet, size):
+    """Enumerate all complete labeled tables with state zero as the initial state."""
+    moves = tuple(product(alphabet, range(size)))
+    for cells in product(moves, repeat=command_count * size):
+        yield tuple(cells[i * command_count:(i + 1) * command_count] for i in range(size))
+
+
 def collect_receipts(commands, depth, query):
     """Collect all maximal words and reconcile their overlapping prefixes."""
     receipts = {(): ()}

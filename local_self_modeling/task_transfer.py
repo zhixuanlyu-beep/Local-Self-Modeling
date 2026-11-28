@@ -15,13 +15,18 @@ def predictive_partitions(task):
     levels = [dict.fromkeys(states, 0)]
     while True:
         previous = levels[-1]
-        classes, refined = {}, {}
-        for state in states:
-            signature = tuple((signal, previous[after]) for signal, after in task.transitions[state])
-            refined[state] = classes.setdefault(signature, len(classes))
+        refined = refine_receipt_classes(((state, task.transitions[state]) for state in states), previous)
         if refined == previous:
             return levels
         levels.append(refined)
+
+
+def refine_receipt_classes(rows, previous):
+    classes, refined = {}, {}
+    for state, row in rows:
+        signature = tuple((signal, previous[after]) for signal, after in row)
+        refined[state] = classes.setdefault(signature, len(classes))
+    return refined
 
 
 def ready(classes, belief):

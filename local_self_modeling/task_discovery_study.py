@@ -8,7 +8,7 @@ from pathlib import Path
 from .evidence import check_replay
 from .framework_drift_study import load
 from .framework_noise_study import EvidenceDigest
-from .task_discovery import ReceiptModel, discover_model
+from .task_discovery import ReceiptModel, discover_model, labeled_tables
 from .task_transfer import shortest_receipt_difference
 from .validation import canonical_json, read_json
 
@@ -24,9 +24,9 @@ def disagreement(left, right, left_start=0, right_start=0):
     return shortest_receipt_difference(left.commands, left.transitions, left_start, right.transitions, right_start)
 
 
-def verify_model(physical, model, bound):
+def verify_model(physical, model, bound, *, physical_start=0):
     check_replay(1 <= len(model.transitions) <= bound, True, "declared state bound")
-    check_replay(disagreement(physical, model), None, "same receipt function on every finite word")
+    check_replay(disagreement(physical, model, physical_start), None, "same receipt function on every finite word")
     reached, pending = set(), [0]
     while pending:
         state = pending.pop()
@@ -120,9 +120,7 @@ def census(sizes, total):
     grid, counts = EvidenceDigest(), {}
     for size in sizes:
         minimal_counts, behavior_classes = Counter(), set()
-        alphabet = tuple(product(range(2), range(size)))
-        for cells in product(alphabet, repeat=len(BINARY) * size):
-            transitions = tuple(cells[i:i + len(BINARY)] for i in range(0, len(cells), len(BINARY)))
+        for transitions in labeled_tables(len(BINARY), range(2), size):
             plant = ReceiptModel(BINARY, transitions)
             model, episodes = learn(plant, size)
             minimal_counts[len(model.transitions)] += 1
