@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "baseline": "337137711b98d2b2e2661d9cc6dec3e4f298c1c8",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "formation_sha256": "c348ea6afb6a65a7046232efd93b3f10f4bd5a8e7b8251a9e079575376fc305b",
+  "active_calibrations": 8,
+  "inert_calibrations": 8,
+  "masked_calibrations": 4,
+  "unreachable_calibrations": 8,
+  "schedules_per_calibration": 2,
+  "literal_deployments": 32,
+  "retained_circuit_cases": 128,
+  "contract": {
+    "initial": "seed only one unknown-to-the-controller physical effect; no externally supplied second body or route table",
+    "exploration": "a fixed native request chain performs two commands on the current effect, requests one local relative effect change, and repeats the probes on whatever effect is delivered",
+    "formation": "send both actual encoded records directly to the native learner; terminal evidence must agree with independent outcomes and be invariant under the two reduction priorities",
+    "deployment": "prewire a noisy queued action with the yet-unformed native policy, optionally request a further relative change, and introduce only the late task target after the model is visible",
+    "controls": "an inert exploration intervention leaves a tag missing; a masked signal aliases changed effects; a body with an inert task command cannot realize both goals",
+    "scope": "the binary exploration action and physical laws are part of the declared fixed interface; this is induced coverage under a fixed protocol"
+  }
+}
