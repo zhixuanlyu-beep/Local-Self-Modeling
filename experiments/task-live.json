@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "baseline": "c1217e415457c310848cfd86f4b3ee3cec017ce4",
+  "task_discovery_sha256": "73b5ff5796fca6fb0d888d7d45257d5bf1fc12fa33228e176ff02ca0d24a46ac",
+  "census_sizes": [1, 2, 3],
+  "census_cases": 46916,
+  "preset_census_sizes": [1, 2],
+  "contract": {
+    "interface": "one uninterrupted stream of commands and receipts, with finite declared command and receipt alphabets and a trusted bound on deterministic states; no reset or hidden state readout",
+    "target": "on stopping, predict every future receipt word from the body's then-current state; earlier states need not be recoverable",
+    "adaptive": "generate all bounded transition tables from the contract, quotient by receipt equivalence, filter and advance compatible classes on each receipt, and choose a separating word when more than one current class remains",
+    "preset": "build one command word independent of receipts by separating a pair in an unresolved branch; sum unresolved current class pairs across distinct branches as a decreasing potential",
+    "controls": "test information from receipts without physical merging, merging with no informative receipt, and permanent loss of the initial counterfactual despite current prediction",
+    "census": "learn from all labeled binary-command, binary-receipt machines with one to three states and reference start label 0; audit the preset schedule on the full one- and two-state families",
+    "verification": "replay the same continuous physical execution without resetting, verify equivalence from its actual endpoint with a product traversal, and check witness progress and no-reset lower controls"
+  }
+}
