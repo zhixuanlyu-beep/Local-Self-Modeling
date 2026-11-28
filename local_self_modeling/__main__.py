@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
                "framework-native-control", "framework-native-noise", "framework-native-queue-control",
                "framework-native-formation", "framework-native-exploration", "framework-native-recovery",
                "task-formation", "task-memory", "task-sequence", "task-transfer", "task-discovery", "task-live",
-               "task-passive", "task-revision")
+               "task-passive", "task-revision", "research-closure")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -85,6 +85,8 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for passive recognition under ambient schedules")
         command.add_argument("--task-passive-report", type=Path, default=Path("results/task-passive.json.gz"),
                              help="source archive for self-model maintenance after rewrites")
+        command.add_argument("--task-revision-report", type=Path, default=Path("results/task-revision.json.gz"),
+                             help="source archive for checking the unified knowledge criteria")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -106,6 +108,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "research-closure":
+            from .research_closure_study import evidence, verify_research_closure
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.task_revision_report))
+                print(f"Wrote unified self-model evidence to {args.output}")
+            else:
+                count = verify_research_closure(read_validation(args.report), args.task_revision_report)
+                print(f"Verified unified self-model synthesis across {count} games")
             return 0
         if args.study == "task-revision":
             from .task_revision_study import evidence, verify_task_revision

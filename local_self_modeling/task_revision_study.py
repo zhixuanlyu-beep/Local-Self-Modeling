@@ -176,6 +176,12 @@ def audit_visibility(contracts, verdicts):
                          "adding evidence cannot lengthen a blackout")
 
 
+def profile_schedules(plan):
+    profiles = tuple(product(range(2), repeat=2))
+    schedules = tuple(schedule for length in plan["schedule_lengths"] for schedule in product(range(2), repeat=length))
+    return product(combinations(profiles, 2), schedules)
+
+
 def census(plan):
     grid, counters, maxima = EvidenceDigest(), {}, {}
 
@@ -193,9 +199,7 @@ def census(plan):
                 largest[name] = maximum if largest[name] is None else max(largest[name], maximum)
         grid.record([contract.profiles, contract.schedule, contract.gap, visibility, verdict])
 
-    profiles = tuple(product(range(2), repeat=2))
-    schedules = tuple(schedule for length in plan["schedule_lengths"] for schedule in product(range(2), repeat=length))
-    for profile_pair, schedule in product(combinations(profiles, 2), schedules):
+    for profile_pair, schedule in profile_schedules(plan):
         static = RevisionContract(profile_pair, schedule, 0, "static")
         distinguishes = any(profile_pair[0][command] != profile_pair[1][command] for command in schedule)
         unchanged = checked(static)
