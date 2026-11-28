@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "baseline": "6101cf78ced8b451eea9e570593cfbebccb5b138",
+  "baseline_archive_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "contract": {
+    "configuration": "body effect is constant within each two-phase acquisition",
+    "sampling": "four separately issued physical measurements of the chosen socket per phase",
+    "faults": "at most one substitution and one explicit erasure, at different positions in the eight samples of each acquisition",
+    "ordering": "each physical phase has four distinct reliable position labels; delivery order within a closed frame is unrestricted",
+    "decoder": "accept the unique bit compatible with the visible symbols and the declared bound; no goal release on ambiguous frames",
+    "outcomes": "route execution and target comparison retain the baseline contract"
+  },
+  "profiles": ["standard", "repaired", "blocked"],
+  "placements_per_acquisition": 73,
+  "frame_orders": 1008,
+  "sensor_refinement_cases": 3504,
+  "formation_census_candidates": 49152,
+  "deployment_and_intervention_cases": 9344,
+  "census_placement": "placement index is (candidate + profile ordinal) modulo 73",
+  "fresh_formations": [
+    {"profile": "standard", "seed": 3545, "flip": 0, "erase": 1},
+    {"profile": "repaired", "seed": 15833, "flip": 6, "erase": 7},
+    {"profile": "repaired", "seed": 16384, "flip": 0, "erase": 7},
+    {"profile": "blocked", "seed": 0, "flip": 6, "erase": 7}
+  ],
+  "controls": ["three samples collide under the same budget", "blocked sensing remains unobservable"],
+  "required_coverage": "every seed class refines to the clean ring; preserve its first valid candidate and control and matched intervention; validate with an independent physical and transcript oracle"
+}
