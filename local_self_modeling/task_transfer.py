@@ -46,14 +46,18 @@ def synthesize_prediction(task):
 
 
 def separating_word(task, left, right):
+    return shortest_receipt_difference(task.commands, task.transitions, left, task.transitions, right)
+
+
+def shortest_receipt_difference(commands, left_transitions, left, right_transitions, right):
     """Find a shortest disagreement by traversing the ordered state-pair graph."""
     pending = deque([(left, right, ())])
     seen = {(left, right)}
     while pending:
         left, right, prefix = pending.popleft()
-        for i, command in enumerate(task.commands):
-            left_signal, left_after = task.transitions[left][i]
-            right_signal, right_after = task.transitions[right][i]
+        for i, command in enumerate(commands):
+            left_signal, left_after = left_transitions[left][i]
+            right_signal, right_after = right_transitions[right][i]
             if left_signal != right_signal:
                 return (*prefix, command)
             pair = left_after, right_after
