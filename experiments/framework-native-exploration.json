@@ -9,6 +9,7 @@
   "masked_calibrations": 4,
   "unreachable_calibrations": 8,
   "schedules_per_calibration": 2,
+  "native_diagnoses": 28,
   "literal_deployments": 32,
   "retained_circuit_cases": 128,
   "contract": {
@@ -16,7 +17,7 @@
     "exploration": "a fixed native request chain performs two commands on the current effect, requests one local relative effect change, and repeats the probes on whatever effect is delivered",
     "formation": "send both actual encoded records directly to the native learner; terminal evidence must agree with independent outcomes and be invariant under the two reduction priorities",
     "deployment": "prewire a noisy queued action with the yet-unformed native policy, optionally request a further relative change, and introduce only the late task target after the model is visible",
-    "controls": "an inert exploration intervention leaves a tag missing; a masked signal aliases changed effects; a body with an inert task command cannot realize both goals",
+    "controls": "a native disposition packet distinguishes readiness, unreachable outcomes, a missing tag and conflicting records; inert interventions, masked signals and inert commands exercise the three distinct failures",
     "scope": "the binary exploration action and physical laws are part of the declared fixed interface; this is induced coverage under a fixed protocol"
   }
 }
