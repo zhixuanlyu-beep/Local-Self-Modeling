@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "baseline": "cb2832239b97175bcf738573baae1e33fb635d0d",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "native_admission_sha256": "83d7d56972f8ba00dbf88d684f4910040f277af657316d39365bd8e135bca4d8",
+  "native_noise_sha256": "51046655e2c27ff42bd4bb5fb486c233eb90c23b2b03533096067c79e57c8e7e",
+  "frame_emitters": 84,
+  "live_write_cases": 32,
+  "two_action_cases": 4,
+  "over_budget_controls": 8,
+  "composed_fault_pairs": 7056,
+  "retained_circuit_cases": 128,
+  "scheduler_orders_per_live_case": 2,
+  "contract": {
+    "ingress": "append compiled jobs at the exposed lane tail and inject a target only after that action's model is visible; the host does not read the state bit to choose a job branch",
+    "composition": "one primitive gamma/epsilon graph holds the effect packet, emits two tagged noisy frames, decodes them, freezes the model, selects a late command, authorizes by equality and acts on a separate copy of the actual effect",
+    "release": "return the action receipt and successor state in one interaction; a rejected command releases a rejection receipt and the unchanged state",
+    "online": "append a same-lane write and a disjoint-lane write while an action waits for its target; two-action controls withhold the later model until the intervening write",
+    "faults": "all allowed fault pairs by exact emitter and decoder interfaces; matched inverted readout rejects; exceeding both frame budgets can produce agreement on an incorrect prediction, while the physical gate still uses the actual held effect"
+  }
+}
