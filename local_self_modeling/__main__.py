@@ -29,7 +29,8 @@ def main(argv: list[str] | None = None) -> int:
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
                "framework-local-progress", "framework-fair-admission", "framework-native-admission",
                "framework-native-control", "framework-native-noise", "framework-native-queue-control",
-               "framework-native-formation", "framework-native-exploration", "framework-native-recovery")
+               "framework-native-formation", "framework-native-exploration", "framework-native-recovery",
+               "task-formation")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -66,6 +67,9 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--native-exploration-report", type=Path,
                              default=Path("results/framework-native-exploration.json.gz"),
                              help="source archive for diagnosis-driven native repair")
+        command.add_argument("--native-recovery-report", type=Path,
+                             default=Path("results/framework-native-recovery.json.gz"),
+                             help="source archive for the general task-formation criterion")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -87,6 +91,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "task-formation":
+            from .task_formation_study import evidence, verify_task_formation
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.native_recovery_report))
+                print(f"Wrote task-formation evidence to {args.output}")
+            else:
+                count = verify_task_formation(read_validation(args.report), args.native_recovery_report)
+                print(f"Verified task-formation ranks and obstructions for {count} finite plants")
             return 0
         if args.study == "framework-native-recovery":
             from .framework_native_recovery_study import evidence, verify_native_recovery

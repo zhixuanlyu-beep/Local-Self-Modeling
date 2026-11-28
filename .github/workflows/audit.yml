@@ -318,3 +318,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study framework-native-recovery --upstream upstream-ic --output "$RUNNER_TEMP/framework-native-recovery.json.gz"
           cmp results/framework-native-recovery.json.gz "$RUNNER_TEMP/framework-native-recovery.json.gz"
+  task-formation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study task-formation results/task-formation.json.gz
+      - name: Rebuild task policy and obstruction evidence
+        run: |
+          python -m local_self_modeling run --study task-formation --output "$RUNNER_TEMP/task-formation.json.gz"
+          cmp results/task-formation.json.gz "$RUNNER_TEMP/task-formation.json.gz"

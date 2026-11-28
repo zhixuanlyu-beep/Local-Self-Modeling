@@ -1,6 +1,7 @@
 """Exact adaptive and fixed-probe diagnosis for finite deterministic worlds."""
 
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, TypeAlias
 
@@ -42,11 +43,14 @@ def reachable_beliefs(experiment: Experiment) -> dict[Belief, tuple[dict[int, Be
     return graph
 
 
-def adaptive_policy(experiment: Experiment) -> tuple[
+def adaptive_policy(experiment: Experiment, *, terminal: Callable[[Belief], bool] | None = None) -> tuple[
     dict[Belief, tuple[dict[int, Belief], ...]], dict[Belief, int], dict[Belief, int]
 ]:
     graph = reachable_beliefs(experiment)
-    ranks = {belief: 0 for belief in graph if len(experiment.labels_at(belief)) == 1}
+    if terminal is None:
+        def terminal(belief):
+            return len(experiment.labels_at(belief)) == 1
+    ranks = {belief: 0 for belief in graph if terminal(belief)}
     selected = {}
     rank = 1
     while True:
@@ -65,13 +69,16 @@ def adaptive_policy(experiment: Experiment) -> tuple[
         rank += 1
 
 
-def shortest_fixed_probes(experiment: Experiment) -> list[str] | None:
+def shortest_fixed_probes(experiment: Experiment, *, terminal: Callable[[Belief], bool] | None = None) -> list[str] | None:
+    if terminal is None:
+        def terminal(belief):
+            return len(experiment.labels_at(belief)) == 1
     initial = frozenset({experiment.initial})
     seen = {initial}
     pending = deque([(initial, [])])
     while pending:
         beliefs, prefix = pending.popleft()
-        if all(len(experiment.labels_at(belief)) == 1 for belief in beliefs):
+        if all(terminal(belief) for belief in beliefs):
             return prefix
         for index, action in enumerate(experiment.actions):
             successors = frozenset(
