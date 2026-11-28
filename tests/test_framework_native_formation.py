@@ -1,5 +1,6 @@
 import unittest
 
+from local_self_modeling.framework_native_formation import disposition
 from local_self_modeling.framework_native_formation_study import infer
 
 
@@ -20,6 +21,12 @@ class NativeFormationTests(unittest.TestCase):
         _, altered = infer(((0, 1, 0), (1, 1, 0)))
         self.assertEqual(altered, ((1, 1, 0), original[1]))
         self.assertNotEqual(altered[0], original[0])
+
+    def test_native_diagnostic_distinguishes_the_observed_obstruction(self):
+        self.assertEqual(disposition((0, 0), (1, 0)), "ready")
+        self.assertEqual(disposition((0, 0), None), "target_unreachable")
+        self.assertEqual(disposition((0, 0), (0, 0)), "missing_tag")
+        self.assertEqual(disposition((0, 0), (0, 1)), "conflicting_tag")
 
 
 if __name__ == "__main__":

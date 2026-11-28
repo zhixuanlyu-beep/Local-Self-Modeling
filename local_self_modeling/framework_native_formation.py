@@ -14,6 +14,7 @@ ROW0 = "CALIBRATION.ROW0"
 ROW1 = "CALIBRATION.ROW1"
 POLICY = "CALIBRATION.POLICY"
 RECORDS = (None, *product(BITS, repeat=2))
+DISPOSITIONS = "ready", "target_unreachable", "missing_tag", "conflicting_tag"
 
 
 def input_labels(index):
@@ -48,37 +49,64 @@ def learned_reply(net, macros, first, second):
 def attach_calibrator(net, macros):
     """Expose a blank accumulator. Its graph is the same for every experiment."""
     first, second = (encode_episode(net, macros, index) for index in range(2))
-    rows = [[learned_reply(net, macros, a, b) for b in RECORDS] for a in RECORDS]
+    join_records(net, macros, first, second)
+
+
+def disposition(first, second):
+    if first is None or second is None:
+        return "target_unreachable"
+    if first[0] != second[0]:
+        return "ready"
+    return "missing_tag" if first[1] == second[1] else "conflicting_tag"
+
+
+def join_records(net, macros, first, second, *, diagnostic=None):
+    def branch(a, b):
+        value = learned_reply(net, macros, a, b)
+        if diagnostic is not None:
+            code = DISPOSITIONS.index(disposition(a, b))
+            return control.pair(net, macros, value, packet(net, macros, code, len(DISPOSITIONS)))
+        return value
+
+    rows = [[branch(a, b) for b in RECORDS] for a in RECORDS]
     reply = select_two(net, macros, first, second, rows)
+    if diagnostic is not None:
+        reply, code = control.split(net, macros, reply)
+        control.expose(net, macros, code, diagnostic)
     for port, label in zip(unpack(net, macros, reply, 4), (READY, ROW0, ROW1, POLICY)):
         control.expose(net, macros, port, label)
 
 
-def replicate(net, macros, value, size):
-    alternatives = [pack(net, macros, (packet(net, macros, bit) for _ in range(size))) for bit in BITS]
+def replicate(net, macros, value, size, arity=2):
+    alternatives = [pack(net, macros, (packet(net, macros, index, arity) for _ in range(size)))
+                    for index in range(arity)]
     binding = choose(net, macros, value, macros.build_menu(net, alternatives).principal)
     return unpack(net, macros, binding, size)
 
 
-def probe(net, macros, effect, command):
-    outcomes = [[packet(net, macros, body ^ route) for route in BITS] for body in BITS]
+def probe(net, macros, effect, command, command_works=True):
+    outcomes = [[packet(net, macros, body ^ (route if command_works else 0)) for route in BITS] for body in BITS]
     return select_two(net, macros, effect, packet(net, macros, command), outcomes)
 
 
 def attach_trial(net, macros, index, profile, invert, effect):
     """Connect simulated body probes at experimental commands zero and one."""
+    attach_trial_from(net, macros, index, profile, invert, packet(net, macros, effect))
+
+
+def attach_trial_from(net, macros, index, profile, invert, body, *, command_works=True):
+    """Feed an already-connected physical state into the two experimental probes."""
     if profile not in ("standard", "repaired", "masked"):
         raise ValueError("unknown calibration sensor profile")
-    body = packet(net, macros, effect)
     if profile == "repaired":
         command0, command1 = replicate(net, macros, body, 2)
-        outcome1, raw = replicate(net, macros, probe(net, macros, command1, 1), 2)
+        outcome1, raw = replicate(net, macros, probe(net, macros, command1, 1, command_works), 2)
     else:
         raw, command0, command1 = replicate(net, macros, body, 3)
         if profile == "masked":
             raw = choose(net, macros, raw, bit_menu(net, macros, (0, 0)))
-        outcome1 = probe(net, macros, command1, 1)
-    outcome0 = probe(net, macros, command0, 0)
+        outcome1 = probe(net, macros, command1, 1, command_works)
+    outcome0 = probe(net, macros, command0, 0, command_works)
     signal = choose(net, macros, raw, bit_menu(net, macros, (invert, 1 - invert)))
     for value, label in zip((signal, outcome0, outcome1), input_labels(index)):
         macros.macro_connect(net, value, ("F", label))
