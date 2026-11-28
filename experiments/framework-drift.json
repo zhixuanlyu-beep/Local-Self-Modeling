@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "baseline": "1ae534d8ccd98d6e548e3e00626bc1ba2d81dba0",
+  "framework_archive_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "noise_archive_sha256": "c9c598ddaf6c94c062565c7fb73b8eff87a3033401e13fa93722180ba50a12db",
+  "contract": {
+    "formation": "use each already formed structure from the certified framework; no retraining during deployment",
+    "revisions": "a reliable monotone tag changes on every actual body change, including return to a previous body",
+    "guards": "sampling is atomic with its tag; final tag comparison and action are one indivisible body operation",
+    "faults": "payload only, one flip and one explicit erasure per attempt; position and generation remain reliable",
+    "progress": "at most two changes per request after capture, three acquisition attempts maximum, no actuator firing on stale attempt",
+    "goals": "target is released to each readout only after the corresponding model is frozen"
+  },
+  "boundaries": ["sample:0","sample:1","sample:2","sample:3","sample:4","sample:5","sample:6","sample:7","seal","act"],
+  "reliable_schedules_per_context": 1021,
+  "reliable_cases": 130688,
+  "noisy_pairs": 18688,
+  "noisy_interruptions": ["two successive late changes", "change and return before the last sample"],
+  "controls": ["a silent late change defeats a stale command", "a third witnessed change exhausts retries with no actuator firing"],
+  "acceptance": "independent replay of every declared case; all formed structures and seed classes retain successful deployment under the contract"
+}
