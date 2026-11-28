@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     framework_trace.add_argument("--seed", type=int, required=True)
     framework_trace.add_argument("--output", type=Path, required=True)
     studies = ("baseline", "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
-               "framework-noise", "framework-drift")
+               "framework-noise", "framework-drift", "framework-local-check")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -35,6 +35,8 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for bounded framework faults")
         command.add_argument("--noise-report", type=Path, default=Path("results/framework-noise.json.gz"),
                              help="source archive for versioned controller validation")
+        command.add_argument("--drift-report", type=Path, default=Path("results/framework-drift.json.gz"),
+                             help="source archive for local physical guard validation")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -56,6 +58,18 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "framework-local-check":
+            from .framework_local_check_study import evidence, verify_local_check
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                report = evidence(args.framework_report, args.drift_report, execute=True)
+                write_validation(args.output, report)
+                print(f"Wrote local physical guard evidence to {args.output}")
+            else:
+                count = verify_local_check(read_validation(args.report), args.framework_report, args.drift_report)
+                print(f"Verified {count} body histories plus noisy local-guard tests")
             return 0
         if args.study == "framework-drift":
             from .framework_drift_study import evidence, verify_drift

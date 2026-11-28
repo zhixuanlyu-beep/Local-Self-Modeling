@@ -25,6 +25,10 @@ class Faults:
         return None if position == self.erase else raw ^ (position == self.flip)
 
 
+class UnresolvedFrame(ValueError):
+    """The visible samples do not certify either bit."""
+
+
 class SampleFrame:
     """Only tagged samples and the allowed error bound reach the decoder."""
 
@@ -51,7 +55,7 @@ class SampleFrame:
         possibilities = [bit for bit, disagreements in enumerate((self.ones, self.zeros))
                          if disagreements <= 1]
         if len(possibilities) != 1:
-            raise ValueError("observation frame does not determine a unique bit")
+            raise UnresolvedFrame("observation frame does not determine a unique bit")
         return possibilities[0]
 
 

@@ -25,3 +25,5 @@ cmp results/framework-drift.json.gz /tmp/framework-drift.json.gz
 ```
 
 验证会核对两个已发布的基准报告指纹。独立预言器根据实际变化历史重建应撤销的尝试、最终信号、命令和物理结果。持续审计再执行版本框架并逐字节比较生成报告。
+
+后续对照把全局代次替换为执行前的局部实测，使只影响其他致动器的变化无需重新采集。[无全局代次的控制](FRAMEWORK_LOCAL_CHECK.md)

@@ -109,3 +109,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study framework-drift --output "$RUNNER_TEMP/framework-drift.json.gz"
           cmp results/framework-drift.json.gz "$RUNNER_TEMP/framework-drift.json.gz"
+  framework-local-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study framework-local-check results/framework-local-check.json.gz
+      - name: Rebuild local physical check evidence
+        run: |
+          python -m local_self_modeling run --study framework-local-check --output "$RUNNER_TEMP/framework-local-check.json.gz"
+          cmp results/framework-local-check.json.gz "$RUNNER_TEMP/framework-local-check.json.gz"
