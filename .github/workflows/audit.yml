@@ -354,3 +354,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study task-sequence --output "$RUNNER_TEMP/task-sequence.json.gz"
           cmp results/task-sequence.json.gz "$RUNNER_TEMP/task-sequence.json.gz"
+  task-transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study task-transfer results/task-transfer.json.gz
+      - name: Rebuild predictive transfer evidence
+        run: |
+          python -m local_self_modeling run --study task-transfer --output "$RUNNER_TEMP/task-transfer.json.gz"
+          cmp results/task-transfer.json.gz "$RUNNER_TEMP/task-transfer.json.gz"

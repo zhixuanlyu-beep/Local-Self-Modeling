@@ -30,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
                "framework-local-progress", "framework-fair-admission", "framework-native-admission",
                "framework-native-control", "framework-native-noise", "framework-native-queue-control",
                "framework-native-formation", "framework-native-exploration", "framework-native-recovery",
-               "task-formation", "task-memory", "task-sequence")
+               "task-formation", "task-memory", "task-sequence", "task-transfer")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -74,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for the finite memory criterion")
         command.add_argument("--task-memory-report", type=Path, default=Path("results/task-memory.json.gz"),
                              help="source archive for sequential preparation and feedback")
+        command.add_argument("--task-sequence-report", type=Path, default=Path("results/task-sequence.json.gz"),
+                             help="source archive for frozen predictive transfer")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -95,6 +97,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "task-transfer":
+            from .task_transfer_study import evidence, verify_task_transfer
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.task_sequence_report))
+                print(f"Wrote frozen predictive transfer evidence to {args.output}")
+            else:
+                count = verify_task_transfer(read_validation(args.report), args.task_sequence_report)
+                print(f"Verified exact predictive partitions and transfer for {count} finite plants")
             return 0
         if args.study == "task-sequence":
             from .task_sequence_study import evidence, verify_task_sequence
