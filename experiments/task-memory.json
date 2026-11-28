@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "baseline": "1814a0357ec1af8f2a3a92ea8a8fb12634603224",
+  "task_formation_sha256": "55b2f7914475bbf77456078af840677931b0be0a34bd665af71cf38d450ff14a",
+  "finite_plant_cases": 4096,
+  "winning_plant_cases": 432,
+  "fixtures": ["hidden_twins", "partial_identification", "adaptive_only", "shared_history", "shared_readout", "repeated_probe", "tradeoff", "pairwise_trap"],
+  "contract": {
+    "machine": "deterministic memory state determines the next probe or the frozen goal-to-command table; the probe response updates memory; no separate clock or physical-state input",
+    "objective": "minimize the number of distinct memory states, including final readout states, both with no probe deadline and at the globally minimum worst-case probe count",
+    "synthesis": "enumerate reachable partial controller tables up to state renaming; every real start must terminate and every late goal must obtain a permitted result",
+    "verification": "replay the reachable product independently and exhaust smaller total labeled machines below each memory bound",
+    "controls": "compare equivalent future histories, overlapping readouts, reusable probe states, a strict speed-memory tradeoff, and an impossible plant",
+    "census": "use the prior 4096 finite plants, checking both memory minima for every plant with an action-ready policy"
+  }
+}
