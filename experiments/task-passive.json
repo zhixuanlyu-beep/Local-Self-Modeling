@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "baseline": "7aafd99a92d34503880e6601082890f5f54854f3",
+  "task_live_sha256": "85bba99043bb93cb03a491fe460e99f06d9f060c0b5fb1839c9ee78025ff19dd",
+  "fixtures": ["bounded_deadline", "fair_unbounded", "unfair_delay", "fair_alternation_trap", "impossible_fairness", "dead_branch_excluded", "periodic_preset", "already_known"],
+  "scheduler_sizes": [1, 2],
+  "scheduler_tables": 85,
+  "contract": {
+    "interface": "the observer receives ambient commands and receipts without choosing either or resetting the body; a finite command scheduler starts from its declared node",
+    "target": "time to unique current receipt behavior over all future command words, as in task-live, under every infinite legal schedule satisfying the declared recurring-command requirements",
+    "criterion": "a reachable pair of different current behavioral classes stays in the graph only while both explain the same receipts and remain distinct; classify by reachable fair cycles, fair-extendable cycles, or exact acyclic depth",
+    "controls": "separate bounded formation, fair but arbitrarily delayed formation, permanent ambiguity despite both commands recurring, a branch with no fair continuation, and passive replay of the prior preset schedule",
+    "census": "exhaust every labeled one- or two-node scheduler with each binary command absent or assigned a successor, then compare no recurrence obligation with both commands recurring on the complete at-most-two-state body family",
+    "verification": "independently classify by repeated backward reachability to recurring edges, replay produced finite and periodic witnesses, and verify the source preset case on all physical bodies"
+  }
+}
