@@ -295,3 +295,26 @@ jobs:
         run: |
           python -m local_self_modeling run --study framework-native-exploration --upstream upstream-ic --output "$RUNNER_TEMP/framework-native-exploration.json.gz"
           cmp results/framework-native-exploration.json.gz "$RUNNER_TEMP/framework-native-exploration.json.gz"
+  framework-native-recovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check out pinned primitive IC sources
+        uses: actions/checkout@v5
+        with:
+          repository: zhixuanlyu-beep/local-native-computing
+          ref: 75e2201b4bbbf484ed2bb2260581b9b8ae8368e6
+          path: upstream-ic
+          sparse-checkout: |
+            /*.py
+            /requirements.txt
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r upstream-ic/requirements.txt
+      - run: python -m local_self_modeling verify --study framework-native-recovery --upstream upstream-ic results/framework-native-recovery.json.gz
+      - name: Rebuild native recovery evidence
+        run: |
+          python -m local_self_modeling run --study framework-native-recovery --upstream upstream-ic --output "$RUNNER_TEMP/framework-native-recovery.json.gz"
+          cmp results/framework-native-recovery.json.gz "$RUNNER_TEMP/framework-native-recovery.json.gz"

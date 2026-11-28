@@ -60,7 +60,7 @@ def disposition(first, second):
     return "missing_tag" if first[1] == second[1] else "conflicting_tag"
 
 
-def join_records(net, macros, first, second, *, diagnostic=None):
+def join_records(net, macros, first, second, *, diagnostic=None, prefix=""):
     def branch(a, b):
         value = learned_reply(net, macros, a, b)
         if diagnostic is not None:
@@ -74,7 +74,7 @@ def join_records(net, macros, first, second, *, diagnostic=None):
         reply, code = control.split(net, macros, reply)
         control.expose(net, macros, code, diagnostic)
     for port, label in zip(unpack(net, macros, reply, 4), (READY, ROW0, ROW1, POLICY)):
-        control.expose(net, macros, port, label)
+        control.expose(net, macros, port, prefix + label)
 
 
 def replicate(net, macros, value, size, arity=2):

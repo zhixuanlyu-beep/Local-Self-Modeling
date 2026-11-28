@@ -56,7 +56,13 @@ def dashboard(rows):
 
 def reference_policy(Net, rows):
     net = result_graph(Net, dashboard(rows))
-    label = net.boundary(training.POLICY)
+    add_reference_policy(net, training.POLICY, rows)
+    net.check()
+    return net
+
+
+def add_reference_policy(net, name, rows):
+    label = net.boundary(name)
     if rows is None:
         net.link(label, (net.cell("e"), 0))
     else:
@@ -69,8 +75,6 @@ def reference_policy(Net, rows):
             net.link((entry, 2), (goals, 0))
             net.link((goals, 1), reference_bit(net, zero))
             net.link((goals, 2), reference_bit(net, one))
-    net.check()
-    return net
 
 
 def supply_records(net, macros, records, *, omit=None):

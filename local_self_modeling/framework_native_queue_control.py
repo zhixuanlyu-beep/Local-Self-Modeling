@@ -68,7 +68,7 @@ def guarded_response(net, macros, physical, current, predicted, command):
 
 
 def append_action(net, macros, lane, ticket, profile, invert, router, acquisition, verification, *,
-                  override=False, policy=None):
+                  override=False, policy=None, sensor_mode=None):
     """Compile a request without knowing the lane state or the late target."""
     if profile not in ("standard", "repaired"):
         raise ValueError("unknown native queue sensor profile")
@@ -78,6 +78,9 @@ def append_action(net, macros, lane, ticket, profile, invert, router, acquisitio
     forks = [pack(net, macros, (packet(net, macros, effect) for _ in range(3))) for effect in BITS]
     chosen = choose(net, macros, ("F", admission.tail(lane)), macros.build_menu(net, forks).principal)
     physical, sensor, check = unpack(net, macros, chosen, 3)
+    if sensor_mode is not None:
+        polarities = [[packet(net, macros, effect ^ mode) for mode in BITS] for effect in BITS]
+        sensor = frame.select_two(net, macros, sensor, sensor_mode, polarities)
     pulse = measure(net, macros, sensor, name + "acq", int(profile == "repaired"), acquisition)
     control.freeze_pulse(net, macros, pulse, invert, prefix=name)
     if policy is None:

@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
                "framework-local-progress", "framework-fair-admission", "framework-native-admission",
                "framework-native-control", "framework-native-noise", "framework-native-queue-control",
-               "framework-native-formation", "framework-native-exploration")
+               "framework-native-formation", "framework-native-exploration", "framework-native-recovery")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -63,6 +63,9 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--native-formation-report", type=Path,
                              default=Path("results/framework-native-formation.json.gz"),
                              help="source archive for native exploration from one state")
+        command.add_argument("--native-exploration-report", type=Path,
+                             default=Path("results/framework-native-exploration.json.gz"),
+                             help="source archive for diagnosis-driven native repair")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -84,6 +87,20 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "framework-native-recovery":
+            from .framework_native_recovery_study import evidence, verify_native_recovery
+            from .validation import read_validation, write_validation
+
+            if args.upstream is None:
+                parser.error("--study framework-native-recovery requires --upstream")
+            inputs = args.framework_report, args.native_exploration_report, args.upstream
+            if args.command == "run":
+                write_validation(args.output, evidence(*inputs))
+                print(f"Wrote diagnosis-driven native recovery evidence to {args.output}")
+            else:
+                count = verify_native_recovery(read_validation(args.report), *inputs)
+                print(f"Verified {count} availability cases and native recovery deployments")
             return 0
         if args.study == "framework-native-exploration":
             from .framework_native_exploration_study import evidence, verify_native_exploration
