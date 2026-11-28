@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "baseline": "4fb8835c08782db470ac24fb61cb12e2c7961fbe",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "fair_admission_sha256": "cde24bd29f70a8a11534c6572dc97a5499d67e959a6686865a221fcb6264baaf",
+  "max_states": 4096,
+  "max_transitions": 32768,
+  "max_cells": 128,
+  "retained_lowering_cases": 128,
+  "single_job_graphs": 20,
+  "serialized_graphs": 16,
+  "arrival_commutation_graphs": 8,
+  "independent_lane_graphs": 1,
+  "bypass_graphs": 1,
+  "contract": {
+    "ingress": "host only appends a compiled request at the actuator's exposed tail boundary, in external arrival order; it never reads effect state or decides a receipt",
+    "native_scope": "primitive gamma and epsilon graph threads one bit of actuator state through jobs and emits write or action receipts; the previously verified observation and routing table supplies both possible branches",
+    "acceptance": "all finite graph schedules terminate in the independent reference port graph, with a persistent prefix of ready receipts on each lane",
+    "online": "check append/reduce commutation at every reachable cut of a single-action prefix, including the terminal cut",
+    "controls": "two disjoint actuator lanes may complete in either order; bypass of the state thread permits an early stale command"
+  }
+}
