@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "baseline": "7f96fa58540513557829436e70467e47748e9355",
+  "origin_plan_sha256": "99c81a39ccd8bca12aecacbd9979047590c69c8667e245ff4fbf33f048176943",
+  "replication": {
+    "first_seed": 48,
+    "seed_count": 48,
+    "arms": "inherit the origin plan in order",
+    "settings": "reuse the frozen mutation, population, fitness and evaluation budget",
+    "comparison": "all runs, no pooling, no claim of population probability from fixed seed blocks"
+  },
+  "interfaces": [
+    {"name": "late_isolated_bit", "width": 1, "early_target": false, "actuator_at_router": false},
+    {"name": "early_target_bit", "width": 1, "early_target": true, "actuator_at_router": false},
+    {"name": "late_bit_with_context", "width": 1, "early_target": false, "actuator_at_router": true},
+    {"name": "late_isolated_pair", "width": 2, "early_target": false, "actuator_at_router": false}
+  ],
+  "predictions": [
+    "the isolated late one-bit channel forces a single target-independent effect bit",
+    "an early target or a downstream actuator index allows perfect control without global decoding from the one-bit channel alone",
+    "an isolated late two-bit channel still forces joint effect decoding; neither coordinate need be a predictor on its own",
+    "observation of perfect control is insufficient evidence of a separate predictive signal",
+    "record independently verified new-seed outcomes even if any original qualitative result fails to repeat"
+  ],
+  "counting": "all encoder truth tables, and all router completions including unreachable inputs; distinguish joint decoding and single-coordinate prediction",
+  "intervention": "hold body and target fixed, independently flip each message coordinate and record availability, changed command and physical outcome"
+}
