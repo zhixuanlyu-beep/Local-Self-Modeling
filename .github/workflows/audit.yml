@@ -30,6 +30,7 @@ jobs:
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
+      - run: python -m local_self_modeling verify --study origin results/origin.json.gz
       - name: Check byte-for-byte reproducibility
         run: |
           python -m local_self_modeling run --output "$RUNNER_TEMP/self-modeling-v1.json"
@@ -38,3 +39,5 @@ jobs:
           cmp results/formation.json "$RUNNER_TEMP/self-modeling-formation.json"
           python -m local_self_modeling run --study validation --upstream upstream-ic --output "$RUNNER_TEMP/self-modeling-validation.json.gz"
           cmp results/validation.json.gz "$RUNNER_TEMP/self-modeling-validation.json.gz"
+          python -m local_self_modeling run --study origin --output "$RUNNER_TEMP/self-modeling-origin.json.gz"
+          cmp results/origin.json.gz "$RUNNER_TEMP/self-modeling-origin.json.gz"

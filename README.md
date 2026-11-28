@@ -6,6 +6,8 @@
 
 项目用有限系统检验这一因果机制，并量化它的条件和边界。[系统前提](docs/CONDITIONS.md) · [证明与实验](docs/VALIDATION.md) · [证据账本](docs/CLAIM_LEDGER.md)
 
+起源实验从常量线路开始，只按实际动作结果筛选。它检验了预测结构如何随可变线路出现，以及什么样的跨阶段信息限制会使预测成为成功的必要条件。[更深的起源问题](docs/ORIGIN.md)
+
 ## 复现
 
 在仓库根目录使用 Python 3.11 或更新版本运行。首版和形成实验只依赖标准库。
@@ -16,6 +18,9 @@ python -m local_self_modeling verify results/v1.json
 python -m local_self_modeling run --output results/v1.json
 python -m local_self_modeling verify --study formation results/formation.json
 python -m local_self_modeling run --study formation --output results/formation.json
+python -m local_self_modeling verify --study origin results/origin.json.gz
+python -m local_self_modeling run --study origin --output /tmp/self-modeling-origin.json.gz
+cmp results/origin.json.gz /tmp/self-modeling-origin.json.gz
 ```
 
 默认实验重放 48 个案例的 576 个同步步骤。`formation` 实验重建穷举账目、模型形成与干预轨迹，以及有限辨识判据的实例结果。[证据账本](docs/CLAIM_LEDGER.md)

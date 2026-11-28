@@ -18,11 +18,24 @@ def main(argv: list[str] | None = None) -> int:
     verify = commands.add_parser("verify", help="replay and check an experiment report")
     verify.add_argument("report", type=Path)
     for command in (run, verify):
-        command.add_argument("--study", choices=("baseline", "formation", "validation"), default="baseline")
+        command.add_argument("--study", choices=("baseline", "formation", "validation", "origin"),
+                             default="baseline")
         command.add_argument("--upstream", type=Path, help="pinned upstream checkout for validation")
     args = parser.parse_args(argv)
 
     try:
+        if args.study == "origin":
+            from .origin import generate_origin_report, verify_origin_report
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                evidence = generate_origin_report()
+                write_validation(args.output, evidence)
+                print(f"Wrote {len(evidence['runs'])} origin runs to {args.output}")
+            else:
+                count = verify_origin_report(read_validation(args.report))
+                print(f"Verified {count} origin runs and exact circuit censuses in {args.report}")
+            return 0
         if args.study == "validation":
             from .validation import build_report, read_validation, verify_validation, write_validation
 
