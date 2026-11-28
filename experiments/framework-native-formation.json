@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "baseline": "e6320d33c7d65b5aac796442b8ff296b1d5b2c7a",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "framework_sha256": "15a633c3c336a870f35c93c93b131e17a9eeff149dac5417ec58cea554578f82",
+  "queue_control_sha256": "bfd0a157b0b09635c2b0c65498ef23292bfdd4f3bebd79b8d0ff022044d6c4fe",
+  "receipt_pairs": 64,
+  "accepted_receipt_pairs": 8,
+  "incomplete_receipt_graphs": 48,
+  "physical_calibrations": 12,
+  "accepted_calibrations": 8,
+  "queued_deployments": 32,
+  "retained_circuit_cases": 128,
+  "contract": {
+    "formation": "same blank native accumulator accepts only two complete probe records covering both signal bits, each recording distinct outcomes for experimental routes zero and one; compiles each signal row from outcomes",
+    "information": "training has no task goals or selected router; the modeled physical body provides the probe outcomes independently of the encoder",
+    "controls": "masked sensors alias two distinct effects; incomplete, repeat-tag, and unreachable-target probe records cannot publish a policy",
+    "deployment": "the learned port menu is connected directly to a later native queued action with noisy sampling and a late target, without extracting a router into the host",
+    "scope": "finite training schedule with two physical configurations and pre-existing binary observation/probe wiring; no search over arbitrary IC topologies"
+  }
+}
