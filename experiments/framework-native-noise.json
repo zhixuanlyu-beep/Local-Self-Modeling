@@ -11,6 +11,7 @@
   "primitive_diamonds": 863,
   "three_sample_collisions": 6,
   "literal_control_cases": 32,
+  "invalid_frame_controls": 4,
   "stable_fault_pairs": 7056,
   "changed_fault_pairs": 7056,
   "retained_circuit_cases": 128,
