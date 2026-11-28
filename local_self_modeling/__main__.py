@@ -21,9 +21,13 @@ def main(argv: list[str] | None = None) -> int:
     trace.add_argument("--arm", required=True)
     trace.add_argument("--seed", type=int, required=True)
     trace.add_argument("--output", type=Path, required=True)
-    studies = ("baseline", "formation", "validation", "origin", "origin-audit", "origin-extension")
+    framework_trace = commands.add_parser("trace-framework", help="export local formation for one seed")
+    framework_trace.add_argument("--profile", required=True)
+    framework_trace.add_argument("--seed", type=int, required=True)
+    framework_trace.add_argument("--output", type=Path, required=True)
+    studies = ("baseline", "formation", "validation", "origin", "origin-audit", "origin-extension", "framework")
     run.add_argument("--study", choices=studies, default="baseline")
-    verify.add_argument("--study", choices=(*studies, "origin-trace"), default="baseline")
+    verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
         command.add_argument("--upstream", type=Path, help="pinned upstream checkout for validation")
     for command in (run, verify, trace):
@@ -32,6 +36,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "trace-framework":
+            from .framework_study import trace_framework
+            from .validation import write_validation
+
+            evidence = trace_framework(args.profile, args.seed)
+            write_validation(args.output, evidence)
+            print(f"Wrote {evidence['attempts']} framework attempts to {args.output}")
+            return 0
         if args.command == "trace-origin":
             from .origin_audit import build_origin_trace
             from .validation import write_validation
@@ -39,6 +51,24 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study in ("framework", "framework-trace"):
+            from .framework_study import build_framework, verify_framework, verify_trace
+            from .validation import read_validation, write_validation
+
+            if args.study == "framework-trace":
+                count = verify_trace(read_validation(args.report))
+                print(f"Verified {count} framework attempts in {args.report}")
+                return 0
+            if args.upstream is None:
+                parser.error("--study framework requires --upstream")
+            if args.command == "run":
+                evidence = build_framework(args.upstream)
+                write_validation(args.output, evidence)
+                print(f"Wrote {evidence['summary']['seed_classes']} seed classes per profile to {args.output}")
+            else:
+                summary = verify_framework(read_validation(args.report), args.upstream)
+                print(f"Verified {summary['seed_classes']} seed classes per profile and primitive IC")
             return 0
         if args.study == "origin-extension":
             from .origin_extension import build_extension, verify_extension

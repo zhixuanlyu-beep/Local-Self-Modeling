@@ -8,7 +8,7 @@ import sys
 from .evidence import EvidenceError, check_replay
 
 
-def modules(upstream, revision):
+def modules(upstream, revision, *, extra=()):
     root = str(Path(upstream).resolve())
     actual = subprocess.check_output(
         ["git", "-C", root, "rev-parse", "HEAD"], text=True
@@ -20,7 +20,7 @@ def modules(upstream, revision):
     sys.path.insert(0, root)
     try:
         return tuple(import_module(name) for name in (
-            "ic_primitive_port_verifier", "ic_three_way_selector", "ic_bounded_execution",
+            "ic_primitive_port_verifier", "ic_three_way_selector", "ic_bounded_execution", *extra,
         ))
     finally:
         sys.path.remove(root)
