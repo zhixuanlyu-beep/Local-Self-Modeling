@@ -102,16 +102,20 @@ def form(task: Task, certificate: dict, probe: Callable[[str], int]) -> tuple[di
 
 
 def reference_transitions(task):
+    return reference_beliefs(task.plant, (task.plant.initial,))
+
+
+def reference_beliefs(experiment, roots):
     """Reconstruct the reachable graph directly from the physical transition table."""
-    pending = [task.plant.initial]
+    pending = list(roots)
     result = {}
     while pending:
         belief = pending.pop()
         if belief in result:
             continue
         probes = {}
-        for i, name in enumerate(task.plant.actions):
-            moves = [task.plant.transitions[state][i] for state in belief]
+        for i, name in enumerate(experiment.actions):
+            moves = [experiment.transitions[state][i] for state in belief]
             branches = {symbol: frozenset(after for seen, after in moves if seen == symbol)
                         for symbol in {observed for observed, _ in moves}}
             probes[name] = branches

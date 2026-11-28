@@ -1,13 +1,14 @@
 """Exact adaptive and fixed-probe diagnosis for finite deterministic worlds."""
 
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any, TypeAlias
 
 
 Belief: TypeAlias = frozenset[str]
 Transition: TypeAlias = tuple[int, str]
+BeliefGraph: TypeAlias = dict[Belief, tuple[dict[int, Belief], ...]]
 
 
 @dataclass(frozen=True)
@@ -30,9 +31,9 @@ class Experiment:
         return {observation: frozenset(branches[observation]) for observation in sorted(branches)}
 
 
-def reachable_beliefs(experiment: Experiment) -> dict[Belief, tuple[dict[int, Belief], ...]]:
+def reachable_beliefs(experiment: Experiment, *, roots: Iterable[Belief] | None = None) -> BeliefGraph:
     graph = {}
-    pending = [experiment.initial]
+    pending = [experiment.initial] if roots is None else list(roots)
     while pending:
         belief = pending.pop()
         if belief in graph:
@@ -44,12 +45,17 @@ def reachable_beliefs(experiment: Experiment) -> dict[Belief, tuple[dict[int, Be
 
 
 def adaptive_policy(experiment: Experiment, *, terminal: Callable[[Belief], bool] | None = None) -> tuple[
-    dict[Belief, tuple[dict[int, Belief], ...]], dict[Belief, int], dict[Belief, int]
+    BeliefGraph, dict[Belief, int], dict[Belief, int]
 ]:
     graph = reachable_beliefs(experiment)
     if terminal is None:
         def terminal(belief):
             return len(experiment.labels_at(belief)) == 1
+    ranks, selected = rank_graph(graph, terminal)
+    return graph, ranks, selected
+
+
+def rank_graph(graph: BeliefGraph, terminal: Callable[[Belief], bool]) -> tuple[dict[Belief, int], dict[Belief, int]]:
     ranks = {belief: 0 for belief in graph if terminal(belief)}
     selected = {}
     rank = 1
@@ -63,7 +69,7 @@ def adaptive_policy(experiment: Experiment, *, terminal: Callable[[Belief], bool
                     newly_winning[belief] = index
                     break
         if not newly_winning:
-            return graph, ranks, selected
+            return ranks, selected
         ranks.update(dict.fromkeys(newly_winning, rank))
         selected.update(newly_winning)
         rank += 1
