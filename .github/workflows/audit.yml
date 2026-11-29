@@ -520,3 +520,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-clock --output "$RUNNER_TEMP/attribution-clock.json.gz"
           cmp results/attribution-clock.json.gz "$RUNNER_TEMP/attribution-clock.json.gz"
+  attribution-latch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-latch results/attribution-latch.json.gz
+      - name: Rebuild local attribution maintenance evidence
+        run: |
+          python -m local_self_modeling run --study attribution-latch --output "$RUNNER_TEMP/attribution-latch.json.gz"
+          cmp results/attribution-latch.json.gz "$RUNNER_TEMP/attribution-latch.json.gz"

@@ -33,6 +33,8 @@
 
 在同样允许零次改写的两组中，奇偶信号让 585 张表从最少两次补测降至至多一次。对原问题，这表明运行规律决定了自我模型可以保存哪些区别，而运行中能获得的证据决定了这些区别在何时还能用于行动。保持关系、记录变换阶段和确认一次不可逆重置发生过，都能在各自的条件下缩小当前的候选集合。[研究结论](RESEARCH_CLOSURE.md)
 
+后续实验取消了执行时的外部奇偶信号，检验运行中的本地回执何时足以直接更新一位自我模型。[用运行回执维持自我模型](ATTRIBUTION_LATCH.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-clock results/attribution-clock.json.gz
 python -m local_self_modeling run --study attribution-clock --output /tmp/attribution-clock.json.gz

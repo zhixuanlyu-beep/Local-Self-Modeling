@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
                "task-formation", "task-memory", "task-sequence", "task-transfer", "task-discovery", "task-live",
                "task-passive", "task-revision", "research-closure", "reference-frame", "causal-attribution",
                "framework-native-attribution", "attribution-memory", "attribution-transfer", "attribution-invariants",
-               "attribution-clock")
+               "attribution-clock", "attribution-latch")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -103,6 +103,8 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for attribution invariants under joint rewrites")
         command.add_argument("--attribution-invariants-report", type=Path, default=Path("results/attribution-invariants.json.gz"),
                              help="source archive for attribution under unknown rewrite counts")
+        command.add_argument("--attribution-clock-report", type=Path, default=Path("results/attribution-clock.json.gz"),
+                             help="source archive for local maintenance of attribution across rewrites")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -124,6 +126,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "attribution-latch":
+            from .attribution_latch_study import evidence, verify_attribution_latch
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.attribution_clock_report))
+                print(f"Wrote local attribution maintenance evidence to {args.output}")
+            else:
+                count = verify_attribution_latch(read_validation(args.report), args.attribution_clock_report)
+                print(f"Verified local attribution maintenance across {count} receipt channels")
             return 0
         if args.study == "attribution-clock":
             from .attribution_clock_study import evidence, verify_attribution_clock
