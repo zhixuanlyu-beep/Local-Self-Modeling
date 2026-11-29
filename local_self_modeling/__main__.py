@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
                "attribution-clock", "attribution-latch", "attribution-calibration", "attribution-coverage",
                "attribution-blind-coverage", "attribution-live-coverage", "attribution-uncertain-coverage",
                "attribution-random-coverage", "attribution-robust-risk", "attribution-feedback-risk",
-               "attribution-certified-routing")
+               "attribution-certified-routing", "attribution-sequential-routes")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -131,6 +131,9 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for comparing fair moves with mode feedback")
         command.add_argument("--attribution-feedback-risk-report", type=Path, default=Path("results/attribution-feedback-risk.json.gz"),
                              help="source archive for calibration from persistent positive routes")
+        command.add_argument("--attribution-certified-routing-report", type=Path,
+                             default=Path("results/attribution-certified-routing.json.gz"),
+                             help="source archive for coverage after sequential route certification")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -152,6 +155,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "attribution-sequential-routes":
+            from .attribution_sequential_routes_study import evidence, verify_attribution_sequential_routes
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.attribution_certified_routing_report))
+                print(f"Wrote sequential route certification evidence to {args.output}")
+            else:
+                count = verify_attribution_sequential_routes(read_validation(args.report), args.attribution_certified_routing_report)
+                print(f"Verified sequential certification for {count} registered route and floor tests")
             return 0
         if args.study == "attribution-certified-routing":
             from .attribution_certified_routing_study import evidence, verify_attribution_certified_routing

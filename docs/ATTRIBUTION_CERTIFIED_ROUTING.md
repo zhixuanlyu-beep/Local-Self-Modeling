@@ -29,6 +29,8 @@
 
 对原问题，这说明**内部结构可以从运行的成功经验中积累出少量可复用的行动依据**。只要这些依据所描述的因果机会持续存在，系统就能在模型不完整时主动取得可靠的自我认识。历史回执提供了转移曾发生的证据。概率下界的跨时间持续性仍是本实验的前提。[宏观回答](ANSWER.md)
 
+后续实验让系统在稳定规律下从转移记录学习这些下界，并检验停止时刻由数据决定时的风险。[序贯学习与稳定性边界](ATTRIBUTION_SEQUENTIAL_ROUTES.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-certified-routing results/attribution-certified-routing.json.gz
 python -m local_self_modeling run --study attribution-certified-routing --output /tmp/attribution-certified-routing.json.gz

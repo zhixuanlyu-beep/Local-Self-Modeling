@@ -640,3 +640,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-certified-routing --output "$RUNNER_TEMP/attribution-certified-routing.json.gz"
           cmp results/attribution-certified-routing.json.gz "$RUNNER_TEMP/attribution-certified-routing.json.gz"
+  attribution-sequential-routes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-sequential-routes results/attribution-sequential-routes.json.gz
+      - name: Rebuild sequential route certification evidence
+        run: |
+          python -m local_self_modeling run --study attribution-sequential-routes --output "$RUNNER_TEMP/attribution-sequential-routes.json.gz"
+          cmp results/attribution-sequential-routes.json.gz "$RUNNER_TEMP/attribution-sequential-routes.json.gz"
