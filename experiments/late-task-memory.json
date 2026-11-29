@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "baseline": "09b5f184b6773f4d94e198c36578779fedb3b30d",
+  "external_feedback_sha256": "d38c6d6c2ccccaf53f4c3ebfc3bb361df896626448dbba7ece727ef9d3a974ac",
+  "lifetime_error": [1, 240],
+  "miss_probability": [1, 10],
+  "epochs": [1, 16, 256, 65536],
+  "horizon": 128,
+  "uniform_state_count": 3,
+  "actions": 2,
+  "late_targets": 2,
+  "grid_information_units": [0, 1],
+  "stationary_examples": {
+    "three_conflicting_profiles": {
+      "conditional_information": [[[0, 1], [1, 0], [1, 0]], [[1, 0], [0, 1], [1, 0]]],
+      "predicted_relative_rates": {"one_symbol": [2, 3], "deterministic_bit": [2, 3], "randomized_bit": [5, 6], "public_phase_bit": [5, 6], "three_symbols": [1, 1]}
+    },
+    "clock_changes_decoder": {
+      "conditional_information": [[[0, 1], [2, 0], [2, 0]], [[2, 0], [0, 1], [2, 0]]],
+      "predicted_relative_rates": {"one_symbol": [4, 5], "deterministic_bit": [4, 5], "randomized_bit": [4, 5], "public_phase_bit": [9, 10], "three_symbols": [1, 1]}
+    }
+  },
+  "pairwise_trap": {"maximizers": [[0, 1], [1, 2], [0, 2]], "minimum_full_rate_symbols": 2},
+  "protocol": [
+    "The source state of each probe is uniform and independent under both laws. The writer can see the current state and emit at most one bit before its decoder selects an action for the late target. One fixed target per epoch is available to the decoder but never to the writer. The certifier receives the complete state, symbol, action, and receipt after each probe, including when communication to the decoder is restricted. No route gives task feedback to the writer. The null and alternative share finite receipt support.",
+    "Find the optimal worst-target per-probe KL in the full 4096 binary reward matrices. Compare one symbol, a deterministic stationary bit, a stochastic stationary bit with a fixed decoder, and a bit whose writer and decoder can use a shared deterministic periodic phase. The exact worst-target optimum in each phase family comes from the convex hull of attainable two-target rate vectors. Cross-check primal pair interpolation against an independently computed minimax scalarization; record matrices with strict randomized gain and with strict public phase gain, including zeros.",
+    "Test the two declared physical examples with separately enumerated command tables and prove their rates. Compute the minimum alphabet for lossless speed on a three-entry three-action case where pairwise compatibility falsely permits compression. Verify all reported witnesses using their actual action and receipt tables.",
+    "In the first physical example one informative command yields one Bernoulli draw with success probability 3/4 or 1/4 under the alternative or the null. Uninformative commands give the same receipt under both laws. Replay full, deterministic, random, periodic and early-target policies by integer likelihood convolution, independently from the rate optimization. At the declared epochs compute the first fixed-size likelihood deadline with power at least 90 percent under each target at dyadically allocated error. Preserve powers and error tails under both laws and do not replace missing deadlines.",
+    "The theorem is tested for independent contexts, known conditional laws, and fixed stationary maps or bounded deterministic periodic phases. Evaluate a shared phase as an additional timing input and keep that result distinct from the no-phase result. Compare the claim with decision-directed quantization and coding for computing. Do not infer autonomous memory formation or external validation from this study alone."
+  ]
+}
