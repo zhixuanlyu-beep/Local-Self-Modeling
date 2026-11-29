@@ -676,3 +676,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-route-degradation --output "$RUNNER_TEMP/attribution-route-degradation.json.gz"
           cmp results/attribution-route-degradation.json.gz "$RUNNER_TEMP/attribution-route-degradation.json.gz"
+  attribution-route-relearning:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-route-relearning results/attribution-route-relearning.json.gz
+      - name: Rebuild repeated route learning evidence
+        run: |
+          python -m local_self_modeling run --study attribution-route-relearning --output "$RUNNER_TEMP/attribution-route-relearning.json.gz"
+          cmp results/attribution-route-relearning.json.gz "$RUNNER_TEMP/attribution-route-relearning.json.gz"

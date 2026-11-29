@@ -27,6 +27,8 @@
 
 对原问题，**系统需要认识的不仅是可能发生什么，还包括哪些可能性出现得足够频繁，能支持它的行动。** 概率条件变差时，偶尔成功仍可与旧保证已经失效相容。能连续积累定量证据的内部结构，才有办法在误报受控的条件下修正这类判断。所有时限都按实际发生的有效试验计数。[宏观回答](ANSWER.md)
 
+后续实验把撤回与修复后的重新认证接起来，检验反复更新同一判断时如何控制终身错误。[反复修复与重新形成](ATTRIBUTION_ROUTE_RELEARNING.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-route-degradation results/attribution-route-degradation.json.gz
 python -m local_self_modeling run --study attribution-route-degradation --output /tmp/attribution-route-degradation.json.gz
