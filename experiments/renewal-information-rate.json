@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "baseline": "51a2c2cf3dbdfe799e33da7f00b068057b2c15c0",
+  "attribution_route_relearning_sha256": "b897cfae1311cb64ad84ddc932810704e3cc31a65c86c30b8ad2cdbea23989f1",
+  "epoch_error": [1, 240],
+  "miss_probability": [1, 10],
+  "transition_grid": [[1, 8], [1, 2], [7, 8]],
+  "reward_grid_in_log_three_units": [[0, 1], [1, 2], [1, 1]],
+  "finite_horizons": [16, 64, 128],
+  "sample_epochs": [1, 16, 256, 65536],
+  "contract": {
+    "claim": "for fixed positive finite controlled kernels and bounded per-move log likelihood, each stable episode has either the fixed null or fixed alternative, an observable physical state, and a deterministic move budget n_j. Conditional on each eligible pre-episode history the power under the alternative must be at least 1-beta. The probability of any false certification over an infinite sequence must be at most alpha. The sharp uniform leading coefficient for n_j divided by log j is the reciprocal of the maximum alternative average KL per physical move",
+    "proof": "use a bounded average-reward Bellman potential to obtain a uniform likelihood tail for arbitrary adaptive experiments. Transfer the conditional power event to an all-null lower bound whose conditional hazards must be summable. Match it with summable dyadic episode spending and the stationary feedback that attains the information rate",
+    "verification": "verify stationary feedback and Bellman certificates on the two-source rational grid against independent finite-horizon value iteration. In a controlled receipt example independently calculate full integer likelihood distributions under both laws, compare informative-greedy and fair baselines, and test declared finite-epoch spending thresholds",
+    "novelty_boundary": "attribute average KL control and alpha spending to their existing literatures. Treat the lifetime deadline theorem as a candidate synthesis until stronger novelty review and cross-mechanism prediction tests are complete"
+  }
+}
