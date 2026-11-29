@@ -51,6 +51,7 @@
 | 为什么同一身体有时必然形成，有时永远不形成 | [统一规则对照](../results/research-closure.json.gz) · [调度与时限](TASK_PASSIVE.md) · [改写与恢复](TASK_REVISION.md) |
 | 识别、完成任务和实际使用模型如何分别证实 | [两阶段控制](TASK_SEQUENCE.md) · [同一身体上的读出干预](FRAMEWORK_NATIVE_CONTROL.md) |
 | 是否能从确定性推出无条件的完整自知 | [结构不可辨识](VALIDATION.md) · [黑盒证据下界](TASK_DISCOVERY.md) · 本页无界计算与因果反例 |
+| 结论是否依赖参考系的选择 | [等价重编码与实际观测条件的对照](REFERENCE_FRAME.md) |
 
 验证对两或三个节点的 33,092 个有限博弈穷举策略，并逐项检查合成控制器的可达循环。6,949 个实例存在能反复认识却无法最终保持认识的起点，294 个实例存在能最终保持认识却无法保证到达一个已知不变区的起点。独立重建的 840 个改写配置延续原报告的物理结果摘要。数值用于复验一般判据，充要条件与反例说明其适用边界。[预注册](../experiments/research-closure.json) · [归档结果](../results/research-closure.json.gz) · [完整证据账本](CLAIM_LEDGER.md)
 

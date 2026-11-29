@@ -177,8 +177,7 @@ def fixture_cases(plan):
     return cases
 
 
-def game_census(plan):
-    grid, totals = EvidenceDigest(), Counter()
+def game_cases():
     for size in (2, 3):
         states = tuple(range(size))
         successors = [*((state,) for state in states), states]
@@ -186,10 +185,16 @@ def game_census(plan):
             graph = graph_from_rows(tuple(cells[i:i + 2] for i in range(0, 2 * size, 2)))
             for bits in product((False, True), repeat=size):
                 known = {state for state, usable in enumerate(bits) if usable}
-                solved = checked(graph, known)
-                totals["recurring_without_durable"] += bool(solved["recurring"].keys() - solved["durable"].keys())
-                totals["durable_without_reach_invariant"] += bool(solved["durable"].keys() - solved["reach_invariant"].keys())
-                grid.record([size, cells, bits, {name: sorted(policy) for name, policy in solved.items()}])
+                yield size, cells, bits, graph, known
+
+
+def game_census(plan):
+    grid, totals = EvidenceDigest(), Counter()
+    for size, cells, bits, graph, known in game_cases():
+        solved = checked(graph, known)
+        totals["recurring_without_durable"] += bool(solved["recurring"].keys() - solved["durable"].keys())
+        totals["durable_without_reach_invariant"] += bool(solved["durable"].keys() - solved["reach_invariant"].keys())
+        grid.record([size, cells, bits, {name: sorted(policy) for name, policy in solved.items()}])
     check_replay(grid.count, plan["game_cases"], "complete preregistered game enumeration")
     return {**grid.summary(), "separations": dict(totals)}
 

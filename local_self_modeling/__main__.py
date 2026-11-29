@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
                "framework-native-control", "framework-native-noise", "framework-native-queue-control",
                "framework-native-formation", "framework-native-exploration", "framework-native-recovery",
                "task-formation", "task-memory", "task-sequence", "task-transfer", "task-discovery", "task-live",
-               "task-passive", "task-revision", "research-closure")
+               "task-passive", "task-revision", "research-closure", "reference-frame")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -87,6 +87,8 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for self-model maintenance after rewrites")
         command.add_argument("--task-revision-report", type=Path, default=Path("results/task-revision.json.gz"),
                              help="source archive for checking the unified knowledge criteria")
+        command.add_argument("--research-closure-report", type=Path, default=Path("results/research-closure.json.gz"),
+                             help="source archive for checking reference-frame invariance")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -108,6 +110,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "reference-frame":
+            from .reference_frame_study import evidence, verify_reference_frame
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.research_closure_report))
+                print(f"Wrote reference-frame evidence to {args.output}")
+            else:
+                count = verify_reference_frame(read_validation(args.report), args.research_closure_report)
+                print(f"Verified reference-frame invariance across {count} games")
             return 0
         if args.study == "research-closure":
             from .research_closure_study import evidence, verify_research_closure

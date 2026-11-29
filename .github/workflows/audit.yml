@@ -426,3 +426,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study research-closure --output "$RUNNER_TEMP/research-closure.json.gz"
           cmp results/research-closure.json.gz "$RUNNER_TEMP/research-closure.json.gz"
+  reference-frame:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study reference-frame results/reference-frame.json.gz
+      - name: Rebuild reference-frame evidence
+        run: |
+          python -m local_self_modeling run --study reference-frame --output "$RUNNER_TEMP/reference-frame.json.gz"
+          cmp results/reference-frame.json.gz "$RUNNER_TEMP/reference-frame.json.gz"
