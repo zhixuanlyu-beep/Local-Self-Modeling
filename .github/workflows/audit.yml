@@ -811,3 +811,7 @@ jobs:
         run: python -m local_self_modeling.hardware_shaft_recovery_study fetch --split ci --dataset "$RUNNER_TEMP/ottawa-shaft"
       - name: Replay vibration-only predictions and the independent encoder reveal
         run: python -m local_self_modeling.hardware_shaft_recovery_study verify --dataset "$RUNNER_TEMP/ottawa-shaft"
+      - name: Fetch all four recordings from the independent Tecnalia test rig
+        run: python -m local_self_modeling.hardware_shaft_transfer_study fetch --dataset "$RUNNER_TEMP/tecnalia-shaft"
+      - name: Replay the cross-rig result, including the retained failures
+        run: python -m local_self_modeling.hardware_shaft_transfer_study verify --dataset "$RUNNER_TEMP/tecnalia-shaft"

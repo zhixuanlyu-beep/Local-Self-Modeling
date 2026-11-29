@@ -44,16 +44,29 @@ def forecast(directory, entry, plan, model):
         return {"failure": str(error)}
 
 
-def tachometer_truth(directory, entry, plan):
+def tachometer_record(directory, entry, plan):
     try:
-        return measure_reference(read_channel(directory, entry, plan, plan["tachometer_column"]), plan)
+        waveform = read_channel(directory, entry, plan, plan["tachometer_column"])
+        truth = measure_reference(waveform, plan)
     except ValueError as error:
-        return {"failure": str(error)}
+        return {"failure": str(error)}, {}
+    # The waveform can reveal multiple distinct rising pulses in one repeated cycle.
+    above = waveform > plan["encoder_rising_threshold_volts"]
+    rises = np.flatnonzero(~above[:-1] & above[1:]) + 1
+    falls = np.r_[np.flatnonzero(above[:-1] & ~above[1:]) + 1, len(above)]
+    widths = falls[np.searchsorted(falls, rises)] - rises
+    gaps = np.diff(rises)
+    profile = {
+        "rising_edges": len(rises),
+        "median_pulse_width_samples_by_parity": [float(np.median(widths[i::2])) for i in (0, 1)],
+        "median_pulse_gap_samples_by_parity": [float(np.median(gaps[i::2])) for i in (0, 1)],
+    }
+    return truth, profile
 
 
 def validate(directory, plan, predictions, predictions_sha):
     format_entry = next(entry for entry in plan["entries"] if entry["condition"] == "format_check")
-    format_check = tachometer_truth(directory, format_entry, plan)
+    format_check, _ = tachometer_record(directory, format_entry, plan)
     lower, upper = plan["format_reference_median_speed_hz"]
     format_ok = "failure" not in format_check and lower <= median(format_check["speed_hz"]) <= upper
     records = {}
@@ -61,13 +74,22 @@ def validate(directory, plan, predictions, predictions_sha):
         if entry == format_entry:
             continue
         name = entry["filename"]
-        truth = tachometer_truth(directory, entry, plan)
+        truth, pulses = tachometer_record(directory, entry, plan)
         scores = trace_scores(predictions[name], truth, plan)
         passed = format_ok and scores.get("speed_pass", False) and (
             scores["maximum_phase_error_revolutions"] <= plan["max_phase_error_revolutions"]
             and ("varying" not in entry["condition"] or scores["speed_gain_over_constant"] > 0)
         )
         records[name] = {"condition": entry["condition"], "tachometer": truth, "scores": scores, "passed": passed}
+        if "varying" in entry["condition"] and "failure" not in truth:
+            half_speed_truth = {
+                quantity: [value / 2 for value in truth[quantity]]
+                for quantity in ("speed_hz", "phase_revolutions")
+            }
+            records[name]["exploratory_tachometer_sensitivity"] = {
+                "pulse_pattern": pulses,
+                "scores_at_two_pulses_per_revolution": trace_scores(predictions[name], half_speed_truth, plan),
+            }
     return {"predictions_sha256": predictions_sha, "tachometer_format_check": format_check,
             "tachometer_format_passed": format_ok, "records": records,
             "accepted": all(record["passed"] for record in records.values())}
