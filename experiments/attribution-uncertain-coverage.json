@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "baseline": "07c2c6deda2c43463e74f1764655f6d9b88ec42b",
+  "attribution_live_coverage_sha256": "46a6386ab87eeeec3fa2ff2df086f911377ff372cc92c6c4c0a8185859e0d7b0",
+  "selector_sizes": [1, 2, 3],
+  "contract": {
+    "selector": "two commands each have a nonempty set of possible successors at each mode. Outcomes can be chosen adversarially on every move; no probability or fairness is assumed. The target scope is all modes and all possible initial modes. No reset or mode label is present in blind calibration",
+    "comparison": "for each known table compare strong connectivity of possible edges, a strategy with mode feedback, and a fixed word without mode feedback. In the feedback arm the mode result is immediately visible and the table is available at planning time. Protected body probes and deterministic per-mode receipt rows remain as in the previous study",
+    "prediction": "a blind universal cover for one table exists exactly when, for each target, some command word eliminates all possible paths that have avoided that target. A finite family with this all-start property admits a common word. The blind criterion implies the feedback criterion, which implies strong connectivity; both converses fail",
+    "verification": "enumerate every nonempty successor-set table through three modes. Cross-check target-wise subset search and feedback ranks with independent finite word and stationary-policy enumeration. Compute and certify the shortest common word for all individually eligible tables, verify it in a literal visited-mode product, and replay safe and unsafe learned-gate controls under every possible selector trace",
+    "counterfactuals": "exhibit a strongly connected table where any move can avoid a target forever, and a table where one visible state-dependent move guarantees the target but no blind word does. In the latter case change only the missed target's receipt, leaving the clean observations compatible with an unsafe deployment"
+  }
+}
