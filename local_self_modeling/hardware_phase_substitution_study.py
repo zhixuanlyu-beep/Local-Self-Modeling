@@ -113,11 +113,36 @@ def coherence(prediction, time, phase, plan, feature_plan):
     taper = np.hanning(error_at_samples.shape[1])
     per_order = {}
     for name, order in feature_plan["fault_orders"].items():
-        phasors = np.exp(2j * np.pi * order * error_at_samples)
-        per_order[name] = np.round(np.abs(phasors @ taper / taper.sum()), 8).tolist()
+        values = []
+        for harmonic in range(1, feature_plan["harmonics"] + 1):
+            phasors = np.exp(2j * np.pi * order * harmonic * error_at_samples)
+            values.append(np.round(np.abs(phasors @ taper / taper.sum()), 8).tolist())
+        per_order[name] = values
     maximum = np.max(np.abs(np.interp(frame_times, time, phase) - phase_estimate))
     return {"maximum_cumulative_error_revolutions": round(float(maximum), 8),
-            "coherence_by_block": per_order}
+            "coherence_by_order_and_harmonic": per_order}
+
+
+def displacements(entries, rows, classes):
+    by_class = {}
+    for label in classes:
+        class_rows = [rows[entry["id"]] for entry in entries if metadata(entry)[0] == label]
+        paired = [row for row in class_rows if "measured" in row and "features" in row["reconstructed"]]
+        if not paired:
+            continue
+        by_class[label] = {
+            "count": len(paired),
+            "median_shift_in_log_peak_contrast": [
+                round(median(row["reconstructed"]["features"][i] - row["measured"]["features"][i]
+                             for row in paired), 8) for i in (0, 1)
+            ],
+            "median_block_coherence_by_order_and_harmonic": {
+                name: np.round(np.median(
+                    [row["coherence"]["coherence_by_order_and_harmonic"][name] for row in paired], axis=(0, 2),
+                ), 8).tolist() for name in ("inner", "outer")
+            },
+        }
+    return by_class
 
 
 def comparisons(directory, entry, prediction, plan, feature_plan, fault_model):
@@ -180,9 +205,10 @@ def score(entries, forecasts, reference, gates, plan):
         "median_maximum_cumulative_error_revolutions": round(median(
             m["maximum_cumulative_error_revolutions"] for m in metrics), 8) if metrics else None,
         "median_block_coherence": {
-            name: round(median(value for m in metrics for value in m["coherence_by_block"][name]), 8)
+            name: round(median(value for m in metrics for value in m["coherence_by_order_and_harmonic"][name][0]), 8)
             for name in ("inner", "outer")
         } if metrics else {},
+        "exploratory_feature_displacement": displacements(entries, rows, labels),
     }
 
 
