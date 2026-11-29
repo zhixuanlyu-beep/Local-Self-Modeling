@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "baseline": "2dbb6c1050738e9b43b46ad9310656753d952cad",
+  "attribution_clock_sha256": "5e195323be5a7822504ba64309648b39e8236d659ca1afd2ba9f5b044c86fee2",
+  "batch_sizes": [0, 1, 2, 3],
+  "receipts": ["", "a", "b"],
+  "channel_cases": 2401,
+  "one_bit_tables_per_channel": 16,
+  "contract": {
+    "physical": "each rewrite flips the total and permits either environmental bit; an arbitrary finite sequence of batches can end before or after any batch. The paired task has late goals and protected fresh probes and execution",
+    "information": "a fixed known channel allows any nonempty subset of silence, a or b for each batch size. These choices are independent of the world. Silence gives no boundary, timing or event count; only receipts update internal storage. No total count, parity, log or phase is supplied at execution",
+    "prediction": "one preparation probe and a two-state latch suffice for one fresh probe exactly when odd batches cannot be silent and each visible receipt has a unique batch parity. The latch stores current total rather than storing the old total and clock in separate bits. At an empty run one preparation and two memory states are each necessary",
+    "counterfactuals": "compare silent even batches, two distinguishable visible tokens, silent odd loss, and an unchanged batch spuriously emitting the flip token. For every rejected channel exhibit identical receipt histories supporting at least three distinct paired corrections; verify each fresh probe leaves a physical collision",
+    "verification": "check the local receipt criterion against an independent exact physical subset observer under silent transitions. Enumerate all 16 one-bit update tables per channel and check the reachable physical world and memory pairs. Replay winning fixture actions and intervene by flipping the latch without changing the physical world"
+  }
+}
