@@ -33,6 +33,8 @@
 
 对原问题，证据能否出现有时取决于系统怎样组织自己的运行。**能重访和保留记录的局部操作，可以使原本偶然遇到的信息变成可保证取得的信息。** 本轮的保证使用了可辨认的有限目录、固定路由和同一个可重复的采样机制。它依赖的是实在的可达性和返回能力。[宏观回答](ANSWER.md)
 
+后续实验移除了可读标签和来源目录，改用可达行为上界核验何时已取得足够的回执。[无标签的校准与下界](ATTRIBUTION_BLIND_COVERAGE.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-coverage results/attribution-coverage.json.gz
 python -m local_self_modeling run --study attribution-coverage --output /tmp/attribution-coverage.json.gz

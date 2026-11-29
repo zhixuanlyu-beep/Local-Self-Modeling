@@ -33,7 +33,8 @@ def main(argv: list[str] | None = None) -> int:
                "task-formation", "task-memory", "task-sequence", "task-transfer", "task-discovery", "task-live",
                "task-passive", "task-revision", "research-closure", "reference-frame", "causal-attribution",
                "framework-native-attribution", "attribution-memory", "attribution-transfer", "attribution-invariants",
-               "attribution-clock", "attribution-latch", "attribution-calibration", "attribution-coverage")
+               "attribution-clock", "attribution-latch", "attribution-calibration", "attribution-coverage",
+               "attribution-blind-coverage")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -110,6 +111,8 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--attribution-calibration-report", type=Path,
                              default=Path("results/attribution-calibration.json.gz"),
                              help="source archive for calibration coverage from local exploration")
+        command.add_argument("--attribution-coverage-report", type=Path, default=Path("results/attribution-coverage.json.gz"),
+                             help="source archive for calibration with unlabelled selector modes")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -131,6 +134,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "attribution-blind-coverage":
+            from .attribution_blind_coverage_study import evidence, verify_attribution_blind_coverage
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.attribution_coverage_report))
+                print(f"Wrote blind selector coverage evidence to {args.output}")
+            else:
+                count = verify_attribution_blind_coverage(read_validation(args.report), args.attribution_coverage_report)
+                print(f"Verified blind selector coverage across {count} routing and receipt cases")
             return 0
         if args.study == "attribution-coverage":
             from .attribution_coverage_study import evidence, verify_attribution_coverage
