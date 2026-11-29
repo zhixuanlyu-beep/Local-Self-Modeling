@@ -532,3 +532,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-latch --output "$RUNNER_TEMP/attribution-latch.json.gz"
           cmp results/attribution-latch.json.gz "$RUNNER_TEMP/attribution-latch.json.gz"
+  attribution-calibration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-calibration results/attribution-calibration.json.gz
+      - name: Rebuild receipt calibration evidence
+        run: |
+          python -m local_self_modeling run --study attribution-calibration --output "$RUNNER_TEMP/attribution-calibration.json.gz"
+          cmp results/attribution-calibration.json.gz "$RUNNER_TEMP/attribution-calibration.json.gz"
