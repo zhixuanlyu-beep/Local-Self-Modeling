@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "baseline": "e3dfe28bced12b796c683a13855e3e2a1c218e98",
+  "dataset": {"doi": "10.5281/zenodo.17652851", "sha256": "a0aac3b0985bec232afa8f9e95cd87612515904f5e574bc483777e4d532e8c85", "md5": "0fe80940a3c9520e665b769f4b8d5ab8"},
+  "modes": ["4T-M1", "4T-M2"],
+  "sample_interval_seconds": 0.1,
+  "ticks_per_window": 10,
+  "time_tolerance_seconds": 0.00001,
+  "command_change_tolerance": 0.00001,
+  "command_digits": 1,
+  "paired_state_distance": 0.65,
+  "minimum_pairs": 30,
+  "minimum_commands": 3,
+  "max_pairs_per_command": 25,
+  "train_forecast_fraction": 0.7,
+  "ridge_penalty_per_row": 0.001,
+  "required_rmse_reduction": 0.05,
+  "required_balanced_accuracy": 0.70,
+  "required_accuracy_gain_over_controls": 0.10,
+  "protocol": [
+    "Use the two full physical four-tank system-identification configurations; no other worksheets or modes are pooled. Check archive integrity, column order, finite values, time intervals and one-second nonoverlapping windows with unchanged commands. An initial metadata and training-only command/state support check precedes registration. Do not read either test workbook until models, training forecasts and criteria are frozen in a public commit.",
+    "Fit regularized linear one-second change predictions separately for each configuration and jointly, with shared standardization. The fixed features are all four starting levels, square roots of nonnegative levels, both pump settings rescaled by 100, and each level multiplied by each pump setting. Scale forecast errors by the four outputs' pooled in-configuration training error. Diagnose a hidden configuration by choosing the configuration prediction closer to the received future change without using test labels until scoring.",
+    "Challenge the diagnosis with a pump-only classifier, a pre-probe level-and-pump classifier and a response-erasure control that supplies the pooled predicted change instead of the real change. Both classifiers are ridge scores with shared inputs and balanced error; no unrestricted causal claims follow from exceeding these specific controls. Freeze forecasts from the last 30 percent of each training run using models learned on the first 70 percent, then freeze models using the complete training workbooks.",
+    "Record full test results and an exact rounded-command matched diagnostic as descriptive. The primary cohort additionally requires the starting level in each paired window to be within 0.65 Euclidean distance in units of pooled training-level standard deviation, both across the pair and to a training entry for each configuration at the same command. Use the maximum-cardinality bipartite matching on these eligible edges before capping representation per command. If fewer than 30 pairs or three distinct commands survive, retain an inconclusive hardware outcome and report the support counts without relaxing the cutoff.",
+    "In the supported primary cohort require separate-model RMSE at least 5 percent lower than the pooled model in each configuration, balanced classification accuracy at least 70 percent, and at least 10 percentage points above the best registered information-removal control. Report each check and all failures. Treat these observations as data from two published experimental trajectories and as predictive validation only; no independent-repeat confidence intervals, no claim of prospective live intervention, and no hardware verification of an environmental leakage bound."
+  ]
+}
