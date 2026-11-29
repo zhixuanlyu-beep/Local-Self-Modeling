@@ -1,0 +1,146 @@
+[
+  {
+    "filename": "B-A-1.mat",
+    "id": "d980145e-1695-473a-908c-f02d8ebdaf1c",
+    "sha256": "2d6ed6f02289faaadb4a4a7f52ac4167245673f1a9156c9bcdc7040c28bda42b",
+    "size": 12497757
+  },
+  {
+    "filename": "B-A-2.mat",
+    "id": "320eaaf5-9fc1-411e-9a0d-c542a5b2bd54",
+    "sha256": "7d33d188aee76f8cdc5a67ec1ee5654616e4a89d5ef0be82b0c6708ada06189a",
+    "size": 12557333
+  },
+  {
+    "filename": "B-A-3.mat",
+    "id": "d080f0b6-410d-4ee7-b061-04249f23ac28",
+    "sha256": "38438ab22af5a6ffcccfe8c1b77329155b68f14a93f8be5ef1e719bf2541df44",
+    "size": 12516711
+  },
+  {
+    "filename": "B-B-1.mat",
+    "id": "22723f54-69b6-45b8-9dd1-ef496a4ee780",
+    "sha256": "a32dd2e7fc513dc14214667a54c8faa381de65625cdff7fc8bcf82a480c244aa",
+    "size": 12496164
+  },
+  {
+    "filename": "B-B-2.mat",
+    "id": "3cfbd3aa-36f2-4918-9559-76208ec2d684",
+    "sha256": "ed5b0231d96c89b5ccc845e39f4d40ea174d130b16516196f573c5cebf0a4dbb",
+    "size": 12257242
+  },
+  {
+    "filename": "B-B-3.mat",
+    "id": "8e16ad2d-c1d1-4d93-a548-e32ad05b4e36",
+    "sha256": "6b1b0a7aaa8f6997e1d43a52633bbf777501c16a806b2ced635398eebfcf5a63",
+    "size": 13053987
+  },
+  {
+    "filename": "B-C-1.mat",
+    "id": "1c8465d5-d8cc-4142-8d98-9e6a92f19780",
+    "sha256": "0880e80ec993faa2a6c1ea7597c67eed35ee481443e8b3921d9e7fd81aa8bb22",
+    "size": 12444075
+  },
+  {
+    "filename": "B-C-2.mat",
+    "id": "bab38b79-d86a-44f8-807d-5715cc2c34d3",
+    "sha256": "6cb0bc5bd708272f8565df9961582a3821b616c49013a0e32d674e7d3936d85a",
+    "size": 12442515
+  },
+  {
+    "filename": "B-C-3.mat",
+    "id": "5bec0389-f473-413d-bd57-1c0525de28e0",
+    "sha256": "1a7656b7977ca63a9fc140a8f3cb86d489bbf5c08b1f9ddf1ae4e799ea067a7e",
+    "size": 12261942
+  },
+  {
+    "filename": "B-D-1.mat",
+    "id": "9a25debb-4173-4f2b-9fad-ba067b247c1a",
+    "sha256": "929a4b8acd8cc15c57f749ebdbca8d32fdf9058d85ffdf58d2ded52212063171",
+    "size": 12216026
+  },
+  {
+    "filename": "B-D-2.mat",
+    "id": "6c93c2b1-f572-4267-9242-2cef0d592b8a",
+    "sha256": "7e4c3b7eb2c14de860685810d3b514fe54937f4f50f25b3fce53a98512300061",
+    "size": 12416517
+  },
+  {
+    "filename": "B-D-3.mat",
+    "id": "fdef7577-00f7-4b1e-a460-6b16ae90610a",
+    "sha256": "2e4294a537de9f1279233ac8ec7bc3f22ca67bc25aff98cf2d506e90cddd1891",
+    "size": 13362372
+  },
+  {
+    "filename": "C-A-1.mat",
+    "id": "baf8b4f2-6fe9-4b86-aff4-19f4afa44c6e",
+    "sha256": "146525ae4ab79120278184663c93a8dc259e30de20a456e4783cd6187099d9e1",
+    "size": 14265890
+  },
+  {
+    "filename": "C-A-2.mat",
+    "id": "cbd6f7ed-9ee4-46de-8d86-6182e64d5c71",
+    "sha256": "28ee571643faff6c9ea9bd9047401a54478f0fc483ed09bc390aadf12f78644d",
+    "size": 14334362
+  },
+  {
+    "filename": "C-A-3.mat",
+    "id": "ba9d3cbd-9d9f-40a9-ac3f-425b60f5294a",
+    "sha256": "9a3de68901a45c5fbeb6e209f3569d19d9f3d4302bc277475c88d1ca8a104227",
+    "size": 14301014
+  },
+  {
+    "filename": "C-B-1.mat",
+    "id": "235c76f8-aea0-4d0d-9589-b705a46a82a1",
+    "sha256": "7ec911e4838ef636d66a1cca5a95e29dd957c68689cda49438e68492624a5a57",
+    "size": 14078923
+  },
+  {
+    "filename": "C-B-2.mat",
+    "id": "a4468f73-9604-4caa-9ea8-e417088ab94f",
+    "sha256": "0565a6bab7d7b9d8289acde79d879808dd7efa1f9ba3d058f8b5bd0307d0980a",
+    "size": 14210135
+  },
+  {
+    "filename": "C-B-3.mat",
+    "id": "ae864211-1419-4922-ba75-5bfbf58f5682",
+    "sha256": "36791f7e0733c5b5e4c69b8936cd5b41c5b39041d715cc6e568c8f203566db23",
+    "size": 14256102
+  },
+  {
+    "filename": "C-C-1.mat",
+    "id": "d1be5514-7f47-4b4f-b639-c170b164e3e4",
+    "sha256": "db470192db1bd260530adff672caee691058e3d5538e6ba2b3b48404203b2985",
+    "size": 13602293
+  },
+  {
+    "filename": "C-C-2.mat",
+    "id": "0cb8a228-dd1f-48c6-9d8f-523840ca00c3",
+    "sha256": "922adaa6e070e053b09273dcb3369cacb2754d849aa4d2a058f1acf6ce13dff6",
+    "size": 13673879
+  },
+  {
+    "filename": "C-C-3.mat",
+    "id": "0378d464-2b2a-42d5-bed3-459587f353a2",
+    "sha256": "1006e4f1bdd18be00ca66602146aa124bf18fa8587b0621993a0150054bc276a",
+    "size": 13975131
+  },
+  {
+    "filename": "C-D-1.mat",
+    "id": "9ec13264-8cbf-4e31-ae51-fd37db8acfb7",
+    "sha256": "86dedf18476cace5ae913d92201fa88a40feb6ac747625f3c0f559979e057dc8",
+    "size": 14029439
+  },
+  {
+    "filename": "C-D-2.mat",
+    "id": "7d9ecf41-4803-40f7-b63b-921041f1ed5b",
+    "sha256": "d7701c35f51dbd3c9be18e31a61a7d510014ca873ffe8d4b194e23d85c3975d6",
+    "size": 14147080
+  },
+  {
+    "filename": "C-D-3.mat",
+    "id": "c345a6ca-832e-4578-b27c-df3c17c0b1c3",
+    "sha256": "37bb3a2c0d444f70f5df82d57f37e71b91159b6a45c74b8f992fa6e268dc6026",
+    "size": 14210810
+  }
+]
