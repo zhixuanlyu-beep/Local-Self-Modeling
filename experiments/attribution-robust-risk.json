@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "baseline": "815b0c13d8eb5e884376461121e21d681a676260",
+  "attribution_random_coverage_sha256": "5feecd3971e3b299a769f82b9ec775f5d9f278096b5be0f7aa021c126dbcf180",
+  "selector_sizes": [1, 2, 3],
+  "probability_floors": [[1, 3], [1, 6]],
+  "risk_levels": [[1, 20], [1, 100]],
+  "horizons": [0, 1, 2, 4, 8, 16, 32, 64],
+  "contract": {
+    "selector": "keep a fixed strongly connected table of nonempty successor sets, initially unknown and unlabelled. The two commands are still chosen independently and fairly. For each command and entire history, every allowed successor receives at least epsilon probability; all remaining probability may be allocated using the actual selector state, history and remaining time",
+    "reduction": "for up to three modes, separate initial entries with a two-move simple path visiting all modes from hub entries with no such path. For the first class test domination by a two-success chain with probability epsilon/2 and attain it with a legal table. The second class necessarily has a hub and two leaves with no leaf-to-leaf edge; enumerate those entries and solve the visited-mode probability recursion exactly",
+    "gate": "use the same timed physical receipt-consistency rule. The worst false acceptance equals worst incomplete coverage because the preceding two-source conflict or the one-source silent witness makes every incomplete visit set admissible. Compare with the pinned uniform-outcome deadlines. Risk remains conditional on the stated probability floor",
+    "verification": "check the structural reduction for all labelled tables through three modes using unordered command-row pairs and exact multiplicities, independently compare short-horizon Bellman values across the full eligible domain, and replay each reported extreme by forward product mass under a legal time-dependent maximizing distribution. Determine the first horizons meeting 5 and 1 percent for both floors"
+  }
+}
