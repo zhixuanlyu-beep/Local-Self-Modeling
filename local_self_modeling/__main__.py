@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
                "attribution-random-coverage", "attribution-robust-risk", "attribution-feedback-risk",
                "attribution-certified-routing", "attribution-sequential-routes", "attribution-route-revocation",
                "attribution-route-degradation", "attribution-route-relearning", "renewal-information-rate",
-               "late-task-memory", "unknown-reference")
+               "late-task-memory", "unknown-reference", "imperfect-attribution")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -154,6 +154,9 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--late-task-memory-report", type=Path,
                              default=Path("results/late-task-memory.json.gz"),
                              help="source archive for the unknown-reference study")
+        command.add_argument("--unknown-reference-report", type=Path,
+                             default=Path("results/unknown-reference.json.gz"),
+                             help="source archive for the imperfect-attribution study")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -175,6 +178,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "imperfect-attribution":
+            from .imperfect_attribution_study import evidence, verify_imperfect_attribution
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.unknown_reference_report))
+                print(f"Wrote imperfect attribution evidence to {args.output}")
+            else:
+                count = verify_imperfect_attribution(read_validation(args.report), args.unknown_reference_report)
+                print(f"Verified imperfect attribution over {count} configurations")
             return 0
         if args.study == "unknown-reference":
             from .unknown_reference_study import evidence, verify_unknown_reference
