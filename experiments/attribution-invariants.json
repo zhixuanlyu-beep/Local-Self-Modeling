@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "baseline": "ffc4a64af03a166da5725daada48c384275e61f9",
+  "attribution_transfer_sha256": "8dbb937a1fd2fff227affb842c9d3fc29708e6b3b7050ee14a7828e9e992575d",
+  "joint_revision_cases": 50625,
+  "expected_unconstrained_memory": {"zero_fresh": 256, "one_or_zero_fresh": 10000},
+  "fixture_frontier": [[0, 1, 2], [1, 2, 1]],
+  "contract": {
+    "timing": "retain the previous single unannounced revision followed by a protected execution episode and assess the paired-action objective",
+    "criterion": "a frozen cell can handle zero fresh measurements exactly when its union of successor worlds is a singleton, and at most one when its union has at most two worlds; verify independently against all fifteen physical subsets and both goals",
+    "controls": "when the combined effect is preserved or changes by a known inversion, the optimal one-preparation one-fresh memory distinguishes old total only, even though either coordinate can change. Include a three-world set whose every pair is resolvable with one fresh probe but whose triple is not",
+    "census": "enumerate every four-row relation with nonempty successor sets. For each relation compare the compact subset criterion against literal set union and exact independently checked fresh policies, then compute the resource frontier over all old partitions"
+  }
+}
