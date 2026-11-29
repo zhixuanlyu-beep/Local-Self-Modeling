@@ -37,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
                "attribution-blind-coverage", "attribution-live-coverage", "attribution-uncertain-coverage",
                "attribution-random-coverage", "attribution-robust-risk", "attribution-feedback-risk",
                "attribution-certified-routing", "attribution-sequential-routes", "attribution-route-revocation",
-               "attribution-route-degradation", "attribution-route-relearning")
+               "attribution-route-degradation", "attribution-route-relearning", "renewal-information-rate")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -144,6 +144,9 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--attribution-route-degradation-report", type=Path,
                              default=Path("results/attribution-route-degradation.json.gz"),
                              help="source archive for repeated learning after route degradation")
+        command.add_argument("--attribution-route-relearning-report", type=Path,
+                             default=Path("results/attribution-route-relearning.json.gz"),
+                             help="source archive for controlled information and lifetime certification")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -165,6 +168,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "renewal-information-rate":
+            from .renewal_information_rate_study import evidence, verify_renewal_information_rate
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.attribution_route_relearning_report))
+                print(f"Wrote controlled information evidence to {args.output}")
+            else:
+                count = verify_renewal_information_rate(read_validation(args.report), args.attribution_route_relearning_report)
+                print(f"Verified controlled information for {count} grid cases and the exact receipt experiment")
             return 0
         if args.study == "attribution-route-relearning":
             from .attribution_route_relearning_study import evidence, verify_attribution_route_relearning
