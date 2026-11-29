@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "dataset_doi": "10.17632/whj3wxhw8j.1",
+  "dataset_id": "whj3wxhw8j",
+  "previous_experiment_commit": "babdc17338d5bff173367f5fa88b4f1819f65260",
+  "ottawa_calibration_sha256": "1c78fb3480b2edf4d1d8aa86ce1e243ffc546bf24efaed65c1b91f9e8114b52b",
+  "raw_frequency_hz": 20480,
+  "raw_samples": 204800,
+  "decimation": 20,
+  "fft_size": 4096,
+  "speed_grid_hz": [
+    8,
+    34,
+    0.25
+  ],
+  "sources": {
+    "tachometer": {
+      "channel": "Tacho",
+      "threshold": 2.5,
+      "valid_gaps": [
+        450,
+        2700
+      ],
+      "speed_ratio": 1,
+      "pulses_per_revolution": 1
+    },
+    "input_encoder": {
+      "channel": "Ecn In",
+      "threshold": 0,
+      "valid_gaps": [
+        2,
+        10
+      ],
+      "speed_ratio": 1,
+      "pulses_per_revolution": 360
+    },
+    "output_encoder": {
+      "channel": "Enc Out",
+      "threshold": 0,
+      "valid_gaps": [
+        10,
+        90
+      ],
+      "speed_ratio": [
+        14036,
+        14175
+      ],
+      "pulses_per_revolution": 42
+    }
+  },
+  "max_bad_pulse_gap_fraction": 0.005,
+  "anchor_format_file": "Nextmon_GPS_3.txt",
+  "anchor_format_tolerance": 0.02,
+  "anchor_pair_tolerance": 0.02,
+  "anchor_gap_tolerance": 0.1,
+  "scale_hypotheses": [
+    0.5,
+    1,
+    2
+  ],
+  "min_anchor_passes": 5,
+  "vibration_channel": "Drive M Vert",
+  "bearing_channel": "Bear In Vert",
+  "gear_channel": "Bear Out Hor",
+  "bearing_band_hz": [
+    1500,
+    3500
+  ],
+  "bearing_order": 3.572,
+  "bearing_harmonics": 3,
+  "gear_band_hz": [
+    60,
+    450
+  ],
+  "gear_mesh_order": 10.44,
+  "gear_shaft_order": 0.29,
+  "gear_sideband_count": 3,
+  "peak_half_width_orders": 0.075,
+  "revolutions_per_block": 32,
+  "samples_per_revolution": 128,
+  "min_diagnosis_correct": 5,
+  "min_gain_over_constant": 1,
+  "max_diagnosis_deficit_to_measured": 1,
+  "entries": [
+    {
+      "filename": "Nextmon_GPS_1.txt",
+      "id": "32aa71a2-fbf1-41d7-8683-5e1299128f55",
+      "size": 39977715,
+      "sha256": "cc2e05677832018a0853c496800d66525b0b0cc66bac6ad4e8084411f54dcb67",
+      "split": "heldout",
+      "configuration": "healthy"
+    },
+    {
+      "filename": "Nextmon_GPS_3.txt",
+      "id": "2beecc3a-3d37-4df3-977b-a0fd94ebfdc6",
+      "size": 39971082,
+      "sha256": "73e570d0c0aa0ae4880731361b0cd8460f39fe93aed2ed7a4ad3926c8fe68299",
+      "split": "calibration",
+      "configuration": "healthy"
+    },
+    {
+      "filename": "Nextmon_GPS_4.txt",
+      "id": "4e056685-b8bc-4bf6-9d96-2eb863033bcd",
+      "size": 39918233,
+      "sha256": "54c0b70261862bf1829bff3f5c1bff6e35e55ed7796f857fdb21ffddbb7db8b2",
+      "split": "heldout",
+      "configuration": "healthy"
+    },
+    {
+      "filename": "Nextmon_GPS_5.txt",
+      "id": "48f0f57a-dc00-41d2-b041-501e4e220453",
+      "size": 51116615,
+      "sha256": "806b98559b3d4c9955e6c6fb74708967f0baf1f293015006a3acbee409972a69",
+      "split": "heldout",
+      "configuration": "gear"
+    },
+    {
+      "filename": "Nextmon_GPS_7.txt",
+      "id": "73c570ba-b2a5-4e32-82a5-c07017cbd61e",
+      "size": 39917637,
+      "sha256": "14fbb093ad7d87926286ca443ee760c9d4d77ece36e6da63767383e85157927c",
+      "split": "heldout",
+      "configuration": "gear"
+    },
+    {
+      "filename": "Nextmon_GPS_8.txt",
+      "id": "d9e89587-dff0-4dc8-97ac-8a8252ebfead",
+      "size": 39953746,
+      "sha256": "34c84c09440dfa18376e718d14a9c1a455fe4659d37382dff3cc6405eae9fd14",
+      "split": "calibration",
+      "configuration": "gear"
+    },
+    {
+      "filename": "Nextmon_GPS_11.txt",
+      "id": "a8e85006-9bf3-4369-83fc-0b4975856de6",
+      "size": 39912111,
+      "sha256": "4b91006305164d6a160cad4a9f841569100abadcb94341ba310b6010936e2fb5",
+      "split": "heldout",
+      "configuration": "both"
+    },
+    {
+      "filename": "Nextmon_GPS_12.txt",
+      "id": "095fac65-77a7-4c54-a3a9-8a5ebc207616",
+      "size": 39984995,
+      "sha256": "26d79645ef8cebfbd2db639cc8756a3280d252c4924226b9afdda488d1d85c35",
+      "split": "calibration",
+      "configuration": "both"
+    },
+    {
+      "filename": "Nextmon_GPS_15.txt",
+      "id": "290ca5f0-ef9c-48ae-92b6-290dc7ea4a21",
+      "size": 39967787,
+      "sha256": "614d7cf0e343383a8c64c01822ac7c98194df07de745e8dfd8e8a923cfe9f763",
+      "split": "calibration",
+      "configuration": "bearing"
+    },
+    {
+      "filename": "Nextmon_GPS_16.txt",
+      "id": "7d46acf2-8c06-40de-ad19-d5e5a0bfa655",
+      "size": 39945592,
+      "sha256": "46e43219a7b8a663b03550cfca5780a0c781e7fc6f334774393d51ad47c75083",
+      "split": "heldout",
+      "configuration": "bearing"
+    }
+  ],
+  "protocol": [
+    "Use the four documented stationary-speed, stationary-load runs (3, 8, 12, 15) for fault calibration and all six documented varying-speed runs for test (1, 4, 5, 7, 11, 16). Sole pre-registration raw inspection was the three reference channels of baseline run 3. Source labels are seeded configurations and already public. Preserve full traces and file hashes; analyze the first 204800 samples in acquisition order, reconstructing time from row number at 20480 Hz because blocks restart their printed time column.",
+    "Tachometer, input encoder and output encoder are separate sensors. Use one tachometer edge per revolution, with the baseline published nominal 25 Hz scale; freeze encoder multipliers from the stationary baseline and the documented gear tooth ratio. Compute each independently at the central quarter-second frame grid. Convert the output encoder to an input-equivalent phase using the product of the four tooth ratios. Qualify all three only if their speed nRMSE relative to the input encoder is within 2% in the format check. On each test, require the same cross-sensor agreement with the one-edge tachometer hypothesis and reject its half/double alternatives by a gap of at least 10 percentage points. Also inject a half-scale and double-scale tachometer error and require correct selection of the physically feasible correction without using the vibration. Require at least five of six trace passes. Retain sensor disagreement without selecting labels by apparent diagnostic accuracy.",
+    "Transfer the Ottawa vibration ridge unchanged in physical units except resampling at 1024 Hz. Forecast phase from motor vertical vibration only; forecast uses the full waveform offline. Fault indicators use disjoint accelerometer channels. With a candidate shaft phase, resample to uniform angle, then score 32-revolution Hann spectra. The local bearing indicator is log peak-to-flank power averaged over the first three harmonics of the documented 3.572 input-shaft order, after envelope demodulation. The gear indicator uses the documented affected mesh at order 10.44 and the first three sideband pairs separated by order 0.29, on band-limited vibration. The bearing and gear indicators use the predetermined filter bands and peak widths. Take the median over complete windows. Freeze nearest-centroid classifier and feature scales from the four stationary recordings with measured input phase. Judge the predicted configuration from reconstructed phase, measured input phase and a constant mean speed given oracle net turns, using the same frozen classifier and time support.",
+    "Freeze vibration-derived forecasts and diagnosis for all six heldout runs before reading any of their reference channels. Score all three methods against published labels and include per-component decisions. Treat measured input phase as a diagnostic comparator only on traces whose reference channels agree by the registered criteria; give all other traces a failed reference status and retain their scores verbatim as descriptive results. Success requires the reference gate, at least five correct configurations using vibration-derived phase, at least one more correct than the constant baseline, and a deficit of at most one compared with measured phase. Record both gates and all malformed or missing cases."
+  ]
+}
