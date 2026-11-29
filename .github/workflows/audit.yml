@@ -815,3 +815,18 @@ jobs:
         run: python -m local_self_modeling.hardware_shaft_transfer_study fetch --dataset "$RUNNER_TEMP/tecnalia-shaft"
       - name: Replay the cross-rig result, including the retained failures
         run: python -m local_self_modeling.hardware_shaft_transfer_study verify --dataset "$RUNNER_TEMP/tecnalia-shaft"
+  hardware-gearbox-reference:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned numerical packages
+        run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - name: Fetch the ten registered gearbox traces
+        run: python -m local_self_modeling.hardware_gearbox_reference_study fetch --dataset "$RUNNER_TEMP/gearbox-reference"
+      - name: Rebuild the independently recorded reference and diagnostic failure
+        run: python -m local_self_modeling.hardware_gearbox_reference_study verify --dataset "$RUNNER_TEMP/gearbox-reference"

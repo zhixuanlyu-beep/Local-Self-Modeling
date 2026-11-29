@@ -10,7 +10,7 @@ import numpy as np
 from scipy.signal import butter, hilbert, sosfiltfilt
 
 from .evidence import check_replay
-from .hardware_bearing_study import fetch_file, verify_digest, write_frozen
+from .hardware_bearing_study import encoder_pulse_train, fetch_file, verify_digest, write_frozen
 from .hardware_shaft_recovery_study import PLAN as OTTAWA_PLAN
 from .hardware_shaft_recovery_study import frames, measure_reference, ridge, spectra_by_window, speed_nrmse, trace_scores
 from .validation import read_json
@@ -43,6 +43,17 @@ def read_channels(directory, entry, plan, names):
     return dict(zip(names, (values / gains).T, strict=True))
 
 
+def source_plan(plan, source):
+    ratio = source["speed_ratio"]
+    ratio = ratio[0] / ratio[1] if isinstance(ratio, list) else ratio
+    return {
+        **plan,
+        "encoder_pulses_per_revolution": source["pulses_per_revolution"] * ratio,
+        "encoder_rising_threshold_volts": source["threshold"],
+        "valid_pulse_gap_samples": source["valid_gaps"],
+    }
+
+
 def references(directory, entry, plan):
     sources = plan["sources"]
     try:
@@ -51,15 +62,8 @@ def references(directory, entry, plan):
         return {name: {"failure": str(error)} for name in sources}
     traces = {}
     for name, source in sources.items():
-        ratio = source["speed_ratio"]
-        ratio = ratio[0] / ratio[1] if isinstance(ratio, list) else ratio
-        quality = {
-            "encoder_pulses_per_revolution": source["pulses_per_revolution"] * ratio,
-            "encoder_rising_threshold_volts": source["threshold"],
-            "valid_pulse_gap_samples": source["valid_gaps"],
-        }
         try:
-            traces[name] = measure_reference(waveforms[source["channel"]], plan | quality)
+            traces[name] = measure_reference(waveforms[source["channel"]], source_plan(plan, source))
         except ValueError as error:
             traces[name] = {"failure": str(error)}
     return traces
@@ -99,7 +103,7 @@ def integrate_speed(estimate, plan):
     return np.r_[0, np.cumsum((speed[1:] + speed[:-1]) * plan["frame_step_seconds"] / 2)]
 
 
-def phase_spectrum(signal, phase, plan):
+def phase_spectrum(signal, phase, plan, times):
     revolutions = plan["revolutions_per_block"]
     subdivisions = plan["samples_per_revolution"]
     turns = int(phase[-1] / revolutions)
@@ -107,14 +111,14 @@ def phase_spectrum(signal, phase, plan):
         raise ValueError("fewer than two complete blocks or a nonmonotone phase")
     points = revolutions * subdivisions
     grid = np.arange(turns * points) / subdivisions
-    phase_time = np.interp(grid, phase, frames(plan))
+    phase_time = np.interp(grid, phase, times)
     blocks = np.interp(phase_time * plan["raw_frequency_hz"], np.arange(len(signal)), signal).reshape(-1, points)
     spectrum = abs(np.fft.rfft((blocks - blocks.mean(axis=1, keepdims=True)) * np.hanning(points), axis=1))**2
     return np.fft.rfftfreq(points, d=1 / subdivisions), spectrum
 
 
-def peak_score(waveform, phase, plan, target_orders):
-    frequency, power = phase_spectrum(waveform, phase, plan)
+def peak_score(waveform, phase, plan, target_orders, times):
+    frequency, power = phase_spectrum(waveform, phase, plan, times)
     width = plan["peak_half_width_orders"]
     contrasts = []
     for order in target_orders:
@@ -125,7 +129,9 @@ def peak_score(waveform, phase, plan, target_orders):
     return round(float(np.median(np.mean(contrasts, axis=0))), 8)
 
 
-def diagnostic_features(raw, phase, plan):
+def diagnostic_features(raw, phase, plan, times=None):
+    if times is None:
+        times = frames(plan)
     rate = plan["raw_frequency_hz"]
     bearing = raw[plan["bearing_channel"]]
     gear = raw[plan["gear_channel"]]
@@ -136,9 +142,10 @@ def diagnostic_features(raw, phase, plan):
     gear = sosfiltfilt(gear_band, gear)
     gear_span = plan["gear_sideband_count"]
     return [
-        peak_score(envelope, phase, plan, [plan["bearing_order"] * i for i in range(1, 1 + plan["bearing_harmonics"])]),
+        peak_score(envelope, phase, plan,
+                   [plan["bearing_order"] * i for i in range(1, 1 + plan["bearing_harmonics"])], times),
         peak_score(gear, phase, plan, [plan["gear_mesh_order"] + plan["gear_shaft_order"] * i
-                                     for i in range(-gear_span, gear_span + 1) if i]),
+                                     for i in range(-gear_span, gear_span + 1) if i], times),
     ]
 
 
@@ -167,13 +174,16 @@ def learn(directory, entries, plan):
     return {"format": format_check, "centroids": features, "scales": scale}
 
 
+def classify(features, learned):
+    centroids = learned["centroids"]
+    label = min(sorted(centroids), key=lambda key:
+                np.sum(((np.asarray(centroids[key]) - features) / learned["scales"])**2))
+    return {"features": features, "diagnosis": label}
+
+
 def diagnose(raw, phase, plan, learned):
     try:
-        features = diagnostic_features(raw, phase, plan)
-        centroids = learned["centroids"]
-        label = min(sorted(centroids), key=lambda key:
-                    np.sum(((np.asarray(centroids[key]) - features) / learned["scales"])**2))
-        return {"features": features, "diagnosis": label}
+        return classify(diagnostic_features(raw, phase, plan), learned)
     except ValueError as error:
         return {"failure": str(error)}
 
@@ -238,6 +248,44 @@ def compare_methods(directory, entries, plan, forecasts, learned):
     }
 
 
+def dense_reference_features(directory, entry, plan):
+    source = plan["sources"]["input_encoder"]
+    raw = read_channels(directory, entry, plan, [source["channel"], plan["bearing_channel"], plan["gear_channel"]])
+    times, angle, _ = encoder_pulse_train(raw[source["channel"]], source_plan(plan, source))
+    start, end = frames(plan)[[0, -1]]
+    if not times[0] < start < end < times[-1]:
+        raise ValueError("encoder does not span the shared diagnosis window")
+    interior = (start < times) & (times < end)
+    support = np.r_[start, times[interior], end]
+    phase = np.interp(support, times, angle)
+    return diagnostic_features(raw, phase - phase[0], plan, support)
+
+
+def assess_exploratory_controls(directory, train, holdout, plan, report):
+    # Refit the same classifier on the full-rate phase of the same four calibration traces.
+    centroids = {entry["configuration"]: dense_reference_features(directory, entry, plan) for entry in train}
+    dense_model = {"centroids": centroids,
+                   "scales": np.round(np.maximum(np.std(list(centroids.values()), axis=0), 1e-10), 10).tolist()}
+    by_name = report["traces"]
+    dense = {}
+    invariant = 0
+    for entry in holdout:
+        name = entry["filename"]
+        if by_name[name]["anchor"]["pass"]:
+            result = classify(dense_reference_features(directory, entry, plan), dense_model)
+            dense[name] = {**result, "correct": result["diagnosis"] == entry["configuration"]}
+            # A common error in all reference speeds preserves their relative agreement.
+            half = {source: {"speed_hz": [speed / 2 for speed in ref["speed_hz"]]}
+                    for source, ref in by_name[name]["reference"].items()}
+            check_replay(anchor_check(half, plan), by_name[name]["anchor"], f"common scale negative control at {name}")
+            invariant += 1
+    return {
+        "dense_encoder_diagnosis": {"calibration": dense_model, "traces": dense,
+                                   "correct": sum(record["correct"] for record in dense.values())},
+        "common_scale_does_not_change_vote": invariant,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("fetch", "calibrate", "predict", "validate", "verify"))
@@ -287,6 +335,7 @@ def main():
         check_replay(predictions, forecast_replay, "vibration-only forecasts")
     report = {"predictions_sha256": sha256(raw_predictions).hexdigest(),
               **compare_methods(args.dataset, holdout, plan, predictions["records"], learned)}
+    report["exploratory_controls"] = assess_exploratory_controls(args.dataset, train, holdout, plan, report)
     if args.stage == "validate":
         write_frozen(args.report, report)
     else:
