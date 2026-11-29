@@ -725,3 +725,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study late-task-memory --output "$RUNNER_TEMP/late-task-memory.json.gz"
           cmp results/late-task-memory.json.gz "$RUNNER_TEMP/late-task-memory.json.gz"
+  unknown-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study unknown-reference results/unknown-reference.json.gz
+      - name: Rebuild unknown reference and exact risk evidence
+        run: |
+          python -m local_self_modeling run --study unknown-reference --output "$RUNNER_TEMP/unknown-reference.json.gz"
+          cmp results/unknown-reference.json.gz "$RUNNER_TEMP/unknown-reference.json.gz"
