@@ -580,3 +580,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-live-coverage --output "$RUNNER_TEMP/attribution-live-coverage.json.gz"
           cmp results/attribution-live-coverage.json.gz "$RUNNER_TEMP/attribution-live-coverage.json.gz"
+  attribution-uncertain-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-uncertain-coverage results/attribution-uncertain-coverage.json.gz
+      - name: Rebuild uncertain selector coverage evidence
+        run: |
+          python -m local_self_modeling run --study attribution-uncertain-coverage --output "$RUNNER_TEMP/attribution-uncertain-coverage.json.gz"
+          cmp results/attribution-uncertain-coverage.json.gz "$RUNNER_TEMP/attribution-uncertain-coverage.json.gz"

@@ -29,6 +29,8 @@
 
 对原问题，**自我认识可以由持续运行产生，前提是运行会保留接触相关差异的机会。** 在这里，各来源之间可相互抵达，因而系统能主动安排证据出现。若运行会把未知差异永久封在不可达分支，同样的内部更新就无法保证认识原先的全部范围。[宏观回答](ANSWER.md)
 
+后续实验让同一动作可能有多个结果，核验从可达机会到全运行保证还需要哪些条件。[不确定结果下的覆盖判据](ATTRIBUTION_UNCERTAIN_COVERAGE.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-live-coverage results/attribution-live-coverage.json.gz
 python -m local_self_modeling run --study attribution-live-coverage --output /tmp/attribution-live-coverage.json.gz

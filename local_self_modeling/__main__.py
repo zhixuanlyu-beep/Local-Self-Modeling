@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
                "task-passive", "task-revision", "research-closure", "reference-frame", "causal-attribution",
                "framework-native-attribution", "attribution-memory", "attribution-transfer", "attribution-invariants",
                "attribution-clock", "attribution-latch", "attribution-calibration", "attribution-coverage",
-               "attribution-blind-coverage", "attribution-live-coverage")
+               "attribution-blind-coverage", "attribution-live-coverage", "attribution-uncertain-coverage")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -116,6 +116,9 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--attribution-blind-coverage-report", type=Path,
                              default=Path("results/attribution-blind-coverage.json.gz"),
                              help="source archive for unlabelled calibration without reset")
+        command.add_argument("--attribution-live-coverage-report", type=Path,
+                             default=Path("results/attribution-live-coverage.json.gz"),
+                             help="source archive for coverage with uncertain selector outcomes")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -137,6 +140,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "attribution-uncertain-coverage":
+            from .attribution_uncertain_coverage_study import evidence, verify_attribution_uncertain_coverage
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.attribution_live_coverage_report))
+                print(f"Wrote uncertain selector coverage evidence to {args.output}")
+            else:
+                count = verify_attribution_uncertain_coverage(read_validation(args.report), args.attribution_live_coverage_report)
+                print(f"Verified coverage guarantees across {count} nondeterministic routing tables")
             return 0
         if args.study == "attribution-live-coverage":
             from .attribution_live_coverage_study import evidence, verify_attribution_live_coverage
