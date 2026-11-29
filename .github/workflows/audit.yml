@@ -472,3 +472,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study framework-native-attribution --upstream upstream-ic --output "$RUNNER_TEMP/framework-native-attribution.json.gz"
           cmp results/framework-native-attribution.json.gz "$RUNNER_TEMP/framework-native-attribution.json.gz"
+  attribution-memory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-memory results/attribution-memory.json.gz
+      - name: Rebuild attribution memory evidence
+        run: |
+          python -m local_self_modeling run --study attribution-memory --output "$RUNNER_TEMP/attribution-memory.json.gz"
+          cmp results/attribution-memory.json.gz "$RUNNER_TEMP/attribution-memory.json.gz"
