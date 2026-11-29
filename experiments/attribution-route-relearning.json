@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "baseline": "576afcd725570cb869c76daaf2f1e746c217b8ee",
+  "attribution_route_degradation_sha256": "d9ecd1ed4335a5637e4803d5d09ecc15cca09e5ff79fe6665e3acc083cbfe3d5",
+  "epochs": [1, 10, 100, 1000, 16384],
+  "finite_repair_window": 12,
+  "failed_repair_attempts": 256,
+  "failed_repair_window": 24,
+  "physical_repair_sequence": ["restored", "failed", "restored", "failed", "restored", "restored"],
+  "contract": {
+    "repair_boundary": "each acknowledged repair opens a fresh calibration epoch and immediately suspends the old certificate. During learning the new conditional row is stable, or consistently on one side of the candidate floor. A repair notice does not disclose success. After publication an unannounced persistent degradation is allowed. Without the acknowledged learning boundary and protection a stale high-rate prefix need not certify current health",
+    "budget": "reuse the preceding one-edge lifetime error budget. Give each direction half and each epoch j starting at 1 weight 1/[j(j+1)]. Start a fresh upward likelihood mixture and, after publication, the existing downward likelihood monitor. Control any false publication during a failed repair and any premature withdrawal while a published route is healthy",
+    "prediction": "if correct repairs and later degradations persist until there are enough qualifying observations, each renewal can finish almost surely with a summable lifetime error budget. Fixed-length protected windows eventually become too short even on all-success records. Naively resetting a fixed false-publication allowance at each failed repair can produce an eventual false issue with probability one",
+    "verification": "compare exact restart probabilities under independent boundary-null attempts with and without epoch spending; compute deterministic best-case publication and extinction-withdrawal delays, reconstruct the last viable fixed-window epoch, and physically replay multiple successful repairs and failed repair attempts without carrying earlier evidence forward"
+  }
+}
