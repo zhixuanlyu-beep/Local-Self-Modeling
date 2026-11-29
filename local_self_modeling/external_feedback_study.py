@@ -5,7 +5,7 @@ from collections import defaultdict
 from fractions import Fraction
 from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
-from math import ceil, erfc, exp, floor, log, sqrt
+from math import ceil, erfc, log, sqrt
 from pathlib import Path
 import sys
 
@@ -302,12 +302,50 @@ def validation(plan, digest, plants, frozen, frozen_sha):
     return round_report({"study": "external-feedback-validation", "plan_sha256": digest, "forecast_sha256": frozen_sha, "plants": output})
 
 
+def best_precommitted_schedule(probabilities, scores, plan):
+    scores_by_action = [scores[:, action, :].ravel().tolist() for action in MODES]
+    masses_by_action = [0.5 * bits(probabilities[:, action, 1]).ravel() for action in MODES]
+    low, high = int(np.min(scores)), int(np.max(scores))
+    distributions = [np.ones(1)]
+    results = {str(epoch): None for epoch in plan["epochs"]}
+    for probes in range(1, plan["horizon"] + 1):
+        # The distributions depend only on counts because resets make scores independent.
+        distributions = [dense_step(row, scores_by_action[0], masses_by_action[0], low, high - low)
+                         for row in distributions] + [dense_step(distributions[-1], scores_by_action[1],
+                                                                masses_by_action[1], low, high - low)]
+        for epoch, cutoff, _ in thresholds(plan):
+            if results[str(epoch)] is None:
+                start = max(0, cutoff - probes * low)
+                powers = [float(np.sum(distribution[start:])) for distribution in distributions]
+                second_command_count = int(np.argmax(powers))
+                power = powers[second_command_count]
+                if power >= 1 - Fraction(*plan["miss_probability"]):
+                    results[str(epoch)] = {"probes": probes, "second_command_count": second_command_count, "power": power}
+        if all(results.values()):
+            break
+    return results
+
+
+def challenge(plan, frozen, report):
+    output = {}
+    for name, plant in report["plants"].items():
+        if "probabilities" not in plant:
+            output[name] = {"failure": plant["failure"]}
+            continue
+        probabilities = np.asarray(plant["probabilities"])
+        scores = np.asarray(frozen["plants"][name]["scores"])
+        output[name] = {"conditional_kl": kl_rates(probabilities).tolist(),
+                        "best_precommitted_schedule": best_precommitted_schedule(probabilities, scores, plan)}
+    return round_report({"study": "external-feedback-post-hoc-schedule-challenge", "plants": output})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("calibrate", "validate", "verify"))
+    parser.add_argument("stage", choices=("calibrate", "validate", "verify", "challenge"))
     parser.add_argument("--pc-gym-source", type=Path, required=True)
     parser.add_argument("--forecast", type=Path, default=Path("results/external-feedback-forecast.json"))
     parser.add_argument("--report", type=Path, default=Path("results/external-feedback.json.gz"))
+    parser.add_argument("--challenge-report", type=Path, default=Path("results/external-feedback-challenge.json"))
     args = parser.parse_args()
     plan_bytes = PLAN.read_bytes()
     plan, digest = read_json(plan_bytes), sha256(plan_bytes).hexdigest()
@@ -322,6 +360,10 @@ def main():
     report = validation(plan, digest, plants, frozen, sha256(frozen_bytes).hexdigest())
     if args.stage == "verify":
         check_replay(read_validation(args.report), report, "held-out simulator replay")
+        check_replay(read_json(args.challenge_report.read_bytes()), challenge(plan, frozen, report), "precommitted schedule replay")
+    elif args.stage == "challenge":
+        check_replay(read_validation(args.report), report, "held-out simulator replay before exploratory analysis")
+        args.challenge_report.write_bytes(canonical_json(challenge(plan, frozen, report)) + b"\n")
     else:
         write_validation(args.report, report)
     for name, plant in report["plants"].items():

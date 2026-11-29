@@ -700,3 +700,16 @@ jobs:
         run: |
           python -m local_self_modeling run --study renewal-information-rate --output "$RUNNER_TEMP/renewal-information-rate.json.gz"
           cmp results/renewal-information-rate.json.gz "$RUNNER_TEMP/renewal-information-rate.json.gz"
+  external-feedback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install simulator and numerical dependencies
+        run: python -m pip install numpy==2.3.5 scipy==1.17.0 gymnasium==1.2.1 'jax[cpu]==0.4.38'
+      - name: Download pinned PC-Gym model source
+        run: curl -fsSL https://raw.githubusercontent.com/MaximilianB2/pc-gym/f78d195162ad6056ab1d047d3b6ac53d78b2f13b/src/pcgym/model_classes.py -o "$RUNNER_TEMP/pc-gym-models.py"
+      - name: Replay both preregistered outcomes and the schedule challenge
+        run: python -m local_self_modeling.external_feedback_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
