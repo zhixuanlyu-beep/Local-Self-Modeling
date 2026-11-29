@@ -781,3 +781,18 @@ jobs:
         run: curl -fLS --retry 2 https://codeload.github.com/iraptis/Liquid-Level-Control-System-Fault-Diagnosis-Data/zip/57557ea940bdc379fc0a5052a04c91ce1c9f86cd -o "$RUNNER_TEMP/workneh-tanks.zip"
       - name: Replay locked predictions and independent leak-meter validation
         run: python -m local_self_modeling.hardware_leak_study verify --dataset "$RUNNER_TEMP/workneh-tanks.zip"
+  hardware-bearing-reference:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned numerical packages
+        run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - name: Fetch three registered raw bearing records
+        run: python -m local_self_modeling.hardware_bearing_study fetch --split ci --dataset "$RUNNER_TEMP/ottawa-v1"
+      - name: Replay the calibration and held-out predictions
+        run: python -m local_self_modeling.hardware_bearing_study verify --dataset "$RUNNER_TEMP/ottawa-v1"

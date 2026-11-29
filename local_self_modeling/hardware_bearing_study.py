@@ -53,6 +53,8 @@ def fetch_file(directory, entry):
 def read_channels(path, entry, plan):
     verify_digest(path, entry)
     columns = loadmat(path, variable_names=["Channel_1", "Channel_2"])
+    if not all(name in columns for name in ("Channel_1", "Channel_2")):
+        raise ValueError("missing vibration or encoder channel")
     arrays = tuple(columns[name].ravel() for name in ("Channel_1", "Channel_2"))
     if any(len(column) != plan["raw_samples"] or not np.all(np.isfinite(column)) for column in arrays):
         raise ValueError("wrong length or nonfinite raw channel")
@@ -200,6 +202,7 @@ def predict(features, frozen, calibration_sha):
 
 def performance(predictions, entries):
     scores = {}
+    totals = [sum(metadata(entry)[0] == label for entry in entries) for label in CLASSES]
     for method in METHODS:
         confusion = [[0] * len(CLASSES) for _ in CLASSES]
         invalid = 0
@@ -211,7 +214,7 @@ def performance(predictions, entries):
                 truth = CLASSES.index(metadata(entry)[0])
                 confusion[truth][CLASSES.index(row[method])] += 1
         scores[method] = {"confusion": confusion, "unscored": invalid,
-                          "balanced_accuracy": round(sum(confusion[i][i] for i in range(len(CLASSES))) / len(entries), 10)}
+                          "balanced_accuracy": round(sum(confusion[i][i] / totals[i] for i in range(len(CLASSES))) / len(CLASSES), 10)}
     return scores
 
 
@@ -229,6 +232,21 @@ def evaluate(frozen, entries, plan, prediction_sha):
     }
     return {"study": "hardware-bearing-reference", "prediction_sha256": prediction_sha, "classes": list(CLASSES),
             "accepted": all(gates.values()), "gates": gates, "all": all_scores, "by_schedule": schedules}
+
+
+def exploratory_single_scores(learned, frozen, training, holdout):
+    if any("failure" in scores for scores in frozen["features"].values()):
+        return None
+    candidate = learned["models"]["shaft_phase"]["candidate"]
+    training_labels = np.asarray([metadata(entry)[0] for entry in training])
+    result = {}
+    for column, marker in enumerate(("inner_order_score", "outer_order_score")):
+        training_values = [[learned["features"][entry["id"]]["shaft_phase"][candidate][column]] for entry in training]
+        model = centroid_model(np.asarray(training_values), training_labels)
+        correct = sum(classify([frozen["features"][entry["id"]]["shaft_phase"][candidate][column]], model) == metadata(entry)[0]
+                      for entry in holdout)
+        result[marker] = {"correct": correct, "records": len(holdout)}
+    return result
 
 
 def write_frozen(path, evidence):
@@ -278,6 +296,7 @@ def main():
     frozen = read_json(predictions_raw)
     check_replay(frozen, predict(frozen["features"], learned, learned_sha), "held-out blind prediction replay")
     result = evaluate(frozen, holdout, plan, sha256(predictions_raw).hexdigest())
+    result["exploratory_single_scores"] = exploratory_single_scores(learned, frozen, train, holdout)
     if args.stage == "validate":
         write_validation(args.report, result)
     else:
