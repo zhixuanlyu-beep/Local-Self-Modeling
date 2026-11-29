@@ -31,7 +31,8 @@ def main(argv: list[str] | None = None) -> int:
                "framework-native-control", "framework-native-noise", "framework-native-queue-control",
                "framework-native-formation", "framework-native-exploration", "framework-native-recovery",
                "task-formation", "task-memory", "task-sequence", "task-transfer", "task-discovery", "task-live",
-               "task-passive", "task-revision", "research-closure", "reference-frame", "causal-attribution")
+               "task-passive", "task-revision", "research-closure", "reference-frame", "causal-attribution",
+               "framework-native-attribution")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -91,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for checking reference-frame invariance")
         command.add_argument("--reference-frame-report", type=Path, default=Path("results/reference-frame.json.gz"),
                              help="source archive for the causal attribution study")
+        command.add_argument("--causal-attribution-report", type=Path, default=Path("results/causal-attribution.json.gz"),
+                             help="source archive for native protected attribution")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -112,6 +115,20 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "framework-native-attribution":
+            from .framework_native_attribution_study import evidence, verify_native_attribution
+            from .validation import read_validation, write_validation
+
+            if args.upstream is None:
+                parser.error("--study framework-native-attribution requires --upstream")
+            inputs = args.causal_attribution_report, args.upstream
+            if args.command == "run":
+                write_validation(args.output, evidence(*inputs))
+                print(f"Wrote native causal attribution evidence to {args.output}")
+            else:
+                count = verify_native_attribution(read_validation(args.report), *inputs)
+                print(f"Verified {count} native protected attribution cases")
             return 0
         if args.study == "causal-attribution":
             from .causal_attribution_study import evidence, verify_causal_attribution

@@ -26,6 +26,8 @@
 
 在保持期间重复同一命令，两份结果仍不能区分身体效应。若保持条件被静默破坏，则真效应 `b=0`、环境从 `0` 变为 `1` 时，命令 `0,1` 得到的回执是 `0,1`。同一回执也来自符合保持契约的 `b=1`、`e=0`。按保持契约的差分与合成策略都会报告 `1`。这说明原生实现要保证的是实际测量之间的物理保持，或者提供能核验的单次零值锚定。[原生局部状态交接](FRAMEWORK_NATIVE_QUEUE_CONTROL.md)
 
+后续原生实验用队列实现跨两次测量的保持，并检验抵达执行端的错误估计能否被独立身体核验拒绝。[原生归因与恢复](FRAMEWORK_NATIVE_ATTRIBUTION.md)
+
 ```sh
 python -m local_self_modeling verify --study causal-attribution results/causal-attribution.json.gz
 python -m local_self_modeling run --study causal-attribution --output /tmp/causal-attribution.json.gz
