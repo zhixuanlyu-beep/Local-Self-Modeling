@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "baseline": "b6effea0e178ccc94b21aeea643f23ef6ab021b8",
+  "late_task_memory_sha256": "935c263a96f2063f46323185445f0b73b3403adecc55c94016da65722eb546fc",
+  "lifetime_error": [1, 240],
+  "miss_probability": [1, 10],
+  "epochs": [1, 16, 256, 65536],
+  "budgets": [32, 64, 128, 256, 512],
+  "pilot_budgets": [32, 64, 96],
+  "capped_reference_count": 8,
+  "null_grid": [[1, 32], [1, 4], [1, 2], [3, 4], [31, 32]],
+  "examples": {
+    "symmetric": [[1, 4], [3, 4]],
+    "asymmetric": [[1, 64], [3, 4]]
+  },
+  "radius_grid_denominator": 16,
+  "radius_tolerance": 1e-10,
+  "independent_sequence_probe_count": 8,
+  "protocol": [
+    "In each protected epoch two interventions deliver independent readings with fixed laws p and q. Under the null the laws are the same unknown r. A new common r or new unequal p and q may be chosen predictably between epochs. The procedure must control any false publication over all epochs and satisfy the stated probability of detection conditional on the pre-epoch history. Both interventions count as physical moves. No old sample is guaranteed to represent the current reference.",
+    "Derive the optimal uniform leading coefficient for a fixed unequal pair as the reciprocal of its information radius. Verify the binary analytic radius and independently bisect the least favorable common law on the rational grid. Show how to achieve any fixed pair with a calibration-free test and sublinear fresh pilot, and discharge the arbitrary causal lower bound and bounded reference count obstruction.",
+    "For fixed allocations use the conditional e-value obtained by dividing a uniform count-table law given pooled successes by the exact hypergeometric null law. At each registered lifetime epoch spend the dyadic allocation. Compute rejection by integer comparison. Enumerate complete binary trajectories at the tiny horizon independently of the count-table method. For larger horizons report exact power and exact false-alarm probabilities on the registered null grid under balanced allocation, asymptotically optimal oracle allocation, and the registered reference cap. Keep the oracle known-reference likelihood test as a comparator and also evaluate its false alarms when its assumed reference fails.",
+    "For the adaptive arm use exactly ceil(sqrt(n)) pilot samples from each source, Laplace-smoothed pilot estimates, and then round remaining moves to the estimated capacity-achieving allocation with at least one scored sample per source. The scored test uses no pilot outcomes except the frozen allocation. Enumerate the pilot distribution and exact conditional test for each selected count at the registered pilot budgets. Report misses and counterexamples, including when asymptotic allocation does not improve finite-budget power.",
+    "The interpretation is a comparison between interventions. A causal interpretation such as repair or health additionally needs a justified source identity. Do not claim hardware validation or novelty of the underlying information radius or conditional test."
+  ]
+}
