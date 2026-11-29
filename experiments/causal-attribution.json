@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "baseline": "9168000cab64cfa994bb7874b8a5155586a74caa",
+  "reference_frame_sha256": "936fc859bf029cdb918e939c1be19b4299d718739be24c97f8122a863af69181",
+  "expected_minimum_measurements": {
+    "free": null,
+    "held": 2,
+    "anchored": 1
+  },
+  "contract": {
+    "query": "with the environment held equal for the two potential outcomes, return their XOR under commands 0 and 1",
+    "physical_timing": "the hidden body bit b stays fixed. A command u emits e XOR (b AND u) before the next environment is chosen. The hold preserves e across the first two measurements and releases after the second receipt. The anchor fixes e to zero for the first measurement only",
+    "visible_input": "the declared regime, selected commands and their receipts; the actual body and environment remain in the replay harness",
+    "measurements": "count emitted receipts, excluding the cost of establishing the intervention",
+    "certificates": "complete free-regime ambiguity closure for each command and receipt, exhaustive zero- and one-measurement branches, and physical replay of prescribed and synthesized witnesses",
+    "controls": "repeat the same command inside a hold, silently break the hold, and transport winning regions and deadlines under bijective recoding"
+  }
+}
