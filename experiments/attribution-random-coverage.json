@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "baseline": "5b95153050ce56b366cb993a0896df534cd02a5e",
+  "attribution_uncertain_coverage_sha256": "11a95677010ba308a42e9891864f830f62c497109ea87d1ecea56a8622d14c36",
+  "selector_sizes": [1, 2, 3],
+  "horizons": [0, 1, 2, 4, 8, 16, 32, 64],
+  "risk_levels": [[1, 20], [1, 100]],
+  "contract": {
+    "randomization": "retain unlabelled sources, no reset, protected samples at the entry and after each move, and the original all-source deployment scope. Choose either move independently with probability one half. For the general result, each allowed successor has probability at least epsilon conditional on the physical history and current command. The exact census uses uniform successor choice in each fixed nonempty row",
+    "prediction": "for a fixed strongly connected support graph, uniform conditional progress yields almost-sure coverage with a geometric block tail. Both commands occurring infinitely often and pointwise positive transitions without persistent progress are separately insufficient. Almost-sure coverage does not certify completion of a finite unlabelled record",
+    "gate": "after a declared number of selector moves, evaluate the previous receipt consistency test on the accumulated physical samples. Unsafe acceptance requires incomplete coverage. For up to three modes, construct an unsafe receipt table whose finite acceptance event equals noncoverage at any given routing and entry that maximizes that risk",
+    "verification": "group all one- to three-mode labelled tables by exact integer transition kernels with their multiplicities; compare possible reachability, almost-sure coverage in the visited-mode product, and the prior exhaustive counts. Compute exact maximum noncoverage at the declared horizons and the first budgets meeting each risk level. Cross-check survival calculations and false acceptance by independent product propagation",
+    "controls": "compare alternating moves that miss a mode despite recurring commands, a two-mode positive summable hazard with a nonzero never-hit probability, and a harmonic hazard with almost-sure hitting but infinite mean"
+  }
+}
