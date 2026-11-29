@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "dataset_doi": "10.17632/sp3fbf8d9y.1",
+  "dataset_id": "sp3fbf8d9y",
+  "ottawa_calibration_sha256": "1c78fb3480b2edf4d1d8aa86ce1e243ffc546bf24efaed65c1b91f9e8114b52b",
+  "ottawa_report_commit": "9aaf664b850b18ff559dd1510685821da5807c42",
+  "entries": [
+    {
+      "filename": "Nextmon_MFS_1.txt",
+      "id": "69982d7e-e2f3-4788-993d-8babca7ac97c",
+      "sha256": "8577fca00078308df495c19f34ca8b374b1279c1855101e1286546f438120c72",
+      "size": 39733353,
+      "condition": "format_check"
+    },
+    {
+      "filename": "Nextmon_MFS_2.txt",
+      "id": "45789897-95dd-47f0-98c0-f67e6d5a94e4",
+      "sha256": "adba7a039ddbb3210cdce921a5e4127fb60848ce8a1c847c0967b4f4b69307a8",
+      "size": 39583705,
+      "condition": "healthy_varying"
+    },
+    {
+      "filename": "Nextmon_MFS_3.txt",
+      "id": "55626e8e-f5c6-48ad-ab57-667ab1921a5e",
+      "sha256": "a86dbcbafaa13768e26993fd6040b6e533f33f2dc809794a233788058a823d90",
+      "size": 39591938,
+      "condition": "outer_race_varying"
+    },
+    {
+      "filename": "Nextmon_MFS_4.txt",
+      "id": "a7aa1ad5-a3c6-46b9-a531-f299e10b7d63",
+      "sha256": "14d737b6cbf195bd3810565c66e8b8534371c0892aafb1fce1a9e02b362ec795",
+      "size": 39758465,
+      "condition": "outer_race_constant"
+    }
+  ],
+  "raw_frequency_hz": 20480,
+  "raw_samples": 204800,
+  "decimation": 20,
+  "fft_size": 4096,
+  "speed_grid_hz": [
+    8,
+    55,
+    0.25
+  ],
+  "encoder_rising_threshold_volts": 2.5,
+  "encoder_pulses_per_revolution": 1,
+  "valid_pulse_gap_samples": [
+    350,
+    2048
+  ],
+  "max_bad_pulse_gap_fraction": 0.001,
+  "data_skip_rows": 18,
+  "vibration_column": "Ib Brg Vert",
+  "tachometer_column": "Tach",
+  "format_reference_median_speed_hz": [
+    48,
+    52
+  ],
+  "max_phase_error_revolutions": 2,
+  "protocol": [
+    "The separate Tecnalia rig has one healthy constant-speed trace for reader and tachometer format checks, two varying-speed traces with the same programmed speed pattern and different bearings, and one outer-race fault run at constant speed. File 1 was used only to inspect the header and waveform format before freezing the protocol. Do not use local vibration for model selection.",
+    "Use the locked Ottawa candidate as is. Keep the FFT bin width, time window, speed step, smoothness penalty and acceleration limit unchanged. Adapt only the documented data format and sample rate, and expand the common search band once to include known apparatus operating speeds. Use a single channel, the inboard bearing vertical accelerometer, on all three holdout traces. Give the estimator no commanded schedule or bearing metadata. Freeze predictions before reading tachometer columns on the three holdout traces.",
+    "Verify the tachometer decoder on the format-check run, with a median reference speed between 48 and 52 Hz. Validate the remaining three records with the same normalized speed and maximum phase errors as Ottawa. An overall pass requires every record at or below 5 percent speed nRMSE and two revolutions maximum phase error, plus positive speed gains over the constant encoder mean on both varying speed trials. Report all traces and retain failures."
+  ]
+}
