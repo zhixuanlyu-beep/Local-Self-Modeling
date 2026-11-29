@@ -751,3 +751,18 @@ jobs:
         run: |
           python -m local_self_modeling run --study imperfect-attribution --output "$RUNNER_TEMP/imperfect-attribution.json.gz"
           cmp results/imperfect-attribution.json.gz "$RUNNER_TEMP/imperfect-attribution.json.gz"
+  hardware-intaset:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned readers and numerical packages
+        run: python -m pip install numpy==2.3.5 scipy==1.17.0 openpyxl==3.1.5
+      - name: Fetch the public physical archive
+        run: curl -fLS --retry 2 'https://zenodo.org/records/17652851/files/InTaSet.zip?download=1' -o "$RUNNER_TEMP/intaset.zip"
+      - name: Replay frozen forecasts and the hardware support outcome
+        run: python -m local_self_modeling.hardware_intaset_study verify --dataset "$RUNNER_TEMP/intaset.zip"

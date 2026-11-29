@@ -47,7 +47,7 @@ def read_windows(archive, mode, split, plan):
         raise ValueError(f"expected one workbook for {mode} {split}")
     workbook = load_workbook(BytesIO(archive.read(matches[0])), read_only=True, data_only=True)
     try:
-        rows = iter(workbook.active.values)
+        rows = workbook.active.iter_rows(max_col=1 + len(COLUMNS), values_only=True)
         header = next(rows)
         columns = tuple(value.strip(" -") for value in header[1:])
         check_replay(columns, COLUMNS, f"{mode} {split} input and output columns")
@@ -245,6 +245,20 @@ def evaluate(configurations, training, model, plan):
             "descriptive_command_only": score(command_only, model)}
 
 
+def state_overlap_ceiling(configurations, model, plan):
+    """Diagnose whether the holdout itself or the training constraint limits overlap."""
+    groups = [w.groups(plan["command_digits"]) for w in configurations]
+    scale = np.asarray(model["state_scale"])
+    nearest = None
+    matches = 0
+    for command in sorted(groups[0].keys() & groups[1].keys()):
+        left, right = [w.levels[g[command]] for w, g in zip(configurations, groups)]
+        gap = float(np.min(cdist(left / scale, right / scale)))
+        nearest = gap if nearest is None else min(nearest, gap)
+        matches += len(shared_indices(left, right, scale, plan["paired_state_distance"]))
+    return {"nearest_same_command_distance": nearest, "maximum_pairs_without_training_constraint": matches}
+
+
 def stable_precision(value):
     if isinstance(value, dict):
         return {key: stable_precision(entry) for key, entry in value.items()}
@@ -286,7 +300,8 @@ def main():
         check_replay(frozen, expected, "the training-only forecast is exactly reproducible")
         heldout, source = read_split(archive, "Testing", plan)
     report = stable_precision({"study": "hardware-intaset", "forecast_sha256": sha256(raw_forecast).hexdigest(),
-                               "heldout_sources": source, **evaluate(heldout, training, frozen["model"], plan)})
+                               "heldout_sources": source, **evaluate(heldout, training, frozen["model"], plan),
+                               "exploratory_overlap_ceiling": state_overlap_ceiling(heldout, frozen["model"], plan)})
     if args.stage == "verify":
         check_replay(read_validation(args.report), report, "physical four-tank held-out replay")
     else:
