@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "baseline": "ce077ae8e3069ba75e94bac71c2159732233b41a",
+  "attribution_blind_coverage_sha256": "bbbf317ebf067955256f19d975d743636d1694951bb56b756abab7ab40236770",
+  "exact_sizes": [1, 2, 3, 4],
+  "receipt_census_sizes": [1, 2, 3],
+  "contract": {
+    "interface": "two deterministic unlabelled selector moves leave the body unchanged; four protected batch probes reveal receipts and physical before/after total but leave the selector unchanged. There is no reset and no selector label or catalogue. The gate must cover every selector mode reachable from its initial entry, including any mode the calibration itself might make inaccessible",
+    "positive_prior": "there is a trusted bound on reachable modes and the reachable component is strongly connected. A single fixed move word may be compiled from the catalogue of possible transition tables before operation. At run time the learner uses only actual batch receipts and measured effects",
+    "prediction": "the finite strongly connected prior admits a fixed one-run coverage word. Its exact minimum length is also the minimax length for a sound complete adaptive safety certifier on this prior, since all-clean receipts make its paths coincide until hidden faults have been ruled out. Private paths imply the contiguous binary-substring lower bound",
+    "failure": "compare two separately coverable graphs requiring opposite first moves, with an absorbing branch that can permanently hide a single faulty receipt despite identical ongoing body readings. Retain the initial deployment scope when diagnosing this failure",
+    "verification": "compute and verify the shortest fixed coverage word for state bounds one through four; exclude shorter words by explicit failing routings and replay the selected word on every strongly connected routing. Check actual opaque calibration against independent reachable receipt sets for sizes one through three; replay learned updates in the combined physical selector/body graph"
+  }
+}
