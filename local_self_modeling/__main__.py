@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
                "framework-native-formation", "framework-native-exploration", "framework-native-recovery",
                "task-formation", "task-memory", "task-sequence", "task-transfer", "task-discovery", "task-live",
                "task-passive", "task-revision", "research-closure", "reference-frame", "causal-attribution",
-               "framework-native-attribution", "attribution-memory", "attribution-transfer")
+               "framework-native-attribution", "attribution-memory", "attribution-transfer", "attribution-invariants")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -98,6 +98,8 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for task-dependent attribution memory")
         command.add_argument("--attribution-memory-report", type=Path, default=Path("results/attribution-memory.json.gz"),
                              help="source archive for attribution memory transfer across revisions")
+        command.add_argument("--attribution-transfer-report", type=Path, default=Path("results/attribution-transfer.json.gz"),
+                             help="source archive for attribution invariants under joint rewrites")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -119,6 +121,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "attribution-invariants":
+            from .attribution_invariants_study import evidence, verify_attribution_invariants
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.attribution_transfer_report))
+                print(f"Wrote attribution invariant evidence to {args.output}")
+            else:
+                count = verify_attribution_invariants(read_validation(args.report), args.attribution_transfer_report)
+                print(f"Verified attribution invariants across {count} joint revision tables")
             return 0
         if args.study == "attribution-transfer":
             from .attribution_transfer_study import evidence, verify_attribution_transfer

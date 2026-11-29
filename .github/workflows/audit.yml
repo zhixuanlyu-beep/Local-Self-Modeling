@@ -496,3 +496,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-transfer --output "$RUNNER_TEMP/attribution-transfer.json.gz"
           cmp results/attribution-transfer.json.gz "$RUNNER_TEMP/attribution-transfer.json.gz"
+  attribution-invariants:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-invariants results/attribution-invariants.json.gz
+      - name: Rebuild attribution invariant evidence
+        run: |
+          python -m local_self_modeling run --study attribution-invariants --output "$RUNNER_TEMP/attribution-invariants.json.gz"
+          cmp results/attribution-invariants.json.gz "$RUNNER_TEMP/attribution-invariants.json.gz"
