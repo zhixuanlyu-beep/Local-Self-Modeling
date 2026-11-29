@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "baseline": "e951d76e9e80368dcc4f4d1da0906dd9989f16a7",
+  "causal_attribution_sha256": "df47b8903abb94e244c8f9c6ba4da7ab1fae3e6df13644415ab7a751abb61f4e",
+  "native_attribution_sha256": "65251bd724f2da3373550939b40f8cd236de3c4e5002943b833fa909b3b5f776",
+  "probe_budget": 2,
+  "expected": {
+    "action": {"minimum_probes": 1, "frozen_codes": 2, "controller_states": 3, "effect_required": false},
+    "total": {"minimum_probes": 1, "frozen_codes": 2, "controller_states": 3, "effect_required": false},
+    "effect": {"minimum_probes": 2, "frozen_codes": 2, "controller_states": 5, "effect_required": true},
+    "joint": {"minimum_probes": 2, "frozen_codes": 4, "controller_states": 7, "effect_required": true},
+    "paired_action": {"minimum_probes": 2, "frozen_codes": 4, "controller_states": 7, "effect_required": true}
+  },
+  "contract": {
+    "formation": "fixed hidden body b and environment e persist through both probes and the late task; the learner receives only e XOR (b AND u) during at most two binary probes",
+    "late_actions": "one command chooses two correction bits c0 and c1, producing e XOR c0 and e XOR b XOR c1 in every arm that executes a command. A late target is tested only against the second output in action and against both outputs in paired_action",
+    "late_queries": "total asks for e XOR b, effect asks for b, and joint can ask for either. Only the frozen code and the late request reach the readout",
+    "verification": "enumerate all adaptive probe trees and physical-world memory partitions; independently verify bounded finite controllers, exact minima, and memory interventions holding the real world and late request fixed"
+  }
+}
