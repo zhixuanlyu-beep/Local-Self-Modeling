@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "baseline": "04f3496d7f93086c1cfe81e396de00115d201894",
+  "source": {"doi": "10.1002/adc2.70011", "commit": "57557ea940bdc379fc0a5052a04c91ce1c9f86cd", "archive_sha256": "feeaa1858a7ce95a01de27469a379570f85202d6f6dc470ab95eebcb2a5bcb01"},
+  "pressure_slopes": [0.2849, 0.2866, 0.2806],
+  "pressure_intercepts": [0.0547, 0.0608, 0.0654],
+  "training_prefixes": ["", "2_"],
+  "training_leaks": [1, 2],
+  "holdout_prefix": "3_",
+  "holdout_meter_tanks": [1, 2],
+  "sampling_seconds": 1,
+  "max_intra_second_offset": 0.10,
+  "candidate_actuator_inputs": ["pwm", "flow"],
+  "candidate_lags_seconds": [0, 1],
+  "healthy_end_guard_seconds": 3,
+  "median_window_seconds": 5,
+  "meter_positive_run_seconds": 3,
+  "alarm_confirmation_seconds": 5,
+  "min_balanced_accuracy_by_tank": 0.80,
+  "min_exact_two_tank_mask_accuracy": 0.70,
+  "min_mask_gain_over_global_residual": 0.05,
+  "max_absolute_onset_error_seconds": 15,
+  "max_pre_fault_alarm_fraction": 0.15,
+  "protocol": [
+    "The two single-leak runs are calibration, with their independent leak meters available. The simultaneous-leak run is held out. The source documentation is public and includes timing hints; no published leak-onset number or coefficient fitted on the double-leak run may enter the detector. Freeze trained models and thresholds before opening holdout operational rows, then freeze all holdout predictions before reading either holdout leak-meter workbook.",
+    "Use the documented voltage-to-height conversions, pressure measurement clocks (not loop clocks) and exact integer-second joins with within-stream cadence checks. For a step ending at time t use pump inputs at t-1-lag. The actuator choice is normalized positive PWM or nonnegative measured inflow. Select the choice and lag by leave-one-healthy-run-out prediction error. Inflow rows with a negative initial reset count are excluded when the flow candidate uses them. Skip missing seconds; do not pad or align by row index.",
+    "Use the known adjacent pipe topology and physically nonnegative coefficients. The healthy change model encodes two signed square-root head-difference flows with equal and opposite contributions and one positive input gain for each pump. Fit coefficients only with endpoints at least three seconds before the independently confirmed leak in either training run. Form one-step predicted-minus-observed residuals, then take the median of the most recent five consecutive residuals. Learning is over the healthy response and per-location thresholds; topology and pressure calibration are supplied.",
+    "Train per-tank thresholds on both single-leak runs by maximum balanced accuracy with ties broken by the higher threshold. Compare localization with thresholds learned on the sum of all residuals, and additionally report a trial-clock-only threshold control. An alarm is the fifth consecutive sample above threshold and is timestamped at that sample. Actual leak onset is the first second of the first run of three consecutive positive this-second pulse counts. The data describe sustained introduced leaks; a no-leak tank in a single-leak run follows the authors' configuration labels.",
+    "Evaluate the exact two-tank mask, each tank's balanced accuracy, false flag fraction before onset, and the absolute error of the first confirmed alarm. Both tanks must attain 80 percent balanced accuracy, no more than 15 percent pre-fault flags, and onset error within 15 seconds; the mask must attain 70 percent and improve by 5 points over global-residual thresholds. Keep every failed gate. Report clock-only results as a shortcut diagnostic. This is holdout replay with independent physical instruments, not a claim that retrospective windows are independent trials or that a null hardware leakage bound was proven."
+  ]
+}
