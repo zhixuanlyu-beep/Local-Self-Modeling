@@ -508,3 +508,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-invariants --output "$RUNNER_TEMP/attribution-invariants.json.gz"
           cmp results/attribution-invariants.json.gz "$RUNNER_TEMP/attribution-invariants.json.gz"
+  attribution-clock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-clock results/attribution-clock.json.gz
+      - name: Rebuild rewrite clock evidence
+        run: |
+          python -m local_self_modeling run --study attribution-clock --output "$RUNNER_TEMP/attribution-clock.json.gz"
+          cmp results/attribution-clock.json.gz "$RUNNER_TEMP/attribution-clock.json.gz"

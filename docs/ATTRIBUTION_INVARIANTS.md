@@ -31,6 +31,8 @@
 
 对原问题，运行能够形成并使用的自我模型也可以记录**哪些关于未来结果的区别能跨阶段保留**。这可以是一个变量，也可以是身体与环境共同决定的关系。要确认某份关系足够，仍需依据已声明的改写范围和任务逐项验证。[研究结论](RESEARCH_CLOSURE.md)
 
+次数未知的续验考察同一改写反复发生时，哪些时间信息能恢复这一轮的预算保证。[改写次数与模型复用](ATTRIBUTION_CLOCK.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-invariants results/attribution-invariants.json.gz
 python -m local_self_modeling run --study attribution-invariants --output /tmp/attribution-invariants.json.gz
