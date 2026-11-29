@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "prior_gearbox_result": "4bb340561a9086aa50e19dc8720fc1530481f692",
+  "phase_estimator_sha256": "1c78fb3480b2edf4d1d8aa86ce1e243ffc546bf24efaed65c1b91f9e8114b52b",
+  "fault_classifier_sha256": "98a1a4a92f62dd6f9133da8ab862eaf0f0b2ffb7cb1d285f38f745e6f011f306",
+  "comparison_records": {
+    "v1": {"dataset_doi": "10.17632/v43hmbwxpm.1", "manifest": "hardware-bearing-v1-files.json", "classes": ["H", "I", "O"], "min_correct": 16, "min_correct_per_schedule": 8, "min_gain_over_constant": 3},
+    "v2": {"dataset_doi": "10.17632/v43hmbwxpm.2", "manifest": "hardware-bearing-v2-new-files.json", "classes": ["B", "C"], "min_correct": 10, "min_correct_per_schedule": 5, "min_gain_over_constant": 2}
+  },
+  "training_schedules": ["A", "B"],
+  "testing_schedules": ["C", "D"],
+  "max_count_deficit_to_measured": 1,
+  "blocks_per_trace": 4,
+  "ci_raw_checks": ["H-C-1.mat", "I-D-1.mat", "B-A-1.mat", "C-B-1.mat", "B-C-1.mat", "C-D-1.mat"],
+  "protocol": [
+    "Use the Ottawa apparatus where measured phase already qualified at the original time crop. This is a paired analysis of existing public recordings. V1 C/D measured diagnosis is already known. V2 B/C fault diagnosis has not been studied here; V2 encoder recordings were previously scored for shaft recovery. The new outcome in both cohorts is held-out fault diagnosis under substitution of reconstructed phase.",
+    "V1 reuses the frozen physical-phase fault classifier, including its previously selected frequency band and peak width. V2 trains only its two fault classes from A and B using the same predetermined features and their independent encoder phase. No fitting consults either C or D. Record file hashes already pinned in the two source manifests. Lock diagnosis calibration first, then write C and D forecasts keyed by file identity from vibration alone, without passing fault labels, schedules, or the encoder channel to the estimator.",
+    "Apply the same envelope order-spectrum function, classifier, time interval 0.75 through 9.25 seconds, and four evenly distributed complete 24-revolution windows to each of three phase sources. Reconstructed phase comes from trapezoidal integration of the unchanged frozen Ottawa ridge speeds. Measured phase is interpolated directly between encoder pulses. The constant comparator is given the measured net count over the interval. The four windows in each method start evenly spaced by phase between the first and last complete 24-revolution window and can overlap.",
+    "Report whole-trace confusion by schedule and cohort. The measured-phase arm independently qualifies each cohort at its per-cohort and per-schedule minimum correct counts. Success additionally requires the reconstructed arm to meet the same minima, miss at most one more than measured phase, and exceed the oracle constant comparator by the registered count. Keep all failures and treat the cohorts independently.",
+    "After diagnosis scoring, use the measured phase to compute blockwise single-harmonic coherence at each of the two fault orders on the reconstructed angle grid. Report the distribution alongside maximum cumulative phase error. This descriptive diagnostic has no effect on the prediction or decision gates."
+  ]
+}
