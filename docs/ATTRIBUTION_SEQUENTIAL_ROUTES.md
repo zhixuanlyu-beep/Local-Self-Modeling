@@ -31,6 +31,8 @@
 
 这个反例可以放在任何有限的肯定停止时刻。如果允许规律恰在该时刻改变，就可以保持此前所有信息并让未来承诺失效。因而本轮学得的下界具有统计保证，**它能用于未来是因为条件转移规律的稳定性仍成立**。任何有限的过去记录最多支持在这种条件下的判断。对原问题，系统有能力归纳自己稳定的规律，但运行要保证自我认识持续有效，还要有跨时间的因果连续性。[宏观回答](ANSWER.md)
 
+后续实验在发布后继续监控转移，比较永久失效时的证书撤回速度和健康时的终身误报概率。[证书撤回与检测下界](ATTRIBUTION_ROUTE_REVOCATION.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-sequential-routes results/attribution-sequential-routes.json.gz
 python -m local_self_modeling run --study attribution-sequential-routes --output /tmp/attribution-sequential-routes.json.gz
