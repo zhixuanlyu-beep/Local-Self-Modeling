@@ -713,3 +713,15 @@ jobs:
         run: curl -fsSL https://raw.githubusercontent.com/MaximilianB2/pc-gym/f78d195162ad6056ab1d047d3b6ac53d78b2f13b/src/pcgym/model_classes.py -o "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay both preregistered outcomes and the schedule challenge
         run: python -m local_self_modeling.external_feedback_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
+  late-task-memory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study late-task-memory results/late-task-memory.json.gz
+      - name: Rebuild shared memory and late-target deadline evidence
+        run: |
+          python -m local_self_modeling run --study late-task-memory --output "$RUNNER_TEMP/late-task-memory.json.gz"
+          cmp results/late-task-memory.json.gz "$RUNNER_TEMP/late-task-memory.json.gz"
