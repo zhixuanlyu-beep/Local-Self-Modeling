@@ -27,6 +27,8 @@
 
 对原问题，这说明**内部观测可以影响证据本身何时出现**。它除了参与解释已有回执，还能引导下一次试探。在这个对照里，一位反馈已经足以选对动作。表中的通用期限则使用了已知路由和完整的当前来源反馈，两种结论各有明确范围。[宏观回答](ANSWER.md)
 
+后续实验只保留有持久保证的正向转移，重新计算未列出的结果可以随时出现时的校准期限。[持久转移与部分路由知识](ATTRIBUTION_CERTIFIED_ROUTING.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-feedback-risk results/attribution-feedback-risk.json.gz
 python -m local_self_modeling run --study attribution-feedback-risk --output /tmp/attribution-feedback-risk.json.gz

@@ -35,7 +35,8 @@ def main(argv: list[str] | None = None) -> int:
                "framework-native-attribution", "attribution-memory", "attribution-transfer", "attribution-invariants",
                "attribution-clock", "attribution-latch", "attribution-calibration", "attribution-coverage",
                "attribution-blind-coverage", "attribution-live-coverage", "attribution-uncertain-coverage",
-               "attribution-random-coverage", "attribution-robust-risk", "attribution-feedback-risk")
+               "attribution-random-coverage", "attribution-robust-risk", "attribution-feedback-risk",
+               "attribution-certified-routing")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -128,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for calibration with a probability floor")
         command.add_argument("--attribution-robust-risk-report", type=Path, default=Path("results/attribution-robust-risk.json.gz"),
                              help="source archive for comparing fair moves with mode feedback")
+        command.add_argument("--attribution-feedback-risk-report", type=Path, default=Path("results/attribution-feedback-risk.json.gz"),
+                             help="source archive for calibration from persistent positive routes")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -149,6 +152,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "attribution-certified-routing":
+            from .attribution_certified_routing_study import evidence, verify_attribution_certified_routing
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.attribution_feedback_risk_report))
+                print(f"Wrote persistent route calibration evidence to {args.output}")
+            else:
+                count = verify_attribution_certified_routing(read_validation(args.report), args.attribution_feedback_risk_report)
+                print(f"Verified calibration deadlines across {count} labelled positive routing certificates")
             return 0
         if args.study == "attribution-feedback-risk":
             from .attribution_feedback_risk_study import evidence, verify_attribution_feedback_risk

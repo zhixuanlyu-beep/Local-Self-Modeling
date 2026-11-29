@@ -628,3 +628,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-feedback-risk --output "$RUNNER_TEMP/attribution-feedback-risk.json.gz"
           cmp results/attribution-feedback-risk.json.gz "$RUNNER_TEMP/attribution-feedback-risk.json.gz"
+  attribution-certified-routing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-certified-routing results/attribution-certified-routing.json.gz
+      - name: Rebuild persistent route calibration evidence
+        run: |
+          python -m local_self_modeling run --study attribution-certified-routing --output "$RUNNER_TEMP/attribution-certified-routing.json.gz"
+          cmp results/attribution-certified-routing.json.gz "$RUNNER_TEMP/attribution-certified-routing.json.gz"
