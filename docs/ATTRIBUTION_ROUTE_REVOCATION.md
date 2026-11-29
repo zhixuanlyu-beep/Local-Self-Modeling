@@ -40,6 +40,8 @@
 
 对原问题，**系统持续认识自己，需要能积累新证据、撤回旧判断，也需要承认监控尚未分辨出来的状态。** 本轮的检测保证只覆盖转移彻底消失并且有效试验继续发生的情形。在检测尚未完成期间，有独立覆盖条件的行动仍可以用当前证据决定是否执行。[宏观回答](ANSWER.md)
 
+后续实验保留转移仍有成功的情形，用累计似然证据检验旧概率下界何时可以撤回。[部分退化与辨识代价](ATTRIBUTION_ROUTE_DEGRADATION.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-route-revocation results/attribution-route-revocation.json.gz
 python -m local_self_modeling run --study attribution-route-revocation --output /tmp/attribution-route-revocation.json.gz

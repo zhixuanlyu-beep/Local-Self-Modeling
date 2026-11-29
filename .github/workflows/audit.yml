@@ -664,3 +664,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-route-revocation --output "$RUNNER_TEMP/attribution-route-revocation.json.gz"
           cmp results/attribution-route-revocation.json.gz "$RUNNER_TEMP/attribution-route-revocation.json.gz"
+  attribution-route-degradation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-route-degradation results/attribution-route-degradation.json.gz
+      - name: Rebuild partial route degradation evidence
+        run: |
+          python -m local_self_modeling run --study attribution-route-degradation --output "$RUNNER_TEMP/attribution-route-degradation.json.gz"
+          cmp results/attribution-route-degradation.json.gz "$RUNNER_TEMP/attribution-route-degradation.json.gz"
