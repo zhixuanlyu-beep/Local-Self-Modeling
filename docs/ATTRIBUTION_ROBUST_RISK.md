@@ -33,6 +33,8 @@
 
 这个结果说明，**保证自我认识所需的时间还取决于运行规律给出的最低取证速率**。概率下界在本轮是模型前提，由它推出可靠期限。连续得到正常回执仍无法证明实际环境满足该下界，也无法排除某一次通过恰好漏掉故障。[宏观回答](ANSWER.md)
 
+后续实验保持这些概率下界，让当前状态反馈参与选择命令，再计算相同风险上限的期限。[反馈与取证期限](ATTRIBUTION_FEEDBACK_RISK.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-robust-risk results/attribution-robust-risk.json.gz
 python -m local_self_modeling run --study attribution-robust-risk --output /tmp/attribution-robust-risk.json.gz

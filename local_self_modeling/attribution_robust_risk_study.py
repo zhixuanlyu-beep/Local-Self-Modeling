@@ -59,30 +59,34 @@ def product_game(routing, entry):
     return states, tuple(rows), tuple(int(seen != full) for _, seen in states)
 
 
+def worst_command(outcomes, previous, denominator):
+    values = tuple(previous[target] for target in outcomes)
+    return sum(values) + (denominator - len(values)) * max(values)
+
+
 def next_layer(rows, previous, denominator):
-    return tuple(sum(sum(values) + (denominator - len(values)) * max(values)
-                     for values in (tuple(previous[target] for target in after) for after in choices)) for choices in rows)
+    return tuple(sum(worst_command(outcomes, previous, denominator) for outcomes in choices) for choices in rows)
 
 
-def direct_layers(routing, entry, denominator, horizon):
+def direct_layers(routing, entry, denominator, horizon, *, step=next_layer):
     states, rows, initial = product_game(routing, entry)
     layers = [initial]
     for _ in range(horizon):
-        layers.append(next_layer(rows, layers[-1], denominator))
+        layers.append(step(rows, layers[-1], denominator))
     return states, rows, layers
 
 
-def short_reference(routing, entry, denominators, maxima):
+def short_reference(routing, entry, denominators, maxima, step):
     _, choices, initial = product_game(routing, entry)
     for denominator in denominators:
         values = initial
         maxima[denominator][0] = max(maxima[denominator][0], initial[0])
         for horizon in range(1, REFERENCE_DEPTH + 1):
-            values = next_layer(choices, values, denominator)
+            values = step(choices, values, denominator)
             maxima[denominator][horizon] = max(maxima[denominator][horizon], values[0])
 
 
-def domain_census(sizes, denominators, baseline):
+def domain_census(sizes, denominators, baseline, *, step=next_layer):
     grid, facts, hubs = EvidenceDigest(), [], {}
     maxima = {denominator: [0] * (REFERENCE_DEPTH + 1) for denominator in denominators}
     for size in sizes:
@@ -98,7 +102,7 @@ def domain_census(sizes, denominators, baseline):
             if strong:
                 counts["strong_labelled_tables"] += weight
                 for entry in range(size):
-                    short_reference(routing, entry, denominators, maxima)
+                    short_reference(routing, entry, denominators, maxima, step)
                     if size < 3 or has_two_move_tour(graph, entry):
                         labels.append("short_tour")
                         counts["short_tour_entries"] += weight
@@ -123,11 +127,15 @@ def maximizing_choices(outcomes, values, denominator):
     return tuple(1 + (denominator - len(outcomes)) * (after == preferred) for after in outcomes)
 
 
-def validate_witness(row, denominator):
+def all_commands(choices, previous, denominator):
+    return choices
+
+
+def validate_witness(row, denominator, *, step=next_layer, select=all_commands, command_count=len(MOVES)):
     routing, horizon = row["routing"], row["moves"]
     size = len(routing)
-    states, choices, layers = direct_layers(routing, 0, denominator, horizon)
-    unit = len(MOVES) * denominator
+    states, choices, layers = direct_layers(routing, 0, denominator, horizon, step=step)
+    unit = command_count * denominator
     checked = EvidenceDigest()
     evolution = [0] * len(states)
     evolution[0] = 1
@@ -138,7 +146,7 @@ def validate_witness(row, denominator):
                 continue
             if not choices[index]:
                 after[index] += mass * unit
-            for outcomes in choices[index]:
+            for outcomes in select(choices[index], layers[remaining - 1], denominator):
                 distribution = maximizing_choices(outcomes, layers[remaining - 1], denominator)
                 check_replay(min(distribution) >= 1 and sum(distribution) == denominator, True,
                              "the time-dependent witness respects the floor on every allowed successor")
@@ -162,8 +170,9 @@ def validate_witness(row, denominator):
     return {**row, "unsafe_receipts": poisoned, "forward_replay": checked.summary()}
 
 
-def envelope(hubs, denominator, horizons, risk_levels, reference):
-    unit = len(MOVES) * denominator
+def envelope(hubs, denominator, horizons, risk_levels, reference, *, step=next_layer,
+             replay=validate_witness, command_count=len(MOVES)):
+    unit = command_count * denominator
     star_games = [product_game(table, 0)[1:] for table in hubs]
     star_rows = [rows for rows, _ in star_games]
     star_values = [values for _, values in star_games]
@@ -194,14 +203,15 @@ def envelope(hubs, denominator, horizons, risk_levels, reference):
             break
         previous = row
         chain_far, chain_near = (unit - 1) * chain_far + chain_near, (unit - 1) * chain_far
-        star_values = [next_layer(rows, values, denominator) for rows, values in zip(star_rows, star_values)]
+        star_values = [step(rows, values, denominator) for rows, values in zip(star_rows, star_values)]
         scale *= unit
     verified = {}
     for row in (*traces.values(), *(budget[key] for budget in thresholds for key in ("first_budget", "previous_budget"))):
         if row["moves"] not in verified:
             horizon = row["moves"]
-            verified[horizon] = validate_witness(row, denominator)
-            bound = 2 * (1 - Fraction(1, unit ** 2)) ** (horizon // 2)
+            verified[horizon] = replay(row, denominator)
+            block_unit = len(MOVES) * denominator
+            bound = 2 * (1 - Fraction(1, block_unit ** 2)) ** (horizon // 2)
             check_replay(Fraction(*row["probability"]) <= bound, True, "the exact value refines the guaranteed block bound")
     return {"floor": (1, denominator), "horizons": [verified[horizon] for horizon in horizons], "thresholds": [
         {"risk_limit": budget["risk_limit"], "first_budget": verified[budget["first_budget"]["moves"]],
