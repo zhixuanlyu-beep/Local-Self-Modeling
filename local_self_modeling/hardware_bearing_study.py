@@ -34,12 +34,12 @@ def verify_digest(path, entry):
         check_replay(file_digest(stream, "sha256").hexdigest(), entry["sha256"], f"{path.name} original fingerprint")
 
 
-def fetch_file(directory, entry):
+def fetch_file(directory, entry, dataset_id="v43hmbwxpm"):
     path = directory / entry["filename"]
     if path.exists():
         verify_digest(path, entry)
         return
-    url = f"https://data.mendeley.com/public-files/datasets/v43hmbwxpm/files/{entry['id']}/file_downloaded"
+    url = f"https://data.mendeley.com/public-files/datasets/{dataset_id}/files/{entry['id']}/file_downloaded"
     with NamedTemporaryFile(dir=directory, delete=False) as stream:
         staging = Path(stream.name)
     try:

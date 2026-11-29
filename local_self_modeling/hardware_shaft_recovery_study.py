@@ -73,22 +73,25 @@ def ridge(spectra, plan, harmonics, penalty):
     return candidates[path[::-1]].tolist()
 
 
+def measure_reference(waveform, plan):
+    time, angle, bad_gap_share = encoder_pulse_train(waveform, plan)
+    centers = frames(plan)
+    step = plan["frame_step_seconds"]
+    if not (time[0] < centers[0] - step / 2 and centers[-1] + step / 2 < time[-1]):
+        raise ValueError("encoder does not span all prediction intervals")
+    phase = np.interp(centers, time, angle)
+    speed = (np.interp(centers + step / 2, time, angle)
+             - np.interp(centers - step / 2, time, angle)) / step
+    return {
+        "speed_hz": np.round(speed, 10).tolist(),
+        "phase_revolutions": np.round(phase - phase[0], 10).tolist(),
+        "out_of_range_gap_fraction": round(bad_gap_share, 8),
+    }
+
+
 def encoder_truth(directory, entry, plan):
     try:
-        waveform = read_channel(directory, entry, plan, "Channel_2")
-        time, angle, bad_gap_share = encoder_pulse_train(waveform, plan)
-        centers = frames(plan)
-        step = plan["frame_step_seconds"]
-        if not (time[0] < centers[0] - step / 2 and centers[-1] + step / 2 < time[-1]):
-            raise ValueError("encoder does not span all prediction intervals")
-        phase = np.interp(centers, time, angle)
-        speed = (np.interp(centers + step / 2, time, angle)
-                 - np.interp(centers - step / 2, time, angle)) / step
-        return {
-            "speed_hz": np.round(speed, 10).tolist(),
-            "phase_revolutions": np.round(phase - phase[0], 10).tolist(),
-            "out_of_range_gap_fraction": round(bad_gap_share, 8),
-        }
+        return measure_reference(read_channel(directory, entry, plan, "Channel_2"), plan)
     except ValueError as error:
         return {"failure": str(error)}
 
