@@ -30,6 +30,8 @@
 
 对原问题，系统可以获得关于自身的可靠认识，即使某些内部组织方式对它始终不可见。**决定保证的是相关差异是否都能在允许的试探中显现，以及系统是否有理由确认这部分试探已经充分。** 本实验给出了一种这样的理由，即可达行为上界、可重返入口和可比较的物理测量。[宏观回答](ANSWER.md)
 
+后续实验取消了返回入口，检验来源间的可达性何时足以让同一条连续轨迹完成校准。[无复位的连续校准](ATTRIBUTION_LIVE_COVERAGE.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-blind-coverage results/attribution-blind-coverage.json.gz
 python -m local_self_modeling run --study attribution-blind-coverage --output /tmp/attribution-blind-coverage.json.gz

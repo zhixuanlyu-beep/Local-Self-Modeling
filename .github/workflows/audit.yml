@@ -568,3 +568,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-blind-coverage --output "$RUNNER_TEMP/attribution-blind-coverage.json.gz"
           cmp results/attribution-blind-coverage.json.gz "$RUNNER_TEMP/attribution-blind-coverage.json.gz"
+  attribution-live-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-live-coverage results/attribution-live-coverage.json.gz
+      - name: Rebuild continuous selector coverage evidence
+        run: |
+          python -m local_self_modeling run --study attribution-live-coverage --output "$RUNNER_TEMP/attribution-live-coverage.json.gz"
+          cmp results/attribution-live-coverage.json.gz "$RUNNER_TEMP/attribution-live-coverage.json.gz"
