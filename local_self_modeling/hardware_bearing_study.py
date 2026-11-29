@@ -61,7 +61,7 @@ def read_channels(path, entry, plan):
     return arrays
 
 
-def shaft_reference(encoder, plan):
+def encoder_pulse_train(encoder, plan):
     state = encoder > plan["encoder_rising_threshold_volts"]
     pulses = np.flatnonzero(~state[:-1] & state[1:]) + 1
     gaps = np.diff(pulses)
@@ -73,6 +73,11 @@ def shaft_reference(encoder, plan):
         raise ValueError(f"encoder pulse gaps out of range: {bad_gap_share:.8f}")
     physical_time = pulses / plan["raw_frequency_hz"]
     angle = np.arange(len(pulses)) / plan["encoder_pulses_per_revolution"]
+    return physical_time, angle, bad_gap_share
+
+
+def shaft_reference(encoder, plan):
+    physical_time, angle, bad_gap_share = encoder_pulse_train(encoder, plan)
     lower = plan["discard_edge_seconds"]
     upper = plan["raw_samples"] / plan["raw_frequency_hz"] - lower
     if not (physical_time[0] < lower < upper < physical_time[-1]):
@@ -88,7 +93,7 @@ def shaft_reference(encoder, plan):
     grid = phase_start + np.arange(blocks * block_revolutions * points_per_revolution) / points_per_revolution
     measured = np.interp(grid, angle, physical_time)
     mean = lower + (grid - phase_start) * (upper - lower) / (phase_end - phase_start)
-    quality = {"rising_pulses": len(pulses), "out_of_range_gap_fraction": round(bad_gap_share, 8), "complete_blocks": blocks}
+    quality = {"rising_pulses": len(physical_time), "out_of_range_gap_fraction": round(bad_gap_share, 8), "complete_blocks": blocks}
     return {"shaft_phase": measured, "mean_speed": mean}, np.round(encoder_features, 8).tolist(), quality
 
 
