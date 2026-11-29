@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "baseline": "b975f808d33f8d4e4523706e94ded50e38e7deb7",
+  "research_closure_sha256": "0904b6cdd3ecbda3e65d6752aa97725e19879c883a9681ce09f4bf84649f11eb",
+  "game_cases": 33092,
+  "fixtures": ["observation_and_query", "physical_start", "preservation"],
+  "contract": {
+    "same_description": "bijections of states, commands, receipts and answers, transporting initial alternatives, preservation, command restrictions and the same event boundaries; compare all five winning regions and replay transported witness policies",
+    "observation_and_query": "one joint body-environment plant with identical physical transitions, four receipt projections and two fixed query functions; independently replay full, lossy and equally informative histories",
+    "physical_start": "same transition table and command menu, alternative sets in a measuring and a blind physical phase; check each after separate relabeling",
+    "preservation": "exercise nondeterministic receipts sharing a physical branch, an unsafe outcome, and a declared protection set; independently check first formation and exact blackout bounds",
+    "verification": "pin the prior game census and census digest, rebuild each physical receipt branch directly from candidate states, compare translated branches and readouts, recheck finite timing and regenerate byte-identical evidence"
+  }
+}
