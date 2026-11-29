@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "baseline": "8317aeff01eef10ac4d3ec3eaeaa638d43282135",
+  "lifetime_error": [1, 240],
+  "miss_probability": [1, 10],
+  "epochs": [1, 32, 1024],
+  "horizon": 384,
+  "score_units_per_nat": 64,
+  "receipt_randomization": 0.04,
+  "null_probability_margin": 0.01,
+  "calibration_offsets": [-1, -0.5, 0, 0.5, 1],
+  "validation_offsets": [-0.875, -0.625, -0.375, -0.125, 0.125, 0.375, 0.625, 0.875],
+  "cartpole": {
+    "package_version": "1.2.1",
+    "source_commit": "fe6922b6d6743c757093c5146ab7a7b001f06c89",
+    "steps_per_probe": 6,
+    "commands": [0, 1],
+    "force_multiplier_weak": 0.75,
+    "initial_velocity_magnitude": 1.02,
+    "offset_scales": [0.025, 0.03, 0.02, 0.04],
+    "threshold": 0,
+    "sensor_sigma": 0.14
+  },
+  "four_tank": {
+    "source_commit": "f78d195162ad6056ab1d047d3b6ac53d78b2f13b",
+    "source_sha256": "4219461b8131c97d7e75f6666127dddcb8f24993f3e47d0cf971df453a7a8aea",
+    "seconds_per_probe": 6,
+    "commands": [[9, 1.5], [1.5, 9]],
+    "pump_gain_multiplier_weak": 0.65,
+    "starting_lower_heights": [0.18, 0.19],
+    "starting_upper_heights": [0.30, 0.18],
+    "offset_scales": [0.005, -0.003, 0.002, -0.002],
+    "threshold": 0.295,
+    "sensor_sigma": 0.005
+  },
+  "acceptance": {
+    "min_held_out_feedback_kl_ratio": 1.20,
+    "max_relative_kl_ratio_error": 0.10,
+    "absolute_deadline_slack": 2,
+    "relative_deadline_slack": 0.15,
+    "minimum_improved_epochs": 2,
+    "minimum_deadline_improvement": 2
+  },
+  "protocol": [
+    "After each reset the physical entry mode is independent and uniform. Draw the hidden offset uniformly from the appropriate frozen split. Mode 0/1 sets cart initial velocity to minus/plus 1.02 before offsets. For tanks mode 0/1 places the higher initial water level in tank 3/4 respectively. Add signed offset scales in physical state order.",
+    "On every probe run the official CartPole state transition or integrate the PC-Gym derivative with constant pump commands. Only the sensor receipt is returned: final cart velocity or maximum final upper-tank level plus independent Gaussian noise exceeds the threshold. With probability 0.04 use an independent fair bit instead. A CartPole termination or leaving the tank domain [0, 0.6] makes the affected design invalid, with no silent exclusions.",
+    "The true alternative is the nominal actuator, the null is weakened. The mode label arrives before the command only in the feedback policy. Terminal certification always receives mode and bit. Compare feedback chosen by calibration KL in each mode with both constant commands. Resets do not depend on the commands. A probe is the unit of the delay and is the same physical duration across policies within each plant.",
+    "Integrate tanks in calibration with scipy DOP853 (rtol 1e-10, atol 1e-12), and use classical RK4 with step 0.05 seconds on validation; check the calibration integrator over the domain at evaluation points, and check the RK4 domain every step. Compute conditional binary receipt probabilities by averaging the declared sensor distribution over offsets. Freeze predictions from calibration in a Git commit before executing any held-out offsets.",
+    "Use a separate upper null envelope for each mode, command and receipt, the largest calibrated offset probability plus 0.01 clipped at 1. Certify using the sum of the rounded-down log alternative mixture over envelope scores. If any held-out null row exceeds that envelope, report failure. Score threshold is the ceiling of 64 times log of inverse dyadic spending, with one total error budget across epochs. Evaluate the exact model-implied fixed-horizon probability via finite lattice convolution and audit a smaller horizon with an independent sparse enumerator.",
+    "Primary prediction in each plant: the selected feedback uses both commands, the held-out feedback-to-best-fixed KL ratio is at least 1.20 and within 10 percent relative of calibration, and the 90 percent power deadline predictions differ from holdout by at most max(2, ceil(0.15 times forecast)) for each policy at each registered epoch. Feedback must improve over both fixed policies by at least two probes at two epochs. Check the per-epoch false-alarm bound and fail any missing power deadline within the frozen horizon or failed numerical audit.",
+    "Negative control: when both configurations use the nominal actuator and its calibrated sensor probabilities match, using the null envelope and that same distribution as the alternative makes all evidence scores nonpositive. No certification is then possible. Retain failed predictions, unstable paths and out-of-envelope models in the report. Validation covers mechanism transfer in external simulators with engineered sensing, observed entry mode and resets, without a claim about autonomous state sensing, unknown change boundaries, hardware data, or a policy changing future entry modes."
+  ]
+}
