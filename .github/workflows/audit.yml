@@ -544,3 +544,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-calibration --output "$RUNNER_TEMP/attribution-calibration.json.gz"
           cmp results/attribution-calibration.json.gz "$RUNNER_TEMP/attribution-calibration.json.gz"
+  attribution-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-coverage results/attribution-coverage.json.gz
+      - name: Rebuild local coverage evidence
+        run: |
+          python -m local_self_modeling run --study attribution-coverage --output "$RUNNER_TEMP/attribution-coverage.json.gz"
+          cmp results/attribution-coverage.json.gz "$RUNNER_TEMP/attribution-coverage.json.gz"

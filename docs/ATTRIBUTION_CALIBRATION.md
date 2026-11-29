@@ -24,6 +24,8 @@
 
 对原问题，这把自我认识的起源向前推进了一步。系统可以用运行中的因果对照学会**哪些信号值得写进自我模型**。这项能力之所以能成为运行规律的结果，是因为试探能揭示足够的区别，而且已有更新规则能把这些区别变成可用于行动的结构。此实验给定了受保护测量、可重复控制和覆盖保证。它们是本实验得到全运行保证的前提。[宏观回答](ANSWER.md)
 
+后续实验改变了覆盖的来源，检验系统什么时候能靠局部移动和返回主动遍历回执来源。[主动取得覆盖](ATTRIBUTION_COVERAGE.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-calibration results/attribution-calibration.json.gz
 python -m local_self_modeling run --study attribution-calibration --output /tmp/attribution-calibration.json.gz
