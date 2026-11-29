@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "baseline": "8ee10d5f3614cdceccfad04d5fd1ac083bcd9132",
+  "attribution_route_revocation_sha256": "a4d30de6ced55528e5784521f8da46ea80474adf34983d9e9a8aa38a03001f43",
+  "floor": [1, 3],
+  "degraded_probabilities": [[1, 4], [1, 6]],
+  "change_ages": [0, 64, 1024],
+  "detection_probability": [9, 10],
+  "lower_bound_blocks": 100,
+  "contract": {
+    "observations": "a qualified probe returns the actual successor and hence one hit bit for the monitored route. Under the healthy null its conditional hit probability is at least the old floor despite adaptive probe times. After an unknown change boundary it is at most the chosen nonzero degraded level on every future qualifying trial",
+    "monitor": "compare each registered alternative separately against the same prior per-edge lifetime false-alarm budget. Mix likelihood ratios over all possible change boundaries using the previous dyadic allocation. Implement the exact one-recursion mixture and verify it against an explicit sum over all candidate starts. Under persistent degradation the true-boundary contribution grows and eventually revokes the old floor",
+    "verification": "bound 90 percent detection by exact binomial endpoint probabilities at the true boundary, searching doubling budgets without claiming minimum delay. Independently bound the necessary delay by binary relative entropy on an alarm event, at immediate change and across 100 disjoint windows. Cross-check exact calculations by small literal histories and replay a physical route with continuing hits after degradation",
+    "counterexample": "when the hit probability falls from one third to one quarter, prove the previous telescoping failure-run detector can miss forever with probability at least 89 percent. A route can keep occurring while losing the frequency guarantee needed for planning"
+  }
+}
