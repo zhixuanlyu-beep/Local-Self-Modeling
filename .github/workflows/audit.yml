@@ -713,6 +713,8 @@ jobs:
         run: curl -fsSL https://raw.githubusercontent.com/MaximilianB2/pc-gym/f78d195162ad6056ab1d047d3b6ac53d78b2f13b/src/pcgym/model_classes.py -o "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay both preregistered outcomes and the schedule challenge
         run: python -m local_self_modeling.external_feedback_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
+      - name: Replay imperfect sham controls on both held-out simulations
+        run: python -m local_self_modeling.imperfect_attribution_transfer verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
   late-task-memory:
     runs-on: ubuntu-latest
     steps:
@@ -737,3 +739,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study unknown-reference --output "$RUNNER_TEMP/unknown-reference.json.gz"
           cmp results/unknown-reference.json.gz "$RUNNER_TEMP/unknown-reference.json.gz"
+  imperfect-attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study imperfect-attribution results/imperfect-attribution.json.gz
+      - name: Rebuild imperfect control and exact risk evidence
+        run: |
+          python -m local_self_modeling run --study imperfect-attribution --output "$RUNNER_TEMP/imperfect-attribution.json.gz"
+          cmp results/imperfect-attribution.json.gz "$RUNNER_TEMP/imperfect-attribution.json.gz"
