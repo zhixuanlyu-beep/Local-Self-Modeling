@@ -38,6 +38,8 @@
 
 对原问题，这区分了**最终会取得证据的概率保证**和**此刻已有充足证据的判断**。持续随机进展可以支持前者，可信的取证速率可以进一步约束后者的风险。若运行只保证某些事件始终有一点机会，可能连最终取证的概率一保证也无法得到。[宏观回答](ANSWER.md)
 
+后续实验取消了后继均匀性，重新计算只约束每步条件概率下界时的最坏风险和期限。[未知分布下的精确风险](ATTRIBUTION_ROBUST_RISK.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-random-coverage results/attribution-random-coverage.json.gz
 python -m local_self_modeling run --study attribution-random-coverage --output /tmp/attribution-random-coverage.json.gz

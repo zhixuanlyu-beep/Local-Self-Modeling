@@ -35,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
                "framework-native-attribution", "attribution-memory", "attribution-transfer", "attribution-invariants",
                "attribution-clock", "attribution-latch", "attribution-calibration", "attribution-coverage",
                "attribution-blind-coverage", "attribution-live-coverage", "attribution-uncertain-coverage",
-               "attribution-random-coverage")
+               "attribution-random-coverage", "attribution-robust-risk")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -123,6 +123,9 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--attribution-uncertain-coverage-report", type=Path,
                              default=Path("results/attribution-uncertain-coverage.json.gz"),
                              help="source archive for randomized coverage and certification risk")
+        command.add_argument("--attribution-random-coverage-report", type=Path,
+                             default=Path("results/attribution-random-coverage.json.gz"),
+                             help="source archive for calibration with a probability floor")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -144,6 +147,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "attribution-robust-risk":
+            from .attribution_robust_risk_study import evidence, verify_attribution_robust_risk
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.attribution_random_coverage_report))
+                print(f"Wrote robust calibration risk evidence to {args.output}")
+            else:
+                count = verify_attribution_robust_risk(read_validation(args.report), args.attribution_random_coverage_report)
+                print(f"Verified robust calibration risk across {count} labelled routing tables")
             return 0
         if args.study == "attribution-random-coverage":
             from .attribution_random_coverage_study import evidence, verify_attribution_random_coverage

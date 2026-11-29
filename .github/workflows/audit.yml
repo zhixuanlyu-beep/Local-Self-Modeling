@@ -604,3 +604,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-random-coverage --output "$RUNNER_TEMP/attribution-random-coverage.json.gz"
           cmp results/attribution-random-coverage.json.gz "$RUNNER_TEMP/attribution-random-coverage.json.gz"
+  attribution-robust-risk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-robust-risk results/attribution-robust-risk.json.gz
+      - name: Rebuild probability floor evidence
+        run: |
+          python -m local_self_modeling run --study attribution-robust-risk --output "$RUNNER_TEMP/attribution-robust-risk.json.gz"
+          cmp results/attribution-robust-risk.json.gz "$RUNNER_TEMP/attribution-robust-risk.json.gz"
