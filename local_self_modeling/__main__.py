@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
                "framework-native-control", "framework-native-noise", "framework-native-queue-control",
                "framework-native-formation", "framework-native-exploration", "framework-native-recovery",
                "task-formation", "task-memory", "task-sequence", "task-transfer", "task-discovery", "task-live",
-               "task-passive", "task-revision", "research-closure", "reference-frame")
+               "task-passive", "task-revision", "research-closure", "reference-frame", "causal-attribution")
     run.add_argument("--study", choices=studies, default="baseline")
     verify.add_argument("--study", choices=(*studies, "origin-trace", "framework-trace"), default="baseline")
     for command in (run, verify):
@@ -89,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
                              help="source archive for checking the unified knowledge criteria")
         command.add_argument("--research-closure-report", type=Path, default=Path("results/research-closure.json.gz"),
                              help="source archive for checking reference-frame invariance")
+        command.add_argument("--reference-frame-report", type=Path, default=Path("results/reference-frame.json.gz"),
+                             help="source archive for the causal attribution study")
     for command in (run, verify, trace):
         command.add_argument("--origin-report", type=Path, default=Path("results/origin.json.gz"),
                              help="source archive for origin audits, traces and replications")
@@ -110,6 +112,17 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study == "causal-attribution":
+            from .causal_attribution_study import evidence, verify_causal_attribution
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, evidence(args.reference_frame_report))
+                print(f"Wrote causal attribution evidence to {args.output}")
+            else:
+                bounds = verify_causal_attribution(read_validation(args.report), args.reference_frame_report)
+                print(f"Verified worst-case measurement bounds {bounds}")
             return 0
         if args.study == "reference-frame":
             from .reference_frame_study import evidence, verify_reference_frame

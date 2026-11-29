@@ -27,6 +27,8 @@
 
 对原问题，关于**哪些证据足以回答某个自我问题**的判据可以在等价的描述之间搬运。具体系统**能知道哪些关于自身的事实**，要由真实的观测通路、行动条件和所问问题共同决定。[对原问题的回答](ANSWER.md)
 
+后续因果归因实验在回执接口保持混合的条件下，分别核验了保持未知环境和零值锚定能否主动分离身体贡献。[最小因果干预](CAUSAL_ATTRIBUTION.md)
+
 ```sh
 python -m local_self_modeling verify --study reference-frame results/reference-frame.json.gz
 python -m local_self_modeling run --study reference-frame --output /tmp/reference-frame.json.gz

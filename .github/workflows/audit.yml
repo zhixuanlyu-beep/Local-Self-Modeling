@@ -438,3 +438,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study reference-frame --output "$RUNNER_TEMP/reference-frame.json.gz"
           cmp results/reference-frame.json.gz "$RUNNER_TEMP/reference-frame.json.gz"
+  causal-attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study causal-attribution results/causal-attribution.json.gz
+      - name: Rebuild causal attribution evidence
+        run: |
+          python -m local_self_modeling run --study causal-attribution --output "$RUNNER_TEMP/causal-attribution.json.gz"
+          cmp results/causal-attribution.json.gz "$RUNNER_TEMP/causal-attribution.json.gz"
