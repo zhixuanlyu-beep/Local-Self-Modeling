@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "baseline": "1f6e476aa1d629755f6f80876e381fc86c8e552c",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "causal_attribution_sha256": "df47b8903abb94e244c8f9c6ba4da7ab1fae3e6df13644415ab7a751abb61f4e",
+  "native_cases": 96,
+  "control_cases": 12,
+  "contract": {
+    "queue": "one native gamma/epsilon state packet carries the truth of body and environment and an optional cached estimate. A calibration holds the packet through probes 0 and 1 and rebuilds its estimate exclusively from their mixed receipts",
+    "admission": "native permit is checked before releasing measurement receipts. Denial produces no measurements and clears the estimate. Permits are supplied by the experimental framework, and the shared queue provides the actual hold",
+    "rewrite": "one body flip clears the live estimate. A post-rewrite attempt must refuse until the next accepted calibration. Individually vary its position before or after first use and the environment write position after first calibration, after the body change, or after recalibration",
+    "target": "a late binary goal drives a command selected by the estimate. The physical body checks the estimate before applying the command, and publishes refusal without a command or physical result otherwise",
+    "controls": "deny initial permit, deny recovery permit, or bypass the first hold with a silent environment flip before probe 1; the final physical guard must reject the latter's wrong estimate",
+    "verification": "all initial bits and both late goals, both write layouts, two normalization orders; per-reduction receipt prefix checks, exact event cuts, and independent terminal endpoint comparison in the terminating confluent gamma/epsilon fragment"
+  }
+}
