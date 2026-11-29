@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "baseline": "a47436a64a18eba4cfe015da19a15c40e5790346",
+  "attribution_invariants_sha256": "aed90ad05fd787796d7132ccefc6eafc4044833316af31891b794f99f3ee2010",
+  "revision_cases": 50625,
+  "timing_modes": ["exactly_one", "positive_unknown", "including_zero", "parity"],
+  "contract": {
+    "timing": "freeze before the first rewrite. The same known relation applies on every step. Protected measurement and paired execution begin once rewriting stops; there is no further revision inside this protected episode",
+    "context": "compare one known step, unknown positive count, unknown nonnegative count, and unknown nonnegative count with exactly its parity disclosed before fresh probes",
+    "controls": "preserve or invert the total on each step, and irreversibly reset to a single state. Inversion loses the one-preparation one-fresh certificate with unknown count, and recovers it given parity",
+    "verification": "compute positive and parity closures by relation composition, compare with independent literal reachability in a state-and-parity graph, enumerate every frozen partition, and physically replay each fixture's frontier for all possible endpoint and tag pairs"
+  }
+}
