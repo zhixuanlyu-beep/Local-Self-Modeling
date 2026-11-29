@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "baseline": "691a5a75df0783abf3d1a0647174be926942ea72",
+  "unknown_reference_sha256": "0cff2c6672c92bc6f331225c3a4ae00bdd6a0f56b6a9a86604d1adc8cbf3fee7",
+  "external_plan": "external-feedback.json",
+  "contrast": [1, -1, -1, 1],
+  "probability_box": [[1, 64], [63, 64]],
+  "lifetime_error": [1, 240],
+  "miss_probability": [1, 10],
+  "epochs": [1, 256, 65536],
+  "budgets": [128, 256, 512, 1024, 2048],
+  "synthetic_profile": [[3, 4], [1, 4], [1, 4], [3, 4]],
+  "leakage_levels": [[0, 1], [1, 4], [1, 2], [3, 4], [1, 1]],
+  "certificate_grid": [[1, 8], [3, 8], [5, 8], [7, 8]],
+  "grid_leakage": [[0, 1], [1, 8], [1, 2]],
+  "local_gap_sizes": [[1, 16], [1, 64], [1, 256]],
+  "transfer": {
+    "calibration_offsets": [-0.95, -0.55, -0.15, 0.25, 0.65],
+    "validation_offsets": [-0.85, -0.65, -0.45, -0.25, -0.05, 0.15, 0.35, 0.55, 0.75, 0.95],
+    "selection": {"cartpole": [0, 1], "four_tank": [1, 0]},
+    "matched_artifact": [0.01, 0, 0.01, 0],
+    "null_extra_artifact": [0.08, 0, 0, 0],
+    "leakage_margin": [1, 8],
+    "score_units": 64,
+    "horizon": 512,
+    "relative_radius_tolerance": 0.15,
+    "relative_frozen_rate_floor": 0.80,
+    "relative_deadline_tolerance": 0.20,
+    "absolute_deadline_tolerance": 3
+  },
+  "protocol": [
+    "Four binary interventions are live-on, live-off, sham-on, sham-off. Their probability contrast is d dot P. A justified bound epsilon on differential environmental response yields a convex no-attribution family of all profiles with absolute contrast at most epsilon. Citation and proof must distinguish this structural premise from statistical estimation.",
+    "Audit the least favorable profile and design saddle on 768 registered rational configurations by comparing KL-ball intersection with the expectation of the randomized likelihood factor over every vertex of the null polytope. In the symmetric synthetic case compute exact binomial power and false-alarm rates, compare to zero-leakage tests reused under a nonzero nuisance, and test the quadratic near-boundary coefficient separately on a non-symmetric profile (5/8, 3/8, 1/8, 5/8).",
+    "The two transfer plants and their dependencies are reused from the external feedback plan. Use only the selected operating mode and command. For the live on trial use the full actuator and for the three other trials use the weakened actuator. For a no-body-effect challenge use the weak actuator in all four arms. Add the fixed matched sensor artifact to all profiles, and add the extra artifact to the live-on arm in the no-body-effect scenario. Do not clip; leaving the stated probability box is a failure. The artifact wrapper creates a known leakage allowance and is not a claim about hardware.",
+    "Execute the calibration offset split and commit its exact planned scoring factors and numerical forecasts before opening validation offsets. Reuse packaged Gymnasium CartPole and the independently integrated pinned PC-Gym four-tank equations. Round the policy weights and candidate probabilities to a fixed decimal grid, then normalize the factor by an exact rational upper bound over every null vertex. Round log scores down onto the score lattice. Evaluate first 90 percent power budget for each declared epoch with the locked scoring policy by deterministic convolution, with numerical audit against the sparse path routine.",
+    "Each transfer plant passes only if its held-out radius is within 15 percent relative of calibration, its locked scoring rate is at least 80 percent of the calibrated scoring rate, and each first power deadline matches within max(3, ceil(0.20 times forecast)) and occurs within the horizon. Each held-out altered-sham null challenge must be inside the epsilon slab and have expected exponential gain at most one. Retain all failed or invalid cases. The study tests conditional attribution under a known leakage bound and marks independently establishing that bound on real hardware as separate work."
+  ]
+}
