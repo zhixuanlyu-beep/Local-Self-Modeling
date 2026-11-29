@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "baseline": "92cf8a4ca7fdbdf14109acca3f49fbb03db6c395",
+  "attribution_calibration_sha256": "6195a4f61bfbd87814231682a2fc93189946ac0796055f69219a3598fcea8ed3",
+  "modes": 3,
+  "moves": 2,
+  "routing_tables": 729,
+  "entry_modes": 3,
+  "contract": {
+    "selector": "each of three catalogued locally readable selector modes has two deterministic move targets. The selector initially has one observed entry. Moves are non-sampling and leave the physical body unchanged. The optional local return command restores the calibration entry without discarding records. It supplies no information about untried moves",
+    "sampling": "a protected batch request at the current selector mode leaves that mode unchanged. Four opaque batch controls correspond to the previous study's physical rewrite counts and have a deterministic receipt in each mode. The calibration records effects and receipts only at visited modes. Future deployment can begin in any catalogued mode with its selector label hidden; sampling uses the same receipt mechanism as deployment",
+    "prediction": "with known routing, a single traversal can see all three modes exactly when all are reachable and the reachable strongly connected components form a chain by reachability. With unknown routing, individually coverable tables can require incompatible first moves. A local return command permits an exploration policy to visit all reachable modes or certify a closed proper subset without a routing map",
+    "verification": "enumerate every routing table and entry, compare the chain test against physical shortest walks, replay constructive return exploration, compare exact pairwise unknown-routing ranks with a literal observation game, and replay the learned receipt rules on safe, ambiguous and silent-odd controls",
+    "failure": "for an omitted mode, a receipt substitution on an odd batch can hide a fault while leaving all observed calibration moves, receipts and physical effects unchanged. When return is absent, record a pair of individually coverable routings that no adaptive policy can jointly cover"
+  }
+}
