@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "baseline": "a86130aeee85433b20f7d654e44e73110aeae9bf",
+  "attribution_robust_risk_sha256": "528a389d17c26d6918ac4e939add6a49e3d30f0b2cd690011fc62c5462b8a11e",
+  "selector_sizes": [1, 2, 3],
+  "probability_floors": [[1, 3], [1, 6]],
+  "risk_levels": [[1, 20], [1, 100]],
+  "horizons": [0, 1, 2, 4, 8, 16, 32, 64],
+  "contract": {
+    "feedback_arm": "keep the strongly connected support family, protected receipt sampling and same conditional successor probability floor. The controller is told the allowed successor sets, sees its current source after each move, and remembers visited sources. It may choose either command using the remaining time. Successor distributions remain unknown, may use the chosen command and history, and obey the floor",
+    "objective": "compare exact minimax noncoverage at a fixed move budget with the prior fair command policy. Full coverage authorizes the receipt rule; a coverage-gated feedback controller can abstain on uncovered histories. For the same original timed receipt-only gate, the worst unsafe acceptance again equals noncoverage",
+    "prediction": "with a two-move tour from the entry the optimum is bounded by two consecutive successes with probability epsilon, attained by the previous bottleneck. For the remaining rooted stars compute the exact minimax Bellman value. Compare deadlines at 5 and 1 percent and check every reported maximum by independent mass replay under an optimal policy and a legal attaining law",
+    "information_control": "hold one deterministic three-source table fixed and hide only the starting source. All receipt rows can be identical. Under a two-move budget compare exact blind randomized noncoverage against a policy using one binary observation of the current source at each boundary, with no extra moves"
+  }
+}
