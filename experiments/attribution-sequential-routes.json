@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "baseline": "286f7bb224cb90bda56ccddfb7610f0ff95ffae8",
+  "attribution_certified_routing_sha256": "0c07a918297ff3f7668fb1bf912838350dbb7758eed0b9b8c594a7a6d7d8ec1d",
+  "sources": 3,
+  "commands": 2,
+  "floors": [[1, 6], [1, 3]],
+  "family_error": [1, 20],
+  "horizons": [16, 32, 64, 128, 256, 512],
+  "laws": [[1, 6], [1, 3], [1, 2], [2, 3], [1, 1]],
+  "end_to_end_routing": [[1, 0], [2, 1], [0, 2]],
+  "contract": {
+    "learning": "observe source, chosen command and successor. P(successor given the full history and current source-command) is a fixed unknown row law. Test the two floors for every off-diagonal triple. Trial times can be chosen adaptively before observing the outcome. Mark a triple at the first crossing of its nonnegative mixture likelihood threshold, with one shared family error budget",
+    "prediction": "a continuous mixture of fixed one-sided Bernoulli likelihood ratios yields a time-uniform bound. Under a fixed law each true probability strictly above a floor is eventually certified if its row is sampled indefinitely. The certificate can be combined with the previous coverage deadline by adding the certification and subsequent coverage error bounds",
+    "verification": "cross-check exact rational mixture values by independent polynomial integration, compute first-crossing probabilities under the declared Bernoulli laws, and compare repeatedly inspected exact fixed-time binomial tests at the same nominal per-test level. Reconstruct a strongly connected certificate from the prior open-loop selector trajectory and replay the gate. Compare a stationary continuation and a law that changes immediately after the certificate is issued while sharing all preceding observations"
+  }
+}
