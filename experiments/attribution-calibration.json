@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "baseline": "04fc005b76714c298c1505a04855d32b8597b104",
+  "attribution_latch_sha256": "f609e3fe056b70d2af1f46d739fb72d6f1a64314cfee14013375ef351c971250",
+  "opaque_controls": 4,
+  "pulls_per_block": 3,
+  "parity_assignments": 6,
+  "channels_per_assignment": 2401,
+  "contract": {
+    "calibration": "four opaque repeatable controls route to zero, one, two and three rewrites. The learner knows there are two controls of each parity but is not told their routing, receipt support or phase. In calibration only, requested batch boundaries and silence are observable. Protected probes read the physical total at the start and end of each block of three consecutive requests to one control",
+    "coverage": "a fixed receipt support is otherwise nondeterministic. Compare arbitrary sampling with a trusted contract that every symbol in the support of a control appears in every three consecutive requests to that control. The unseen future deployment uses the original latch contract and has no timing signal, transcript or supplied parity",
+    "prediction": "covered blocks reveal the complete support and phase. Four blocks suffice to decide and, when safe, equip the one-bit latch. Twelve requests are necessary in the worst case for a sound positive certificate, even with adaptive controls and additional probes. Without coverage, every safe channel has an unsafe super-channel capable of reproducing all its observed executions",
+    "partial": "preserve uncertainty whenever both safe and unsafe completions exist, and distinguish an observed contradiction or unavoidable unsafe completion from lack of evidence",
+    "verification": "check literal covered blocks for all sizes, starts and receipt triples, compare each partial decision with exhaustive completions over six hidden parity assignments and all support tables, deploy learned latch on all accepted profiles, and verify indistinguishable covered and uncovered alternatives"
+  }
+}
