@@ -484,3 +484,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-memory --output "$RUNNER_TEMP/attribution-memory.json.gz"
           cmp results/attribution-memory.json.gz "$RUNNER_TEMP/attribution-memory.json.gz"
+  attribution-transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-transfer results/attribution-transfer.json.gz
+      - name: Rebuild attribution transfer evidence
+        run: |
+          python -m local_self_modeling run --study attribution-transfer --output "$RUNNER_TEMP/attribution-transfer.json.gz"
+          cmp results/attribution-transfer.json.gz "$RUNNER_TEMP/attribution-transfer.json.gz"
