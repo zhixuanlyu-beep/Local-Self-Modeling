@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "baseline": "dc5c488980567966a2a290352debfedb867b92f3",
+  "attribution_sequential_routes_sha256": "ef8c0174ee8c927c4052ee77834ffaccaa60b6b8499a49b00d2ffbfa44860bd9",
+  "monitored_edges": 12,
+  "family_false_alarm": [1, 20],
+  "floors": [[1, 3], [1, 6]],
+  "change_ages": [0, 16, 64, 256, 1024, 16384],
+  "healthy_horizons": [64, 128, 256, 512],
+  "comparison_delay": 20,
+  "comparison_blocks": 100,
+  "contract": {
+    "clock": "after publication, count a trial only when the monitored source-command is executed and its successor observed. A healthy edge has conditional hit probability at least its certified floor. The failed alternative permanently yields no hits, starting at an unknown trial boundary. This is a lifetime one-revocation error allocation, with no automatic rearming",
+    "prediction": "compare failure-run monitors allocating lifetime error across every possible start using telescoping weights or power-of-two epochs. Both bound false revocation despite adaptive probe times, and both detect an extinct edge in a finite but age-dependent number of qualifying trials. No rule with positive probability of never giving a false alarm can uniformly guarantee detection at a fixed delay across arbitrary late Changes",
+    "verification": "compute exact healthy first-alarm probabilities with a live failure-run recursion and an independent recurrence that schedules alarms by last success. Check sharp delays after all-success prefixes and replay revocation of a previously learned route. Contrast the timed receipt gate with an independent full-coverage gate during the undetected interval"
+  }
+}
