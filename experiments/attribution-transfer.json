@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "baseline": "1ab5770c1481ddbb817cccfdfedb029575ab13b9",
+  "attribution_memory_sha256": "be7b99f3e58c25a61752fead0fe50c520d57c358ecfdeb1549eef35834f3c725",
+  "budgets": [0, 1, 2],
+  "revision_tables_per_family": 81,
+  "paired_frontiers": {
+    "identity": [[0, 1, 2], [1, 2, 1], [2, 4, 0]],
+    "environment": [[0, 1, 2], [2, 2, 1]],
+    "body": [[0, 1, 2], [1, 2, 1]],
+    "both": [[0, 1, 2]]
+  },
+  "contract": {
+    "timing": "old body and environment are held during preparatory probes; an unannounced adversarial successor is chosen from the declared relation once after freezing. The new values are held during goal-conditioned fresh probes and the final readout or physical command",
+    "metrics": "minimize the triple of worst preparatory probes, distinct frozen codes, and worst fresh probes. Fresh probe choices see the frozen code, late goal and fresh receipts; count frozen codes separately from transient memory",
+    "verification": "synthesize post-revision observation policies on the union of possible successor worlds; independently enumerate receipt trees and required physical signatures, replay every actual successor for frontier witnesses, and test whether old codes must distinguish body or environment",
+    "census": "all four named revisions across the five earlier task arms, plus every nonempty state-dependent successor relation preserving just the body or preserving just the environment, for paired control"
+  }
+}
