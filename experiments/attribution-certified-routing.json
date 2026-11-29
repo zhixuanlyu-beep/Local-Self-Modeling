@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "baseline": "3bd674179feaca946b31856f754969d0b89cd356",
+  "attribution_feedback_risk_sha256": "4cd9d6ec5f7e61287d225aa053f8f19053b56527a1004a6d438af1700ebf105a",
+  "selector_sizes": [1, 2, 3],
+  "probability_floors": [[1, 3], [1, 6]],
+  "risk_levels": [[1, 20], [1, 100]],
+  "horizons": [0, 1, 2, 4, 8, 16, 32, 64],
+  "contract": {
+    "positive_certificate": "the controller can read its current source and knows the finite catalogue. Each certified source-command-successor triple has a trusted persistent conditional probability floor. No negative knowledge about other outcomes is supplied. For the residual mass any catalogue source may occur, with the distribution changing arbitrarily by history and chosen command. Empty certified rows are permitted",
+    "criterion": "strong connectivity of the certified edges guarantees almost-sure coverage from every entry. Otherwise an entry can be confined to its certified reachable component. For at most three sources the sharp global envelope is one geometric success followed by waiting for two consecutive successes, all at the certified floor. An incomplete three-source star attains it despite current-state feedback",
+    "verification": "enumerate all certified tables, including empty rows, and cross-check a finite-horizon Bellman calculation and a simple shortest-certified-path policy against the sharp envelope through four moves. Compute exact risk budgets and forward-replay the worst star at the declared horizons and budget crossings, with the original receipt decision and an explicit coverage gate",
+    "origin_control": "reconstruct the attaining certificate from actual selector traces admitted during an earlier run. Then withdraw one essential persistence guarantee and exhibit a closed reachable set hiding a fault. The experiment assumes externally enforceable persistence; one observation never proves a probability floor"
+  }
+}
