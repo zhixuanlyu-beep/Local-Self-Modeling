@@ -592,3 +592,15 @@ jobs:
         run: |
           python -m local_self_modeling run --study attribution-uncertain-coverage --output "$RUNNER_TEMP/attribution-uncertain-coverage.json.gz"
           cmp results/attribution-uncertain-coverage.json.gz "$RUNNER_TEMP/attribution-uncertain-coverage.json.gz"
+  attribution-random-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m local_self_modeling verify --study attribution-random-coverage results/attribution-random-coverage.json.gz
+      - name: Rebuild randomized coverage evidence
+        run: |
+          python -m local_self_modeling run --study attribution-random-coverage --output "$RUNNER_TEMP/attribution-random-coverage.json.gz"
+          cmp results/attribution-random-coverage.json.gz "$RUNNER_TEMP/attribution-random-coverage.json.gz"

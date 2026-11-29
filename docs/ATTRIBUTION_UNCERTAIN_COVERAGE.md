@@ -35,6 +35,8 @@
 
 对原问题，**系统能否必然形成自我认识，取决于它能否控制取证过程，以及反馈能否告诉它该怎样控制。** 单纯允许相关证据出现，只给出了认识自身的可能。要给所有允许运行同样的保证，相关差异必须能被确定地暴露，或者运行规律须提供另一项足以保证进展的条件。[宏观回答](ANSWER.md)
 
+后续实验比较了持续随机进展、概率一覆盖与有限时间可接受的风险。[随机覆盖与有限时间风险](ATTRIBUTION_RANDOM_COVERAGE.md)
+
 ```sh
 python -m local_self_modeling verify --study attribution-uncertain-coverage results/attribution-uncertain-coverage.json.gz
 python -m local_self_modeling run --study attribution-uncertain-coverage --output /tmp/attribution-uncertain-coverage.json.gz
