@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "baseline": "782da79641158a1c33cb7836099e6420304fdb0e",
+  "attribution_coverage_sha256": "c1b35af36f0571c22f2c76a6b8e9ab8821510104bb050c8c6b612f35bf92dfc7",
+  "selector_sizes": [1, 2, 3],
+  "lower_bound_sizes": [1, 2, 3, 4, 5, 6, 7, 8],
+  "max_census_bound": 3,
+  "contract": {
+    "interface": "the learner is given two deterministic unlabelled selector moves, a return to one fixed entry, four opaque batch commands and protected total-effect readings. The learner cannot see a mode name, the selector table or a mode catalogue. Each batch returns a deterministic receipt from its current mode and does not move the selector. Deployment can enter any mode reachable from the same entry, with no selector information during action",
+    "prediction": "a trusted upper bound N on reachable modes permits exact safe-gate calibration by sampling the receipt rows at all navigation prefixes of length through N-1. The maximal required depth is N-1; full selector topology need not be identified. Under that depth cap, 2^(N-1) return episodes and 2^N-1 distinct complete receipt rows are sharp for a positive certificate in the worst case, measured in navigation words rather than individual body probes",
+    "witnesses": "use private words whose first possible fault occurs only at that sampled word within the cap. For shorter words use an absorbing mismatch state, which also yields an exponential trial lower bound without the cap. Without a trusted bound a longer private word can shadow any finite normal calibration",
+    "verification": "cross-check the opaque learner against independent global reachability for one to three selector states, each table and every assignment of silence, a or b to one varied odd batch receipt. The other three batches keep a, b or silence as appropriate. Replay the learned latch under the actual combined selector/body execution on controlled cases and verify all private-word witnesses through eight states"
+  }
+}
