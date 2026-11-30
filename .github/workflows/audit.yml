@@ -933,3 +933,16 @@ jobs:
         run: |
           python -m local_self_modeling.coupled_nuisance_certification_study run --output "$RUNNER_TEMP/coupled-nuisance-certification.json.gz"
           cmp results/coupled-nuisance-certification.json.gz "$RUNNER_TEMP/coupled-nuisance-certification.json.gz"
+  revisable-certification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify revisable deadlines and the pointwise rate counterexample
+        run: python -m local_self_modeling.revisable_certification_study verify
+      - name: Verify byte-identical rebuilt evidence
+        run: |
+          python -m local_self_modeling.revisable_certification_study run --output "$RUNNER_TEMP/revisable-certification.json.gz"
+          cmp results/revisable-certification.json.gz "$RUNNER_TEMP/revisable-certification.json.gz"

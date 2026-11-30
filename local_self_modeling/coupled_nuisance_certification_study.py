@@ -99,6 +99,9 @@ def likelihood_increments(nulls, alternatives):
 
 
 def first_crossing(ticks, increments, null_count, alternative_count, world, policy, explore, threshold, deadlines):
+    def preferred(scores):
+        return max(range(alternative_count), key=lambda a: sum(scores[a * null_count:(a + 1) * null_count]))
+
     @cache
     def accepts(remaining, scores, completed, latched):
         if any(min(scores[i:i + null_count]) >= threshold
@@ -107,16 +110,19 @@ def first_crossing(ticks, increments, null_count, alternative_count, world, poli
         if remaining <= 0:
             return Fraction()
         if policy == "learn_then_probe" and completed == 2 * explore:
-            latched = max(range(alternative_count), key=lambda a: sum(scores[a * null_count:(a + 1) * null_count]))
+            latched = preferred(scores)
         if policy in ("first", "second"):
             mode = int(policy == "second")
             progress = 0
+        elif policy == "likelihood" or (policy == "revisable_after_warmup" and completed >= 2 * explore):
+            mode = preferred(scores)
+            progress = completed
         elif policy == "learn_then_probe" and latched >= 0:
             mode = latched
             progress = 2 * explore + 1
         else:
             mode = completed % 2
-            progress = completed + 1 if policy == "learn_then_probe" else 1 - completed
+            progress = completed + 1 if policy in ("learn_then_probe", "revisable_after_warmup") else 1 - completed
         probability = Fraction()
         for result, weight in enumerate((1 - world[mode], world[mode])):
             elapsed = ticks[mode][result]
