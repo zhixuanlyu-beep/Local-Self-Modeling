@@ -845,3 +845,18 @@ jobs:
         run: python -m local_self_modeling.hardware_phase_substitution_study fetch --dataset "$RUNNER_TEMP/phase-substitution"
       - name: Replay paired classifications and both registered outcomes
         run: python -m local_self_modeling.hardware_phase_substitution_study verify --dataset "$RUNNER_TEMP/phase-substitution"
+  hardware-task-margin:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned numerical packages
+        run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - name: Fetch four registered raw calibration traces
+        run: python -m local_self_modeling.hardware_task_margin_study fetch --dataset "$RUNNER_TEMP/task-margin"
+      - name: Replay exact admission decisions and residual coverage
+        run: python -m local_self_modeling.hardware_task_margin_study verify --dataset "$RUNNER_TEMP/task-margin"
