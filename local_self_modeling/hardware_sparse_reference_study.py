@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from hashlib import sha256
 from itertools import product
+from math import ceil
 from pathlib import Path
 
 import numpy as np
@@ -85,6 +86,16 @@ def bound_at_samples(anchors, curvature_max, frame_count):
     before = anchors[np.maximum(0, np.searchsorted(anchors, time, side="right") - 1)]
     after = anchors[np.minimum(len(anchors) - 1, np.searchsorted(anchors, time, side="left"))]
     return curvature_max * (time - before) * (after - time) / 2
+
+
+def error_budget(frame_count, cap, tolerance):
+    largest_gap = max(gap for gap in range(1, frame_count)
+                      if cap * (gap * gap // 4) / 2 <= tolerance)
+    return {
+        "calibrated_curvature_revolutions_per_frame_squared": cap,
+        "largest_spacing_certifying_tolerance_in_frames": largest_gap,
+        "minimum_reads_for_the_uniform_interval_bound": 1 + ceil((frame_count - 1) / largest_gap),
+    }
 
 
 def check_discrete_bound():
@@ -296,6 +307,8 @@ def main():
         report["cohorts"][version] = {
             "encoder_phase": phase, "traces": records,
             "summary": summarize(rows, records, plan, plan["rules"][version], prior[version]),
+            "conditional_phase_budget": error_budget(len(frames(shaft_plan)), curvature_data[version]["cap"],
+                                                     plan["phase_tolerance_revolutions"]),
         }
         summary = report["cohorts"][version]["summary"]
         print(version, summary["gates"], summary["budgets"])
