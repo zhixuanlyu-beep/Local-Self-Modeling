@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "base": "b26a05e",
+  "failed_vector": [[1, 4], [1, 4]],
+  "base_radius": [1, 4],
+  "parameter_limit": [1, 8],
+  "base_slope": [1, 1],
+  "orders": [1, 2, 3],
+  "inverse_mixture_rates": [8, 16, 32, 64],
+  "grid_intervals": 64,
+  "miss_limit": [1, 10],
+  "max_transcript_tv": [1, 4],
+  "hull_order": 2,
+  "protocol": [
+    "Known failed mode probabilities equal q. A restored law is a fixed but unknown point p_m(u)=q+(b+u)(1,c+u^m) for the whole opportunity. Failure is selected before the current private mode. Prove the radial distance to the restored family at contamination frequency epsilon is of order epsilon to the power m and obtain corresponding current-certification minimax orders. Allow the models to include a degenerate affine case only in separate controls.",
+    "At each registered inverse rate n let epsilon=1/n and set u=b epsilon/(1-epsilon) and stable comparator v=0, so the first mode matches exactly. Compute the second-mode residual in rational arithmetic. Check it is positive and of order epsilon^m with the stated formula. For a fixed horizon H=n^(2m), bound full transcript total variation using worst mode chi-squared divergence. Predict every such upper bound is at most the registered maximum.",
+    "Include u, v and a rational grid in a second finite minimization. Compare the resulting minimum against the analytic lower bound and the explicit upper witness in each model. The grid is a finite audit and is not used to infer or prove the asymptotic exponent.",
+    "Replace the m=2 restored curve with a family including the convex hull of the registered endpoint and midpoint vectors. In exact arithmetic find two restored points on one failure ray inside this hull with positive contamination. Verify both observation laws agree when failures are selected using that rate. Compute a positive forced false-at-issuance risk floor under the registered power requirement.",
+    "This compares finite probability laws and proofs, not estimated geometry of the external dynamics. Existing two-mode external controls have exact affine invariance, not the curved family."
+  ]
+}
