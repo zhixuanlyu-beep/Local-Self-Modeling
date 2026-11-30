@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "base": "f3f6090",
+  "sources": {
+    "calibration": {"file": "results/paired-readout-information-frontier-calibration.json", "sha256": "49c46cfd7cddaa0a31459ee060ef7ea8d410fbe9bb26308adbcc1351734d366f"},
+    "validation": {"file": "results/paired-readout-information-frontier.json", "sha256": "352da961ee64c854d2a1e50de6519c1423ae7b42f5fe789ec3f41cec46a7011e"},
+    "model_contract": {"file": "experiments/external-paired-readouts.json", "sha256": "fe37968627e2c9be63e4d64fb9dc39e5ca6bd24be60e5a5607fcfc6f7ca0fbbb"}
+  },
+  "horizon": 512,
+  "phase_boundary": 320,
+  "miss_budget": 0.05,
+  "iid_marginal_offsets": [-0.035, -0.02, -0.01, -0.005, 0, 0.005, 0.01, 0.02, 0.035],
+  "phase_offsets": [[-0.025, 0.025], [0.025, -0.025], [-0.045, 0], [0, -0.045], [0.025, 0], [0, 0.025]],
+  "training_seed": 475129,
+  "calibration_check_seed": 191323,
+  "validation_seed": 629351,
+  "training_repetitions": 64000,
+  "evaluation_repetitions": 524288,
+  "familywise_error": 0.01,
+  "maximum_forecast_discrepancy": 0.003,
+  "protocol": [
+    "Evaluate the registered 512-block protected schedule on two archived physical law splits. The private examination distribution and terminal-failure subprobability are unchanged. Every comparator is pure restored. Build iid comparators along the sharp cross-moment boundary at the registered offsets from the physical operating marginal. For phased comparators use a common two-point rate band of width at most the allowed diameter and change only its mixing weight after block 320. Use the largest admissible conditional covariance at these rates. No comparator observes the examination time.",
+    "For nonnegative multipliers on whole-episode restored measures use the pointwise density-overlap dual bound. Sample path summaries from the equal mixture of the mean restored measure and the normalized false-certification measure. Its normalized density gives a uniform bounded overlap integrand. Check the formula and path-likelihood calculation on a rational finite control. Keep the symbol 00, both discordant outcomes pooled, and 11, preserving density ratios.",
+    "Using calibration-law training simulations, optimize nonnegative multipliers separately for the single matched comparator, the iid family, and the family augmented by phased comparators. Use a fixed numerical optimizer and record solutions. Before validation, freeze the solutions and assess them on independent integration draws from the calibration laws. On the archived holdout laws reapply the frozen normalized multipliers without optimization or other refitting.",
+    "Report lower confidence bounds using bounded Hoeffding errors and a union bound over both physical models and all three families. Count an extra composite power cost only if its holdout lower bound exceeds the prior exact matched-comparator upper bound. Count a separate contribution from deterministic timing only if warranted by the registered estimates and intervals. Preserve a null result and all failed criteria. The estimates are lower bounds for the composite optimum, not policies certified for that class. This uses archived physical laws with independent numerical integration."
+  ]
+}
