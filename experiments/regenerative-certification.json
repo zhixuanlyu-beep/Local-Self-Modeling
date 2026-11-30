@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "base": "a710191",
+  "preview_probabilities": [[1, 2], [5, 8], [3, 4], [7, 8]],
+  "usable_ticks": [2, 3, 4],
+  "empty_ticks": [2, 3, 4],
+  "long_probe_ticks": [5, 8, 12],
+  "primary": {"preview": [3, 4], "usable_ticks": 3, "empty_ticks": 2, "long_probe_ticks": 8},
+  "deadlines": [8, 16, 32, 64, 128],
+  "terminal_false_budget": [1, 240],
+  "history_lengths": [1, 2, 4, 8, 16],
+  "protocol": [
+    "Each regenerative episode starts with an unobserved fair route, independent of the past conditional on the fixed round hypothesis. A first receipt predicts it with probability q, the same under both hypotheses. Choose a probe after the first receipt. A route probe yields one informative bit only on its assigned route; an empty completion gives no information. A long probe always yields a bit. Completed informative bits are Bernoulli 3/4 under restored and Bernoulli 1/4 under failed. All outcomes share support and ticks include the preview and completion.",
+    "Enumerate nine deterministic preview-dependent policies and three precommitted policies, independently construct their observed transcript laws from hidden route and receipt paths, and cross-check exact likelihood ratios and rates with the formula. Test the primary predicted rates 3/22 and 1/10 in units of log(3) per tick, and the reversal between maximizing evidence per episode and per tick.",
+    "Use exact probability mass at deterministic physical deadlines, retaining the final incomplete episode with its independent-of-hypothesis timing event. For all policies at every deadline, audit total mass, likelihood change of measure, and the earliest likelihood-count cutoff with false probability at most 1/240. Keep full probabilities and power even if a policy comparison does not resolve at short limits.",
+    "Compare two adversarial controls: a visible random completion time that conveys evidence with identical payload, and a single hidden draw repeated across episodes that preserves per-episode marginals while defeating accumulation. In the latter case, compare exact joint transcript likelihoods rather than multiplying marginal likelihoods."
+  ]
+}
