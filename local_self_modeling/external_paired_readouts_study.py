@@ -105,13 +105,18 @@ def audit_short_paths():
     return len(exhaustive)
 
 
-def evaluate(horizon, joint, seed, settings, plan):
+def sample_records(horizon, joint, seed, n):
     rng = np.random.default_rng(seed)
-    n = plan["repetitions"]
     time = rng.integers((horizon + 1) // 2, horizon + 1, size=n)
     counts = rng.multinomial(time - 1, joint.sum(axis=0))
     category = rng.choice(8, size=n, p=joint.ravel())
     counts[np.arange(n), category % 4] += 1
+    return time, counts, category
+
+
+def evaluate(horizon, joint, seed, settings, plan):
+    n = plan["repetitions"]
+    time, counts, category = sample_records(horizon, joint, seed, n)
     failed = category >= 4
     first = (counts[:, 2] + counts[:, 3]) / time
     second = (counts[:, 1] + counts[:, 3]) / time
