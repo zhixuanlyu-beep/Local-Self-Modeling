@@ -83,6 +83,8 @@ $$
 
 将二阶恢复曲线放宽为含有其端点和中点三角凸包的模型，则可找到两种纯恢复向量位于同一射线上。注册的精确见证给出 $7/302$ 的失败比例，让混合与另一个完全恢复的观测规律严格相同。对要求 90% 检出的控制器，这个见证强制误报至少约 0.94%，不随观察时长下降。凸包这项常用近似会改变原模型的认证条件。[预注册协议](https://github.com/zhixuanlyu-beep/Local-Self-Modeling/commit/0a4c8d8) · [有理数核验](../results/radial-reference-geometry.json.gz)
 
+把恢复族缩成有限网格会引入另一方向的偏差。若有至少两个不同候选，令 $s>0$ 为候选之间的最小距离，$B$ 为候选到 $q$ 的最大距离。不同候选 $p,r$ 的混合差至少为 $s-\lambda B$，同一候选与自身比较的差至多为 $\lambda B$。因此在 $\lambda<s/(2B)$ 时，取最小距离的两个候选必相同，故 $D(\lambda)=\lambda\min_{p\in\mathcal R}\|p-q\|_\infty$。只有一个候选时该等式处处成立。固定有限恢复族的局部分离必为线性。网格仍可在较大的区间重现曲率效果，但无法用来确认连续族的渐近阶。[102 点有限恢复族上的实际控制器](EXTERNAL_CURVE_CERTIFICATION.md)
+
 ## 与已有工作的关系
 
 以统计距离的模量刻画收敛速度是 Donoho 与 Liu 已有的方法。多源混合的可辨识性和凸假设检验也有独立文献。这里待审的部分是有限主动探测与私有检查时序下的当前状态认证，将失败段预算和观测分辨率导入匹配误报阶，并给出未知恢复族中慢于平方根及凸包引入常数风险的对照。两套动力学在此前的仿射不变量之外，也验证了有限比例区间内近切向失效比横向失效更难区分。实际设备如何辨认自己允许的恢复族、受物理约束的轮内漂移怎样改变认证，以及全局最小距离和经验认证期限，仍待推进。[几何收敛率](https://web.stanford.edu/dept/statistics/cgi-bin/donoho/wp-content/uploads/2018/08/GeoIII.pdf) · [互相污染的混合恢复](https://proceedings.mlr.press/v33/blanchard14.html) · [凸假设检验](https://doi.org/10.1214/15-EJS1015) · [近切向物理对照](EXTERNAL_RADIAL_GEOMETRY.md)

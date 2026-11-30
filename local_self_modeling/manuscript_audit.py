@@ -8,6 +8,7 @@ from collections import Counter
 from fractions import Fraction
 import gzip
 from hashlib import sha256
+from itertools import combinations
 import json
 from math import ceil, exp, floor, isclose, sqrt
 from pathlib import Path
@@ -320,8 +321,45 @@ def audit_physical_radial_tables():
     return checked
 
 
+def audit_curve_policy_tables():
+    raw_plan = (ROOT / "experiments/external-curve-certification.json").read_bytes()
+    raw_training = (ROOT / "results/external-curve-certification-calibration.json").read_bytes()
+    plan, training = json.loads(raw_plan), json.loads(raw_training)
+    validation = json.loads((ROOT / "results/external-curve-certification.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), training["protocol_sha256"], "curve policy registration hash")
+    check(sha256(raw_training).hexdigest(), validation["calibration_sha256"], "curve policy calibration lock")
+    pairs, intervals = 0, 0
+    for archive in (training, validation):
+        for name, plant in archive["plants"].items():
+            if "failure" in plant:
+                continue
+            laws = plant["laws"]
+            for failure in ("tangent", "transverse"):
+                q0, q1 = laws[f"{failure}_failed"]
+                rays = [(p0 - q0, p1 - q1) for p0, p1 in laws["family"]]
+                slopes = [(x0*y1 - x1*y0) / (x0*y0)
+                          for (x0, x1), (y0, y1) in combinations(rays, 2)]
+                limit = plan["slope_order_tolerance"]
+                ordered = min(slopes) > limit or max(slopes) < -limit
+                check(ordered, plant["radial_order"][failure]["ordered"], f"{name} all ray pairs")
+                pairs += len(slopes)
+            for horizon in plant["empirical"].values():
+                for condition in horizon.values():
+                    for method in ("family", "anchor_only"):
+                        result = condition[method]
+                        check(result["false"] <= min(result["published"], condition["examined_while_failed"]),
+                              True, f"{name} false publication counts")
+                        for kind, count in (("publication", "published"), ("false", "false")):
+                            expected = wilson(result[count], plan["repetitions"], plan["interval_z"])
+                            check(all(abs(a - b) <= 1e-12 for a, b in zip(expected, result[f"{kind}_interval"])),
+                                  True, f"{name} {method} {kind} bounds")
+                            intervals += 1
+    return {"distinct_ray_pairs": pairs, "probability_intervals": intervals}
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
     print("Threshold-crossing clock predictions and deadlines", audit_event_time_tables())
     print("Physical mixture witnesses independently recomputed", audit_physical_radial_tables())
+    print("Curve-policy families and count intervals", audit_curve_policy_tables())
