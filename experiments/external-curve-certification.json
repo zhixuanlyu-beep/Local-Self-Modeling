@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "base": "d8b6399",
+  "geometry_protocol": {
+    "file": "experiments/external-radial-geometry.json",
+    "sha256": "839a5d98ca6e5504688f9addb63eeac93410393a172089095c27f2073355d0b2"
+  },
+  "frozen_geometry": {
+    "file": "results/external-radial-geometry-calibration.json",
+    "sha256": "70c34ecff9b073e324497d84f63f5ac6ee9ae62697572731534760a25b61ad63"
+  },
+  "gain_grid": {"start": 0.88, "stop": 0.90, "intervals": 100},
+  "calibration_offsets": [-1.2, -0.7, -0.15, 0.15, 0.7, 1.2],
+  "validation_offsets": [-1.105667219374799, -0.8, -0.3, 0.3, 0.8, 1.105667219374799],
+  "failure_fraction": 0.24,
+  "horizon_multipliers": [4, 16, 64],
+  "primary_multiplier": 16,
+  "maximum_horizon": 20000000,
+  "calibration_seed": 710566,
+  "validation_seed": 992306,
+  "repetitions": 32000,
+  "interval_z": 2.326347874,
+  "miss_budget": 0.10,
+  "law_margin": 0.00004,
+  "slope_order_tolerance": 1e-10,
+  "maximum_absolute_forecast_error": 0.035,
+  "minimum_sustained_power": 0.90,
+  "minimum_primary_tangent_risk": 0.14,
+  "maximum_primary_transverse_risk": 0.08,
+  "minimum_risk_difference": 0.08,
+  "maximum_anchor_only_power": 0.10,
+  "protocol": [
+    "Use the previously pinned physical models, sensors and gain witnesses with new calibrated and held-out reset offsets. Freeze a finite family of common restored gains covering 0.88 to 0.90, adding the prior 24% restored witness gain as an explicit entry. Compute two-mode response vectors at each grid gain using the native event-time data. Use DOP853 in tank calibration and RK4 in validation. Freeze all calibrated vectors. Require matched held-out gain laws to lie within the registered margin of calibration and check strict angle ordering about both failed vectors over the finite family, recording the closest distinct slope gap.",
+    "Before the current private mode is drawn, allow independent failure at probability 0.24. Use the frozen high restored witness when not failed, and either the prior tangent or transverse failed gain pair when failed. Keep the hidden state at the examination probe for scoring only. The rule knows the finite candidate family and the drift margin. It never sees the active law, affected schedule or the inspection truth, and receives only the mode and the early-completion bit. Choose a private examination index uniformly from the second half of the horizon. Publish if the two observation counts are compatible with at least one calibrated vector, using per-mode Hoeffding radii sqrt(log(4/beta)/(2*mode_count)) plus the registered margin. A mode with no visits contributes no constraint. Compare an anchor-only rule on the identical examination counts.",
+    "Choose the three horizons in calibration as the ceiling of the registered multipliers divided by the squared minimum sup-norm distance from the transverse mixture witness to the entire frozen family. Require them to fit the maximum. Freeze these horizons and predictions before reading any new held-out trajectories. Monte Carlo draws use the exact aggregated Bernoulli laws with an explicit current state and action at the examination probe, using distinct split seeds and the same counts for the full family and anchor-only controls. Audit the interval lookup against direct enumeration of candidate laws.",
+    "At every preset horizon require the healthy holdout model envelope and the lower Wilson power bounds for both the restored anchor and elevated witness to meet 0.90. At the primary horizon require tangent risk lower bound at least 0.14, transverse risk upper bound at most 0.08, and the difference of these bounds at least 0.08. Require anchor-only witness power upper bound at most 0.10. Each main policy point forecast must be within 0.035 of its holdout counterpart. Intervals are marginal checks. Retain any failures.",
+    "These tests measure one implemented, nonadaptive-to-observations probe assignment and a trained family-valued certification rule under known stress schedules. They do not measure the minimax deadline of arbitrary controllers, validate an unobserved continuum, or turn probe counts into physical-time trials. The repeated stress truth used to compute false certification is at the current probe."
+  ]
+}
