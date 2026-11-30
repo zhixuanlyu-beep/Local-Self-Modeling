@@ -11,6 +11,7 @@ from hashlib import sha256
 import json
 from math import ceil, exp, isclose, sqrt
 from pathlib import Path
+from statistics import NormalDist, mean
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICIES = ("alternate", "learn_then_probe", "likelihood", "revisable_after_warmup")
@@ -194,6 +195,97 @@ def audit_simulator_table():
     return results
 
 
+def audit_event_time_tables():
+    results = {}
+    editions = (
+        ("external-event-time-certification", "external-event-time-calibration", "external-event-time-certification"),
+        ("external-event-time-cartpole-followup", "external-event-time-cartpole-calibration",
+         "external-event-time-cartpole-followup"),
+    )
+    for protocol_name, calibration_name, report_name in editions:
+        raw_plan = (ROOT / f"experiments/{protocol_name}.json").read_bytes()
+        raw_calibration = (ROOT / f"results/{calibration_name}.json").read_bytes()
+        plan, calibration = json.loads(raw_plan), json.loads(raw_calibration)
+        report = json.loads((ROOT / f"results/{report_name}.json").read_bytes())
+        check(sha256(raw_plan).hexdigest(), calibration["protocol_sha256"], "event-time protocol hash")
+        check(sha256(raw_calibration).hexdigest(), report["calibration_sha256"], "event-time frozen calibration hash")
+        check(set(report["plants"]), set(plan["plants"]), "registered event-time simulators")
+        power, z = plan["target_power"], plan["interval_z"]
+        for plant, row in report["plants"].items():
+            locked = calibration["plants"][plant]
+            if "failure" in locked:
+                check(row, locked, f"{plant} calibration failure retained")
+                continue
+            # Build the completion CDF from independent comparator-failure probabilities.
+            for archive in (locked, row):
+                for modes, sensors, probabilities in zip(
+                    archive["reads"], locked["sensors"], archive["probabilities"], strict=True
+                ):
+                    comparator = NormalDist(mu=sensors["threshold"], sigma=sensors["sigma"])
+                    for state, laws in zip(modes, probabilities, strict=True):
+                        for reads, law in zip(state, laws, strict=True):
+                            survival = 1.0
+                            cdf = 0.0
+                            for read, probability in zip(reads, law[:-1], strict=True):
+                                survival *= 1 - comparator.cdf(read)
+                                cdf += probability
+                                check(abs(cdf - (1 - survival)) <= 1e-9, True, f"{plant} completion CDF")
+                            check(abs(survival - law[-1]) <= 1e-9, True, f"{plant} timeout mass")
+
+            fit, fit_curve = deadlines_from_counts(locked["runs"], z, power)
+            frozen = next((t for t, lower in enumerate(fit_curve)
+                           if lower >= power + plan["freeze_power_margin"]), None)
+            check(frozen, locked["frozen_deadline"], f"{plant} frozen event-time deadline")
+            check(fit["revise"], locked["forecast_deadline"], f"{plant} event-time forecast")
+            clocks, curve = deadlines_from_counts(row["runs"], z, power)
+            check(clocks, row["deadlines"], f"{plant} event-time deadlines")
+            frozen_power = curve[frozen] if frozen is not None else None
+            if frozen_power is None:
+                check(row["power_at_frozen_deadline"], None, f"{plant} missing frozen power")
+            else:
+                check(isclose(frozen_power, row["power_at_frozen_deadline"], rel_tol=0, abs_tol=1e-12),
+                      True, f"{plant} event-time frozen power")
+            null_safe, variable = True, True
+            for (failed, restored), factors, expected in zip(
+                row["probabilities"], locked["models"], row["maximum_null_factors"], strict=True
+            ):
+                weights = [exp(s / plan["score_units"]) for s in factors["scores"]]
+                worst = max(sum(p * w for p, w in zip(item, weights, strict=True)) for item in failed)
+                check(abs(worst - expected) <= 1e-12, True, f"{plant} duration-based null factor")
+                null_safe &= worst <= 1 and all(p <= q for item in failed for p, q in zip(item, factors["null_upper"]))
+                variable &= all(sum(mean(b) >= plan["minimum_mixture_bin_mass"]
+                                    for b in zip(*world, strict=True)) >= 2 for world in (failed, restored))
+            margins = []
+            for prefix in row["misleading_prefix"]:
+                policies = row["runs"]["worlds"][prefix["world"]]
+                revise, lock = (policies[p]["wrong_prefix"] for p in ("revise", "lock"))
+                size = prefix["cases"]
+                check((revise["prefix_count"], lock["prefix_count"]), (size, size), f"{plant} prefix size")
+                revised_hits, locked_hits = revise["crossed_by_horizon"], lock["crossed_by_horizon"]
+                check((revised_hits, locked_hits), (prefix["revised_hits"], prefix["locked_hits"]),
+                      f"{plant} prefix outcomes")
+                margin = wilson(revised_hits, size, z)[0] - wilson(locked_hits, size, z)[1]
+                check(abs(margin - prefix["gain_between_bounds"]) <= 1e-12, True, f"{plant} prefix margin")
+                margins.append((size, margin))
+            gates = {
+                "held_out_null_envelope": null_safe,
+                "stochastic_completion": variable,
+                "meets_frozen_power": frozen_power is not None and frozen_power >= power,
+                "forecast_accuracy": clocks["revise"] is not None and fit["revise"] is not None
+                and abs(clocks["revise"] - fit["revise"])
+                <= max(3, ceil(plan["maximum_relative_forecast_error"] * fit["revise"])),
+                "gain_over_alternation": clocks["alternate"] is not None and clocks["revise"] is not None
+                and clocks["alternate"] - clocks["revise"] >= plan["minimum_clock_gain"],
+                "recovers_from_misleading_prefix": all(n >= plan["minimum_wrong_prefix_size"]
+                                                    and m >= plan["minimum_recovery_gain"] for n, m in margins),
+            }
+            check(gates, row["gates"], f"{plant} event-time gates")
+            check(all(gates.values()), row["accepted"], f"{plant} accepted event-time results")
+            results[plant] = (frozen, frozen_power, clocks)
+    return results
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
+    print("Threshold-crossing clock predictions and deadlines", audit_event_time_tables())
