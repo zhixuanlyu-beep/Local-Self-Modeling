@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "base": "ed005c2",
+  "nominal": [[1, 2], [3, 8], [1, 2]],
+  "failed": [[1, 4], [1, 8], [3, 8]],
+  "tolerances": [[0, 1], [1, 1024], [1, 256], [1, 64], [1, 32]],
+  "check_rates": [[1, 64], [1, 16], [1, 4]],
+  "miss_budget": [1, 10],
+  "path_length": 5,
+  "protocol": [
+    "The recorded modes are as in the added-readout design. Mode zero returns one Bernoulli bit. Mode one returns a nested lower and higher bit on the same reading. Use coordinate order mode-zero lower, mode-one higher, mode-one lower. Check full categorical laws, not only individual marginals.",
+    "Compare uncertainty sets with exactly the same coordinate ranges. In the full box each coordinate may depart from its nominal rate by at most delta. In the coherent segment all three coordinates shift by a single unknown amount in [-delta,delta]. The current state is chosen before the probe action. The restored vector is fixed but unknown within an opportunity.",
+    "For every positive tolerance, choose the fixed nominal lifted law and independently propose failures with rate delta divided by the maximum coordinate gap between it and the failed law. Verify that the resulting full probe law is identical to a pure restored point in the box. Calculate the minimum conditional failure probability at any candidate issue tick and the consequent lower bound at 90% detection. At zero tolerance the constructed collision rate must equal zero.",
+    "Independently sum all short observable paths and hidden state paths under a causal rule that chooses each next probe using the previous public outcome. Audit marginal path equality to the pure restored comparison and the failure posterior at every position. The unrestricted-switch constant floor must be positive for the full box at every positive tolerance.",
+    "For the coherent family check the invariant on both endpoints and evaluate the mixture distance lower bound for every registered comparison rate. The square-root order is a mathematical consequence of that affine invariant. Compare it to the full-box order and retain the exact evidence. Do not use the result as a claim about an unknown but fixed manufacturing offset or measured hardware."
+  ]
+}
