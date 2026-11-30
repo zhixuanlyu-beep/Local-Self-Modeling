@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "base": "2e06ad7",
+  "inputs": {
+    "calibration": {"file": "results/external-paired-readout-deadline-calibration.json", "sha256": "d89d3546778044daaab9a06a101922124364343e763230e3d5fa0b4a92fe3069"},
+    "validation": {"file": "results/external-paired-readout-deadline.json", "sha256": "eb0f0a947e626a59bee1677edc000d28e1262c493f3027dedf81c26e9220b81d"}
+  },
+  "failure_probability": [3, 20],
+  "power_requirement": [19, 20],
+  "horizons": [128, 512, 1024],
+  "primary_horizon": 512,
+  "maximum_reported_bracket_width": 0.00000001,
+  "minimum_cartpole_joint_gain": 0.005,
+  "minimum_cartpole_operational_gap": 0.01,
+  "maximum_forecast_error": 0.001,
+  "short_exact_control": {
+    "horizon": 5,
+    "restored": [[3, 16], [3, 16], [3, 16], [7, 16]],
+    "operating": [[9, 64], [15, 64], [15, 64], [25, 64]],
+    "failure_joint": [[9, 128], [3, 128], [3, 128], [1, 128]],
+    "power_requirement": [9, 10]
+  },
+  "protocol": [
+    "At T uniform over ceil(H/2) through H, compare one admissible pure-restored law R from the earlier cross-moment envelope with that plant's protected failed mixture law Q. Score issuance by the joint mass D of the last pair and actual failure. Earlier blocks have the marginal Q. The theory must permit arbitrary randomized decisions, including rules using ordered history. Equal laws for 01 and 10 allow compression for the comparator.",
+    "Compute the minimum false mass subject to the power requirement under R using the simple-hypothesis likelihood ratio and randomized tie handling. Use R for power and D rather than Q for the terminal false mass. Compute both lower and upper bounds using the likelihood-ratio supporting inequality and feasible randomization of neighboring thresholds. Numerically evaluate the tails by conditioning on the number of 00 blocks and summing binomial 11 tails. Audit all variants against exact rational ordered path enumeration in the short control.",
+    "Compute all-observation, history-only, and terminal-only optima, retaining the randomized inspection time in every case. At the primary horizon require the all-observation optimum to improve on either reduction by the declared margin in CartPole. Require its lower bound to be at least the earlier KL lower bound where available and its upper bound to be at least one percentage point below the archived operational CartPole risk.",
+    "Freeze comparator forecasts using archived calibration laws before running the separate archived holdout laws. Neither archive is a fresh physical data collection. Require forecast deviations of all three frontiers under held-out laws to be within the declared absolute margin. Preserve any failed check. Report the all-observation minimum as a lower bound valid for the composite power problem, and its attaining decision as feasible only for the single comparator."
+  ]
+}
