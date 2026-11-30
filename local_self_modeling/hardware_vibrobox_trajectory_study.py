@@ -147,6 +147,7 @@ def main():
         return pinned_json(RESULTS.parent / relative, spec["sources"][relative])
 
     plan = load(spec["base"])
+    check_replay(set(plan["recordings"]) & set(spec["holdout"]), set(), "new recordings disjoint from every previous trial")
     plan["members"] = spec["members"]
     if args.stage == "fetch":
         fetch_members(args.dataset, plan["archive"], plan["members"])

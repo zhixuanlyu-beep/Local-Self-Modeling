@@ -890,3 +890,7 @@ jobs:
         run: python -m local_self_modeling.hardware_vibrobox_task_study fetch --dataset "$RUNNER_TEMP/vibrobox"
       - name: Rebuild the timing calibration, intervention, and failed holdout claim
         run: python -m local_self_modeling.hardware_vibrobox_task_study verify --dataset "$RUNNER_TEMP/vibrobox"
+      - name: Fetch the eight additional random trials
+        run: python -m local_self_modeling.hardware_vibrobox_trajectory_study fetch --dataset "$RUNNER_TEMP/vibrobox"
+      - name: Replay waveform-specific sampling choices and the qualification gate
+        run: python -m local_self_modeling.hardware_vibrobox_trajectory_study verify --dataset "$RUNNER_TEMP/vibrobox"
