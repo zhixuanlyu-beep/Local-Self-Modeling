@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "base": "840c404",
+  "plant_contract": "external-feedback.json",
+  "plant_contract_sha256": "c0da5ac35f5528afe7e8e21f3791b3a9cbb14fa7e32f5388510c612913fb3587",
+  "plants": {
+    "cartpole": {"sample_clocks": [3, 5, 7], "cap": 9, "clock_seconds": 0.02},
+    "four_tank": {"sample_clocks": [2, 3, 4], "cap": 6, "clock_seconds": 1.0}
+  },
+  "calibration_offsets": [-1.22, -0.86, -0.43, 0.10, 0.55, 1.18],
+  "validation_offsets": [-1.14, -0.77, -0.38, 0.03, 0.36, 0.89, 1.09],
+  "sensor_anchor_index": 1,
+  "relative_sensor_sigma": 0.45,
+  "null_margin": 0.015,
+  "numerator_floor": 1e-12,
+  "score_units": 256,
+  "round_false_budget": [1, 240],
+  "warmup_per_mode": 4,
+  "calibration_repetitions": 20000,
+  "validation_repetitions": 32000,
+  "calibration_seed": 406227,
+  "validation_seed": 769153,
+  "horizon": 440,
+  "interval_z": 2.326347874,
+  "target_power": 0.9,
+  "freeze_power_margin": 0.02,
+  "minimum_clock_gain": 10,
+  "minimum_wrong_prefix_size": 50,
+  "minimum_recovery_gain": 0.5,
+  "maximum_relative_forecast_error": 0.2,
+  "minimum_mixture_bin_mass": 0.000001,
+  "protocol": [
+    "Use the pinned Gymnasium CartPole state transitions and PC-Gym nonlinear four-tank flow, with independent unobserved reset offsets on the declared disjoint splits. In each mode probe with the same actuator settings as the pinned external-feedback contract. CartPole uses command 1 minus mode and signed velocity increase from reset in the commanded direction. Four tanks use command equal to mode and rise from reset in the directly pumped upper tank, tank 4 for mode 0 and tank 3 for mode 1. Keep the nominal and weak actuator gains fixed across splits. In a failed configuration both modes use weak gain. In a restored type only its matching mode uses nominal gain.",
+    "A probe finishes at the first scheduled state reading whose measured progress reaches a calibrated threshold, or at the time cap. At each scheduled reading add independent zero-mean Gaussian noise. For each mode freeze the sensor threshold at the midpoint between the two calibration means at the registered anchor and set sigma to the registered fraction of their gap. Archive the progress trajectories and the offset-conditional probabilities of every completion tick, calculated by integrating each comparator noise analytically and multiplying by preceding non-crossing probabilities. The payload is a fair bit independent of progress and duration and is ignored by the timing-visible procedures. Timed controls receive completion timestamps only, at probe completion. For four tanks use DOP853 in calibration and classical RK4 with step size 0.05 seconds in validation. Fail and report departures from the existing bounded state domain.",
+    "Use the rounded-down log ratio of the normalized restored bin mixture to an upper envelope for the given null bin. Freeze each envelope as the largest calibrated offset probability plus the registered margin, at most one. The candidate for a different mode multiplies evidence by one. Use the ceiling of the log threshold of two divided by the round budget in score units. In all policies use four visits per mode in an identical alternating prefix. After the prefix alternate, permanently follow the leading recovery type, or continuously revise the leader after each completed probe, with ties going to mode zero. Draw simulator-derived rounds using common uniforms across policies, a separate seed for each split, and the actual completion bins. Do not credit a pending probe before its completion.",
+    "Before computing any validation trajectory, commit the calibrated laws and the first clock where the worst-type marginal Wilson lower bound is at least 92 percent. On holdout require that the frozen clock achieves at least 90 percent worst-type lower-bound power; the revisable 90 percent deadline is within max(3, ceil(20 percent of the calibration 90 percent deadline)); and continuous revision improves on alternation by at least ten clock ticks. Among naturally wrong common-prefix rounds, each recovered type must have at least 50 cases and the revisable lower power bound at the common horizon must exceed the locked upper bound by at least 0.50. Require each held-out null offset to obey its envelope, the expected rounded factor to be at most one, and both held-out restored types and the failed law to have at least two distinct duration bins each above the declared mixture mass in each mode. Preserve all failures and missing thresholds.",
+    "Compute full clock crossing counts and check representative paths against a scalar evaluator. The clock-blind control gets only the fair bit at each completion, with no timing, timeout label, or other correlated signal. Equality of its completion-indexed transcript bounds first-round deadline power by lifetime false risk. This design tests timing-dependent model transfer in independently authored simulated dynamics using supplied candidates, noise and independent reset. It does not measure hardware or estimate a lifetime asymptotic constant."
+  ]
+}
