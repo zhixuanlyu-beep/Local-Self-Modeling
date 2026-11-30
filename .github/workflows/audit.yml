@@ -715,6 +715,10 @@ jobs:
         run: python -m local_self_modeling.external_feedback_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay imperfect sham controls on both held-out simulations
         run: python -m local_self_modeling.imperfect_attribution_transfer verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
+      - name: Replay revised probing and the misleading-prefix controls
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.external_revisable_certification_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
   late-task-memory:
     runs-on: ubuntu-latest
     steps:
