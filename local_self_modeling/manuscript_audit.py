@@ -11,7 +11,7 @@ import gzip
 from hashlib import sha256
 from itertools import combinations
 import json
-from math import ceil, exp, floor, isclose, log, sqrt
+from math import ceil, comb, exp, floor, isclose, log, sqrt
 from pathlib import Path
 from statistics import NormalDist, mean
 
@@ -620,6 +620,44 @@ def audit_paired_frontier():
         return float(lower), float(upper)
 
 
+def audit_paired_terminal_evidence():
+    raw_plan = (ROOT / "experiments/external-paired-terminal-evidence.json").read_bytes()
+    raw_frozen = (ROOT / "results/external-paired-terminal-evidence-calibration.json").read_bytes()
+    plan, frozen = json.loads(raw_plan), json.loads(raw_frozen)
+    holdout = json.loads((ROOT / "results/external-paired-terminal-evidence.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), frozen["protocol_sha256"], "terminal-evidence protocol")
+    check(sha256(raw_frozen).hexdigest(), holdout["calibration_sha256"], "terminal-evidence prediction freeze")
+    n = plan["repetitions"]
+    deadline = json.loads((ROOT / plan["deadline_protocol"]["file"]).read_bytes())
+    prior = json.loads((ROOT / deadline["prior_protocol"]["file"]).read_bytes())
+    search = frozen["cartpole_calibration_search"]
+    selected = min(search, key=lambda key: (search[key], float(key)))
+    check(float(selected), holdout["terminal_lambda_times_sqrt_n"], "frozen terminal weight")
+    intervals = contrasts = 0
+    for report in (frozen, holdout):
+        for name, plant in report["plants"].items():
+            if "failure" in plant:
+                continue
+            check(plant["gains"]["matched"], frozen["plants"][name]["gains"]["matched"], "frozen comparator gain")
+            for cases in plant["metrics"].values():
+                for case, row in cases.items():
+                    for method in ("old", "static", "weighted"):
+                        if not case.endswith("_fault"):
+                            check(row[method]["false"], 0, "terminal evidence pure case")
+                        for key, counts in (("publication_interval", "published"), ("false_interval", "false")):
+                            expected = wilson(row[method][counts], n, prior["interval_z"])
+                            check(all(abs(x - y) < 1e-12 for x, y in zip(expected, row[method][key])),
+                                  True, "terminal evidence interval")
+                            intervals += 1
+                    paired = row["paired_false"]
+                    a, b = paired["only_static"], paired["only_weighted"]
+                    check(a - b, row["static"]["false"] - row["weighted"]["false"], "paired terminal evidence counts")
+                    p = sum(comb(a + b, k) for k in range(a, a + b + 1)) / 2**(a + b)
+                    check(abs(paired["weighted_improvement_p"] - p) < 1e-12, True, "exact paired tail probability")
+                    contrasts += 1
+    return intervals, contrasts
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -631,3 +669,4 @@ if __name__ == "__main__":
     print("Paired readout count intervals and scalar decisions", audit_paired_readout_tables())
     print("Paired deadline conditional information bounds", audit_paired_deadline_tables())
     print("Paired 512-block information optimum, decimal audit", audit_paired_frontier())
+    print("Terminal evidence Wilson intervals and paired contrasts", audit_paired_terminal_evidence())

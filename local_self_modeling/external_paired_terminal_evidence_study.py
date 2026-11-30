@@ -177,7 +177,7 @@ def split_run(plan, deadline, prior, source, contract, plants, split, frozen=Non
         clock = pinned(source["plants"][name]["clock_protocol"])["plants"][name]
         result = {
             "gains": gains, "rates": rates, "offset_rates": offsets,
-            "matched_marginal_error": abs(rates["matched"] - (laws["protected_fault"][:, 2:].sum())),
+            "matched_marginal_error": abs(rates["matched"] - float(laws["protected_fault"][:, 2:].sum())),
             "elapsed_cap_seconds_per_block_excluding_reset": 2 * clock["cap"] * clock["clock_seconds"],
             "metrics": {str(h): {
                 key: compare(h, law, plan[f"{split}_seed"] + 1000 * index + 100 * k + j,
