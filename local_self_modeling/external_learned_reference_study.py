@@ -170,21 +170,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("calibrate", "validate", "verify"))
     parser.add_argument("--pc-gym-source", type=Path, required=True)
+    parser.add_argument("--protocol", type=Path, default=PLAN)
+    parser.add_argument("--calibration", type=Path, default=CALIBRATION)
+    parser.add_argument("--report", type=Path, default=REPORT)
     args = parser.parse_args()
-    raw = PLAN.read_bytes()
+    raw = args.protocol.read_bytes()
     digest = sha256(raw).hexdigest()
     plan = read_json(raw)
     physical = pinned(plan["physical_source"])
     contract = pinned(physical["plant_contract"])
-    plants = load_plants(contract, args.pc_gym_source)
+    available = load_plants(contract, args.pc_gym_source)
+    plants = {name: available[name] for name in plan.get("include_plants", available)}
     check_intersection()
     if args.stage in ("calibrate", "verify"):
         fresh = round_report({"protocol_sha256": digest,
                               "plants": run_split(plan, physical, contract, plants, "calibration")})
         if args.stage == "calibrate":
-            write_frozen(CALIBRATION, fresh)
+            write_frozen(args.calibration, fresh)
             return
-    frozen = CALIBRATION.read_bytes()
+    frozen = args.calibration.read_bytes()
     prediction = read_json(frozen)
     check_replay(prediction["protocol_sha256"], digest, "active reference training protocol")
     if args.stage == "verify":
@@ -192,9 +196,9 @@ def main():
     result = run_split(plan, physical, contract, plants, "validation", prediction)
     report = round_report({"calibration_sha256": sha256(frozen).hexdigest(), "plants": result})
     if args.stage == "verify":
-        check_replay(read_json(REPORT.read_bytes()), report, "active reference holdout replay")
+        check_replay(read_json(args.report.read_bytes()), report, "active reference holdout replay")
     else:
-        write_frozen(REPORT, report)
+        write_frozen(args.report, report)
     print({name: row.get("gates", row.get("failure")) for name, row in result.items()})
 
 
