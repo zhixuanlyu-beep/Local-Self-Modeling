@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "base": "fcefc33",
+  "curve_protocol": {
+    "file": "experiments/external-curve-certification.json",
+    "sha256": "22df328008b89b1527ddea6fc8a88358f28e9fe9bc3833b68c16362bfdd7aa68"
+  },
+  "curve_calibration": {
+    "file": "results/external-curve-certification-calibration.json",
+    "sha256": "620fd0a74781e5981c8d01b6a4f99eec7d7578e262984ef53aaae436dacf6fe4"
+  },
+  "calibration_offsets": [-1.3, -0.68, -0.18, 0.18, 0.68, 1.3],
+  "validation_offsets": [-1.1997916485790356, -0.82, -0.27, 0.27, 0.82, 1.1997916485790356],
+  "horizon_multipliers": [6.25, 25, 100],
+  "primary_multiplier": 25,
+  "horizon_maximum": 50000000,
+  "contrast_margin_in_sqrt_h": 2.5,
+  "curve_miss_budget": 0.05,
+  "restored_alignment_tolerance": 0.00000000001,
+  "calibration_seed": 541897,
+  "validation_seed": 847210,
+  "repetitions": 32000,
+  "interval_z": 2.326347874,
+  "minimum_power": 0.9,
+  "minimum_curve_only_risk": 0.08,
+  "maximum_augmented_risk": 0.08,
+  "minimum_risk_reduction": 0.06,
+  "maximum_absolute_forecast_error": 0.035,
+  "protocol": [
+    "Reuse the already locked physical gains, sensors, tangent failure and 102-point restored families. In mode one add a bit giving whether the existing noisy progress readings cross mode zero's lower threshold by the second scheduled reading. The original mode one higher threshold retains its stopping role. A high crossing necessarily implies the lower threshold crossed, from the same noisy readings. Do not add a probe or alter the stopping time. In mode zero retain the original lower-threshold bit. Check the original and augmented mode laws on new disjoint offsets, with the existing tank integrator split.",
+    "At calibration freeze the three horizons ceil(k / d^2), where d is the absolute expected drift per randomly selected probe in the shared-threshold score under the registered tangent stress. The score is positive for a lower-threshold crossing in mode one and negative in mode zero. Conditional on restoration the lower-threshold means are equal. Keep the same private examination time in the second half of the horizon for all four comparisons. At that time the added filter passes if the cumulative score is at least -2.5 sqrt(H). Compare the existing two-receipt family check, the same check plus the new filter, and the filter alone. The family check uses the registered independent drift margin and 0.05 miss budget so the intersection can retain at least 0.9 power by an analytic union bound when the assumptions hold.",
+    "Use the frozen restored anchor and elevated witness as stable checks. Stress tests use the original near-tangent failure probability and pre-action switching schedule. Generate exact aggregate count draws: in mode one the high count is drawn conditional on the lower count using the nested Bernoulli probability. The final lower and higher observations share one uniform draw and the final hidden failure label is preserved for scoring only. Audit counts and classifier decisions on the same record. Freeze forecasts before computing held-out trajectories.",
+    "Require per-offset equality of lower-threshold restored probabilities, valid nesting of the bits, restored policy power lower bounds at least 0.9, and the original family envelope at the registered restored gains. At the primary horizon require the original family-only risk lower bound at least 0.08, augmented risk upper bound at most 0.08, and a difference of these bounds at least 0.06. At all registered horizons require simulated curve and augmented risks and powers within 0.035 of their calibrated predictions. Preserve failed gates and designs.",
+    "This validates the effect of an added measurement on the same two simulated probe trajectories at finite horizons. It does not give the absolute optimal deadline or prove the corresponding symmetry on hardware."
+  ]
+}
