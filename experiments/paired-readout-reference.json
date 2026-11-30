@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "base": "15a522f",
+  "restored_interval": [[5, 8], [3, 4]],
+  "example_restored": [3, 4],
+  "example_failed": [1, 4],
+  "example_failure_probability": [1, 4],
+  "miss_budget": [1, 10],
+  "fixed_block_read_counts": [1, 2, 3, 4],
+  "protocol": [
+    "Within one probe block, compare two independent Bernoulli readouts taken under a single hidden state with the same unlabelled marginal samples if the state can be redrawn between readouts. Set nominal positive probability 3/4, failed 1/4 and independently choose failed blocks with probability 1/4. Verify the marginal matches a pure restored law at 5/8, while the paired joint distribution with a fixed within-block state differs and has covariance 3/64. Check total variation from the pure comparator exactly.",
+    "If the state may redraw independently before each readout, both full readout laws must coincide with the pure comparator, with a positive false-at-issuance lower bound at 90 percent detected sustained restoration. Also record the exact same paired law as a counterexample if the healthy readout can have correlated noise with the reported marginals.",
+    "For each registered fixed read count r choose r+1 equally spaced restored parameters in [5/8,3/4]. Evaluate the degree-r Lagrange weights at the failure parameter. Start from a uniform mixture of the restored parameters and add a positive failed-block probability selected small enough that the alternate pure mixture's weights remain positive. Audit the equality of every ordered readout vector and obtain a positive error floor for the dynamic certification task. This control allows a fresh restored parameter in every block.",
+    "These are exact synthetic law checks. The main theorem protects two independent readouts under a shared state and a restored marginal fixed throughout one opportunity; it does not assume access to verified restored examples. Physical independence, block stability and out-of-model shared noise need separate tests."
+  ]
+}
