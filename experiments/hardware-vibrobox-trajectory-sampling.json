@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "base": "experiments/hardware-vibrobox-task-sampling.json",
+  "sources": {
+    "experiments/hardware-vibrobox-task-sampling.json": "8cbcd7333456f6591fd1fe12b0ea4c30e16c15b14eb32379536ae3c19dfbf3c5",
+    "results/hardware-vibrobox-task-calibration.json": "0ed6a5a01d4d1d1bae50a63caec1678025613ca7028c52d63ce7fe19a9b00092",
+    "results/hardware-vibrobox-task-predictions.json": "7b43a3945dfbabf2ca1b32c0e9b2038cdc9e0890efb03f697505ccc370736b72",
+    "results/hardware-vibrobox-task-report.json": "e98644a783561c4f6e6f0585be0da148853d33fc759d7d44304dae1ed3dfb150"
+  },
+  "residual_library": [
+    "29",
+    "30",
+    "31",
+    "34",
+    "35",
+    "36",
+    "70",
+    "71",
+    "72",
+    "75",
+    "76",
+    "77"
+  ],
+  "holdout": {
+    "32": "H",
+    "33": "H",
+    "37": "H",
+    "38": "H",
+    "73": "O",
+    "74": "O",
+    "78": "O",
+    "79": "O"
+  },
+  "minimum_full_reference": 6,
+  "minimum_full_reference_per_class": 3,
+  "minimum_task_correct": 6,
+  "minimum_gain": 1,
+  "members": {
+    "32.csv": {
+      "start": 351887427,
+      "end": 351889412,
+      "crc32": 2039659732,
+      "bytes": 7721
+    },
+    "32.wav": {
+      "start": 351889412,
+      "end": 366348155,
+      "crc32": 3370720304,
+      "bytes": 23040080
+    },
+    "33.csv": {
+      "start": 366348155,
+      "end": 366350263,
+      "crc32": 3376002073,
+      "bytes": 7721
+    },
+    "33.wav": {
+      "start": 366350263,
+      "end": 380770585,
+      "crc32": 2904268539,
+      "bytes": 23040080
+    },
+    "37.csv": {
+      "start": 426104424,
+      "end": 426106333,
+      "crc32": 165667165,
+      "bytes": 7750
+    },
+    "37.wav": {
+      "start": 426106333,
+      "end": 441112115,
+      "crc32": 1935113881,
+      "bytes": 23040080
+    },
+    "38.csv": {
+      "start": 441112115,
+      "end": 441114120,
+      "crc32": 1062925943,
+      "bytes": 7698
+    },
+    "38.wav": {
+      "start": 441114120,
+      "end": 456283695,
+      "crc32": 3102565353,
+      "bytes": 23040080
+    },
+    "73.csv": {
+      "start": 1016708895,
+      "end": 1016711007,
+      "crc32": 277135493,
+      "bytes": 7723
+    },
+    "73.wav": {
+      "start": 1016711007,
+      "end": 1032587486,
+      "crc32": 701001225,
+      "bytes": 23040080
+    },
+    "74.csv": {
+      "start": 1032587486,
+      "end": 1032589587,
+      "crc32": 2296340458,
+      "bytes": 7748
+    },
+    "74.wav": {
+      "start": 1032589587,
+      "end": 1048571339,
+      "crc32": 2151191661,
+      "bytes": 23040080
+    },
+    "78.csv": {
+      "start": 1098852960,
+      "end": 1098854914,
+      "crc32": 3538655446,
+      "bytes": 7693
+    },
+    "78.wav": {
+      "start": 1098854914,
+      "end": 1115646626,
+      "crc32": 1247858795,
+      "bytes": 23040080
+    },
+    "79.csv": {
+      "start": 1115646626,
+      "end": 1115648721,
+      "crc32": 1919278424,
+      "bytes": 7708
+    },
+    "79.wav": {
+      "start": 1115648721,
+      "end": 1132385316,
+      "crc32": 3401285787,
+      "bytes": 23040080
+    }
+  },
+  "protocol": [
+    "Use the eight untouched random runs reserved by the earlier VibroBox study: the last two runs from each fault class in each of the two speed bands. No waveform or tacho file from these runs has been decoded. Freeze the existing classifier, ridge, and five candidate schedules. The auxiliary residual library consists of the twelve previously scored random runs, using relative phase from integrated tacho speed minus the vibration estimate. These runs are available for calibration, not for the new comparison.",
+    "For each fresh waveform, first use vibration alone to generate its estimated trajectory. Add each frozen residual to form a candidate reference trajectory. Exclude a residual scenario for all methods if its reference or any of its corrected trajectories is nonmonotone. For each common admissible trajectory and each candidate five-read schedule, simulate the corresponding five-read residual interpolation using that trajectory. Prioritize the schedule with the fewest simulated diagnosis changes from the full candidate phase, breaking ties by mean absolute change in the single frozen fault feature and then the original fixed candidate order. If no scenarios are admissible, fall back to uniform. Select a phase-only competitor using smallest average worst frame error to the candidate trajectories, ties in the same fixed order. Compare both policies against uniform five reads. Decisions may use the current whole vibration waveform offline, before seeing any tacho channel for this run.",
+    "Freeze timetables and reasoning scores before decoding held-out tacho data. Then emulate reads at the selected time indices, freeze resulting diagnoses, and validate against the original seeded fault labels and the full integrated speed comparator. Report each method, paired changes and phase-error scores. Classifier adequacy requires at least six correct overall and three per class using full tacho phase. The task-aware strategy must achieve at least six correct and at least one more than both fixed-budget controls. Report failures irrespective of qualification. These are fresh trials of the same external rig, with no claim of online scheduling or exact absolute phase."
+  ]
+}
