@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "base": "20f4803",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [
+    -1.25,
+    -0.6,
+    -0.14,
+    0.14,
+    0.6,
+    1.25
+  ],
+  "validation_offsets": [
+    -1.0849423947841654,
+    -0.81,
+    -0.33,
+    0.33,
+    0.81,
+    1.0849423947841654
+  ],
+  "restored_gains": [
+    0.88,
+    0.94,
+    1.0
+  ],
+  "failure_probability": 0.6,
+  "training_budgets": [
+    64,
+    128,
+    512,
+    8192
+  ],
+  "horizon": 16384,
+  "training_miss": 0.04,
+  "runtime_miss": 0.04,
+  "calibration_seed": 632418,
+  "validation_seed": 456108,
+  "repetitions": 32000,
+  "interval_z": 2.326347874,
+  "maximum_restored_segment_distance": 2e-10,
+  "minimum_segment_power": 0.9,
+  "maximum_single_anchor_midpoint_power": 0.1,
+  "minimum_low_budget_failure_risk": 0.2,
+  "maximum_high_budget_failure_risk": 0.03,
+  "maximum_absolute_forecast_error": 0.035,
+  "protocol": [
+    "Use the pinned simulator, clock and matched private probe geometry in each plant, with the same inherited comparator threshold in both modes. Retain distinct nominal gains 0.88 and 1.0 as externally verified calibration contexts. A distinct gain 0.94 is used only during operation. The failed gain vector is inherited unchanged. Apply DOP853 in tank calibration and RK4 in validation and use disjoint reset offsets.",
+    "At the start of each simulated opportunity draw fresh trusted calibration receipts. Compare equal total budgets M. The point rule uses all M observations at 0.88, equally split between modes. The segment rule splits between 0.88 and 1.0 and both modes equally. Couple the first M/4 draws per mode at 0.88 between rules. The observations are labelled with their verified context. Only the assumed point or segment geometry is supplied; its actual coordinates and direction are estimated in each opportunity. Neither policy is given the equal-mode invariant.",
+    "Operate using the early-completion bit and a uniformly private action. Draw the private examination time in the second half of H. Use per-mode Hoeffding intervals with the registered runtime miss budget. Add per-rule sample-mean calibration radii obtained by a union bound over that rule's trained coordinates. The segment rule issues if the resulting rectangle intersects the line segment between its two estimated endpoints. The point rule tests whether its single estimate belongs to the rectangle. Audit the optimized intersection on short paired examples.",
+    "Use identical runtime counts for the two controllers. Verify sustained operation at the low, high and unseen middle gains. Also stress high gain with independent pre-action failure using the declared probability. Retain current truth at the check for scoring. All counts are simulated from the exact finite simulator-derived probe laws. Before running any held-out trajectories, freeze the evaluator's probability forecasts; do not transfer any estimated reference from the evaluator to runtime controllers.",
+    "Require the held-out middle restored law to belong to the physical endpoint segment within the declared numeric tolerance. At every training budget require segment power lower bound at least 0.90 on each stable gain. At the largest budget require point control upper power at most 0.10 at the unseen gain, the segment's false-risk upper bound at most 0.03 and, at the smallest budget, its false-risk lower bound at least 0.20. Every point probability forecast must be within 0.035 of holdout. Keep all outcomes. Confidence intervals are marginal Wilson diagnostics.",
+    "Labels and geometry class are supplied in this transfer, while the correct reference is learned from uncertain receipts. The result is not a universally minimal calibration schedule and does not acquire independently verified labels from hardware."
+  ],
+  "include_plants": [
+    "four_tank"
+  ],
+  "followup_design": "The earlier tank run missed the registered minimum risk at its smallest budget of 128. Keep those original data and thresholds, register a separate tank-only test with 64 as the smallest budget, and use new disjoint offsets and seeds. Apply the same power, forecast, and risk thresholds. No earlier holdout is reused."
+}
