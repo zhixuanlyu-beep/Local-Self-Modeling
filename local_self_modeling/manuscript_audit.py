@@ -658,6 +658,44 @@ def audit_paired_terminal_evidence():
     return intervals, contrasts
 
 
+def audit_composite_power_certificates():
+    raw_plan = (ROOT / "experiments/paired-readout-composite-power.json").read_bytes()
+    raw_frozen = (ROOT / "results/paired-readout-composite-power-calibration.json").read_bytes()
+    plan, frozen = json.loads(raw_plan), json.loads(raw_frozen)
+    holdout = json.loads((ROOT / "results/paired-readout-composite-power.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), frozen["protocol_sha256"], "composite power protocol")
+    check(sha256(raw_frozen).hexdigest(), holdout["calibration_sha256"], "composite power prediction freeze")
+    contract = json.loads((ROOT / plan["sources"]["model_contract"]["file"]).read_bytes())
+    expected_radius = 2 * contract["failure_probability"] * sqrt(
+        log(12 / plan["familywise_error"]) / (2 * plan["evaluation_repetitions"]))
+    checked = 0
+    for archive in (frozen, holdout):
+        for name, plant in archive["plants"].items():
+            check(plant["multipliers"], frozen["plants"][name]["multipliers"], "unchanged composite multipliers")
+            settings = contract["plants"][name]
+            low, high = settings["restored_rate_interval"]
+            for row in plant["comparators"].values():
+                a, b = row["band"]
+                check(low - 1e-12 <= a < b <= high + 1e-12 and b - a <= settings["drift_bound"] + 1e-12,
+                      True, "admissible phase rate band")
+                for mean, (zero, discordant, both) in zip(row["means"], row["laws"], strict=True):
+                    check(a <= mean <= b and min(zero, discordant, both) > 0, True, "admissible comparator")
+                    expected = mean * (a + b) - a * b + settings["covariance_bound"]
+                    check(abs(both - expected) < 1e-12 and abs(both + discordant / 2 - mean) < 1e-12,
+                          True, "reconstructed comparator pair probabilities")
+                    checked += 1
+            for label, data in plant["certificate_values"].items():
+                check(min(plant["multipliers"][label]["weights"]) >= 0, True, "nonnegative certificate multipliers")
+                check(abs(data["lower"] - (data["estimate"] - expected_radius)) < 1e-12 and
+                      abs(data["upper"] - (data["estimate"] + expected_radius)) < 1e-12,
+                      True, "composite simultaneous confidence bounds")
+                if "outcomes" in plant and label != "matched":
+                    key = "iid_bound_exceeds_matched_optimum" if label == "iid" else "full_bound_exceeds_matched_optimum"
+                    check(data["lower"] > plant["matched_oracle"]["upper"], plant["outcomes"][key],
+                          "matched-comparator comparison")
+    return checked
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -670,3 +708,4 @@ if __name__ == "__main__":
     print("Paired deadline conditional information bounds", audit_paired_deadline_tables())
     print("Paired 512-block information optimum, decimal audit", audit_paired_frontier())
     print("Terminal evidence Wilson intervals and paired contrasts", audit_paired_terminal_evidence())
+    print("Composite-power admissibility and confidence bounds", audit_composite_power_certificates())

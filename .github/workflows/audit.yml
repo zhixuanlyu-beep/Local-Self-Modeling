@@ -773,6 +773,10 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
         run: python -m local_self_modeling.external_paired_terminal_evidence_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
+      - name: Replay fixed normal-class lower-bound certificates
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.paired_readout_composite_power_study verify
       - name: Verify repeated revocation controls and exact mixture truncation
         run: |
           python -m local_self_modeling.repeated_hidden_revocation_study run --output "$RUNNER_TEMP/repeated-hidden-revocation.json.gz"

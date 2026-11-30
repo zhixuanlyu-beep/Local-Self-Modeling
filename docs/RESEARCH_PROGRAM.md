@@ -43,6 +43,8 @@
 
 期限复验把小车在 16,384 块的误报降至 0.742%。512 块时，单比较过程的最优值为 5.039%，分开使用历史与末块时都超过 10%。保留普遍检出保证的末块加权规则在新小车留出中误报 12.353%。接下来需估计整个正常类约束额外造成的有限样本风险，并检验改变探测时间、状态保持或取样方式能提供多少额外信息。[最优值与信息移除](PAIRED_READOUT_INFORMATION_FRONTIER.md) · [末块证据留出](EXTERNAL_PAIRED_TERMINAL_EVIDENCE.md)
 
+小车的多正常过程对照排除了同均值过程足以代表最坏情况的解释。补充核算找到 5.371% 的更强单过程下界。需要用更精确的有限样本计算区分多个正常过程约束是否必须同时起作用，并用独立留出检验较强比较过程。[多正常过程的有限证书](PAIRED_READOUT_COMPOSITE_POWER.md)
+
 ## 两种候选外部验证
 
 优先筛查两种已有物理基准，分别代表电路动力学和流体动力学。现有公开轨迹可用来筛查状态是否足够、是否需要历史，以及找出保护窗口内会破坏模型的动态。只有能分辨两个已记录的机体配置，并能在两种配置和相关状态中执行所比较的命令时，数据才足以检验主动反馈的期限预测。固定输入记录只支持对已执行命令的分析。[并联 Wiener–Hammerstein 电路测量](https://www.nonlinearbenchmark.org/benchmarks/parallel-wiener-hammerstein) · [带溢出的串联水箱测量](https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks)
