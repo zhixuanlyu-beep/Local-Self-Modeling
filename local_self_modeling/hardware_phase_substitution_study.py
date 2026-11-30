@@ -212,6 +212,22 @@ def score(entries, forecasts, reference, gates, plan):
     }
 
 
+def frozen_feature_pipeline(plan, feature_plan):
+    old = pinned_json(RESULTS / "hardware-bearing-calibration.json", plan["fault_classifier_sha256"])
+    canonical = old["models"]["shaft_phase"]
+    n_widths = len(feature_plan["peak_half_width_orders"])
+    band, width = divmod(canonical["candidate"], n_widths)
+    feature_plan = {
+        **feature_plan,
+        "demodulation_bands_hz": [feature_plan["demodulation_bands_hz"][band]],
+        "peak_half_width_orders": [feature_plan["peak_half_width_orders"][width]],
+        "blocks_per_trace": plan["blocks_per_trace"],
+    }
+    previous = pinned_json(RESULTS / "hardware-shaft-calibration.json", plan["phase_estimator_sha256"])
+    shaft_model = previous["candidates"][previous["selected"]]
+    return feature_plan, shaft_model, canonical
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("fetch", "calibrate", "predict", "validate", "verify"))
@@ -239,15 +255,7 @@ def main():
         return
 
     provenance = sha256(raw_plan + raw_bearing + raw_shaft + b"".join(manifests.values())).hexdigest()
-    old = pinned_json(RESULTS / "hardware-bearing-calibration.json", plan["fault_classifier_sha256"])
-    canonical = old["models"]["shaft_phase"]
-    n_widths = len(feature_plan["peak_half_width_orders"])
-    band, width = divmod(canonical["candidate"], n_widths)
-    feature_plan["demodulation_bands_hz"] = [feature_plan["demodulation_bands_hz"][band]]
-    feature_plan["peak_half_width_orders"] = [feature_plan["peak_half_width_orders"][width]]
-    feature_plan["blocks_per_trace"] = plan["blocks_per_trace"]
-    previous = pinned_json(RESULTS / "hardware-shaft-calibration.json", plan["phase_estimator_sha256"])
-    shaft_model = previous["candidates"][previous["selected"]]
+    feature_plan, shaft_model, canonical = frozen_feature_pipeline(plan, feature_plan)
     if args.stage == "calibrate":
         features = training_features(args.dataset, v2_train, shaft_plan, feature_plan)
         v2 = fit_v2(features, v2_train, cohorts["v2"]["classes"])

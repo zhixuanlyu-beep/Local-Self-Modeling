@@ -1,0 +1,10 @@
+{
+  "experiments/hardware-bearing-reference.json": "f71baaa4c29ac083b0adcf9e5eb52eeb7ad523dd359d5e25890c1708d0f70892",
+  "experiments/hardware-shaft-recovery.json": "5401e3fa7fd72b4d005c8c68891c3ac7fcaf4fed45c6a4459a0ea0dabd6eba14",
+  "experiments/hardware-phase-substitution.json": "d7140db45617f0ad1cdef597790340341b95ee19c8cefc9701402d7d4ed78759",
+  "experiments/hardware-bearing-v1-files.json": "34d2fcec42961dfff450f3dc240439903d34c8e567061d0a64d0f4d1b1dd691d",
+  "experiments/hardware-bearing-v2-new-files.json": "b0266ebf92566ceb68f64ef5432e7c331b3955f0df37943f1c47320a102eb0b7",
+  "results/hardware-phase-substitution-calibration.json": "28d4687225536fd0d7d32561f5b85f98a03a5719fd01b67716b56fe774b083d9",
+  "results/hardware-phase-substitution-predictions.json": "58e47c889e3ea3beadffae8da2843940378bb8fa8b203ee8d9e196c386f3390b",
+  "results/hardware-phase-substitution.json": "24bedc0273c1eb3a7ba37030baa750d45e08e9e2c8e836d67ca69ca36ba3b468"
+}
