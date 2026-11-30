@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "parent_result": "1008b1a",
+  "phase_substitution_protocol": "hardware-phase-substitution.json",
+  "calibration_schedules": ["A", "B"],
+  "replay_schedules": ["C", "D"],
+  "cohorts": {
+    "v1": {"min_certified": 12, "min_in_envelope": 15},
+    "v2": {"min_certified": 8, "min_in_envelope": 10}
+  },
+  "ci_raw_calibration": ["H-A-1.mat", "I-B-1.mat", "B-A-1.mat", "C-B-1.mat"],
+  "protocol": [
+    "The held-out C/D paired diagnosis outcomes were already reported. This is a retrospective chronological challenge for a new admission rule, not an independent prospective validation. Lock this protocol before computing any A/B paired feature errors with the existing frozen classifiers. Pin SHA-256 for every inherited input used by the rule and replay.",
+    "On A/B compute both measured and reconstructed feature vectors using the exact shared phase windows and original classifiers of the substitution study. Normalize by the frozen classifier scale. Record residual vectors measured minus reconstructed. Use both cohorts but fit their uncertainty separately.",
+    "Fit a directional envelope from the minimum and maximum projections of calibration residuals and zero onto each pairwise centroid difference. Use exact rational arithmetic on published decimal features and model constants. Admit a reconstructed diagnosis only if its label is the unique nearest centroid at every residual allowed by the envelope. Compare with a Euclidean ball centered at zero whose radius is the largest norm of the same calibration residuals. Require a strict positive margin uniformly across all competitors in both rules, so equality abstains. Neither decision may read held-out encoder phase or diagnosis.",
+    "Freeze admission decisions on C/D using the existing vibration-only output, before associating them with the published encoder results in this program. Compare admitted coverage, false admissions relative to the measured diagnosis, directional-envelope membership, and norm-ball membership for every record. Each cohort requires zero false admissions, its minimum certified count, and independent directional-envelope membership at or above the listed count before adopting the directional estimate for future trials. Report both gate failures and remain agnostic about guaranteed coverage on genuinely new schedules.",
+    "Check the certificate independently by applying the classifier at every calibration residual and zero, because each pairwise linear extremum is attained at a calibration vertex included in its directional envelope. Record an explicit anisotropic witness where a direction-specific envelope is safe but its enclosing norm ball permits a changed judgment, and an indistinguishable calibration history with an out-of-envelope future residual. Audit admitted outcomes separately from error-set membership."
+  ]
+}
