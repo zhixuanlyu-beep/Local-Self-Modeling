@@ -390,6 +390,45 @@ def audit_augmentation_tables():
     return comparisons
 
 
+def audit_learned_reference_tables():
+    experiments = (
+        ("external-learned-reference", "external-learned-reference-calibration", "external-learned-reference"),
+        ("external-learned-reference-tank-followup", "external-learned-reference-tank-calibration",
+         "external-learned-reference-tank-followup"),
+    )
+    comparisons = 0
+    for design, locked, result in experiments:
+        raw_plan = (ROOT / f"experiments/{design}.json").read_bytes()
+        raw_calibration = (ROOT / f"results/{locked}.json").read_bytes()
+        plan, calibration = json.loads(raw_plan), json.loads(raw_calibration)
+        holdout = json.loads((ROOT / f"results/{result}.json").read_bytes())
+        check(sha256(raw_plan).hexdigest(), calibration["protocol_sha256"], "learned reference protocol")
+        check(sha256(raw_calibration).hexdigest(), holdout["calibration_sha256"], "learned reference lock")
+        for archive in (calibration, holdout):
+            for name, plant in archive["plants"].items():
+                if "failure" in plant:
+                    continue
+                a, m, b = (plant["laws"][label]["mean"] for label in ("low", "middle", "high"))
+                t = (m[0] - a[0]) / (b[0] - a[0])
+                check(0 <= t <= 1 and abs(m[1] - a[1] - t * (b[1] - a[1]))
+                      <= plan["maximum_restored_segment_distance"], True, f"{name} middle interpolation")
+                for budget in plant["runs"].values():
+                    for case, models in budget.items():
+                        for strategy in models.values():
+                            if case != "mixed":
+                                check(strategy["false"], 0, f"{name} stable truth")
+                            for event, key in (("publication", "published"), ("false", "false")):
+                                expected = wilson(strategy[key], plan["repetitions"], plan["interval_z"])
+                                check(all(abs(x - y) <= 1e-12 for x, y in zip(
+                                    expected, strategy[f"{event}_interval"])), True, f"{name} learned policy interval")
+                                comparisons += 1
+                if "gates" in plant:
+                    smallest = plant["runs"][str(plan["training_budgets"][0])]["mixed"]["segment"]
+                    check(smallest["false_interval"][0] >= plan["minimum_low_budget_failure_risk"],
+                          plant["gates"]["small_training_leaves_risk"], f"{name} low-budget prediction")
+    return comparisons
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -397,3 +436,4 @@ if __name__ == "__main__":
     print("Physical mixture witnesses independently recomputed", audit_physical_radial_tables())
     print("Curve-policy families and count intervals", audit_curve_policy_tables())
     print("Shared readout count intervals", audit_augmentation_tables())
+    print("Learned reference count intervals", audit_learned_reference_tables())
