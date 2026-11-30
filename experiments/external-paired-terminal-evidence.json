@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "base": "405eac0",
+  "deadline_protocol": {
+    "file": "experiments/external-paired-readout-deadline.json",
+    "sha256": "21b30f19c6533d2c3ec6db0402fd6c06c01af4c70dd9699ce5ca2830c1d29402"
+  },
+  "calibration_offsets": [-1.218, -0.709, -0.193, 0.193, 0.709, 1.218],
+  "validation_offsets": [-1.162, -0.812, -0.286, 0.286, 0.812, 1.162],
+  "calibration_seed": 27459217,
+  "validation_seed": 91734871,
+  "horizons": [512, 4096, 16384],
+  "primary_horizon": 512,
+  "repetitions": 32000,
+  "mean_error_budget": 0.012,
+  "history_error_budget": 0.008,
+  "terminal_error_budget": 0.03,
+  "history_lambda_times_sqrt_n": 12.0,
+  "terminal_lambda_candidates": [0.0, 2.0, 4.0, 6.0],
+  "minimum_normal_power": 0.95,
+  "minimum_cartpole_primary_reduction": 0.01,
+  "minimum_cartpole_gain_over_static": 0.003,
+  "maximum_pairwise_test_p": 0.01,
+  "maximum_main_horizon_risk": 0.04,
+  "minimum_split_risk": 0.1,
+  "maximum_forecast_error": 0.02,
+  "maximum_matched_marginal_error": 0.0001,
+  "short_adaptive_control": {"horizon": 4, "restored_rate_interval": [0.5, 0.7], "covariance_bound": 0.025, "drift_bound": 0.2},
+  "protocol": [
+    "Reuse the two paired simulator mechanisms with fresh disjoint offsets and seeds, the same nuisance envelopes, and the earlier integrator split. Fit the same matched pure comparator on calibration. Unit of measurement is a block of two readouts protected by one hidden gain, and current truth comes from the final readout.",
+    "Compare the previously registered full-prefix envelope rule with two rules that hold out the final pair. Both new policies use the same confidence and deterministic history test budgets on the prefix. If the final pair is 00, reject with probability min(1, beta_terminal times E_history divided by the largest allowable single-block healthy probability of 00). For the static terminal policy E_history equals one. For the weighted terminal policy compute a fixed-exponent envelope e-value on the prefix using the same confidence interval; minimize false certification at horizon 512 on the CartPole calibration over the registered exponents. Use common private T, data paths and terminal random coins across candidates and policies. Record forecast rates before validation.",
+    "Prove a healthy acceptance guarantee of at least 95 percent for all allowed adaptive histories. The conditional upper bound on final 00 and the historical supermartingale suffice without independent blocks. Check the implementation on a short enumerated adaptive pure process with covariance, using exact path probabilities and analytic averaging over the terminal coin.",
+    "Keep ordinary restored conditions, the independent drift and shared-readout stress, and two joint envelopes. One stress uses the fixed point at the lower restored-rate bound with maximum allowed covariance. The other uses a restored drifting comparator that attains the earlier cross-moment upper envelope at the protected mixture mean. Any comparator derived from labels is used only in evaluation, never in the policies. All simulated outcomes and all failed conditions remain archived.",
+    "At 512 blocks in CartPole require the weighted policy to reduce protected false risk relative to the old rule by at least 0.01, and relative to the same-budget static terminal policy by at least 0.003 with a one-sided paired conditional binomial test at 0.01. Require healthy power lower bounds at least 95 percent across all registered pure conditions, both plants and all horizons. At the longest horizon require weighted protected false-risk upper bounds at most 0.04 in both plants. At 512 blocks require split-fault risk lower bounds at least 0.1. Require agreement with the frozen predictions and the preserved single-read match."
+  ]
+}
