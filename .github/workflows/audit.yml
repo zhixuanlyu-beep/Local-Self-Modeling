@@ -875,3 +875,18 @@ jobs:
         run: python -m local_self_modeling.hardware_sparse_reference_study fetch --dataset "$RUNNER_TEMP/sparse-reference"
       - name: Replay the intervention, diagnosis, and curvature bound
         run: python -m local_self_modeling.hardware_sparse_reference_study verify --dataset "$RUNNER_TEMP/sparse-reference"
+  hardware-vibrobox-task-sampling:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned numerical packages
+        run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - name: Fetch and verify named members of the independent raw archive
+        run: python -m local_self_modeling.hardware_vibrobox_task_study fetch --dataset "$RUNNER_TEMP/vibrobox"
+      - name: Rebuild the timing calibration, intervention, and failed holdout claim
+        run: python -m local_self_modeling.hardware_vibrobox_task_study verify --dataset "$RUNNER_TEMP/vibrobox"

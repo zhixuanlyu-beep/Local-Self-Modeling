@@ -4,6 +4,7 @@ import argparse
 from hashlib import sha256
 from itertools import product
 from pathlib import Path
+from statistics import median
 
 import numpy as np
 from scipy.io import wavfile
@@ -161,7 +162,7 @@ def learn(dataset, records, plan):
             schedule_features[name][index] = order_scores(signal, frames(plan), phase, plan)
     accuracy = {name: band_validation(records, measured, group, order) for name, group in schedule_features.items()}
     schedule = max(plan["schedules"], key=accuracy.__getitem__)
-    return {"records": training, "velocity_model": candidates[chosen], "velocity_losses": losses,
+    return {"records": training, "velocity_model": list(candidates[chosen]), "velocity_losses": losses,
             "order_index": order, "order_fold_accuracy": order_scores_by_fold,
             "centroids": centres(records, {key: v[order] for key, v in measured.items()}),
             "schedule_features": schedule_features, "schedule_fold_accuracy": accuracy, "schedule": schedule}
@@ -215,6 +216,26 @@ def reveal(dataset, index, plan, learned):
         return {"failure": str(error)}
 
 
+def alignment_sensitivity(dataset, records, plan, learned):
+    results = {}
+    for shift in (-0.10, 0.10):
+        shifted = {**plan, "frame_start_seconds": plan["frame_start_seconds"] + shift,
+                   "frame_stop_seconds": plan["frame_stop_seconds"] + shift}
+        by_trace = {}
+        for key in records:
+            try:
+                time, phase, _ = tachometer(dataset, key, shifted)
+                signal = envelope(vibration(dataset, key, plan), plan)
+                by_trace[key] = classify_phase(signal, time - shift, phase, plan, learned)
+            except ValueError as error:
+                by_trace[key] = {"failure": str(error)}
+        results[str(shift)] = {
+            "records": by_trace,
+            "correct": sum(by_trace[key].get("diagnosis") == row["label"] for key, row in records.items()),
+        }
+    return results
+
+
 def score(records, plan, learned, frozen, true, reads):
     details = {}
     methods = ("measured", "no_reads", "uniform", "selected")
@@ -246,7 +267,23 @@ def score(records, plan, learned, frozen, true, reads):
     gates = {"measured_qualifies": qualification,
              "selected_accuracy": totals["selected"] >= plan["minimum_adaptive_correct"],
              "gain_over_uniform": gain >= plan["minimum_gain_over_matched_uniform"]}
+    paired = {"both_correct": 0, "selected_only": 0, "uniform_only": 0, "neither_correct": 0, "unscored": 0}
+    for row in details.values():
+        chosen = row["decisions"].get("selected", {}).get("diagnosis")
+        uniform = row["decisions"].get("uniform", {}).get("diagnosis")
+        if chosen is None or uniform is None:
+            paired["unscored"] += 1
+        else:
+            category = {(True, True): "both_correct", (True, False): "selected_only",
+                        (False, True): "uniform_only", (False, False): "neither_correct"}
+            paired[category[chosen == row["label"], uniform == row["label"]]] += 1
+    phase_errors = [row["maximum_phase_error"] for row in details.values() if "maximum_phase_error" in row]
     return {"details": details, "correct_by_class": counts, "totals": totals, "gates": gates,
+            "paired_outcomes": paired,
+            "median_tacho_relative_phase_errors": {
+                method: round(median(row[method] for row in phase_errors), 8)
+                for method in ("uniform", "selected")
+            } if phase_errors else {},
             "selected_gain_over_uniform": gain, "accepted": all(gates.values())}
 
 
@@ -303,7 +340,8 @@ def main():
         check_replay(frozen, new_predictions, "raw sparse diagnoses")
     truth = {key: reveal(args.dataset, key, plan, learned) for key in holdout}
     report = {"predictions_sha256": sha256(raw_predictions).hexdigest(), "truth": truth,
-              **score(holdout, plan, learned, frozen["records"], truth, reads)}
+              **score(holdout, plan, learned, frozen["records"], truth, reads),
+              "exploratory_alignment_sensitivity": alignment_sensitivity(args.dataset, holdout, plan, learned)}
     if args.stage == "validate":
         write_frozen(files["report"], report)
     else:
