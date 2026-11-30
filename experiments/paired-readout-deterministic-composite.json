@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "base": "ad04f6a",
+  "parent_protocol": {
+    "file": "experiments/paired-readout-composite-power.json",
+    "sha256": "d308e3f12a86b90be0e0a101f3655d8655ae182bccc6c26c872dc2dfbe60230b"
+  },
+  "horizon": 512,
+  "power_requirement": 0.95,
+  "marginal_offsets": [0, 0.005, 0.0075, 0.01],
+  "null_maximum_difference": 0.0005,
+  "support_tail_bound": 0.000000001,
+  "numerical_guard": 0.000000001,
+  "protocol": [
+    "A focused CartPole follow-up uses the two frozen physical law splits and the same private inspection and current-failure loss. At each registered marginal offset construct the corresponding iid restored process along the allowed sharp cross-moment envelope. The four candidate laws and their widths are fixed by this protocol. The resulting conclusions concern the finite grid and need not extend to the continuum of allowed normal processes.",
+    "Use a deterministic multinomial sum over private time, history counts and the last readout. Collapse 01 and 10 because all laws are symmetric. For each time retain counts of 00 and 11 in a common box around the means for the operating and comparator laws. Choose the radius by the stated Hoeffding bound. Check the resulting omitted mass and charge it in the certificate where appropriate. The pointwise dual sum for any nonnegative weights yields a lower bound. A decision based on the dual comparison, plus a global acceptance coin if needed, gives a separately feasible upper bound for the finite set.",
+    "On the archived calibration laws, compute individual and joint brackets and freeze their fitted multipliers. Apply the frozen weights to the archived validation laws for prospective certificate comparisons. The validation upper bounds may use a recalculated global acceptance coin to satisfy all required powers, and any secondary numerical refits must be clearly labeled. Only report evidence of an extra finite-grid composite requirement if the frozen joint lower bound exceeds all four valid individual upper bounds. If this fails, test whether the joint upper and strongest single lower bounds exclude any extra requirement larger than the declared practical tolerance. Preserve any unresolved result.",
+    "Verify on an exact finite control by independently solving the primal on all ordered records. Record floating-point guard and box error separately. An independently evaluated deterministic holdout bound does not constitute a new physical data collection."
+  ]
+}
