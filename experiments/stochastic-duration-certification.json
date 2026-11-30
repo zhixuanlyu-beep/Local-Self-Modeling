@@ -1,0 +1,24 @@
+{
+  "base": "0e64222",
+  "version": 1,
+  "main": {
+    "nulls": [[[1, 4], [1, 4]]],
+    "restored": [[[3, 4], [1, 4]], [[1, 4], [3, 4]]],
+    "ticks": [[3, 1], [4, 2]],
+    "warmup_per_action": 4
+  },
+  "round_false_budget": [1, 240],
+  "target_uniform_power": [9, 10],
+  "horizon": 160,
+  "report_at": [16, 32, 64, 96, 128, 160],
+  "minimum_gain_over_alternation": 4,
+  "expected_rates_log3_per_tick": [[1, 3], [1, 5]],
+  "protocol": [
+    "Outcome 0 is long and outcome 1 is short. The returned payload is an independent fair bit with the same distribution in each world and mode. Only completion duration distinguishes worlds. Probe laws are stable within a round and each new probe is conditionally independent given its mode and world.",
+    "Compare alternation, forever following the leader after four probes per mode, likelihood revision from the first completion, and revision after four probes per mode. Use the same threshold 2 divided by the round false budget for every policy. Evaluate each world exactly over physical time, even when an unfinished probe occurs at the deadline. Cross-check a forward absorption calculation against a backward recursion.",
+    "Predict optimal known-type rates in units of log(3) per tick of 1/3 and 1/5. Both revisable rules should attain the 90 percent uniform power target by tick 160. Revision after warmup should attain it at least four ticks before alternation and the locked control should fail to attain it by tick 160. Retain any failed prediction.",
+    "In the payload-only interface the controller has no clock, timestamps, timeout messages, or synchronization signals. It acts and certifies only on completed probes indexed by probe count. The independent evaluator uses physical time. Predict that every causal rule with a lifetime false bound has physical-deadline power at most that bound in either restored type, by equality of the full completion-indexed controller transcript under all worlds.",
+    "At tick 1 during the first probe in mode 0, predict the failed-law expected score factor is 3/2 if an incomplete probe is displayed with factor one. For the true physical-time likelihood include the event that a scheduled completion has not arrived. Its failed-law expected factor is one. The published certificate must use an anytime evidence process at its own observation index.",
+    "This is an exact model check of timing, censoring and interface information. It will not test a hardware clock, new physical dynamics, unbounded probe times, or the asymptotic order by extrapolation from a finite horizon."
+  ]
+}
