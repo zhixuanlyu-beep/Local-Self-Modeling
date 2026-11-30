@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "base": "39d70c5",
+  "restored_interval": [[5, 8], [3, 4]],
+  "reference_midpoint": [11, 16],
+  "failed_rate": [1, 4],
+  "miss_budget": [1, 10],
+  "drift_diameters": [[1, 8], [1, 16], [1, 32], [1, 64]],
+  "conditional_covariance_budgets": [[1, 64], [1, 256], [1, 1024], [1, 4096]],
+  "hypothesis": "For small tolerated restored-rate diameter w and within-pair covariance magnitude e, worst false-at-issuance risk has order min(K/H, w^2+e+H^(-1/2)). Restored-rate diameter constrains the entire path of restored conditional marginals. The time-varying pair marginals are equal to one another within each block.",
+  "protocol": [
+    "Keep physical configuration constant until the decision point in each block. Preserve the same lower bound on the gap in either readout between pure restored and failed configurations.",
+    "For the drift arm, use an independent fair draw between m-w/2 and m+w/2 for each comparator block. For the covariance arm, use pure restoration with fixed rate m and registered within-pair covariance e. Check each case separately; other departures are disabled.",
+    "Construct matched mixed worlds with independent readouts conditional on a fixed restored parameter p and fixed failed parameter q. Given the target cross-moment excess v above m^2, use p=m+v/(m-q) and independent failure probability v/(v+(m-q)^2), where v=w^2/4 for drift and v=e for covariance. Enumerate all four ordered outcomes with exact rational arithmetic. Confirm equal full pair laws and admissible parameters.",
+    "Record the minimum failure posterior multiplied by 0.9 as a false-certification floor without a run limit. Report the change in exact floors between successive registered budgets. Show that any bounded-K conclusion requires a separate truncation argument, and attach the argument if available.",
+    "These checks diagnose distinct mathematical sources of tolerance. No physical evidence or rate estimate is to be inferred from the registered synthetic values."
+  ]
+}
