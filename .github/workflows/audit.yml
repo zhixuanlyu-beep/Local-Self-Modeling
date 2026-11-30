@@ -961,6 +961,10 @@ jobs:
         run: |
           python -m local_self_modeling.stochastic_duration_study run --output "$RUNNER_TEMP/stochastic-duration-certification.json.gz"
           cmp results/stochastic-duration-certification.json.gz "$RUNNER_TEMP/stochastic-duration-certification.json.gz"
+      - name: Rebuild the hidden revocation benchmark and adaptive short control
+        run: |
+          python -m local_self_modeling.hidden_revocation_study run --output "$RUNNER_TEMP/hidden-revocation.json.gz"
+          cmp results/hidden-revocation.json.gz "$RUNNER_TEMP/hidden-revocation.json.gz"
       - name: Verify byte-identical rebuilt evidence
         run: |
           python -m local_self_modeling.revisable_certification_study run --output "$RUNNER_TEMP/revisable-certification.json.gz"
