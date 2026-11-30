@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "base": "4eeb1e1",
+  "physical_sources": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "anchor_gain": 0.88,
+  "finite_difference_step": 0.001,
+  "tangent_gain_span": 0.05,
+  "transverse_probability_shift": 0.04,
+  "sensor_shifts_in_sigma": [-0.6, 0.6],
+  "failed_gain_bracket": [0.30, 0.88],
+  "witness_gain_bracket": [0.88, 0.98],
+  "event_cutoff_index": 1,
+  "calibration_offsets": [-1.25, -0.75, -0.25, 0.25, 0.75, 1.25],
+  "validation_offsets": [-1.1565033506220377, -0.9, -0.2, 0.2, 0.9, 1.1565033506220377],
+  "failure_fractions": [0.06, 0.12, 0.24],
+  "tangent_exponent_range": [1.6, 2.5],
+  "transverse_exponent_range": [0.75, 1.55],
+  "minimum_witness_horizon_ratio": 4.0,
+  "maximum_tangent_to_transverse_residual": 0.5,
+  "residual_forecast_absolute_tolerance": 0.00015,
+  "residual_forecast_relative_tolerance": 0.5,
+  "transcript_tv_budget": 0.25,
+  "protocol": [
+    "Reuse the pinned reflected CartPole and same-pump four-tank trajectories, with the registered new offset sets and both fixed reference comparators. Use the two registered threshold shifts in units of the existing observation noise. Measure the probability of having completed by the second sensor read. Share the true gain across both probe modes when restored. Keep the physical clock, raw dynamics and sensor noise otherwise fixed. All restored and failed regimes in this test are simulator-derived.",
+    "On calibration evaluate the common-gain response vector p(g) at the anchor and its two neighboring points. Use centered first and second differences. Construct a tangent target q=p(anchor)-b*p'(anchor), where b is the registered gain span. Invert the monotone local response in the registered failed-gain bracket for each coordinate separately to realize q with two physical gains. Construct the transverse failure with identical mode zero and mode one probability shifted by the registered amount in the sign of p1''-p1'*p0''/p0'. Reject and retain a plant if the bracket or support fails.",
+    "For each registered failure fraction lambda choose the restored witness gain in the registered interval that exactly matches mode zero at the anchor after mixing with q. Freeze the gain, both types of physical failed gains, the anchor and all forecast distances before computing held-out trajectories. On holdout use them unchanged. Measure max-norm distance between the mixed trajectory outcome law and pure restored at the anchor. This measures the explicit witness and need not be the global minimum over both restored laws. Audit the two-norm or probability-distance arithmetic in simple cases.",
+    "Require the tangent residual to be at most half the transverse residual at every holdout fraction. Compare apparent exponent across the two endpoint fractions; use residual times (1-lambda) for the tangent case and unadjusted residual for the transverse case. Require both exponents in the registered ranges and each held-out residual within the larger of the absolute and relative gaps from calibration. Preserve all failures.",
+    "For each witness compute the floor of twice the squared transcript TV budget divided by maximum one-step chi-squared divergence across modes. This is the largest integer probe-count horizon certified by that Pinsker bound to be hard for distinguishing these two particular recorded laws, even with adaptive mode assignment. Require the tangent horizon to be at least four times the transverse one. These horizons are finite information bounds, not measured physical deadline curves or direct certification-risk estimates.",
+    "Use DOP853 for tank calibration and RK4 for held-out trajectories. Report finite contact and controls on the specified range; do not infer exact tangency as lambda goes to zero or an empirical minimax exponent under fixed held-out numerical mismatch."
+  ]
+}
