@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "base": "8caba2f",
+  "known_failed_positive": [1, 4],
+  "restored_minimum": [5, 8],
+  "restored_maximum": [3, 4],
+  "miss_budget": [1, 10],
+  "trusted_counts": [0, 1, 4, 16, 64, 256, 1024],
+  "local_shift_sqrt_coefficient": [1, 8],
+  "maximum_local_calibration_tv": [1, 4],
+  "enumerated_counts": [0, 1, 4],
+  "direct_runtime_length": 6,
+  "active_failed_positive": [[1, 4], [3, 8]],
+  "protocol": [
+    "The unknown restored law is Bernoulli with positive probability in the registered interval. The failed law is fixed. First count M trusted independent restored samples and then allow H unlabelled runtime samples. A certificate declares the state at issue. Hold the restored law fixed during a run, and compare laws before conditioning on the trusted samples. The lower-bound contamination draw must not be seen by the controller.",
+    "At zero calibration construct an exact identity between a uniformly restored runtime at the low endpoint and a high-endpoint runtime with independent hidden failures. Derive the false-at-publication floor at 90 percent requested power using the smaller of the two failure posterior probabilities, and audit the marginal joint law by enumerating all output and failure paths of the registered length.",
+    "For each registered M choose the pure comparator probability equal to the contaminated runtime average. At M=0 use the full interval width. At positive M use shift min(width, registered coefficient divided by sqrt(M)). Compute total variation exactly by binomial counts. Cross-check selected small M by direct sequences. Predict positive risk floors despite identical runtime laws and calibration total variation below the registered threshold at all positive M.",
+    "In the two-mode model both modes have the same unknown restored probability and their registered failed probabilities differ. With the full-width first-mode contamination probability common across modes, the mode-resolved runtime laws should differ. If failure can be chosen after the current mode is revealed, independently set each mode's contamination probability to its own exact matching value. Audit the two one-step conditional laws and the per-observation posterior floors. This exact model check does not validate a physical calibration system or arbitrary unknown sensing laws."
+  ]
+}
