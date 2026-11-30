@@ -64,6 +64,21 @@ def audit_geometry():
     return checked
 
 
+def score_for_check(counts, times, settings, beta_mean, multiplier):
+    means = (counts[:, 1] + counts[:, 2] + 2 * counts[:, 3]) / (2 * times)
+    low, high = settings["restored_rate_interval"]
+    radius = np.sqrt(log(2 / beta_mean) / (2 * times))
+    left, right = np.clip(means - radius, low, high), np.clip(means + radius, low, high)
+    compatible = (means + radius >= low) & (means - radius <= high)
+    center = (low + high) / 2
+    scores = np.array([(x - center) * (y - center) for x, y in WORDS])
+    weights = multiplier / np.sqrt(times)
+    exponents = np.exp(weights[:, None] * scores)
+    mgf = np.maximum(mgf_on_envelope(left, settings, exponents), mgf_on_envelope(right, settings, exponents))
+    log_evidence = weights * (counts @ scores) - times * np.log(mgf)
+    return compatible, log_evidence
+
+
 def compare(horizon, joint, seed, settings, prior, plan):
     n = plan["repetitions"]
     times, counts, end = sample_records(horizon, joint, seed, n)
@@ -75,18 +90,9 @@ def compare(horizon, joint, seed, settings, prior, plan):
     variance_allowance = settings["drift_bound"]**2 / 4 + settings["covariance_bound"]
     original = (low - original_margin <= first) & (first <= high + original_margin) & (
         np.abs(cross - means**2) <= variance_allowance + original_margin)
-
-    beta_mean = plan["mean_error_budget"]
     beta_cross = plan["cross_moment_error_budget"]
-    radius = np.sqrt(log(2 / beta_mean) / (2 * times))
-    left, right = np.clip(means - radius, low, high), np.clip(means + radius, low, high)
-    compatible = (means + radius >= low) & (means - radius <= high)
-    center = (low + high) / 2
-    scores = np.array([(x - center) * (y - center) for x, y in WORDS])
-    weights = plan["lambda_times_sqrt_t"] / np.sqrt(times)
-    exponents = np.exp(weights[:, None] * scores)
-    mgf = np.maximum(mgf_on_envelope(left, settings, exponents), mgf_on_envelope(right, settings, exponents))
-    log_evidence = weights * (counts @ scores) - times * np.log(mgf)
+    compatible, log_evidence = score_for_check(
+        counts, times, settings, plan["mean_error_budget"], plan["lambda_times_sqrt_t"])
     tightened = compatible & (log_evidence <= log(1 / beta_cross))
     failed = end >= 4
     return {policy: summarize(accept, failed, n, prior["interval_z"])
