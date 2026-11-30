@@ -85,7 +85,7 @@ $$
 
 ## 与已有工作的关系
 
-以统计距离的模量刻画收敛速度是 Donoho 与 Liu 已有的方法。多源混合的可辨识性和凸假设检验也有独立文献。这里待审的部分是有限主动探测与私有检查时序下的当前状态认证，将失败段预算和观测分辨率导入匹配误报阶，并给出未知恢复族中慢于平方根及凸包引入常数风险的对照。两套既有动力学验证的是仿射不变量的精确设计。实际设备如何辨认自己允许的恢复族、受物理约束的轮内漂移怎样改变认证，以及曲线速率的外部验证，仍待推进。[几何收敛率](https://web.stanford.edu/dept/statistics/cgi-bin/donoho/wp-content/uploads/2018/08/GeoIII.pdf) · [互相污染的混合恢复](https://proceedings.mlr.press/v33/blanchard14.html) · [凸假设检验](https://doi.org/10.1214/15-EJS1015)
+以统计距离的模量刻画收敛速度是 Donoho 与 Liu 已有的方法。多源混合的可辨识性和凸假设检验也有独立文献。这里待审的部分是有限主动探测与私有检查时序下的当前状态认证，将失败段预算和观测分辨率导入匹配误报阶，并给出未知恢复族中慢于平方根及凸包引入常数风险的对照。两套动力学在此前的仿射不变量之外，也验证了有限比例区间内近切向失效比横向失效更难区分。实际设备如何辨认自己允许的恢复族、受物理约束的轮内漂移怎样改变认证，以及全局最小距离和经验认证期限，仍待推进。[几何收敛率](https://web.stanford.edu/dept/statistics/cgi-bin/donoho/wp-content/uploads/2018/08/GeoIII.pdf) · [互相污染的混合恢复](https://proceedings.mlr.press/v33/blanchard14.html) · [凸假设检验](https://doi.org/10.1214/15-EJS1015) · [近切向物理对照](EXTERNAL_RADIAL_GEOMETRY.md)
 
 ## 复现
 

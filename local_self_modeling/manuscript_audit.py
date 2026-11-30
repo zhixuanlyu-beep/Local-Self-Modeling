@@ -9,7 +9,7 @@ from fractions import Fraction
 import gzip
 from hashlib import sha256
 import json
-from math import ceil, exp, isclose, sqrt
+from math import ceil, exp, floor, isclose, sqrt
 from pathlib import Path
 from statistics import NormalDist, mean
 
@@ -285,7 +285,43 @@ def audit_event_time_tables():
     return results
 
 
+def audit_physical_radial_tables():
+    protocol = (ROOT / "experiments/external-radial-geometry.json").read_bytes()
+    raw_calibration = (ROOT / "results/external-radial-geometry-calibration.json").read_bytes()
+    plan, calibration = json.loads(protocol), json.loads(raw_calibration)
+    validation = json.loads((ROOT / "results/external-radial-geometry.json").read_bytes())
+    check(sha256(protocol).hexdigest(), calibration["protocol_sha256"], "physical geometry protocol hash")
+    check(sha256(raw_calibration).hexdigest(), validation["calibration_sha256"], "physical geometry lock hash")
+
+    def center(readings):
+        return [mean(row["early"]) for row in readings]
+
+    checked = 0
+    for archive in (calibration, validation):
+        for name, plant in archive["plants"].items():
+            if "failure" in plant:
+                continue
+            stable = center(plant["anchor"])
+            for check_row in plant["pairs"]:
+                healthy = center(check_row["restored_witness"])
+                for label in ("tangent", "transverse"):
+                    failed = center(plant[f"{label}_failure"])
+                    differences = [
+                        p + check_row["fraction"] * (q - p) - r
+                        for p, q, r in zip(healthy, failed, stable, strict=True)
+                    ]
+                    recorded = check_row[label]
+                    distance = max(map(abs, differences))
+                    check(abs(distance - recorded["distance_sup"]) <= 2e-12, True, f"{name} witness distance")
+                    normalized = max((z / sqrt(p - p*p))**2 for z, p in zip(differences, stable, strict=True))
+                    limit = floor(2 * plan["transcript_tv_budget"]**2 / normalized)
+                    check(limit, recorded["pinsker_horizon"], f"{name} information horizon")
+                    checked += 1
+    return checked
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
     print("Threshold-crossing clock predictions and deadlines", audit_event_time_tables())
+    print("Physical mixture witnesses independently recomputed", audit_physical_radial_tables())
