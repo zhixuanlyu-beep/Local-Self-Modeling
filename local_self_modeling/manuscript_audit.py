@@ -357,9 +357,43 @@ def audit_curve_policy_tables():
     return {"distinct_ray_pairs": pairs, "probability_intervals": intervals}
 
 
+def audit_augmentation_tables():
+    raw_plan = (ROOT / "experiments/external-reference-augmentation.json").read_bytes()
+    raw_fit = (ROOT / "results/external-reference-augmentation-calibration.json").read_bytes()
+    plan, calibration = json.loads(raw_plan), json.loads(raw_fit)
+    validation = json.loads((ROOT / "results/external-reference-augmentation.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), calibration["protocol_sha256"], "augmentation plan hash")
+    check(sha256(raw_fit).hexdigest(), validation["calibration_sha256"], "augmentation calibration lock")
+    comparisons = 0
+    for archive in (calibration, validation):
+        for name, plant in archive["plants"].items():
+            if "failure" in plant:
+                continue
+            for case, laws in plant["laws"].items():
+                low0, high1, low1 = laws["early_offsets"]
+                check(all(h <= l for h, l in zip(high1, low1, strict=True)), True, f"{name} nested flag")
+                if case.startswith("restored"):
+                    check(all(abs(a - b) <= plan["restored_alignment_tolerance"]
+                              for a, b in zip(low0, low1, strict=True)), True, f"{name} restored flag")
+            for horizon in plant["empirical"].values():
+                for group in horizon.values():
+                    for count in ("published", "false"):
+                        check(group["augmented"][count] <= min(group["curve_only"][count],
+                                                               group["contrast_only"][count]),
+                              True, f"{name} subset of both checks")
+                    for policy in group.values():
+                        for key, count in (("publication", "published"), ("false", "false")):
+                            interval = wilson(policy[count], plan["repetitions"], plan["interval_z"])
+                            check(all(abs(a - b) <= 1e-12 for a, b in zip(interval, policy[f"{key}_interval"])),
+                                  True, f"{name} paired policy interval")
+                            comparisons += 1
+    return comparisons
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
     print("Threshold-crossing clock predictions and deadlines", audit_event_time_tables())
     print("Physical mixture witnesses independently recomputed", audit_physical_radial_tables())
     print("Curve-policy families and count intervals", audit_curve_policy_tables())
+    print("Shared readout count intervals", audit_augmentation_tables())
