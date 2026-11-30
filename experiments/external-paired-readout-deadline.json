@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "base": "967505e",
+  "prior_protocol": {
+    "file": "experiments/external-paired-readouts.json",
+    "sha256": "fe37968627e2c9be63e4d64fb9dc39e5ca6bd24be60e5a5607fcfc6f7ca0fbbb"
+  },
+  "calibration_offsets": [-1.207, -0.691, -0.242, 0.242, 0.691, 1.207],
+  "validation_offsets": [-1.172, -0.854, -0.368, 0.368, 0.854, 1.172],
+  "calibration_seed": 60911351,
+  "validation_seed": 89367109,
+  "horizons": [512, 4096, 16384, 65536],
+  "primary_horizon": 16384,
+  "oracle_lower_bound_horizons": [128, 512, 4096, 16384],
+  "mean_error_budget": 0.025,
+  "cross_moment_error_budget": 0.025,
+  "lambda_times_sqrt_t": 12.0,
+  "repetitions": 24000,
+  "minimum_normal_power": 0.95,
+  "maximum_primary_risk": 0.03,
+  "minimum_original_cartpole_risk": 0.12,
+  "minimum_split_risk": 0.12,
+  "maximum_forecast_error": 0.025,
+  "maximum_matched_marginal_error": 0.0001,
+  "protocol": [
+    "Reuse the paired simulator mechanism, plant class, noise and drift budgets with fresh disjoint offsets and seeds. Keep the protected fault probability, stress conditions, sensor and calibration-validation integrator split. Refit the matched pure comparator on this calibration only and commit the gain and paired policy forecasts before observing the new holdout.",
+    "Compare the original tolerant rule with a one-sided test of the exact upper envelope of cross moments for the same additive covariance and restored-rate diameter class. Use the pooled reading mean, bounded conditional mean concentration with the registered budget, and score (X-s)(Y-s) for s at the midpoint of the published restored interval. For each private examination time t, use lambda=12/sqrt(t), and bound the score moment generating function by its maximum over the two endpoints of the compatible mean interval. Use one-sided exponential test level 0.025. This decision uses no fault law or gain label. Both policies share each realized record.",
+    "Prove the sharper geometry and finite-time bound, including adaptive hidden rate choices. Independently check the envelope on rational pure laws. Derive a lower bound for this dense iid schedule and any decision at the same privately randomized inspection. Match the protected mixture mean in a pure drifting law that attains the restored cross-moment upper envelope when feasible. From the null probability of each last symbol and the required power derive a lower bound on alternative acceptance for that symbol by binary KL data processing. Report the sum weighted by unconditional failure-symbol masses. This is a known-law lower-bound control, not a claim that the bound is sharp.",
+    "At the primary horizon require the new policy's protected false risk upper bound at most 0.03 in both plants and the original CartPole policy's false-risk lower bound at least 0.12. At every registered horizon require at least 95 percent power by Wilson lower bound on the ordinary restored conditions and the two separate pure stress conditions under the new policy. At the primary horizon the split condition must have at least 12 percent false risk by Wilson lower bound. Recheck matched marginals and the frozen forecast error. Keep failures. Physical elapsed cap and reset exclusion must be given separately from counts."
+  ]
+}
