@@ -1001,6 +1001,10 @@ jobs:
         run: |
           python -m local_self_modeling.reference_invariance_tolerance_study run --output "$RUNNER_TEMP/reference-invariance-tolerance.json.gz"
           cmp results/reference-invariance-tolerance.json.gz "$RUNNER_TEMP/reference-invariance-tolerance.json.gz"
+      - name: Rebuild the exact learned reference-span controls
+        run: |
+          python -m local_self_modeling.learned_reference_span_study run --output "$RUNNER_TEMP/learned-reference-span.json.gz"
+          cmp results/learned-reference-span.json.gz "$RUNNER_TEMP/learned-reference-span.json.gz"
       - name: Verify byte-identical rebuilt evidence
         run: |
           python -m local_self_modeling.revisable_certification_study run --output "$RUNNER_TEMP/revisable-certification.json.gz"
