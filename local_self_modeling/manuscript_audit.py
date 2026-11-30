@@ -429,6 +429,74 @@ def audit_learned_reference_tables():
     return comparisons
 
 
+def audit_paired_readout_tables():
+    raw_plan = (ROOT / "experiments/external-paired-readouts.json").read_bytes()
+    raw_frozen = (ROOT / "results/external-paired-readouts-calibration.json").read_bytes()
+    plan, frozen = json.loads(raw_plan), json.loads(raw_frozen)
+    holdout = json.loads((ROOT / "results/external-paired-readouts.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), frozen["protocol_sha256"], "paired readout protocol")
+    check(sha256(raw_frozen).hexdigest(), holdout["calibration_sha256"], "paired readout lock")
+    policies = frozen["policy_order"]
+    intervals = prefixes = 0
+
+    for archive in (frozen, holdout):
+        for name, plant in archive["plants"].items():
+            if "failure" in plant:
+                check(plant, frozen["plants"][name], "propagated paired readout calibration failure")
+                continue
+            locked = frozen["plants"][name]
+            check(plant["gains"]["matched"], locked["gains"]["matched"], "unchanged pure comparator gain")
+            settings = plan["plants"][name]
+            lo, hi = settings["restored_rate_interval"]
+            tolerance = settings["drift_bound"]**2 / 4 + settings["covariance_bound"]
+            for world, (restored, failed) in plant["joint"].items():
+                law = [p + q for p, q in zip(restored, failed, strict=True)]
+                check(abs(sum(law) - 1) < 1e-12 and min(restored + failed) >= 0, True, "pair and truth distribution")
+                check(abs(sum(failed) - (plan["failure_probability"] if world.endswith("_fault") else 0)) < 1e-12,
+                      True, "final truth weight")
+                first, second = sum(law[2:]), law[1] + law[3]
+                signed_covariance = law[0] * law[3] - law[1] * law[2]
+                calculated = {"first": first, "second": second, "covariance": signed_covariance}
+                for key, value in calculated.items():
+                    check(abs(plant["moments"][world][key] - value) < 1e-12, True, f"{name} {world} {key}")
+            archived_error = 0
+            for horizon, worlds in plant["evaluation"].items():
+                h = int(horizon)
+                margin = plan["moment_margin_in_sqrt_h"] / sqrt(h)
+                for world, row in worlds.items():
+                    for time, counts, final, decisions in row["scalar_audit_prefix"]:
+                        check(sum(counts), time, "paired short-record count")
+                        check((h + 1) // 2 <= time <= h and counts[final % 4] >= 1, True, "terminal pair present")
+                        check(plant["joint"][world][final // 4][final % 4] > 0, True, "terminal pair has support")
+                        n00, n01, n10, n11 = counts
+                        marginal = (n10 + n11) / time
+                        # With pooled marginals, the covariance equals the
+                        # cross-product ratio numerator minus their squared imbalance.
+                        cross = abs(4 * (n00 * n11 - n01 * n10) - (n10 - n01)**2) / (4 * time**2)
+                        marginal_ok = lo - margin <= marginal <= hi + margin
+                        calculated = [marginal_ok, marginal_ok and cross <= margin, marginal_ok and cross <= margin + tolerance]
+                        check(calculated, decisions, f"{name} {world} paired decision")
+                        prefixes += 1
+                    for policy in policies:
+                        tallies = row[policy]
+                        check(tallies["false"] <= min(tallies["published"], row["actual_final_failures"]),
+                              True, "paired certification count bounds")
+                        if not world.endswith("_fault"):
+                            check(row["actual_final_failures"], 0, "pure restoration")
+                        for event, count in (("publication", "published"), ("false", "false")):
+                            expected = wilson(tallies[count], plan["repetitions"], plan["interval_z"])
+                            check(all(abs(x - y) < 1e-12 for x, y in zip(expected, tallies[f"{event}_interval"])),
+                                  True, "paired certification interval")
+                            error = abs(tallies[count] - locked["evaluation"][horizon][world][policy][count])
+                            archived_error = max(archived_error, error / plan["repetitions"])
+                            intervals += 1
+            if "gates" in plant:
+                check(abs(archived_error - plant["largest_absolute_forecast_error"]) < 1e-12, True, "paired forecast error")
+                check(archived_error <= plan["maximum_forecast_error"], plant["gates"]["forecast_accuracy"], "paired forecast gate")
+                check(all(plant["gates"].values()), plant["accepted"], "paired gate aggregation")
+    return intervals, prefixes
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -437,3 +505,4 @@ if __name__ == "__main__":
     print("Curve-policy families and count intervals", audit_curve_policy_tables())
     print("Shared readout count intervals", audit_augmentation_tables())
     print("Learned reference count intervals", audit_learned_reference_tables())
+    print("Paired readout count intervals and scalar decisions", audit_paired_readout_tables())

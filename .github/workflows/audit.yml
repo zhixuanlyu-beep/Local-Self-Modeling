@@ -757,6 +757,10 @@ jobs:
             --protocol experiments/external-learned-reference-tank-followup.json \
             --calibration results/external-learned-reference-tank-calibration.json \
             --report results/external-learned-reference-tank-followup.json
+      - name: Replay unlabelled paired readouts and both nuisance controls
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.external_paired_readouts_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
       - name: Verify repeated revocation controls and exact mixture truncation
         run: |
           python -m local_self_modeling.repeated_hidden_revocation_study run --output "$RUNNER_TEMP/repeated-hidden-revocation.json.gz"
