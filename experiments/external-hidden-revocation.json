@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "base": "2e4ff39",
+  "plant_contract": {
+    "file": "experiments/external-feedback.json",
+    "sha256": "c0da5ac35f5528afe7e8e21f3791b3a9cbb14fa7e32f5388510c612913fb3587"
+  },
+  "plants": {
+    "cartpole": {
+      "clock_protocol": {
+        "file": "experiments/external-event-time-cartpole-followup.json",
+        "sha256": "541357f89ffa2cbec40fe022ad3433cff8bbb97bca9d5402723f7f5b0faf6483"
+      },
+      "sensor_calibration": {
+        "file": "results/external-event-time-cartpole-calibration.json",
+        "sha256": "348e104dd369c1bcbf0a499757006507228f142dbb67873ed988366ade8fd65d"
+      }
+    },
+    "four_tank": {
+      "clock_protocol": {
+        "file": "experiments/external-event-time-certification.json",
+        "sha256": "9ac89b214c9a6fd9e9008d9d590b1c99eb954da016c54e67dbf01cd68f6a4097"
+      },
+      "sensor_calibration": {
+        "file": "results/external-event-time-calibration.json",
+        "sha256": "20c3c7dee3052faa31aa3cb6f352927592c3a301a5b81655e580548593a119d2"
+      }
+    }
+  },
+  "calibration_offsets": [-1.25, -0.93, -0.49, 0.07, 0.62, 1.23],
+  "validation_offsets": [-1.13, -0.82, -0.33, 0.05, 0.44, 0.87, 1.11],
+  "event_cutoff_index": 1,
+  "offset_margin": 0.015,
+  "miss_budget": 0.1,
+  "horizons": [64, 128, 256],
+  "minimum_release_leak_risk": 0.8,
+  "minimum_midpoint_history_risk": 0.35,
+  "maximum_relative_forecast_error": 0.30,
+  "absolute_forecast_slack": 0.015,
+  "risk_drop_ratio_64_to_256": 0.40,
+  "maximum_256_risk": 0.25,
+  "exhaustive_control": {"horizon": 8, "minimum_suffix": 4},
+  "protocol": [
+    "Reuse the locked CartPole short-probe and nonlinear four-tank clocks, physical source, reset and comparator settings. Use new calibration and validation offsets. Run both fixed modes as separate cells in each simulator, keeping each mode unchanged during the entire episode. Nominal gain is restored. At the chosen failure boundary only weak gain is used for all subsequent probes. Each probe starts independently at an offset in the corresponding split. The imposed persistent change is at probe starts and is not signaled. Ignore the payload. A probe gives score +1 if it finishes no later than the registered checkpoint index, and -1 otherwise. Archive the underlying completion-bin laws, cap and sample intervals. Use DOP853 for tank calibration and RK4 for tank validation as in the source study.",
+    "On calibration freeze q as the largest failed early-completion probability plus the margin and p as the smallest restored early-completion probability minus the margin. Require 0 < q < 1/2 < p < 1; fail and retain a mode if this or the following separation fails. Let u=sqrt((1-q)/q); set gamma_f=q*u+(1-q)/u and gamma_r=p/u+(1-p)*u. Require both below one. Set m to the smallest integer at least two with gamma_r^m/(1-gamma_r) <= the miss budget. For each registered horizon freeze calibrated stable power and exact-model worst fixed-crash risk from the binary laws before computing any validation trajectory.",
+    "For each horizon H, pick the one permitted examination time uniformly from completion indices m through H, privately at episode start and without changing the physical probes. Certify the current state if every response suffix of length at least m has nonnegative score. Compare ordinary accumulated score at the same examination time with deterministic failure at the first completion after the midpoint, and the suffix rule when the examination time is revealed before the adversary causes failure exactly in that probe. Count issuance at or after the first failed probe as a false current-state certificate. Evaluate the observation-law probabilities deterministically by physical-order control and reversed suffix-score propagation. Record the worst risk across all deterministic probe-index failure times. Independently enumerate short paths to check the probability calculations.",
+    "Require every held-out offset to satisfy the frozen failed and restored envelopes. Require stable suffix power of at least 90 percent at each horizon, and agreement of each worst risk with the calibration forecast within max(0.015, 30 percent of forecast). Require worst fixed-crash risk at horizon 256 to be at most 0.25 and at most 0.40 times horizon 64 risk. At horizons 128 and 256 require midpoint full-history error at least 0.35. Require revealed-time error at least 0.80 at all horizons and realized worst risk below the geometric bound derived from the frozen failed envelope in every cell.",
+    "Use the guaranteed maximum elapsed physical time, probe cap times H, with native clock units for each plant. Do not equate a probe index with a physical clock instant. Calculations use the simulator-derived finite laws instead of sampling episode-level paths. The label of the persistent gain change is known to the evaluator only. Deterministic failure starts are prediction stress tests. Robustness to adaptive timing under the same per-probe envelope follows from the staged model proof. Neither changing gain within a probe nor physical hardware is tested."
+  ]
+}
