@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "base": "71b1653",
+  "inherited_protocol": "coupled-nuisance-certification.json",
+  "first_pass_deadlines": [16, 32, 64, 128],
+  "deadline_search_limit": 128,
+  "target_uniform_power": [9, 10],
+  "main": {
+    "nulls": [[[1, 4], [1, 4]]],
+    "restored": [[[3, 4], [1, 4]], [[1, 4], [3, 4]]],
+    "ticks": [[1, 1], [2, 2]],
+    "warmup_per_action": 4,
+    "expected_minimal_rate": [1, 4]
+  },
+  "pointwise_counterexample": {
+    "nulls": [[[1, 4], [1, 4]]],
+    "restored": [[[3, 4], [1, 4]], [[3, 4], [3, 4]]],
+    "ticks": [[2, 2], [1, 1]],
+    "expected_first_type_rate": [1, 4],
+    "expected_second_type_rate": [1, 2]
+  },
+  "protocol": [
+    "Use the existing two-hypothesis-type repeated certification contracts and the same per-round false budget. Compare continuous likelihood-based revision from the first probe, the same revision after four alternating probes per mode, fixed alternation, and the existing four-probe irreversible choice. Every procedure retains the full likelihood comparisons. The decision at a probe completion uses no future observations.",
+    "Evaluate all worlds by exact first-crossing probability over physical time with common deterministic threshold. Report powers at fixed deadlines and the first deadline up to the registered limit to attain 90 percent for both restored types. Predict that the two revisable policies reach this threshold while the latched policy still fails; preserve any failed prediction. Recheck all inherited decisions for the two unchanged controls.",
+    "Audit the distinction between a uniform rate across restored types and the individualized rate for each type. Construct two types that give exactly the same law on the first probe, although the second type has a better second probe. Derive the first-probe invariant under continuous maximum likelihood with fixed first-type tie break. Quantify the two rates independently via the previous occupancy calculation, and confirm that the full physical-time crossing distributions are identical under the compatible observed types on this policy.",
+    "Prove that the number of likelihood-selected types whose prescribed probes would contradict the true law has an exponential tail, although mutually compatible types need not be identified. Use the square-root likelihood supermartingale and presampled action choices. The claim requires known finite menus, per-round stable conditional laws, bounded random probe times, and a uniformly positive rate. The exact experiments are model calculations, not physical trials."
+  ]
+}
