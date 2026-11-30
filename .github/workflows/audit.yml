@@ -907,3 +907,16 @@ jobs:
         run: |
           python -m local_self_modeling.regenerative_certification_study run --output "$RUNNER_TEMP/regenerative-certification.json.gz"
           cmp results/regenerative-certification.json.gz "$RUNNER_TEMP/regenerative-certification.json.gz"
+  imperfect-regeneration-rate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Rebuild robust physical-time rates and adaptive deadline outcomes
+        run: python -m local_self_modeling.imperfect_regeneration_rate_study verify
+      - name: Verify byte-identical rebuilt evidence
+        run: |
+          python -m local_self_modeling.imperfect_regeneration_rate_study run --output "$RUNNER_TEMP/imperfect-regeneration-rate.json.gz"
+          cmp results/imperfect-regeneration-rate.json.gz "$RUNNER_TEMP/imperfect-regeneration-rate.json.gz"
