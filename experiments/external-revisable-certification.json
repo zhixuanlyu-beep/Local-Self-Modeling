@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "base": "a0964e7",
+  "plant_contract": "external-feedback.json",
+  "plant_contract_sha256": "c0da5ac35f5528afe7e8e21f3791b3a9cbb14fa7e32f5388510c612913fb3587",
+  "probes": {
+    "cartpole": [
+      {
+        "mode": 0,
+        "command": 1,
+        "ticks": 1
+      },
+      {
+        "mode": 1,
+        "command": 0,
+        "ticks": 2
+      }
+    ],
+    "four_tank": [
+      {
+        "mode": 0,
+        "command": 1,
+        "ticks": 1
+      },
+      {
+        "mode": 1,
+        "command": 0,
+        "ticks": 2
+      }
+    ]
+  },
+  "calibration_offsets": [
+    -1.1,
+    -0.8,
+    -0.3,
+    0.2,
+    0.6,
+    1.15
+  ],
+  "validation_offsets": [
+    -1.05,
+    -0.72,
+    -0.39,
+    0.06,
+    0.41,
+    0.83,
+    1.08
+  ],
+  "relative_sensor_sigma": 0.65,
+  "null_margin": 0.025,
+  "round_false_budget": [
+    1,
+    240
+  ],
+  "score_units": 256,
+  "horizon": 160,
+  "warmup_per_mode": 4,
+  "calibration_repetitions": 20000,
+  "validation_repetitions": 32000,
+  "calibration_seed": 920030,
+  "validation_seed": 730172,
+  "target_power": 0.9,
+  "freeze_power_margin": 0.02,
+  "interval_z": 2.326347874,
+  "minimum_clock_gain": 4,
+  "minimum_wrong_prefix_size": 100,
+  "minimum_recovery_gain": 0.5,
+  "maximum_relative_forecast_error": 0.2,
+  "protocol": [
+    "Use unchanged CartPole Gymnasium and pinned nonlinear PC-Gym tank dynamics via the existing numerical adapters. Each of two probe modes uses its registered reset configuration and opposite control command from the calibration reference. Under failure both mode-dependent actuation gains use the weak law. Under each recovery type only the matching mode gets the nominal gain. This is an imposed mode-dependent fault in each simulator. Independent resets choose an unobserved offset in the exact declared split. Measure final physical response with the source readout noise convention, setting threshold to the midpoint of the two calibrated means and Gaussian sigma to the registered fraction of their separation; orient the bit so nominal increases it. Retain all source violations. The second mode has the declared extra observation wait, while its physical actuation pulse runs unchanged.",
+    "Freeze the nominal bit law and a least favorable null success envelope from the largest calibration offset plus the registered margin. Use floor-rounded log evidence for each affected mode, with an exactly inert factor on the unmatched mode. Publish when any candidate mode crosses the same threshold based on the total false budget split across two alternatives. Check each actual held-out failed offset against the bound. Analytic safety is conditional on this check; Monte Carlo counts are empirical.",
+    "All policies alternate during an identical eight-probe prefix. Subsequently retain fixed alternation, lock the leading type indefinitely, or update the selected type after every completed probe. Use common seeded random draws across policies, the exact simulator-derived mixture bit probabilities, separate seeds for calibration and validation, and physical clock ticks that include the imposed extra wait. Define the wrong-prefix strata using the common prefix and known recovery type only. No artificial bits or altered failure prefix are imposed.",
+    "Freeze the first marginal worst-type Wilson lower-bound deadline attaining 92% power before reading validation offsets. At validation require the revisable strategy at its frozen deadline to have at least 90% lower-bound power for both types. Its measured first 90% deadline should be at least four clock ticks earlier than fixed alternation and within max(3, ceil(20% of prediction)) of its calibration 90% deadline. In each naturally misclassified prefix stratum, require at least 100 realizations and the revisable lower-bound power at the fixed horizon to exceed the locked upper-bound power by at least 0.50. Record gates individually and retain cases outside the envelope. The intervals are marginal diagnostics and do not assert joint coverage after deadline selection.",
+    "Numerical replay rebuilds the entire experiment using fixed dependency versions and deterministic seeds. Verify analytical clock scoring on simple controlled paths and retain full physical clock crossing counts. The experiment tests these compiled sensing configurations and simulation resets, not independently measured hardware behavior, lifetime risk under unmeasured parameters, or learnability of arbitrary unknown types."
+  ]
+}
