@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "base": "acb9aff",
+  "failed": [[1, 4], [3, 8]],
+  "fixed_anchor": [[3, 8], [3, 8]],
+  "nominal_restored": [[1, 2], [1, 2]],
+  "second_calibration_context": [[5, 8], [5, 8]],
+  "single_anchor_failure_rate": [1, 4],
+  "miss_budget": [1, 10],
+  "training_counts": [4, 16, 64, 256, 1024],
+  "local_mixture_coefficient": [1, 4],
+  "tv_budget": [1, 5],
+  "protocol": [
+    "Test two-mode Bernoulli recovery laws on an unknown affine line, with common positive supports and a known failed vector outside both candidate lines. Hold restored law fixed within the opportunity. The controller may have independently verified calibration contexts before its operating window. During operation failure is hidden and chosen before the private action.",
+    "Single-context control: one trusted anchor is the exact same point on two different restored lines. In the first world let the nominal restored point mix with the failed point at the registered rate. In the second it is pure at the matching mixed point, on a line through the same trusted anchor. Check positive separation of the failed vector from both lines and a positive false-at-issuance bound at the registered sustained detection probability. The calibration laws match for any number of probes at that anchor.",
+    "Spanning-context control: give each line two trusted contexts. In the competing world translate both contexts and the nominal restored point by epsilon times the nominal-restored-to-failed vector. In operation the two observable laws should match exactly. Divide each registered total number of trusted observations equally between the two contexts and two actions. For epsilon equal to the registered coefficient divided by sqrt(total training count), compute exact product chi-square divergence of the complete calibration experiments and the corresponding Pinsker-free total variation bound. Require a positive false-risk lower bound at every count and total variation below the registered budget.",
+    "For a single repeat in each of the four classifier cells independently enumerate all ordered calibration receipts and match product chi-square. Verify both context pairs span their lines, and the nominal and shifted failed separations stay uniformly positive. These are exact model controls for the training term, not physical calibration data."
+  ]
+}
