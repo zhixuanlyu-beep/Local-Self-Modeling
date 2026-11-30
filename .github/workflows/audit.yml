@@ -894,3 +894,16 @@ jobs:
         run: python -m local_self_modeling.hardware_vibrobox_trajectory_study fetch --dataset "$RUNNER_TEMP/vibrobox"
       - name: Replay waveform-specific sampling choices and the qualification gate
         run: python -m local_self_modeling.hardware_vibrobox_trajectory_study verify --dataset "$RUNNER_TEMP/vibrobox"
+  regenerative-certification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Independently rebuild all finite physical deadline cases
+        run: python -m local_self_modeling.regenerative_certification_study verify
+      - name: Verify byte-identical generated evidence
+        run: |
+          python -m local_self_modeling.regenerative_certification_study run --output "$RUNNER_TEMP/regenerative-certification.json.gz"
+          cmp results/regenerative-certification.json.gz "$RUNNER_TEMP/regenerative-certification.json.gz"
