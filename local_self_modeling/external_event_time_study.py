@@ -313,27 +313,31 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("calibrate", "validate", "verify"))
     parser.add_argument("--pc-gym-source", type=Path, required=True)
+    parser.add_argument("--protocol", type=Path, default=PLAN)
+    parser.add_argument("--calibration", type=Path, default=CALIBRATION)
+    parser.add_argument("--report", type=Path, default=REPORT)
     args = parser.parse_args()
-    raw = PLAN.read_bytes()
+    raw = args.protocol.read_bytes()
     plan = read_json(raw)
-    contract_raw = PLAN.with_name(plan["plant_contract"]).read_bytes()
+    contract_raw = args.protocol.with_name(plan["plant_contract"]).read_bytes()
     check_replay(sha256(contract_raw).hexdigest(), plan["plant_contract_sha256"], "registered plant contract")
     contract = read_json(contract_raw)
-    plants = load_plants(contract, args.pc_gym_source)
+    available = load_plants(contract, args.pc_gym_source)
+    plants = {name: available[name] for name in plan["plants"]}
     digest = sha256(raw).hexdigest()
     if args.stage == "calibrate":
-        write_frozen(CALIBRATION, fit(plan, contract, plants, digest))
+        write_frozen(args.calibration, fit(plan, contract, plants, digest))
         return
-    frozen = CALIBRATION.read_bytes()
+    frozen = args.calibration.read_bytes()
     calibration = read_json(frozen)
     check_replay(calibration["protocol_sha256"], digest, "registered protocol in calibration")
     if args.stage == "verify":
         check_replay(calibration, fit(plan, contract, plants, digest), "event-time calibration replay")
     report = validate(plan, contract, plants, calibration, sha256(frozen).hexdigest())
     if args.stage == "verify":
-        check_replay(read_json(REPORT.read_bytes()), report, "event-time holdout replay")
+        check_replay(read_json(args.report.read_bytes()), report, "event-time holdout replay")
     else:
-        write_frozen(REPORT, report)
+        write_frozen(args.report, report)
     print({name: {key: row[key] for key in ("gates", "deadlines", "failure") if key in row}
            for name, row in report["plants"].items()})
 
