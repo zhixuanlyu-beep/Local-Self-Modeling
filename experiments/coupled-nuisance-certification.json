@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "base": "2eef9a7",
+  "binary_probability_values": [[1, 4], [3, 4]],
+  "maximum_null_profiles": 2,
+  "episode_ticks": [
+    [[1, 1], [1, 1]], [[1, 1], [2, 2]], [[2, 2], [1, 1]],
+    [[1, 2], [2, 3]], [[2, 3], [1, 2]], [[1, 3], [3, 1]]
+  ],
+  "deadlines": [16, 32, 64, 128],
+  "per_round_false_budget": [1, 240],
+  "fixed_nuisance": {
+    "nulls": [[[1, 4], [3, 4]], [[3, 4], [1, 4]]],
+    "restored": [[[3, 4], [3, 4]]],
+    "ticks": [[1, 2], [2, 3]],
+    "optimal_log3_per_tick": [1, 9],
+    "optimal_first_action_fraction": [1, 2]
+  },
+  "unknown_restored_profile": {
+    "nulls": [[[1, 4], [1, 4]]],
+    "restored": [[[3, 4], [1, 4]], [[1, 4], [3, 4]]],
+    "ticks": [[1, 1], [2, 2]],
+    "explore_per_action": 4,
+    "adaptive_log3_per_tick": [1, 4],
+    "precommitted_log3_per_tick": [1, 6]
+  },
+  "protocol": [
+    "Fix a common hidden probability profile within each round; it may vary between rounds. The next completed probe law depends only on its selected mode and the fixed profile. Both outcome bits share support, their durations are known, and each profile maps probes to a complete joint law of bit and elapsed ticks. Audit the exact optimal max-min KL per expected physical tick in units of log(3).",
+    "Enumerate all one- and two-null sets on two probes with registered Bernoulli probabilities and every timing profile, against every restored profile. Find optimum from one-dimensional episode-mixture intersections and independently evaluate the time-share game dual using exact fractions. Verify that zero robust fixed-profile rate holds exactly when some null agrees with restoration on every probe.",
+    "In the fixed-nuisance example, each individual probe and the rectangular model have zero rate. The common restored profile is distinguishable from both fixed null profiles by using both probes. Verify rational first-crossing false probabilities and detection at the registered physical-time deadlines, including incomplete probes and both individual probe controls.",
+    "Under two unknown restored types, compare feedback after an initial exploration of four probes of each mode with an optimal long-run precommitted alternating design. Evaluate all null and restored first-crossing probabilities in exact arithmetic. Both procedures face the same finite false budget and threshold, with all early and late failures retained. The finite experiment illustrates the model and does not constitute a physical trial."
+  ]
+}
