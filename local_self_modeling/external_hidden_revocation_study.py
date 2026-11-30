@@ -3,7 +3,7 @@
 import argparse
 from hashlib import sha256
 from itertools import product
-from math import ceil, log, sqrt
+from math import ceil, floor, log, sqrt
 from pathlib import Path
 
 import numpy as np
@@ -42,7 +42,7 @@ def plant_laws(name, plant, contract, plan, split):
 
 def freeze_envelope(failed, restored, plan):
     q = ceil((max(failed) + plan["offset_margin"]) * 10**12) / 10**12
-    p = np.floor((min(restored) - plan["offset_margin"]) * 10**12) / 10**12
+    p = floor((min(restored) - plan["offset_margin"]) * 10**12) / 10**12
     if not 0 < q < 0.5 < p < 1:
         raise ValueError("early-completion probabilities do not separate at one half")
     u = sqrt((1 - q) / q)
@@ -52,7 +52,7 @@ def freeze_envelope(failed, restored, plan):
         raise ValueError("frozen moment bound does not contract")
     log_target = log(plan["miss_budget"] * (1 - gamma_r))
     minimum = max(2, ceil(log_target / log(gamma_r)))
-    return {"failed_upper": q, "restored_lower": float(p), "moment_tilt": u, "gamma_failed": gamma_f,
+    return {"failed_upper": q, "restored_lower": p, "moment_tilt": u, "gamma_failed": gamma_f,
             "gamma_restored": gamma_r, "minimum_suffix": minimum}
 
 

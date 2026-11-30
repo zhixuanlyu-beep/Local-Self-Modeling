@@ -728,6 +728,10 @@ jobs:
             --protocol experiments/external-event-time-cartpole-followup.json \
             --calibration results/external-event-time-cartpole-calibration.json \
             --report results/external-event-time-cartpole-followup.json
+      - name: Replay held-out hidden revocation on both physical simulators
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.external_hidden_revocation_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
   late-task-memory:
     runs-on: ubuntu-latest
     steps:
