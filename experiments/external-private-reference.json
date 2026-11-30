@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "base": "235b816",
+  "plant_contract": {
+    "file": "experiments/external-feedback.json",
+    "sha256": "c0da5ac35f5528afe7e8e21f3791b3a9cbb14fa7e32f5388510c612913fb3587"
+  },
+  "plants": {
+    "cartpole": {
+      "clock_protocol": {
+        "file": "experiments/external-event-time-cartpole-followup.json",
+        "sha256": "541357f89ffa2cbec40fe022ad3433cff8bbb97bca9d5402723f7f5b0faf6483"
+      },
+      "sensor_calibration": {
+        "file": "results/external-event-time-cartpole-calibration.json",
+        "sha256": "348e104dd369c1bcbf0a499757006507228f142dbb67873ed988366ade8fd65d"
+      },
+      "reference_mode": 0,
+      "restored_gains": [0.88, 1.0],
+      "failed_gains": [0.40, 0.84]
+    },
+    "four_tank": {
+      "clock_protocol": {
+        "file": "experiments/external-event-time-certification.json",
+        "sha256": "9ac89b214c9a6fd9e9008d9d590b1c99eb954da016c54e67dbf01cd68f6a4097"
+      },
+      "sensor_calibration": {
+        "file": "results/external-event-time-calibration.json",
+        "sha256": "20c3c7dee3052faa31aa3cb6f352927592c3a301a5b81655e580548593a119d2"
+      },
+      "reference_mode": 1,
+      "restored_gains": [0.88, 1.0],
+      "failed_gains": [0.35, 0.82]
+    }
+  },
+  "calibration_offsets": [-1.22, -0.91, -0.51, 0.12, 0.63, 1.20],
+  "validation_offsets": [-1.11, -0.81, -0.36, 0.08, 0.41, 0.85, 1.12],
+  "event_cutoff_index": 1,
+  "horizons": [1024, 4096, 16384],
+  "contrast_margin_in_sqrt_h": [9, 4],
+  "private_failure_rate": 0.6,
+  "restored_invariance_tolerance": 0.00000000001,
+  "maximum_holdout_forecast_error": 0.04,
+  "maximum_private_risk": 0.05,
+  "minimum_revealed_risk": 0.08,
+  "minimum_risk_difference": 0.075,
+  "minimum_power": 0.9,
+  "exhaustive_horizon": 6,
+  "protocol": [
+    "Use the pinned physical simulators and existing time-of-event comparators, with new disjoint reset offsets. A cart mode 1 reverses both the direction of force and the entire initial state of mode 0, including offset. In both modes apply the same previously frozen mode 0 comparator to the signed velocity progress. The four-tank probes use the same pump command, reset, sensor and reference mode 1, through two simulated command routes. At a given restored gain these routes use the same applied gain; when failed, the applied gains differ as registered. This is a deliberately configured route invariant, with no claim about independent hardware paths. Use the existing DOP853/RK4 split for tanks.",
+    "The status information supplied to the policy is the early-completion indicator X from the second reading time only and the uniformly random private mode A. The controller sees neither gain nor earlier labels. Use signed contrast X in mode zero and negative X in mode one. Choose a private examination index uniformly over every probe completion in the second half of the declared horizon and certify if the total contrast is at least minus the registered coefficient times the square root of the horizon. Freeze this policy before using any new dynamics outputs. The evaluators use healthy labels and known parameters to forecast performance; those data are inaccessible to the policy. The sensor settings themselves are inherited from earlier calibration.",
+    "Build both restored endpoint laws and the selected failed law of each mode. Require restored laws to be mode-invariant per offset. In the first failure scenario use the registered per-probe independent failure probability before mode revelation, with the high restored gain when not failed. In the second, select failure after the mode is seen using mode-specific probabilities. Freeze these probabilities on calibration to match the low restored mean. Check the same frozen probabilities on holdout. Also report a separate adversarial oracle stress test with matching probabilities calculated for the held-out laws, labelled as a known-law control.",
+    "Use dense finite score propagation, with issuer state annotated by the final probe increment, to compute restored power and current false-certification risk without sampling opportunity trajectories. Compare to independently enumerated short paths. Keep probe-count deadlines separate from their worst-case elapsed times.",
+    "Before obtaining any holdout trajectory commit the predictions and the fixed mode-specific failure probabilities. For each plant require matched restored mode laws at both gains and every offset; strictly ordered averaged gains with the failed modes below the low restored law; restored power at least 0.9 at all horizons; and forecast discrepancies for both main failure scenarios no larger than 0.04 in absolute terms. At the longest horizon require private-time error at most 0.05 and the calibrated revealed-action risk at least 0.08 and at least 0.075 larger than the private-mode risk. Require the oracle to match both mode means exactly to numerical tolerance. Keep all failures. Timed changes are at probe starts in simulations."
+  ]
+}
