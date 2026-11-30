@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "base": "c21c768",
+  "restored_positive": [3, 4],
+  "failed_positive": [1, 4],
+  "horizons": [256, 1024, 4096],
+  "minimum_suffix": 40,
+  "affinity_upper_bound": [7, 8],
+  "global_shortfall_in_sqrt_h": [5, 4],
+  "periodic_failure_period": 8,
+  "stable_power_target": 0.9,
+  "largest_horizon_suffix_risk_floor": 0.10,
+  "largest_horizon_combined_risk_ceiling": 0.01,
+  "paths_control": {
+    "horizon": 8,
+    "minimum_suffix": 4,
+    "failure_budgets": [1, 2, 4, 8],
+    "mixture_denominator": 32,
+    "mixture_numerator_cap": 2
+  },
+  "protocol": [
+    "An opportunity has H unit-time samples. The current state is restored or failed. Failure and restoration may occur repeatedly, hidden to the controller, with a bound K on the number of runs of failed ticks. A first certificate is false if the current sample comes from the failed state; occurrence of earlier failures does not itself make a later certificate false. Power is required only on the entirely restored path and conditional on each entry history. The conjectured order is min(K/H, 1/sqrt(H)) for the worst false probability, using a private publication time and both local suffix and full-history shortfall tests.",
+    "Use Bernoulli probabilities 3/4 and 1/4 under recovered and failed states. Take a uniform private check among integer times from H/2 through H, the same for all comparisons. Require every suffix of at least 40 samples to have nonnegative signed score in the suffix-only test. The combined test also requires the full number of positives at check to be at least (3/4) times check time minus (5/4) sqrt(H). Evaluate exactly the finite laws in double precision with reverse-score propagation. Predict both tests have stable power at least 90 percent at every horizon.",
+    "The repeat-failure stress schedule has singleton failures precisely at ticks divisible by eight. Report false probability under the suffix-only and combined tests along this same schedule. At the largest horizon predict suffix-only risk at least 0.10 and combined risk at most 0.01. These are fixed schedule contrasts, not an empirical estimate of worst-case asymptotic order.",
+    "At H=8 audit a separate controller that issues at the first t at least 2 with nonnegative full signed score. Draw independent hidden failure proposal coins at probability min(K, 2)/32 and enforce the budget by discarding proposals after the first K. In integer arithmetic compare posterior-weighted false risk on proposal paths of total count at most K with direct enumeration of state and observation pairs restricted to those paths. Verify the risk after enforcing the budget is at least this restricted contribution and the conditional on-budget posterior lower bound of the proof applies. Preserve all gate failures.",
+    "For the periodic score recursion audit the probabilities of both acceptance rules using direct enumeration at H=8 with minimum suffix length four. Empirical transfer with repeated failures and hardware is outside this protocol."
+  ]
+}
