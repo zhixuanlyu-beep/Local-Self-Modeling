@@ -981,6 +981,10 @@ jobs:
         run: |
           python -m local_self_modeling.calibrated_hidden_revocation_study run --output "$RUNNER_TEMP/calibrated-hidden-revocation.json.gz"
           cmp results/calibrated-hidden-revocation.json.gz "$RUNNER_TEMP/calibrated-hidden-revocation.json.gz"
+      - name: Rebuild exact geometric separation and convex-hull controls
+        run: |
+          python -m local_self_modeling.radial_reference_geometry_study run --output "$RUNNER_TEMP/radial-reference-geometry.json.gz"
+          cmp results/radial-reference-geometry.json.gz "$RUNNER_TEMP/radial-reference-geometry.json.gz"
       - name: Verify byte-identical rebuilt evidence
         run: |
           python -m local_self_modeling.revisable_certification_study run --output "$RUNNER_TEMP/revisable-certification.json.gz"
