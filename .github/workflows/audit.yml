@@ -946,6 +946,8 @@ jobs:
           python-version: '3.12'
       - name: Verify revisable deadlines and the pointwise rate counterexample
         run: python -m local_self_modeling.revisable_certification_study verify
+      - name: Recompute manuscript tables from forward clock mass and archived simulator data
+        run: python -m local_self_modeling.manuscript_audit
       - name: Verify byte-identical rebuilt evidence
         run: |
           python -m local_self_modeling.revisable_certification_study run --output "$RUNNER_TEMP/revisable-certification.json.gz"
