@@ -10,7 +10,7 @@ import gzip
 from hashlib import sha256
 from itertools import combinations
 import json
-from math import ceil, exp, floor, isclose, sqrt
+from math import ceil, exp, floor, isclose, log, sqrt
 from pathlib import Path
 from statistics import NormalDist, mean
 
@@ -497,6 +497,52 @@ def audit_paired_readout_tables():
     return intervals, prefixes
 
 
+def audit_paired_deadline_tables():
+    raw_plan = (ROOT / "experiments/external-paired-readout-deadline.json").read_bytes()
+    raw_frozen = (ROOT / "results/external-paired-readout-deadline-calibration.json").read_bytes()
+    plan, frozen = json.loads(raw_plan), json.loads(raw_frozen)
+    prior = json.loads((ROOT / plan["prior_protocol"]["file"]).read_bytes())
+    holdout = json.loads((ROOT / "results/external-paired-readout-deadline.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), frozen["protocol_sha256"], "deadline protocol")
+    check(sha256(raw_frozen).hexdigest(), holdout["calibration_sha256"], "deadline forecast freeze")
+    beta = plan["mean_error_budget"] + plan["cross_moment_error_budget"]
+    count = 0
+
+    for archive in (frozen, holdout):
+        for name, plant in archive["plants"].items():
+            if "failure" in plant:
+                continue
+            witness = plant["information_control"]
+            restored, operating = witness["null_pairs"], witness["protected_pairs"]
+            rate = plant["rates"]["failed"]
+            failure = prior["failure_probability"]
+            failed = [failure * mass for mass in ((1 - rate)**2, rate * (1 - rate), rate * (1 - rate), rate**2)]
+            divergence = sum(p * log(p / q) for p, q in zip(restored, operating, strict=True))
+            check(abs(divergence - witness["kl_per_block"]) < 1e-12, True, "paired information divergence")
+            for label, row in witness["horizons"].items():
+                h = int(label)
+                budget = ((h + (h + 1) // 2) / 2 - 1) * divergence
+                expected = 0.0
+                for mass, fault, recorded in zip(restored, failed, row["conditional_acceptance_lower"], strict=True):
+                    guaranteed = max(0, 1 - beta / mass)
+                    low, high = 0.0, guaranteed
+                    for _ in range(100):
+                        if high == low:
+                            break
+                        guess = (low + high) / 2
+                        binary = guaranteed * log(guaranteed / guess) + (1 - guaranteed) * log(
+                            (1 - guaranteed) / (1 - guess))
+                        if binary > budget:
+                            low = guess
+                        else:
+                            high = guess
+                    check(abs(high - recorded) < 3e-10, True, f"{name} conditional information bound")
+                    expected += fault * high
+                    count += 1
+                check(abs(expected - row["false_at_issuance_lower"]) < 3e-10, True, "paired information risk floor")
+    return count
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -506,3 +552,4 @@ if __name__ == "__main__":
     print("Shared readout count intervals", audit_augmentation_tables())
     print("Learned reference count intervals", audit_learned_reference_tables())
     print("Paired readout count intervals and scalar decisions", audit_paired_readout_tables())
+    print("Paired deadline conditional information bounds", audit_paired_deadline_tables())

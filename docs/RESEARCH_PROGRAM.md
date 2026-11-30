@@ -41,6 +41,8 @@
 
 允许正常率变化后，最坏误报对整轮正常率跨度按平方计，对块内条件协方差的幅度按一次计。有限样本下，这给出了可预先设置的两项误差预算。独立动力学和装置测量仍需检验这些预算是否可同时维持。[成对读出的容差边界](PAIRED_READOUT_TOLERANCE.md)
 
+期限复验把小车在 16,384 块的误报降至 0.742%，同时给出 512 块时的观察信息下界。下一步需区分判定函数距离有限样本最优还有多少，以及改变探测时间、状态保持或取样方式能带来多少额外信息。[有限窗口的上下证据](EXTERNAL_PAIRED_READOUT_DEADLINE.md)
+
 ## 两种候选外部验证
 
 优先筛查两种已有物理基准，分别代表电路动力学和流体动力学。现有公开轨迹可用来筛查状态是否足够、是否需要历史，以及找出保护窗口内会破坏模型的动态。只有能分辨两个已记录的机体配置，并能在两种配置和相关状态中执行所比较的命令时，数据才足以检验主动反馈的期限预测。固定输入记录只支持对已执行命令的分析。[并联 Wiener–Hammerstein 电路测量](https://www.nonlinearbenchmark.org/benchmarks/parallel-wiener-hammerstein) · [带溢出的串联水箱测量](https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks)
