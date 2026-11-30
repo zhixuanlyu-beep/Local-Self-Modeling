@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "base": "f46f64a",
+  "null_nominal": [[1, 8], [1, 4], [3, 8]],
+  "restored_nominal": [[5, 8], [3, 4], [7, 8]],
+  "drift_radii": [[0, 1], [1, 16], [1, 8], [3, 16], [1, 4]],
+  "times": [1, 2, 4],
+  "support_floor": [1, 32],
+  "switch_example": {
+    "p_failed": [1, 4],
+    "p_restored": [3, 4],
+    "actions": {
+      "quick": {"empty_ticks": 1, "success_ticks": 2, "drift_multiplier": [1, 1]},
+      "stable": {"empty_ticks": 3, "success_ticks": 4, "drift_multiplier": [1, 4]}
+    },
+    "expected_best": ["quick", "quick", "stable", "stable", "stable"]
+  },
+  "three_outcomes": {
+    "null": [[50, 100], [49, 100], [1, 100]],
+    "alternative_start": [[65, 100], [34, 100], [1, 100]],
+    "alternative_end": [[55, 100], [23, 100], [22, 100]],
+    "physical_ticks": [1, 1, 100],
+    "least_information_mixture": 0,
+    "least_information_rate_mixture_range": [0.13, 0.16]
+  },
+  "deadlines": [16, 32, 64, 128],
+  "round_false_budget": [1, 240],
+  "protocol": [
+    "For a public episode policy with rectangular conditional uncertainty, compare the least favorable transcript KL per expected restored duration against safe log growth per physical tick. Each complete transcript has common finite support and integer duration. The null and restored transition law may be chosen anew after any history within its frozen set.",
+    "Check 405 two-outcome configurations over all nominal probabilities, drift radii, and outcome-specific durations. Verify exact e-validity from interval vertices, numerically verify the supporting alternative time-weighted growth inequality, and independently minimize the information-to-time ratio over a grid. Preserve overlap as a zero-evidence outcome.",
+    "In the physical-time switch example, predict the exact switch in the best probe over the registered drift levels. At each registered deadline, use rational dynamic programming over the complete-factor product to compute maximum false acceptance and minimum power under all history-adaptive interval laws. Calibration and timing profiles are modeled examples, not physical measurements.",
+    "Check a three-outcome example where the minimum information per episode and minimum information per tick are realized at different laws. Find the rate minimizer from the derivative and audit it by independent grid and endpoint inequalities.",
+    "Preserve three negative controls: averaging completed factors at a deterministic physical deadline can break the e-value property; nonconvex isolated nulls can have positive pairwise KL although their rectangular mixtures reproduce the alternative; fixed unknown null parameters can remain distinguishable from the same alternative because their trajectories do not permit rectangular mixing."
+  ]
+}
