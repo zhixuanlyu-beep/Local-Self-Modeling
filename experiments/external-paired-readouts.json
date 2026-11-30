@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "base": "433ea24",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.252, -0.756, -0.205, 0.205, 0.756, 1.252],
+  "validation_offsets": [-1.149, -0.895, -0.319, 0.319, 0.895, 1.149],
+  "restored_gains": [0.88, 0.94, 1.0],
+  "plants": {
+    "cartpole": {"restored_rate_interval": [0.50, 0.89], "failed_rate_interval": [0.000001, 0.02], "drift_bound": 0.37, "covariance_bound": 0.055},
+    "four_tank": {"restored_rate_interval": [0.75, 0.96], "failed_rate_interval": [0.001, 0.02], "drift_bound": 0.19, "covariance_bound": 0.035}
+  },
+  "failure_probability": 0.15,
+  "duplicate_probability": 0.25,
+  "horizons": [16384, 1048576],
+  "moment_margin_in_sqrt_h": 4.0,
+  "interval_z": 2.326347874,
+  "calibration_seed": 24591787,
+  "validation_seed": 38172463,
+  "repetitions": 20000,
+  "maximum_matched_marginal_error": 0.0001,
+  "maximum_healthy_shared_reset_covariance": 0.001,
+  "minimum_protected_mixture_covariance": 0.08,
+  "minimum_normal_power": 0.95,
+  "minimum_single_and_split_risk": 0.12,
+  "maximum_protected_pair_risk": 0.02,
+  "maximum_ideal_stress_power": 0.05,
+  "maximum_forecast_error": 0.025,
+  "protocol": [
+    "Use action zero in the pinned matched private-probe geometry. Use the second-reading early event bit, the inherited sensor distribution, and the inherited failed gain for action zero. Use the registered disjoint offset pools and DOP853 for calibration versus RK4 for validation on four tanks. Save the offset-specific laws, the elapsed cap per probe and all failed gates. The simulator state of interest is the gain. Independent probes reuse the gain with independent offsets and sensor streams, and run separate trajectories rather than sampling a shared realization twice.",
+    "Build three stable restored laws and one failure law. Fit a pure restored gain strictly between the registered low and high gains on calibration so its single-read marginal matches the mixture of high gain and failed gain at the registered failure probability. Store this comparator gain with the calibration predictions before running holdout. Verify the matched marginal on holdout; do not refit the gain.",
+    "Compare protected failures whose independently selected per-block gain persists through both reads against split failures whose gain is redrawn independently before each read. In both cases current truth is the gain used for the second read. Add both a pure shared-offset control with independent sensor streams and a pure shared-readout stress, which with the fixed probability duplicates the whole first read including its noise. For pure restored drift, independently choose low or high gain at each block, keeping that gain through the pair with independent offsets and noise. Report exact joint laws and final-block probability of each ordered pair and current truth.",
+    "Run three fixed rules at the same private T uniformly in the second half of each horizon, using the same first-read marginal test against the registered interval with tolerance 4/sqrt(H). The ideal paired rule also checks absolute sample cross-moment minus the product of estimated common mean with itself within 4/sqrt(H), using both bits to estimate their common mean. The tolerant rule adds the registered w^2/4 plus eta to that covariance allowance. The single rule ignores the second read. This tests the cumulative component of the theorem at dense switching, without implementing its suffix component.",
+    "Construct laws by integrating the registered offset grid and noise model then simulate history efficiently by a multinomial conditional on T. Sample the final block from the joint law including current truth, and share each sampled opportunity across rules. Verify multinomial probabilities on all short transcripts for an independent small control and evaluate scalar decisions on a saved prefix of simulated draws.",
+    "Require matched pure and split marginals, valid frozen marginal envelopes, the predicted covariance bound for pure shared offsets, and the minimum covariance in the protected mixture. At the longest horizon require power above the registered minimum for all stable, matched and shared-offset worlds under both paired policies. In raw shared-readout and restored-drift stress require ideal power below the maximum while tolerant power clears the minimum. Require the one-read false risk on protected and split failures and both paired rules on split failures to exceed the preregistered floor. Require protected false risk below the ceiling for both paired rules. Use one-sided Wilson bounds with the registered z for gates and require every empirical prediction to match calibration within the declared margin. Keep any calibration or holdout failures.",
+    "The tests are on two independently authored simulated dynamics. Independence is provided by distinct resets and noise draws in the protected design. Positive shared-offset covariance is estimated from the finite input ensemble and duplication is an intervention. These controls neither establish the corresponding hardware assumptions nor validate a minimax rate at the tested finite horizons."
+  ]
+}
