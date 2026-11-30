@@ -5,6 +5,7 @@ implementations. It checks recorded simulator counts, not simulator dynamics.
 """
 
 from collections import Counter
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction
 import gzip
 from hashlib import sha256
@@ -543,6 +544,82 @@ def audit_paired_deadline_tables():
     return count
 
 
+def decimal_binomial(count, p):
+    mass = (1 - p)**count
+    weights = [mass]
+    odds = p / (1 - p)
+    for k in range(count):
+        mass = mass * odds * (count - k) / (k + 1)
+        weights.append(mass)
+    return weights
+
+
+def decimal_paired_tails(horizon, restored, operating, fault, thresholds):
+    def collapse(law):
+        return law[0], law[1] + law[2], law[3]
+
+    restored, operating, fault = map(collapse, (restored, operating, fault))
+    scores = [(r / q).ln() for r, q in zip(restored, operating, strict=True)]
+    terminal = [(r / d).ln() for r, d in zip(restored, fault, strict=True)]
+    start = (horizon + 1) // 2 - 1
+    totals = [[Decimal(0), Decimal(0)] for _ in thresholds]
+    step = scores[2] - scores[1]
+    for measure, (prefix, end) in enumerate(((restored, restored), (operating, fault))):
+        conditional = prefix[2] / (1 - prefix[0])
+        tails = []
+        for n in range(horizon):
+            weights = decimal_binomial(n, conditional)
+            if step > 0:
+                weights.reverse()
+            cumulative = [Decimal(0)]
+            for weight in weights:
+                cumulative.append(cumulative[-1] + weight)
+            tails.append(cumulative)
+        for n in range(start, horizon):
+            for zero, weight in enumerate(decimal_binomial(n, prefix[0])):
+                rest = n - zero
+                offset = zero * scores[0] + rest * scores[1]
+                for i, threshold in enumerate(thresholds):
+                    for j, tip in enumerate(terminal):
+                        cutoff = (threshold - tip - offset) / step
+                        if step > 0:
+                            count = rest + 1 - int(cutoff.to_integral_value(rounding=ROUND_CEILING))
+                        else:
+                            count = 1 + int(cutoff.to_integral_value(rounding=ROUND_FLOOR))
+                        totals[i][measure] += weight * end[j] * tails[rest][min(rest + 1, max(0, count))]
+    return [[p / (horizon - start), q / (horizon - start)] for p, q in totals]
+
+
+def audit_paired_frontier():
+    raw_plan = (ROOT / "experiments/paired-readout-information-frontier.json").read_bytes()
+    raw_frozen = (ROOT / "results/paired-readout-information-frontier-calibration.json").read_bytes()
+    plan, frozen = json.loads(raw_plan), json.loads(raw_frozen)
+    results = json.loads((ROOT / "results/paired-readout-information-frontier.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), frozen["protocol_sha256"], "frontier protocol")
+    check(sha256(raw_frozen).hexdigest(), results["calibration_sha256"], "frontier predictions")
+    h = plan["primary_horizon"]
+    plant = results["plants"]["cartpole"]
+    result = plant["frontiers"][str(h)]["all"]
+    with localcontext() as context:
+        context.prec = 48
+        restored, operating, fault = [[Decimal(str(p)) for p in plant[k]]
+                                      for k in ("restored", "operating", "terminal_failure")]
+        restored = [p / sum(restored) for p in restored]
+        operating = [p / sum(operating) for p in operating]
+        lo, hi = map(lambda x: Decimal(str(x)), result["thresholds"])
+        separation = Decimal("1e-8")
+        lo, hi = lo - separation, hi + separation
+        (power_lo, false_lo), (power_hi, false_hi) = decimal_paired_tails(h, restored, operating, fault, (lo, hi))
+        target = Decimal(plan["power_requirement"][0]) / plan["power_requirement"][1]
+        check(power_hi <= target <= power_lo, True, "independent decimal frontier threshold bracket")
+        lower = max(false_lo + (-lo).exp() * (target - power_lo), false_hi + (-hi).exp() * (target - power_hi))
+        upper = false_hi + (target - power_hi) * (false_lo - false_hi) / (power_lo - power_hi)
+        report_lo, report_hi = Decimal(str(result["lower"])), Decimal(str(result["upper"]))
+        check(lower <= report_hi and report_lo <= upper and upper - lower < Decimal("1e-8"),
+              True, "independent decimal information-risk bracket")
+        return float(lower), float(upper)
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -553,3 +630,4 @@ if __name__ == "__main__":
     print("Learned reference count intervals", audit_learned_reference_tables())
     print("Paired readout count intervals and scalar decisions", audit_paired_readout_tables())
     print("Paired deadline conditional information bounds", audit_paired_deadline_tables())
+    print("Paired 512-block information optimum, decimal audit", audit_paired_frontier())
