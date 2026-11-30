@@ -1014,6 +1014,10 @@ jobs:
         run: |
           python -m local_self_modeling.learned_reference_span_study run --output "$RUNNER_TEMP/learned-reference-span.json.gz"
           cmp results/learned-reference-span.json.gz "$RUNNER_TEMP/learned-reference-span.json.gz"
+      - name: Rebuild the exact grouped readout controls
+        run: |
+          python -m local_self_modeling.paired_readout_reference_study run --output "$RUNNER_TEMP/paired-readout-reference.json.gz"
+          cmp results/paired-readout-reference.json.gz "$RUNNER_TEMP/paired-readout-reference.json.gz"
       - name: Verify byte-identical rebuilt evidence
         run: |
           python -m local_self_modeling.revisable_certification_study run --output "$RUNNER_TEMP/revisable-certification.json.gz"
