@@ -1,0 +1,501 @@
+{
+  "version": 1,
+  "parent_result": "695536e",
+  "dataset_doi": "10.17632/6k6fbzc6vv.1",
+  "archive": {
+    "id": "d9b9eea9-97c8-48dc-bf2b-1b0087139a98",
+    "dataset_id": "6k6fbzc6vv",
+    "bytes": 1160365607,
+    "sha256": "372b1f23e162a98aa53e051319f7fcea1d9d2adfcd0361a30b55165feb0c16d4",
+    "tail_bytes": 65536,
+    "tail_sha256": "9c6cfdcc355c9c87a757ae531fe96c09d25563abf40814b622270eedd75d0b75"
+  },
+  "recordings": {
+    "9": {
+      "split": "calibration",
+      "label": "H",
+      "band": "middle"
+    },
+    "11": {
+      "split": "calibration",
+      "label": "H",
+      "band": "middle"
+    },
+    "12": {
+      "split": "calibration",
+      "label": "H",
+      "band": "high"
+    },
+    "13": {
+      "split": "calibration",
+      "label": "H",
+      "band": "high"
+    },
+    "45": {
+      "split": "calibration",
+      "label": "O",
+      "band": "middle"
+    },
+    "47": {
+      "split": "calibration",
+      "label": "O",
+      "band": "middle"
+    },
+    "48": {
+      "split": "calibration",
+      "label": "O",
+      "band": "high"
+    },
+    "50": {
+      "split": "calibration",
+      "label": "O",
+      "band": "high"
+    },
+    "10": {
+      "split": "heldout",
+      "label": "H",
+      "band": "middle"
+    },
+    "29": {
+      "split": "heldout",
+      "label": "H",
+      "band": "middle"
+    },
+    "30": {
+      "split": "heldout",
+      "label": "H",
+      "band": "middle"
+    },
+    "31": {
+      "split": "heldout",
+      "label": "H",
+      "band": "middle"
+    },
+    "34": {
+      "split": "heldout",
+      "label": "H",
+      "band": "high"
+    },
+    "35": {
+      "split": "heldout",
+      "label": "H",
+      "band": "high"
+    },
+    "36": {
+      "split": "heldout",
+      "label": "H",
+      "band": "high"
+    },
+    "46": {
+      "split": "heldout",
+      "label": "O",
+      "band": "middle"
+    },
+    "70": {
+      "split": "heldout",
+      "label": "O",
+      "band": "middle"
+    },
+    "71": {
+      "split": "heldout",
+      "label": "O",
+      "band": "middle"
+    },
+    "72": {
+      "split": "heldout",
+      "label": "O",
+      "band": "middle"
+    },
+    "75": {
+      "split": "heldout",
+      "label": "O",
+      "band": "high"
+    },
+    "76": {
+      "split": "heldout",
+      "label": "O",
+      "band": "high"
+    },
+    "77": {
+      "split": "heldout",
+      "label": "O",
+      "band": "high"
+    }
+  },
+  "members": {
+    "10.csv": {
+      "start": 14746758,
+      "end": 14748676,
+      "crc32": 3648618517,
+      "bytes": 7729
+    },
+    "10.wav": {
+      "start": 14748676,
+      "end": 29240321,
+      "crc32": 2679146351,
+      "bytes": 23040080
+    },
+    "11.csv": {
+      "start": 29240321,
+      "end": 29242327,
+      "crc32": 935802622,
+      "bytes": 7729
+    },
+    "11.wav": {
+      "start": 29242327,
+      "end": 43786089,
+      "crc32": 1575581889,
+      "bytes": 23040080
+    },
+    "12.csv": {
+      "start": 43786089,
+      "end": 43787868,
+      "crc32": 1978943001,
+      "bytes": 7683
+    },
+    "12.wav": {
+      "start": 43787868,
+      "end": 58868228,
+      "crc32": 2859484214,
+      "bytes": 23040080
+    },
+    "13.csv": {
+      "start": 58868228,
+      "end": 58870009,
+      "crc32": 3094212686,
+      "bytes": 7705
+    },
+    "13.wav": {
+      "start": 58870009,
+      "end": 74039111,
+      "crc32": 2926010810,
+      "bytes": 23040080
+    },
+    "29.csv": {
+      "start": 294577515,
+      "end": 294579518,
+      "crc32": 2060347305,
+      "bytes": 7696
+    },
+    "29.wav": {
+      "start": 294579518,
+      "end": 308895719,
+      "crc32": 497624807,
+      "bytes": 23040080
+    },
+    "30.csv": {
+      "start": 322896317,
+      "end": 322898346,
+      "crc32": 85755249,
+      "bytes": 7739
+    },
+    "30.wav": {
+      "start": 322898346,
+      "end": 337447074,
+      "crc32": 19656990,
+      "bytes": 23040080
+    },
+    "31.csv": {
+      "start": 337447074,
+      "end": 337449076,
+      "crc32": 260584837,
+      "bytes": 7740
+    },
+    "31.wav": {
+      "start": 337449076,
+      "end": 351887427,
+      "crc32": 381983272,
+      "bytes": 23040080
+    },
+    "34.csv": {
+      "start": 380770585,
+      "end": 380772555,
+      "crc32": 3695700247,
+      "bytes": 7735
+    },
+    "34.wav": {
+      "start": 380772555,
+      "end": 395818416,
+      "crc32": 3360471128,
+      "bytes": 23040080
+    },
+    "35.csv": {
+      "start": 395818416,
+      "end": 395820400,
+      "crc32": 2460580120,
+      "bytes": 7693
+    },
+    "35.wav": {
+      "start": 395820400,
+      "end": 410945268,
+      "crc32": 894621694,
+      "bytes": 23040080
+    },
+    "36.csv": {
+      "start": 410945268,
+      "end": 410947169,
+      "crc32": 3019082659,
+      "bytes": 7709
+    },
+    "36.wav": {
+      "start": 410947169,
+      "end": 426104424,
+      "crc32": 3394079564,
+      "bytes": 23040080
+    },
+    "45.csv": {
+      "start": 554126045,
+      "end": 554127949,
+      "crc32": 2083602806,
+      "bytes": 7698
+    },
+    "45.wav": {
+      "start": 554127949,
+      "end": 570750251,
+      "crc32": 402923528,
+      "bytes": 23040080
+    },
+    "46.csv": {
+      "start": 570750251,
+      "end": 570752141,
+      "crc32": 4100248451,
+      "bytes": 7702
+    },
+    "46.wav": {
+      "start": 570752141,
+      "end": 587407645,
+      "crc32": 3625747346,
+      "bytes": 23040080
+    },
+    "47.csv": {
+      "start": 587407645,
+      "end": 587409578,
+      "crc32": 371812265,
+      "bytes": 7686
+    },
+    "47.wav": {
+      "start": 587409578,
+      "end": 604045174,
+      "crc32": 3472408601,
+      "bytes": 23040080
+    },
+    "48.csv": {
+      "start": 604045174,
+      "end": 604047175,
+      "crc32": 2922708632,
+      "bytes": 7698
+    },
+    "48.wav": {
+      "start": 604047175,
+      "end": 619714620,
+      "crc32": 681784178,
+      "bytes": 23040080
+    },
+    "50.csv": {
+      "start": 649149554,
+      "end": 649151589,
+      "crc32": 2755761837,
+      "bytes": 7736
+    },
+    "50.wav": {
+      "start": 649151589,
+      "end": 664827384,
+      "crc32": 1642093581,
+      "bytes": 23040080
+    },
+    "70.csv": {
+      "start": 968950822,
+      "end": 968953017,
+      "crc32": 2956996693,
+      "bytes": 7729
+    },
+    "70.wav": {
+      "start": 968953017,
+      "end": 984942257,
+      "crc32": 3748144087,
+      "bytes": 23040080
+    },
+    "71.csv": {
+      "start": 984942257,
+      "end": 984944281,
+      "crc32": 1051288442,
+      "bytes": 7748
+    },
+    "71.wav": {
+      "start": 984944281,
+      "end": 1000923113,
+      "crc32": 178596605,
+      "bytes": 23040080
+    },
+    "72.csv": {
+      "start": 1000923113,
+      "end": 1000925242,
+      "crc32": 2803604790,
+      "bytes": 7720
+    },
+    "72.wav": {
+      "start": 1000925242,
+      "end": 1016708895,
+      "crc32": 2066702708,
+      "bytes": 23040080
+    },
+    "75.csv": {
+      "start": 1048571339,
+      "end": 1048573334,
+      "crc32": 3757858903,
+      "bytes": 7687
+    },
+    "75.wav": {
+      "start": 1048573334,
+      "end": 1065408884,
+      "crc32": 1373047089,
+      "bytes": 23040080
+    },
+    "76.csv": {
+      "start": 1065408884,
+      "end": 1065410819,
+      "crc32": 667721930,
+      "bytes": 7705
+    },
+    "76.wav": {
+      "start": 1065410819,
+      "end": 1082140251,
+      "crc32": 463345949,
+      "bytes": 23040080
+    },
+    "77.csv": {
+      "start": 1082140251,
+      "end": 1082142279,
+      "crc32": 60575038,
+      "bytes": 7713
+    },
+    "77.wav": {
+      "start": 1082142279,
+      "end": 1098852960,
+      "crc32": 1052898152,
+      "bytes": 23040080
+    },
+    "9.csv": {
+      "start": 1145851392,
+      "end": 1145853319,
+      "crc32": 2733531117,
+      "bytes": 7743
+    },
+    "9.wav": {
+      "start": 1145853319,
+      "end": 1160351699,
+      "crc32": 2973868047,
+      "bytes": 23040080
+    }
+  },
+  "raw_frequency_hz": 96000,
+  "raw_seconds": 60,
+  "frame_start_seconds": 22,
+  "frame_stop_seconds": 38,
+  "frame_step_seconds": 0.5,
+  "decimation": 120,
+  "fft_size": 3200,
+  "spectrum_background_hz": 6,
+  "speed_grid_hz": [
+    4,
+    17,
+    0.25
+  ],
+  "bounded_acceleration_hz_per_second": 8,
+  "window_seconds": [
+    1,
+    2
+  ],
+  "harmonics": [
+    [
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "speed_change_penalty": 0.25,
+  "tachometer_range_hz": [
+    2,
+    20
+  ],
+  "tachometer_median_samples": 5,
+  "max_tachometer_gap_seconds": 0.75,
+  "min_tachometer_duration_seconds": 58,
+  "max_tachometer_duration_seconds": 62,
+  "amplitude_order_candidates": [
+    2.8,
+    3.2,
+    3.57,
+    4,
+    4.4,
+    4.8,
+    5.2,
+    5.6
+  ],
+  "peak_half_width_orders": 0.15,
+  "demodulation_band_hz": [
+    1500,
+    3500
+  ],
+  "revolutions_per_block": 24,
+  "samples_per_revolution": 128,
+  "blocks_per_trace": 4,
+  "schedules": {
+    "uniform": [
+      0,
+      8,
+      16,
+      24,
+      32
+    ],
+    "early": [
+      0,
+      4,
+      8,
+      16,
+      32
+    ],
+    "late": [
+      0,
+      16,
+      24,
+      28,
+      32
+    ],
+    "middle": [
+      0,
+      12,
+      16,
+      20,
+      32
+    ],
+    "outer": [
+      0,
+      4,
+      16,
+      28,
+      32
+    ]
+  },
+  "minimum_measured_correct": 12,
+  "minimum_measured_correct_per_class": 6,
+  "minimum_adaptive_correct": 12,
+  "minimum_gain_over_matched_uniform": 2,
+  "protocol": [
+    "Use the independent Aslamov, Kechik and Davydov test stand. Calibration consists of eight increasing/decreasing runs split by documented speed band. Holdout consists of the two 300-600 RPM triangle runs and the first three random runs from every class and each of the documented 300-600 and 600-900 RPM bands (fourteen total). Only a training-file header and its tachometer format have been checked. Retain all failures.",
+    "Read named archive members by pinned byte range, verify the published archive metadata and each member CRC and uncompressed length. WAV is mono at 96 kHz. Use 22-38 seconds in every sixty-second record. Independently measured speed samples get the source multiplier of half to convert to Hz. Align the first timestamp to recording start per documented synchronous acquisition, reject bad timestamp coverage, and median-filter tachometer speed to handle bounce before interpolating it. Absolute shaft angle is unavailable. This protocol uses integrated tachometer speed as a relative phase comparator.",
+    "Freeze the vibration-only ridge by average normalized speed RMSE on eight calibration runs. Train a fixed nearest-centroid classifier with one predeclared candidate order contrast from a fixed demodulation band. Choose its order by leaving out one documented speed band at a time with measured phase. Then choose among the five fixed five-read schedules by the same band-held-out calibration accuracy, with uniform first at ties. The schedule is selected for this diagnosis task and then fixed across all test recordings. It is not an online or per-record adaptive rule. Replay matched interventions with only the five integrated-phase values indicated by each schedule, retaining the same precomputed vibration phase and the same frozen classifier.",
+    "Lock vibration-only predictions and the two sparse schedule diagnoses before scoring full tachometer phase diagnoses on any holdout. The task-specific schedule must achieve at least 12 of 14 correct and improve on the matched uniform schedule by two. Evaluate it only if full tachometer phase reaches at least 12 of 14 and six of seven in each class. Report tacho-relative phase errors, no-reference performance and formal failures. Limited physical-bearing replication and alignment assumptions restrict claims."
+  ]
+}
