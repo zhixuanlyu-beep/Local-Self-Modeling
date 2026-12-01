@@ -50,6 +50,8 @@ $$
 
 当前证据只覆盖登记的模拟状态、给定的增益与回执映射。用于真实部署时，需要可独立复核的类别内偏差界，以及部署名册或其抽样误差。实验中的随机诊断按指定的模拟概率生成，禁止从这些数值推导实体装置的安全性。[留出结果与反证](../results/external-observable-transport-certificate.json)
 
+若能在新机制已经生效后试探，可能重新确定路线。所需取证位置取决于反转是全局共享、只发生在关键类别，还是迟至试探以后。[受保护的部署试探](EXTERNAL_PROTECTED_DEPLOYMENT_PROBES.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_observable_transport_certificate_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit

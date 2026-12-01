@@ -1452,6 +1452,69 @@ def audit_observable_transport_certificate():
     return count
 
 
+def audit_protected_deployment_probes():
+    stem = "external-protected-deployment-probes"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = (json.loads(raw, parse_float=Decimal) for raw in (raw_plan, raw_calibration))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes(), parse_float=Decimal)
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "deployment probe protocol")
+    check(sha256(raw_calibration).hexdigest(), report["calibration_sha256"], "frozen probe predictions")
+    tolerance = Decimal("3e-11")
+    target = plan["risk_target"]
+
+    def finite_vote_risk(n, d):
+        p = (1 + d) / 2
+        mass, cumulative = (1 - p)**n, Decimal(0)
+        for k in range(n // 2 + 1):
+            cumulative += mass / 2 if n == 2 * k else mass
+            mass *= (n - k) * p / ((k + 1) * (1 - p))
+        return cumulative
+
+    strength = max(Fraction(*row) for row in plan["short_margins"])
+    p = (1 + strength) / 2
+    for control in frozen["exact_short"]:
+        n = control["probes"]
+        exact = sum(comb(n, k) * p**k * (1 - p)**(n - k) * (Fraction(1, 2) if 2 * k == n else 1)
+                    for k in range(n // 2 + 1))
+        check(exact, Fraction(control["minimax_error"]), "short minimax probe risk")
+
+    failures, gold = 0, 0
+    for plant in report["plants"].values():
+        cases = plant["cases"]
+        for phase, case in cases.items():
+            for name, row in case["designs"].items():
+                d = row["aligned_contrast"]
+                count = row["minimum_count"]
+                if count is None:
+                    check(d <= 0, True, "misaligned probe cannot reach the risk target")
+                else:
+                    check(finite_vote_risk(count, d) <= target < finite_vote_risk(count - 1, d),
+                          True, "sharp holdout probe count")
+                for n, risk in row["risks"].items():
+                    check(abs(finite_vote_risk(int(n), d) - risk["exact_error"]) < tolerance,
+                          True, "independent tail probability")
+                    check(0 <= risk["errors"] <= plan["validation_repetitions"], True, "valid probe error count")
+                    gold += 1
+        for row in plant["band_counts"].values():
+            n, d = row["minimum_count"], row["margin"]
+            check(finite_vote_risk(n, d) <= target < finite_vote_risk(n - 1, d),
+                  True, "conservative probe threshold")
+        for cap, risks in plant["capped_late_risk"].items():
+            r = Decimal(cap)
+            for n, actual in risks.items():
+                error = cases["stable"]["designs"]["dominant"]["risks"][n]["exact_error"]
+                check(abs(actual - (r + (1 - r) * error)) < tolerance, True, "conditional late flip penalty")
+        local = cases["dominant_only_remap"]["designs"]
+        check(plant["gates"]["dominant_needs_fewer_probes"],
+              local["dominant"]["minimum_count"] < local["matched"]["minimum_count"],
+              "retained per-branch hypothesis failure")
+        check(plant["accepted"], all(plant["gates"].values()), "held-out probe acceptance")
+        failures += sum(not result for result in plant["gates"].values())
+    return gold, failures
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1481,3 +1544,4 @@ if __name__ == "__main__":
     print("Carryover decision rates and retained domain failures", audit_external_diagnostic_carryover())
     print("Transport paths completed and truncated", audit_external_diagnostic_transport())
     print("Observable transport certificate and negative-control cases", audit_observable_transport_certificate())
+    print("Protected deployment risk comparisons and retained gate failures", audit_protected_deployment_probes())
