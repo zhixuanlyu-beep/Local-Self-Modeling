@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "base": "ea70ea8",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.239, -0.763, -0.178, 0.178, 0.763, 1.239],
+  "validation_offsets": [-1.167, -0.883, -0.276, 0.276, 0.883, 1.167],
+  "deployment_offsets": [-1.106, -0.919, -0.421, 0.421, 0.919, 1.106],
+  "gains": {"high": 1.0, "low": 0.88},
+  "event_cutoff_index": 1,
+  "carry_weights": [0, 0.125, 0.25, 0.5],
+  "path_count": 8,
+  "path_length": 64,
+  "calibration_seed": 49289371,
+  "validation_seed": 61291649,
+  "short_margins": [[1, 8], [1, 4], [1, 2]],
+  "short_lengths": [2, 4, 8],
+  "forecast_slack": 0.015,
+  "protocol": [
+    "In each path only the first diagnostic is executed in a group. The next group starts at (1-w) times its independently sampled fresh state plus w times the terminal state of the chosen diagnostic. Use fair private route assignment after the new start state is fixed. Produce route and early receipt only for the learner. Recompute both potential receipts on each realized old state in the evaluator, and stop a comparison path at the first registered domain violation of either route. Preserve all truncated paths and their potential invalid routes.",
+    "Derive the conditionally randomized signed-receipt estimator of the live path contrast and a sharp binomial majority guarantee under a uniform conditional contrast margin. Check the bound by rational enumeration of a history-dependent vote rule and its attaining independent comparator. Distinguish a live effect from the separate fresh deployment target by an explicit target-mismatch term and construct a same-diagnostic-law opposite-deployment counterexample.",
+    "For both plants use the existing early comparator and the same 1 versus 0.88 gain pair. Reuse pinned continuous benchmarks, DOP853 in calibration and RK4 in holdout. Use the registered independent seeds and distinct calibration, validation, and fresh deployment offset grids. Use common draws across reset weights, with independent randomness between route assignment and sensor outcomes.",
+    "Before holdout publish each calibration cell's complete-path count, extrema of finite live contrast and fresh-target shift. Freeze as predictions for each registered cell whose calibration had eight complete paths: all eight holdout paths should also finish, and all complete-path live shifts should lie within the observed calibration absolute maximum plus the registered slack. Partial calibration cells remain explicit domain stresses without any forecast of completeness.",
+    "Record path-level vote counts, directly check signed outcomes against an independent alternate scoring convention, and save oracle first-group and time-averaged live contrast. Verify that the zero-weight control integrates to the independently calculated fresh contrast over its own state pool. Report any failed registration, and do not infer a uniform physical bound from trajectory extrema."
+  ]
+}
