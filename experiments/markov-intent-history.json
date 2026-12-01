@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "base": "851e7d3",
+  "power": 0.95,
+  "rho": 0.2,
+  "tolerance": 1e-8,
+  "horizons": [8, 64, 256],
+  "budgets": [1, 3],
+  "channels": {
+    "cyclic_exclusive": {
+      "stationary": [0.3333333333333333, 0.3333333333333333, 0.3333333333333333],
+      "no_intent": [[0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]],
+      "intent": [[0, 0, 1], [1, 0, 0], [0, 1, 0]]
+    },
+    "cyclic_opaque": {
+      "stationary": [0.3333333333333333, 0.3333333333333333, 0.3333333333333333],
+      "no_intent": [[0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]],
+      "intent": [[0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]
+    },
+    "cyclic_rare_overlap": {
+      "stationary": [0.3333333333333333, 0.3333333333333333, 0.3333333333333333],
+      "no_intent": [[0.495, 0.495, 0.01], [0.01, 0.495, 0.495], [0.495, 0.01, 0.495]],
+      "intent": [[0, 0, 1], [1, 0, 0], [0, 1, 0]]
+    },
+    "unequal_stationary": {
+      "stationary": [0.4, 0.2, 0.4],
+      "no_intent": [[0.75, 0.25, 0], [0, 0.5, 0.5], [0.25, 0, 0.75]],
+      "intent": [[0.75, 0, 0.25], [0.5, 0.5, 0], [0, 0.75, 0.25]]
+    }
+  },
+  "burst_calibration": {
+    "false_hint_rate": 0.00030517578125,
+    "refresh_probabilities": [1, 0.1, 0.01, 0.001, 0],
+    "error_target": 0.05,
+    "reference_rows": 9647
+  },
+  "protocol": [
+    "Give the late process the old state before the first slot, and the new state after the intent decision in each slot. Keep readouts silent with respect to late failure and hidden signal states. Initialize the no-intent Markov chain in stationarity. Derive the finite flow optimum and an independent response recursion for this model.",
+    "Compare the hazard's full adjacent-pair observation to the marginal current symbol. Show the exact fixed-budget long-horizon criterion using the stationary pair laws. Check the registered cyclic channels against the independent increment solver and compare the unequal stationary control. Preserve the finite grid.",
+    "Calibrate zero versus a fixed nonzero marginal background rate under a stationary refresh-or-copy chain. Derive the exact raw-row requirement by transforming the all-zero trajectory probability, check all thresholds independently by matrix powering, and include frozen history with no finite requirement."
+  ]
+}
