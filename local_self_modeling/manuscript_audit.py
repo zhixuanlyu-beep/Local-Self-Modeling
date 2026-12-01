@@ -2005,6 +2005,106 @@ def audit_unlabeled_self_calibration():
     return examined, exact["total_variation"]
 
 
+def audit_fault_selective_interventions():
+    stem = "external-fault-selective-interventions"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_frozen = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (raw_plan, raw_frozen))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "fault-selective protocol")
+    check(sha256(raw_frozen).hexdigest(), report["calibration_sha256"], "frozen fault-selective forecasts")
+
+    def transpose(mask, rows):
+        return (rows[0] if mask & 1 else 0) ^ (rows[1] if mask & 2 else 0)
+
+    def compatible(state, bus, drift, task_mask, fault_mask=0):
+        selected = {}
+        for word in product(range(4), repeat=len(state)):
+            signal = tuple(transpose(w, a) for w, a in zip(word, state, strict=True))
+            if drift and any(x not in (0, plan["task_mask"]) for x in signal):
+                continue
+            combined = offset = 0
+            for x, w, b in zip(signal, word, bus, strict=True):
+                combined ^= x
+                offset ^= transpose(w, b)
+            if (combined, offset) == (task_mask, fault_mask):
+                selected[sum(w << (2*i) for i, w in enumerate(word))] = word
+        return selected
+
+    identity, swap = (1, 2), (2, 1)
+    baseline = (identity, identity)
+    switched = (identity, swap)
+    triple = ((3, 2), (1, 3), identity)
+    scenarios = {
+        "repeat": (baseline, baseline, False, False),
+        "upstream_swap": (switched, baseline, False, False),
+        "downstream_swap": (switched, switched, False, False),
+        "upstream_swap_task_drift": (switched, baseline, True, False),
+        "three_routes_task_drift": (triple, (identity,)*3, True, False),
+        "three_routes_fault_slip": (triple, (identity,)*3, True, True),
+    }
+    target = plan["task_mask"]
+    invertible = tuple(permutation for permutation in product(range(1, 4), repeat=2) if permutation[0] != permutation[1])
+    pairs = tuple(product(invertible, repeat=2))
+    check(len(pairs), frozen["exact"]["checked_two_route_pairs"], "all invertible two-read sequences")
+    check(not any(compatible(pair, baseline, True, target) for pair in pairs), True, "two routes cannot cancel drift")
+    check(set(compatible(triple, (identity,)*3, True, target).values()), {(1, 2, 3)}, "minimal task recovery")
+    for fault_mask in (1, 2, 3):
+        check(bool(compatible(triple, (identity,)*3, True, 0, fault_mask)), True, "three routes identify fault characters")
+
+    def inverse_spectrum(coefficients, width):
+        return [sum((-1)**((w & y).bit_count()) * value for w, value in coefficients.items()) / width
+                for y in range(width)]
+
+    def spectra(strengths, scenario):
+        state, bus, drift, slipped = scenarios[scenario]
+        width = 4**len(state)
+        body = (1, *strengths, prod(strengths))
+        all_coefficients = {}
+        for w in range(width):
+            masks = [(w >> (2*i)) & 3 for i in range(len(state))]
+            noise = prod(body[transpose(part, frame)] for part, frame in zip(masks, bus, strict=True))
+            all_coefficients[w] = -noise if slipped and masks[-1] & 1 else noise
+        valid = compatible(state, bus, drift, target)
+        signed = {w: all_coefficients[w] for w in valid}
+        return signed, inverse_spectrum(signed, width), inverse_spectrum(all_coefficients, width)
+
+    strengths = [1-2*Fraction(*rate) for rate in plan["exact_independent_error"]]
+    for scenario, row in frozen["exact"]["cases"].items():
+        signed, law, _ = spectra(strengths, scenario)
+        w, orientation = row["policy"]
+        check((1-sum(map(abs, law)))/2, Fraction(row["exact_minimax_risk"]), "rational minimax risk")
+        check((1-orientation*signed.get(w, 0))/2, Fraction(row["frozen_worst_risk"]), "rational frozen risk")
+
+    tolerance = 2e-10
+    examined = 0
+    for name, row in report["plants"].items():
+        disparities = []
+        for budget, cases in row["budgets"].items():
+            n = int(budget)
+            strengths = [float(1-2*symmetric_vote_errors(Decimal(str(d)), n)[n]) for d in row["contrasts"]]
+            for scenario, metrics in cases.items():
+                predicted = frozen["plants"][name]["budgets"][budget][scenario]
+                check(metrics["policy"], predicted["policy"], "frozen fault-selective policy")
+                signed, law, noise = spectra(strengths, scenario)
+                check(sorted(signed), metrics["compatible_masks"], "all compatible dual masks")
+                check(max(abs(a-b) for a, b in zip(law, metrics["signed_law"], strict=True)) < tolerance, True,
+                      "independent Fourier inversion of signed law")
+                check(max(abs(a-b) for a, b in zip(noise, metrics["noise_law"], strict=True)) < tolerance, True,
+                      "independent Fourier inversion of joint noise")
+                w, orientation = metrics["policy"]
+                retained = 0 if w is None else orientation*signed[w]
+                task = row["task_strength"]
+                optimum, archived = (1-abs(task)*sum(map(abs, law)))/2, (1-task*retained)/2
+                check(abs(optimum-metrics["exact_minimax_risk"]) < tolerance, True, "whole transcript minimax risk")
+                check(abs(archived-metrics["frozen_worst_risk"]) < tolerance, True, "frozen product worst risk")
+                disparities.append(abs(archived-predicted["frozen_worst_risk"]))
+                examined += 1
+        check(abs(max(disparities)-row["forecast_max_absolute_risk_error"]) < tolerance, True, "forecast discrepancy")
+    return examined, len(pairs)
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2042,3 +2142,4 @@ if __name__ == "__main__":
     print("Single rule address holdouts and correlated controls", audit_single_rule_query())
     print("Joint error holdout certificates and exact dual witness", audit_robust_error_kernel())
     print("Anonymous group risk bounds and exact repeat-order controls", audit_unlabeled_self_calibration())
+    print("Fault-selective risks and invertible two-route counterexamples", audit_fault_selective_interventions())

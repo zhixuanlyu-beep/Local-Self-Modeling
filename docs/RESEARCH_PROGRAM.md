@@ -81,6 +81,8 @@
 
 匿名重复读取已能用结构性方向参照代替逐条真实状态标签。共同故障反例精确确定了这一机制的边界。下一步是寻找同一系统内能保留相同任务状态、同时独立刷新共同故障的干预，或证明物理约束何时允许形成一个受不同故障影响的参照。[精确条件与共同故障对照](EXTERNAL_UNLABELED_SELF_CALIBRATION.md)
 
+可改变故障前的读出时，线性模型给出精确的干预次数和最坏风险。仅保持任务时，两次可逆读出必然失败，三次可在两位模型中恢复。下一步应检验系统能否在没有已知布线的情况下，从可执行干预中辨别信号及故障的因果次序，并持续验证共同故障假设。[故障前编码与最少读出](EXTERNAL_FAULT_SELECTIVE_INTERVENTIONS.md)
+
 ## 两种候选外部验证
 
 优先筛查两种已有物理基准，分别代表电路动力学和流体动力学。现有公开轨迹可用来筛查状态是否足够、是否需要历史，以及找出保护窗口内会破坏模型的动态。只有能分辨两个已记录的机体配置，并能在两种配置和相关状态中执行所比较的命令时，数据才足以检验主动反馈的期限预测。固定输入记录只支持对已执行命令的分析。[并联 Wiener–Hammerstein 电路测量](https://www.nonlinearbenchmark.org/benchmarks/parallel-wiener-hammerstein) · [带溢出的串联水箱测量](https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks)
