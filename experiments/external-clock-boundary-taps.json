@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "base": "c744ca0",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.211, -0.763, -0.421, -0.152, 0.017, 0.183, 0.435, 0.811, 1.219],
+  "validation_offsets": [-1.153, -0.829, -0.489, -0.107, 0.031, 0.121, 0.484, 0.840, 1.147],
+  "gains": {"high": 1.0, "low": 0.35},
+  "ticks": 7,
+  "sample_sizes": [8192, 262144],
+  "repetitions": 32,
+  "alpha": 0.01,
+  "seed_calibration": 60573819,
+  "seed_validation": 78420836,
+  "forecast_fraction_tolerance": 0.30,
+  "highest_target_fraction": 0.90,
+  "relative_bound": 4,
+  "fault_budget": 1,
+  "tap_lag": [0, 1, 2],
+  "pair_start": [[0, 1, 0], [1, 1, 1]],
+  "report_lag": [1, 3],
+  "protocol": [
+    "Model sampling at the response-to-report boundary. A movable observer may have an unknown fixed timing bias, and a paired experiment may have an independent unknown common onset. Derive the exact recoverability condition for a receiver contrast under arbitrary edge corruption with prescribed support families. Instantiate the minimum cut for two receivers and three taps.",
+    "Use new reset offsets and independently seeded randomized gain interventions on the pinned CartPole and four-tank dynamics. Freeze common sensor scales before holdout and use DOP853 then RK4 for four tanks. Simulate local tap and later report by time-shifting their shared physical waveform; no physical timing source or private labels are supplied to the estimator.",
+    "Compare three taps, the first two taps, and registered negative controls. Inject one error on the second tap to the second receiver. Two-tap raw laws must match a different true relative report delay that uses one error on the other tap. For coherent receiver-linked failure, shift all tap timestamps on the second receiver while altering their common physical onset so that every raw tap-and-report law matches a different healthy receiver delay.",
+    "Convert signed marker intervals on each edge to relative lag possibilities under local pure shifts. Enumerate all receiver differences compatible with at most one exceptional edge without estimating absolute tap biases. Publish singleton results or abstain, and archive exact aliases and raw signed counts.",
+    "At highest budget require at least 90 percent correct singletons with three taps in both clean and one-edged-corruption cases, at least 90 percent unresolved with only two taps in the one-edge case, and at least 90 percent wrong singletons with coherent corruption outside the model. Maximum forecast error is 0.30. Preserve negative outcomes and do not infer independence of a physical boundary instrument from this replay."
+  ]
+}
