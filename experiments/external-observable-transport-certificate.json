@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "base": "abb3a4e",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.24, -0.74, -0.35, 0.35, 0.74, 1.24],
+  "validation_offsets": [-1.16, -0.87, -0.48, 0.48, 0.87, 1.16],
+  "deployment_offsets": [-1.12, -0.91, -0.57, -0.1, 0.1, 0.57, 0.91, 1.12],
+  "gains": {"high": 1.0, "low": 0.88},
+  "event_cutoff_index": 1,
+  "neutral_width_in_offset_units": 0.2,
+  "diagnostic_quotas": {"negative": 2048, "neutral": 0, "positive": 6144},
+  "deployment_rosters": {
+    "negative_heavy": {"negative": 17, "neutral": 0, "positive": 3},
+    "positive_heavy": {"negative": 3, "neutral": 0, "positive": 17},
+    "unseen_mass": {"negative": 9, "neutral": 10, "positive": 1}
+  },
+  "confidence_error": 0.01,
+  "nominal_cell_oscillation_envelope": 0.02,
+  "unconstrained_cell_envelope": 2,
+  "validation_seed": 80271543,
+  "validation_repetitions": 10000,
+  "minimum_nominal_right_sign_probability": 0.9,
+  "maximum_forecast_probability_error": 0.02,
+  "maximum_empirical_probability_error": 0.02,
+  "protocol": [
+    "Use a single measured pre-action coordinate, CartPole starting velocity or the first tank starting level, discretized relative to its baseline and the fixed offset-scale width. Let an evaluator-only internal gain mapping make route A the higher gain in the negative and neutral cells and route B the higher gain in the positive cell. The learner receives the measured cell, fair randomized route, and binary early receipt, without potential outcomes or gains.",
+    "Before each diagnostic outcome, keep at most the fixed registered number of observations per cell. Use deployment roster label frequencies for weights. Derive the finite signed-effect interval with one predictable weighted martingale variance budget, within-cell oscillation allowance, and a unit penalty for unsupported deployment mass. Show local sharpness of the deterministic allowances with hidden states and a two-world observational alias. Never certify a sign when the interval crosses zero.",
+    "Use the pinned dynamics, independently reset offsets, and the original comparator with DOP853 calibration and RK4 holdout for tanks. Use the disjoint offset pools. Compute both potential receipt laws for evaluation only, then sample independent randomized signed votes from their integrated cell law. Freeze predictions on calibration before running separate diagnostic and deployment offsets. Intentionally oversample the positive cell in diagnostics.",
+    "Require two opposite deployment rosters to achieve the registered correct-sign power on both plants, the unsupported roster to abstain, and the pooled diagnostic sign to select the wrong deployment route for the negative-heavy roster. Verify the numerical forecast with exact binomial support sums and 10,000 seeded validation opportunities. Check that the within-cell envelope holds only on the finite nominal fixture. Keep any failure.",
+    "On the same negative-heavy deployment roster, also flip the hidden gain mapping only at deployment after all diagnostics. Hold the pre-action coordinate and entire diagnostic law fixed. Evaluate the resulting false certification when the nominal envelope is wrongly assumed, and abstention using the unrestricted envelope. Treat this inversion as a diagnostic negative control, not hardware evidence."
+  ]
+}
