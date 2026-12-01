@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "base": "bc97d5d",
+  "source_protocol": "experiments/hardware-leak-localization.json",
+  "frozen_calibration": "results/hardware-leak-calibration.json",
+  "original_prediction": "results/hardware-leak-predictions.json",
+  "single_sensor_delays_seconds": [1, 2, 5, 10, 20],
+  "correction_bound_seconds": 10,
+  "robust_cases": [
+    {"name": "aligned", "sensor": null, "delay": 0},
+    {"name": "tank_1_late_5", "sensor": 1, "delay": 5},
+    {"name": "tank_2_late_10", "sensor": 2, "delay": 10},
+    {"name": "tank_3_late_5", "sensor": 3, "delay": 5},
+    {"name": "tank_2_late_20_outside_bound", "sensor": 2, "delay": 20}
+  ],
+  "min_misalignment_mask_loss": 0.05,
+  "min_robust_coverage": 0.50,
+  "min_robust_issued_accuracy": 0.85,
+  "protocol": [
+    "This is a new preregistered perturbation analysis on the already scored public double-leak run, not a new hardware holdout. Use the pinned source and original trained model and classification thresholds. Do not change models, thresholds, or clocks based on the independent double-leak meter data. Archive all alignment predictions before the scoring command reads the meter workbooks.",
+    "Use the original pressure measurement clocks and one-second joins. In the raw perturbation, independently delay only one of the three pressure streams by each of 1, 2, 5, 10 and 20 integer seconds, holding the pump inputs and all other streams fixed. Recompute the original causal rolling-median detector. As a downstream control, shift only the already computed second-tank local score by each same delay. Compare every arm on the same intersection of supported physical target seconds, without wrap, padding, or interpolation.",
+    "Test a buffered consensus rule with an unobserved constant integer delay of 0 through 10 seconds on at most one pressure stream. For each registered replay input, correct the delayed values under every candidate clock by the target second plus 10, then issue a two-tank diagnosis only when all alignments give the identical mask. Log abstentions, issued errors, and alarms in physical target time and earliest buffered release time. Use an injected 20-second delay as an out-of-class stress case.",
+    "Report exact-mask accuracy, per-tank balanced accuracy, false flags, and alarm differences relative to independent flow-meter onset. For the consensus rule report both coverage and accuracy among issued masks and treat an abstention as breaking an alarm run. Do not interpret a conditional alignment agreement as a guarantee of biological or physical leak truth.",
+    "Prespecified gates are exact zero-delay replay on the common seconds, unchanged first-tank flags in the downstream control, at least one raw delay changing the other tank's flags, at least one 20-second raw pressure delay lowering exact-mask accuracy by 5 percentage points or more, and all in-class consensus rules issuing at least half of the masks with at least 85 percent issued accuracy. Retain every failed result. Seconds from this single public run are correlated; do not infer independent sampling errors or general device performance."
+  ]
+}
