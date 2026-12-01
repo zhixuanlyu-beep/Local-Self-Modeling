@@ -4,6 +4,7 @@ This checker uses only the standard library and does not import the study
 implementations. It checks recorded simulator counts, not simulator dynamics.
 """
 
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction
@@ -1384,6 +1385,73 @@ def audit_external_diagnostic_transport():
     return complete, truncated
 
 
+def audit_observable_transport_certificate():
+    stem = "external-observable-transport-certificate"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = (json.loads(raw) for raw in (raw_plan, raw_calibration))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "observable transport protocol")
+    check(sha256(raw_calibration).hexdigest(), report["calibration_sha256"], "observable transport frozen predictions")
+    tolerance = 3e-10
+    quotas = plan["diagnostic_quotas"]
+    covered = ("negative", "positive")
+
+    def binomial_by_ratios(n, p):
+        mode = floor((n + 1) * p)
+        relative = [0.0] * (n + 1)
+        relative[mode] = 1.0
+        for k in range(mode, n):
+            relative[k + 1] = relative[k] * (n - k) * p / ((k + 1) * (1 - p))
+        for k in range(mode, 0, -1):
+            relative[k - 1] = relative[k] * k * (1 - p) / ((n - k + 1) * p)
+        normalizer = sum(relative)
+        return [value / normalizer for value in relative]
+
+    count = 0
+    for plant in report["plants"].values():
+        binomial = []
+        for cell in covered:
+            contrast = mean(row["A"] - row["B"] for row in plant["learning_cells"][cell])
+            binomial.append(binomial_by_ratios(quotas[cell], (1 + contrast) / 2))
+        cdf = [0.0]
+        for value in binomial[1]:
+            cdf.append(cdf[-1] + value)
+        cases = plant["cases"]
+        for key, result in cases.items():
+            spec = result["design"]
+            target = plan["deployment_rosters"].get(key, plan["deployment_rosters"]["negative_heavy"])
+            roster = quotas if key == "pooled" else target
+            weights = {cell: n / sum(roster.values()) for cell, n in roster.items()}
+            radius = 0
+            if key != "pooled":
+                variance = sum(weights[cell]**2 / quotas[cell] for cell in covered)
+                omega = (plan["unconstrained_cell_envelope"] if key == "hidden_remap_unrestricted"
+                         else plan["nominal_cell_oscillation_envelope"])
+                radius = weights["neutral"] + (1 - weights["neutral"]) * omega
+                radius += sqrt(2 * variance * log(2 / plan["confidence_error"]))
+            check(abs(radius - spec["radius"]) < tolerance, True, "observable radius including unsupported mass")
+            truth = sum(target[cell] * mean(row["A"] - row["B"] for row in plant["deployment_cells"][cell])
+                        for cell in target if target[cell]) / sum(target.values())
+            if key.startswith("hidden_remap"):
+                truth = -truth
+            check(abs(truth - result["true_target_contrast"]) < tolerance, True, "deployment contrast")
+            left, right = ([coef * (2 * k - quotas[cell]) for k in range(quotas[cell] + 1)]
+                           for coef, cell in zip(spec["coefficients"], covered, strict=True))
+            cut = spec["integer_threshold"]
+            positive = sum(p * (1 - cdf[bisect_right(right, cut - x)]) for x, p in zip(left, binomial[0], strict=True))
+            negative = sum(p * cdf[bisect_left(right, -cut - x)] for x, p in zip(left, binomial[0], strict=True))
+            check(max(abs(positive - result["exact"]["A"]), abs(negative - result["exact"]["B"])) < tolerance,
+                  True, "independent binomial sign probabilities")
+            check(sum(result["counts"].values()), plan["validation_repetitions"], "decision count coverage")
+            count += 1
+        check(cases["hidden_remap_misspecified"]["counts"], cases["negative_heavy"]["counts"],
+              "remap observational equivalence on matched draws")
+        check(plant["accepted"], all(plant["gates"].values()), "observable transport acceptance")
+    return count
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1412,3 +1480,4 @@ if __name__ == "__main__":
     print("Continuous task-bit transfer dynamics and held-out counts", audit_external_safe_action_bit_transfer())
     print("Carryover decision rates and retained domain failures", audit_external_diagnostic_carryover())
     print("Transport paths completed and truncated", audit_external_diagnostic_transport())
+    print("Observable transport certificate and negative-control cases", audit_observable_transport_certificate())

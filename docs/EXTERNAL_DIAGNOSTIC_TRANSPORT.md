@@ -60,6 +60,8 @@ $$
 
 事前登记为 958c2ed，预测冻结于 e9f49e3，随后才运行留出。全部状态和传感器仍由模拟生成。尚无实体装置的全状态偏差证书，也未对真实连续运行给出安全保证。[事前协议](../experiments/external-diagnostic-transport.json) · [冻结预测](../results/external-diagnostic-transport-calibration.json) · [留出与逐组记录](../results/external-diagnostic-transport.json)
 
+若能在部署前识别状态类别，控制器可以用可见类别频率替代完整状态信息。能否迁移仍取决于同类隐变量能改变多少任务效果。[可观测部署保证](EXTERNAL_OBSERVABLE_TRANSPORT_CERTIFICATE.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_diagnostic_transport_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit
