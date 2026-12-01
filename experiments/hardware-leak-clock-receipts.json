@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "base": "fab0355",
+  "alignment_protocol": "experiments/hardware-leak-clock-alignment.json",
+  "alignment_predictions": "results/hardware-leak-clock-alignment-predictions.json",
+  "alignment_report": "results/hardware-leak-clock-alignment.json",
+  "capture_seconds": [25, 45, 65],
+  "receipt_mismatch_budget": 1,
+  "single_bad_receipt": {"sensor": 2, "capture_second": 25, "reported_delay": 0},
+  "min_repaired_coverage": 0.80,
+  "min_repaired_accuracy": 0.85,
+  "min_coverage_gain_on_previous_failure": 0.40,
+  "protocol": [
+    "Use the already scored public three-tank double-leak record and the previous frozen local leak detector. Audit the pressure workbook's loop and measurement clocks as distinct recorded fields. Do not assume these are independently protected clocks or measure real network arrival times.",
+    "Replay a sparse receiver receipt for every pressure bank at the specified source measurement seconds. The recorded source measurement clock is preserved as a separately reliable tag, while receipt arrival time is generated from the registered replay delay. This is a trust assumption in the replay, not an inferred property of the hardware archive. No true delay or leak labels are supplied to the selector.",
+    "At receiver time r retain only one-stream clock hypotheses with no more than one mismatch against available tags. For each target, scan times from the target through the 10-second deadline. Issue the first unanimous frozen mask only after data for every remaining clock can have arrived. Log contradiction when no feasible clocks remain. Score alarms at the earliest real release of any five consecutive positive target masks.",
+    "Compare the four previous in-bound cases with honest tags. Repeat the previously failed 10-second second-bank case with its first second-bank tag misstated as zero. Use honest tags on the previous 20-second out-of-bound replay and require rejection by its second second-bank receipt. As a shared-clock negative control on the 10-second replay, shift the reported source timestamps along with the measurements so all reported delays are zero. Keep the actual physical injection present.",
+    "Freeze candidate masks, receipt and release records before this analysis opens either meter workbook. Require all in-bound honest cases and the bounded one-bad-tag case to issue at least 80 percent of target masks with at least 85 percent issued accuracy and no disagreement with correctly aligned inference. Require the repaired coverage to improve by at least 40 percentage points from the previous failed in-bound case. Preserve any errors outside the timing or receipt model and compare shared-clock alias receipts directly with the zero-lag replay. Independent device runs and new leak schedules remain outside this file."
+  ]
+}
