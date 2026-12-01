@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "base": "60e6f0e",
+  "power": 0.95,
+  "tolerance": 1e-08,
+  "rho": 0.2,
+  "horizons": [
+    8,
+    64,
+    512
+  ],
+  "budgets": [
+    1,
+    4
+  ],
+  "long_horizons": [
+    512,
+    4096,
+    65536
+  ],
+  "channels": {
+    "singular": {
+      "no_intent": [
+        1,
+        0
+      ],
+      "intent": [
+        0.8,
+        0.2
+      ]
+    },
+    "rare_false_hint": {
+      "no_intent": [
+        0.999,
+        0.001
+      ],
+      "intent": [
+        0.799,
+        0.201
+      ]
+    },
+    "overlap": {
+      "no_intent": [
+        0.9,
+        0.1
+      ],
+      "intent": [
+        0.7,
+        0.3
+      ]
+    },
+    "mixed": {
+      "no_intent": [
+        0.94,
+        0.05,
+        0.01,
+        0
+      ],
+      "intent": [
+        0.45,
+        0.25,
+        0.1,
+        0.2
+      ]
+    }
+  },
+  "continuous_example": {
+    "roc_exponent": [
+      1,
+      2
+    ],
+    "budget": 1
+  },
+  "short": {
+    "horizon": 3,
+    "budget": 1,
+    "cap": [
+      1,
+      3
+    ],
+    "no_intent": [
+      [
+        3,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "intent": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ]
+  },
+  "protocol": [
+    "Retain the silent read-to-action gap and one irrevocable action. At each potential gap the late fault mechanism observes a signal drawn from P0 without intent or P1 with intent. The controller does not receive this signal before commitment. State exactly which independence makes private time selection minimax. Derive the finite occupation-measure program, a separate response recursion, and a bound and a limiting criterion in terms of the signal ROC.",
+    "Compare registered discrete channels over the finite numerical grid using independent response and occupation solvers. Use the J=1 ROC inverse recursion to check the same finite values and evaluate long horizons. Compare the singular and overlapping channels at the same total variation 0.2. Keep both finite and asymptotic distinctions. Treat parameters as synthetic channel specifications, not measured hardware leakage.",
+    "Check the erasure subcase against the previous one-fault formula and check the short overlapping example by enumerating the extremal response maps with exact rational probabilities.",
+    "Include the continuous overlap example with ROC u^(1/2) as a counterexample to an automatic inverse-horizon rate, using the proved upper and lower inequalities. Preserve all numerical failures and scope to silent gaps."
+  ]
+}
