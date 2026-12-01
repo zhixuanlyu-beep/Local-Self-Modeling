@@ -859,6 +859,48 @@ def audit_optional_timing():
     return checked
 
 
+def audit_action_gap():
+    raw_plan = (ROOT / "experiments/external-paired-action-gap.json").read_bytes()
+    raw_frozen = (ROOT / "results/external-paired-action-gap-calibration.json").read_bytes()
+    plan, frozen = json.loads(raw_plan), json.loads(raw_frozen)
+    held = json.loads((ROOT / "results/external-paired-action-gap.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), frozen["protocol_sha256"], "action-gap protocol")
+    check(sha256(raw_frozen).hexdigest(), held["calibration_sha256"], "action-gap prediction freeze")
+    checked = 0
+    for archive in (frozen, held):
+        for name, row in archive["plants"].items():
+            if "failure" in row:
+                continue
+            m = row["candidate_count"]
+            for gain, by_horizon in row["outcomes"].items():
+                law = row["healthy_read_and_action_diagnostic"][gain]
+                p = mean(law["by_offset"])**2
+                check(abs(law["mean"] - mean(law["by_offset"])) < 1e-12, True, "action-gap offset mean")
+                healthy_power = 1 - (1 - p)**m
+                for h, budgets in by_horizon.items():
+                    horizon = int(h)
+                    slots = horizon - (horizon + 1) // 2 + 1
+                    total = comb(slots, m)
+                    for j, caps in budgets.items():
+                        budget = int(j)
+                        # Condition on the total number of good receipts, rather than the rank of issuance.
+                        expected = 1 - comb(slots - budget, m) / total
+                        private = expected
+                        for k in range(budget):
+                            probability = comb(slots, k) * p**k * (1 - p)**(slots - k)
+                            private += probability * (1 - comb(slots - k, m) / total - expected)
+                        check(abs(caps["1.0"]["reactive_private"] - private) < 2e-12,
+                              True, "independent private worst case")
+                        for cap, result in caps.items():
+                            check(abs(result["normal_power"] - healthy_power) < 2e-12 and
+                                  abs(result["revealed_intent"] - float(cap) * healthy_power) < 2e-12,
+                                  True, "independent disclosed failure time")
+                            check(result["reactive_private"] <= min(float(cap), private) + 2e-12,
+                                  True, "capped private risk envelope")
+                            checked += 1
+    return checked
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -876,3 +918,4 @@ if __name__ == "__main__":
     print("Adaptive pure-restoration powers", audit_adaptive_restoration())
     print("Adaptive lower-bound improvement over finite-class feasibility", audit_adaptive_risk_increment())
     print("Optional timing probability and admissibility checks", audit_optional_timing())
+    print("Action-gap risk predictions", audit_action_gap())
