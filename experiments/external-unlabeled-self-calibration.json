@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "base": "d310a0a",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.208, -0.752, -0.436, -0.152, 0.019, 0.147, 0.452, 0.777, 1.208],
+  "validation_offsets": [-1.162, -0.817, -0.481, -0.102, 0.027, 0.131, 0.436, 0.827, 1.148],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "body_votes_per_cell": 64,
+  "task_votes": 8,
+  "sample_sizes": [4096, 131072, 2097152],
+  "repetitions": 32,
+  "alpha": 0.01,
+  "seed_calibration": 88931207,
+  "seed_validation": 190875123,
+  "forecast_fraction_tolerance": 0.30,
+  "nonzero_high_budget_fraction": 0.90,
+  "shock_spectra": {
+    "positive_parity": [4, 1, 1, 1],
+    "negative_parity": [4, 1, 1, -1],
+    "vanishing_parity": [4, 1, 1, 0]
+  },
+  "shock_spectrum_denominator": 4,
+  "shared_fault_probabilities": [[1,2], [1,4], [1,4], [0,1]],
+  "circuit_amplitude": [1, 8],
+  "protocol": [
+    "Use the full law of anonymous m-view groups of a common unknown body word to derive an exact Fourier sign ambiguity criterion and its consequence for parity tasks with one rule query. Check equality of the full pair and triple laws and inequality of the quadruple laws for the rational three-bit circuit; check invariance of all anonymous group laws to a common translation and a random additive shock held fixed within the group.",
+    "On two continuous plants use two disjoint body-state cells and a neutral-cell task-sign comparator. Compile each physical body read from 64 votes per cell with independent resets, and apply the two-bit signed parity shocks to each read independently. Their first two Walsh coefficients remain positive by design, which is the only supplied orientation. A calibration group consists of three independently corrupted reads of a shared hidden word; only two relative readings per group are available. Use no absolute body labels and no knowledge of the shock class in the estimator.",
+    "Freeze response-group certification fractions and the exact paired and common-fault controls on calibration offsets before evaluating the new holdout offsets. Use DOP853 on four tanks during calibration and RK4 on holdout. For the power and triple-sign estimates construct simultaneous Hoeffding bounds with per-cell alpha. Issue a positive parity guarantee only if the power is separated from zero and the triple sign is resolved; compute the actual minimax parity risk in the true kernel when covered.",
+    "At highest budget require at least 90 percent correct certificates for each nonzero sign in both dynamics, no positive certificates for zero parity in the seeded holdout, maximum absolute calibration forecast error 0.30 over cell certification fractions, and no violated risk bound on the coverage event. Retain the exact equality of pair data for opposite nonzero phases.",
+    "Test two hidden changes independently: swapping to the opposite parity after calibration, and an additional random XOR fault shared by all reads of a new block. Verify that the first reverses a stale certified policy and is visible to stable triple recalibration, while the second leaves all relative group laws unchanged and makes the single deployed parity unreadable even after repeated calibration. Archive grouped counts by seed and every issued risk bound."
+  ]
+}
