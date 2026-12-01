@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "base": "a011579",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.189, -0.746, -0.409, -0.146, 0.017, 0.163, 0.435, 0.810, 1.204],
+  "validation_offsets": [-1.164, -0.816, -0.472, -0.118, 0.034, 0.126, 0.491, 0.831, 1.146],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "witness_votes": {"refresh": 64, "deployment": 32},
+  "sample_sizes": [128, 4096, 32768],
+  "repetitions": 32,
+  "alpha": 0.01,
+  "seed_calibration": 65084177,
+  "seed_validation": 20641873,
+  "forecast_fraction_tolerance": 0.30,
+  "high_budget_gate_fraction": 0.90,
+  "parity_erasure": [[1,2], [1,4], [1,4], [0,1]],
+  "deployment_noise_translation": 1,
+  "exact_basis_noise_amplitude": [1, 8],
+  "protocol": [
+    "Derive the exact distinguishability of latent uniform subspaces under independent repeated noisy observations with an unknown error kernel. Characterize which target directions are determined by sums of visible characters and provide a tight fixed-order counterexample. Separate coverage of observable shifts from coverage of physical perturbations.",
+    "On CartPole and four tanks form two witness bits from noisy vote laws inferred from independently reset negative and positive response cells. Inject an individual parity-erasing shock per witness. Use different vote budgets and a fixed sign translation in the deployment witness noise, and supply neither error law to the estimator. Each block gives two independent reads of the same anonymous perturbation word. Use the full binary perturbation space versus its even-parity line for the coverage test.",
+    "The learner estimates individual moments, cross-replica parity, and repeat agreements. Use simultaneous Hoeffding bounds and enumerate all binary subspaces compatible with the intervals. Certify observable coverage only when every retained pair covers, identify a gap when no retained pair covers, and otherwise abstain. Use paired moments to recognize when full witness information exists even when a direct single-read parity is erased.",
+    "Check in both dynamics that clean full coverage and a clean missing direction have identical full single-witness laws in each mode. Include two exact observational aliases: a common offset shared by all witness copies that fills the missing refresh direction, and a witness projecting away the missing direction. Both aliases compare equal observable supports although the physical perturbations are uncovered. Preserve failures of any physical interpretation.",
+    "Freeze response fractions on calibration offsets before evaluating independently seeded new offsets, with DOP853 then RK4 on four tanks. Require both clean verdicts in at least 90 percent of highest-budget replicates, at least 90 percent apparent coverage in the invalid shared-offset and projection controls, no invalid verdict when the simultaneous intervals cover and their model assumptions hold, and maximum forecast error 0.30. Archive all paired counts and rational witnesses."
+  ]
+}
