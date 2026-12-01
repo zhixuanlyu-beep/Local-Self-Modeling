@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "base": "5e8b917",
+  "source_protocol_sha256": "4599d73fc5247d656e0e56c0b67fbb2210a0b022913111a291b31b6a376db3a3",
+  "source_calibration_sha256": "089c850f62eaba8f3295fc3dcd3da94eddb78c8d1273b24a4f8af1d9357d8cb7",
+  "validation_offsets": [-1.3, -1.01, -0.65, -0.15, 0.15, 0.65, 1.01, 1.3],
+  "caps_in_sensor_sigmas": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+  "sensor_support_padding_sigmas": 0.1,
+  "false_budget": 0.05,
+  "miss_budget": 0.05,
+  "finite_check_blocks": 64,
+  "acceptance": {
+    "maximum_absolute_log_bound_forecast_error": 0.12,
+    "maximum_absolute_finite_risk_forecast_error": 0.01,
+    "minimum_log_lower_bound_growth_from_2_to_6": 10,
+    "maximum_lower_budget_at_2": 5000,
+    "minimum_lower_budget_at_6": 100000000
+  },
+  "protocol": [
+    "Use the frozen differential interface calibration and the pinned plants of the prior constant-amplitude study. Preserve its comparator and Gaussian noise and fair-bit floor. In the new experiment the hidden signed additive threshold bias may take any real value in a declared bounded range, chosen causally before each pair's fresh offsets and noises, with the same value inside the pair. For each calibrated plant, use the smallest absolute normalized response margin minus the declared padding and largest absolute magnitude plus padding as fixed support witnesses. Verify the support witnesses on new disjoint physical holdouts, using the original calibration and held-out integrators.",
+    "Use the sum of the two oriented bits and certify at total sum at least the number of pairs. For a cap B in sensor standard deviations, derive its exact worst-side lower mean gap from the integral of the Gaussian density over [B-a,B+a] at calibrated support margin a. Use a bounded conditional-increment concentration bound for a uniform budget required to get both risks below the registered targets, including arbitrary between-pair hidden amplitude schedules. Recompute the largest support margin on the holdout only as a diagnostic and to compare log budgets with the same padding.",
+    "For a lower budget bound fix the bias at each registered cap and give the detector both oriented bits, including their ordering. Compute the exact Bernoulli KL of the two channels and use binary testing data processing for the required risk and power. Evaluate Gaussian tails as tail differences and KL with cancellation-safe arithmetic throughout. Use a bounded probability floor from the registered comparator. Derive the common leading asymptotic slope of the log upper and lower budgets as cap in sensor sigmas tends to infinity, and give a negative control for an unbounded cap at finite horizon.",
+    "At each registered cap use exact convolution to predict the false and miss probabilities of the sum test with 64 pairs under constant bias at that endpoint. Freeze the budget forecasts and finite-risk predictions from archived calibration trajectories before computing new validation trajectories. Assess all registered forecast and stress gates on both plants. Retain all caps and failure rows even if the uniform budget or the fixed 64-pair control fails the target at large cap. Distinguish robust sufficient bounds, necessary bounds with full oriented observations, and the finite endpoint risk check in the report."
+  ]
+}
