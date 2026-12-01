@@ -702,11 +702,12 @@ jobs:
           cmp results/renewal-information-rate.json.gz "$RUNNER_TEMP/renewal-information-rate.json.gz"
   external-feedback:
     runs-on: ubuntu-latest
+    # Exact four-tank DOP853 replays depend on both libm and BLAS arithmetic.
+    container: python:3.12.14-trixie@sha256:6dc02694c53fde08b0e39de9273a708d2f2a612f77dc173a64835c3f7a40ee35
+    env:
+      OPENBLAS_CORETYPE: SkylakeX
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
       - name: Install simulator and numerical dependencies
         run: python -m pip install numpy==2.3.5 scipy==1.17.0 gymnasium==1.2.1 'jax[cpu]==0.4.38'
       - name: Download pinned PC-Gym model source
