@@ -54,6 +54,8 @@ $$
 
 这项结果解释了系统能够在什么条件下从自己的行动后果中学到一条适用规则。受保护参考状态的构造、反馈与现实任务目标的独立对应关系、以及任务变动时的重新验证，仍需实体证据。由身体回执单独发现一个没有进入观测规律的任意任务规则，在所给模型中不可能。[留出、原始回执规律与反例](../results/external-task-rule-discovery.json)
 
+后续给出了只允许查询一个任务地址时的精确有限最优误差，并纠正了直接猜地址的小预算问题。[单条规则查询与精确最坏误差](EXTERNAL_SINGLE_RULE_QUERY_MINIMAX.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_task_rule_discovery_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit

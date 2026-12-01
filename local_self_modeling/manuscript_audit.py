@@ -1782,6 +1782,65 @@ def audit_task_rule_discovery():
     return evaluated, exact["table_worlds"]
 
 
+def audit_single_rule_query():
+    stem = "external-single-rule-query-minimax"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_frozen = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = (json.loads(raw, parse_float=Decimal) for raw in (raw_plan, raw_frozen))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes(), parse_float=Decimal)
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "one-address experiment")
+    check(sha256(raw_frozen).hexdigest(), report["calibration_sha256"], "frozen address perturbations")
+    short = frozen["exact"]
+    s = Fraction(short["task_error"])
+    e = list(map(Fraction, short["body_errors"]))
+    check((1 - (1 - 2*s) * prod(1 - 2*x for x in e)) / 2, Fraction(short["optimal"]),
+          "exact minimax risk of one rule address")
+    check(s + (1 - 2*s) * (1 - prod(1-x for x in e)), Fraction(short["old"]), "single point estimate risk")
+    for name, fixture in plan["rational"]["correlated"].items():
+        kernel = [Fraction(*row) for row in fixture]
+        expected = short["correlated"][name]
+        if expected["inverse"] is not None:
+            inverse = list(map(Fraction, expected["inverse"]))
+            delta = [sum(inverse[j] * kernel[j ^ i] for j in range(len(kernel))) for i in range(len(kernel))]
+            check(delta, [1, 0, 0, 0], "independent rational inverse")
+            check(Fraction(expected["retained_signal"]), 1 / sum(map(abs, inverse)), "optimal inverse normalization")
+        else:
+            for mask in expected["zero_frequencies"]:
+                check(sum(v * (-1)**((mask & j).bit_count()) for j, v in enumerate(kernel)),
+                      Fraction(0), "singular compressed parity")
+            check(kernel[1] + kernel[3], Fraction(1, 4), "first marginal error in singular example")
+            check(kernel[2] + kernel[3], Fraction(1, 4), "second marginal error in singular example")
+
+    tolerance = Decimal("4e-12")
+    cases = 0
+    with localcontext() as context:
+        context.prec = 50
+        for name, plant in report["plants"].items():
+            maximum = max(plan["horizons"])
+            body = [symmetric_vote_errors(d, maximum) for d in plant["strengths"]]
+            for horizon, row in plant["cases"].items():
+                *counts, label_count = row["counts"]
+                old = frozen["plants"][name]["cases"][horizon]
+                check((row["counts"], row["perturbation"]), (old["counts"], old["perturbation"]),
+                      "fixed count and perturbation schedules")
+                e = [errors[n] for errors, n in zip(body, counts, strict=True)]
+                s = body[1][label_count]
+                check(max(abs(x-y) for x, y in zip(e, row["body_errors"], strict=True)) < tolerance,
+                      True, "independent body error tails")
+                check(abs(s - row["task_error"]) < tolerance, True, "task error tail")
+                perturb = row["perturbation"]
+                diagonal = [1 - body_error - motion for body_error, motion in zip(e, perturb, strict=True)]
+                off_diagonal = [abs(body_error - motion) for body_error, motion in zip(e, perturb, strict=True)]
+                gain = 2 * prod(diagonal) - prod(a+b for a, b in zip(diagonal, off_diagonal, strict=True))
+                expected = (1 - (1 - 2*s) * gain) / 2
+                check(abs(expected - row["frozen_corrected"]) < tolerance, True, "exact frozen minimax risk under mismatch")
+                check(abs((1 - (1 - 2*s) * prod(1 - 2*x for x in e)) / 2 - row["matched_optimum"]) < tolerance,
+                      True, "reference matched optimum")
+                cases += 1
+    return cases, len(short["correlated"])
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1816,3 +1875,4 @@ if __name__ == "__main__":
     print("Adaptive exponent holdouts and exact short opposite-world pairs", audit_adaptive_probe_exponents())
     print("Local-pivot task comparisons and unresolved finite exclusions", audit_local_pivot_probe_rules())
     print("Task rule discovery holdouts and exact rational worlds", audit_task_rule_discovery())
+    print("Single rule address holdouts and correlated controls", audit_single_rule_query())
