@@ -696,6 +696,66 @@ def audit_composite_power_certificates():
     return checked
 
 
+def audit_deterministic_composite():
+    raw_plan = (ROOT / "experiments/paired-readout-deterministic-composite.json").read_bytes()
+    raw_frozen = (ROOT / "results/paired-readout-deterministic-composite-calibration.json").read_bytes()
+    plan, frozen = json.loads(raw_plan), json.loads(raw_frozen)
+    held = json.loads((ROOT / "results/paired-readout-deterministic-composite.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), frozen["protocol_sha256"], "deterministic composite protocol")
+    check(sha256(raw_frozen).hexdigest(), held["calibration_sha256"], "deterministic composite predictions")
+    row = held["cartpole"]
+    joint = row["joint"]
+    weights = joint["multipliers"]
+    check(weights, frozen["cartpole"]["joint"]["multipliers"], "unchanged finite-class multipliers")
+    q, d = row["operating_probability"], row["terminal_failure_subprobability"]
+    normal = row["normal_probabilities"]
+    laws, ends = [*normal, q], [*normal, d]
+    active = [i for i, weight in enumerate(weights) if weight > 0]
+    score = {i: [log(p / r) for p, r in zip(normal[i], q, strict=True)] for i in active}
+    step = [score[i][2] - score[i][1] for i in active]
+    check(all(x < 0 for x in step), True, "monotone mixed likelihood in count 11")
+    final = [[log(weights[i] * normal[i][symbol] / d[symbol]) for i in active] for symbol in range(3)]
+    horizon = plan["horizon"]
+    first_time = (horizon + 1) // 2
+    tails = []
+    for law in laws:
+        all_lengths = []
+        for length in range(horizon):
+            masses = decimal_binomial(length, law[2] / (1 - law[0]))
+            cumulative = [0.0]
+            for value in reversed(masses):
+                cumulative.append(cumulative[-1] + value)
+            all_lengths.append(list(reversed(cumulative)))
+        tails.append(all_lengths)
+    rejected = [0.0] * len(laws)
+    for n in range(first_time - 1, horizon):
+        prefix_weights = [decimal_binomial(n, law[0]) for law in laws]
+        for zeros in range(n + 1):
+            remaining = n - zeros
+            offset = [zeros * score[i][0] + remaining * score[i][1] for i in active]
+            for symbol, likelihood in enumerate(final):
+                base = [a + b for a, b in zip(offset, likelihood, strict=True)]
+                left, right = 0, remaining + 1
+                while left < right:
+                    middle = (left + right) // 2
+                    if sum(exp(a + b * middle) for a, b in zip(base, step, strict=True)) < 1:
+                        right = middle
+                    else:
+                        left = middle + 1
+                for i, end in enumerate(ends):
+                    rejected[i] += prefix_weights[i][zeros] * end[symbol] * tails[i][remaining][left]
+    rejected = [value / (horizon - first_time + 1) for value in rejected]
+    beta = 1 - plan["power_requirement"]
+    dual = sum(d) - rejected[-1] + sum(w * (p - beta) for w, p in zip(weights, rejected[:-1], strict=True))
+    check(abs(dual - plan["numerical_guard"] - joint["lower"]) < 3e-9, True,
+          "untrimmed independent binomial dual")
+    check(abs(max(rejected[:-1]) - joint["unthinned_maximum_rejection"]) < 3e-9, True,
+          "untrimmed independent normal rejection")
+    strongest_upper = max(item["upper"] for item in row["individuals"])
+    check(joint["lower"] > strongest_upper, row["gap"]["positive"], "positive extra finite-class cost")
+    return dual
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -709,3 +769,4 @@ if __name__ == "__main__":
     print("Paired 512-block information optimum, decimal audit", audit_paired_frontier())
     print("Terminal evidence Wilson intervals and paired contrasts", audit_paired_terminal_evidence())
     print("Composite-power admissibility and confidence bounds", audit_composite_power_certificates())
+    print("Untrimmed finite-grid composite dual", audit_deterministic_composite())
