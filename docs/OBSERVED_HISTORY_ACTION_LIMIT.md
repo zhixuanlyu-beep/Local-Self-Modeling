@@ -73,3 +73,5 @@ python -m local_self_modeling.manuscript_audit
 ~~~
 
 [事前登记](../experiments/observed-history-action-limit.json) · [可重建结果](../results/observed-history-action-limit.json.gz)
+
+若最低风险状态的标签起初未知，安全诊断能否形成这位信息取决于相容模型上的共同可用动作。[任务位的安全发现](SAFE_ACTION_BIT_DISCOVERY.md)

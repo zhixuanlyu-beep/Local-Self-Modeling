@@ -1166,6 +1166,51 @@ def audit_observed_history_limit():
     return len(data["channels"]), candidates
 
 
+def audit_safe_action_bit_discovery():
+    raw_plan = (ROOT / "experiments/safe-action-bit-discovery.json").read_bytes()
+    plan = json.loads(raw_plan, parse_float=Decimal)
+    with gzip.open(ROOT / "results/safe-action-bit-discovery.json.gz", "rt") as stream:
+        data = json.load(stream, parse_float=Decimal)
+    check(sha256(raw_plan).hexdigest(), data["protocol_sha256"], "safe diagnostic protocol")
+    specs = plan["bootstrap"]
+    targets, probes = specs["targets"], specs["probes"]
+    worlds = set(range(len(targets)))
+    gate = data["bootstrap"]["protected_gate"]
+    for arm, names in specs["arms"].items():
+        feasible_first = {name for name in names if set(probes[name]["safe"]) >= worlds}
+        for i, j in combinations(sorted(worlds), 2):
+            if targets[i] != targets[j]:
+                can_split = any({i, j}.issubset(probes[name]["safe"])
+                                and set(probes[name]["supports"][i]).isdisjoint(probes[name]["supports"][j])
+                                for name in names)
+                check(can_split, True, "opposite-label pair has a safe split")
+        effective_first = {name for name in feasible_first
+                           if not set.intersection(*(set(row) for row in probes[name]["supports"]))}
+        check(effective_first, {"gate"} if arm == "protected_gate" else set(), "common safe first split")
+    check(gate["policy"]["probe"], "gate", "protected policy's first action")
+    check(gate["policy"]["branches"]["1"], {"output": 0, "worlds_remaining": [2, 3]}, "task learned with unresolved identity")
+    check(len({targets[i] for i in (0, 1)}), 2, "protected gate branch needs a second action")
+
+    scale = Fraction(plan["deployment_power"]) * Fraction(plan["late_hazard_cap"])
+    for row in data["risky_diagnostics"]:
+        cap = Fraction(row["diagnostic_cap"])
+        formula = max(0, Fraction(1, 2) - cap)
+        check(Fraction(row["bit_error"]), formula, "risk-constrained diagnostic lower bound")
+        check(Fraction(row["long_action_risk"]), scale * formula, "risk frontier translates to deployment")
+    for row in data["protected_orientation"]:
+        noise, n = Fraction(row["noise"]), row["samples"]
+        distribution = [Fraction(1)]
+        for _ in range(n):
+            stay = [value * (1 - noise) for value in distribution] + [0]
+            increase = [0] + [value * noise for value in distribution]
+            distribution = [a + b for a, b in zip(stay, increase, strict=True)]
+        overlap = sum(min(left, right) for left, right in zip(distribution, reversed(distribution), strict=True)) / 2
+        check(overlap, Fraction(row["exact_paired_error"]), "independent convolution of protected diagnostic counts")
+        check(scale * overlap, Fraction(row["exact_paired_long_action_risk"]), "protected deployment risk")
+        check(Fraction(row["pooled_long_action_risk"]), scale / 2, "pooled diagnostics convey no orientation")
+    return len(data["bootstrap"]), len(data["risky_diagnostics"]), len(data["protected_orientation"])
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1190,3 +1235,4 @@ if __name__ == "__main__":
     print("Intent leakage calibration grid and longest one-fault sample size", audit_intent_leakage_identification())
     print("Markov intent case grid and burst calibration cases", audit_markov_intent_history())
     print("Controller-visible history models and finite witness candidates", audit_observed_history_limit())
+    print("Safe diagnostic arms, risk caps and protected orientation grid", audit_safe_action_bit_discovery())

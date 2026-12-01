@@ -817,6 +817,10 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
         run: python -m local_self_modeling.observed_history_action_limit_study verify
+      - name: Replay protected discovery of a task bit
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.safe_action_bit_discovery_study verify
       - name: Verify repeated revocation controls and exact mixture truncation
         run: |
           python -m local_self_modeling.repeated_hidden_revocation_study run --output "$RUNNER_TEMP/repeated-hidden-revocation.json.gz"
