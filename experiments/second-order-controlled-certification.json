@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "base": "62a5131",
+  "common_information_bits_per_tick": [1, 3],
+  "miss_probability": 0.1,
+  "models": {
+    "unit_time": {
+      "low_dispersion": [[-1,1,1,3],[1,1,2,3]],
+      "high_dispersion": [[-6,1,1,1134],[0,1,1069,1134],[6,1,64,1134]]
+    },
+    "stochastic_time": {
+      "low_dispersion": [[-1,1,1,3],[1,1,2,3]],
+      "high_dispersion": [[-6,4,1,1067],[0,1,1002,1067],[6,2,64,1067]]
+    }
+  },
+  "physical_horizons": [8,32,128,512],
+  "normalized_thresholds_bits": [-1.25,-0.75,0.0],
+  "exact_short_horizon": 8,
+  "exact_short_likelihood_threshold_bits": 2,
+  "largest_horizon_normal_limit_tolerance": 0.12,
+  "protocol": [
+    "For a known failed/restored pair, derive the fixed-physical-horizon second-order exponent when every action has the same positive expected information per unit time and durations and log likelihood share a bounded joint law. Compare a causal variance policy with preassigned probe sequences. Relate the second-order exponent to lifetime deadlines and locate the result against active hypothesis testing and sublinear limit theory.",
+    "Use the registered rational models. Each row is an integer log2 likelihood, a probe duration, and the numerator and denominator of restored mass. Failed mass is restored mass times two to the negative log2 likelihood. Include pending-probe survival information in the physical-time likelihood.",
+    "Compute for every registered horizon and cutoff the maximum restored probability of crossing the fixed-horizon log-likelihood cutoff, the two homogeneous controls, and a policy that switches dispersion based on the centered score. Check a short threshold with exact rational recursion and compare to exhaustive preassigned probe sequences.",
+    "Compare largest-horizon optimized and homogeneous probabilities to their registered limiting functions; require deviations no larger than 0.12 and an adaptive advantage over both homogeneous controls in at least one registered cutoff per model. Retain all deviations and note that these numerical controls instantiate the theorem without claiming a new physical-device validation."
+  ]
+}
