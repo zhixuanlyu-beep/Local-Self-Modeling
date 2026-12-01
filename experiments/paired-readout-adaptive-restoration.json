@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "base": "10f3a00",
+  "inputs": {
+    "finite_protocol": {
+      "file": "experiments/paired-readout-deterministic-composite.json",
+      "sha256": "07f948738f871afdf2f77b01da44e8f6d0dac1c56bc60eb5e8299584f2f2b0c9"
+    },
+    "finite_training": {
+      "file": "results/paired-readout-deterministic-composite-calibration.json",
+      "sha256": "da8ac256e5a1459fab549a85b0e7f5c61ca8a72c4de4ea88b751fb8db6ec1768"
+    },
+    "finite_validation": {
+      "file": "results/paired-readout-deterministic-composite.json",
+      "sha256": "d138a03cabadcc5456a92337f1ca188033202446a23657a572c0415f914366a2"
+    },
+    "terminal_protocol": {
+      "file": "experiments/external-paired-terminal-evidence.json",
+      "sha256": "797ef500c136e6d9b39bde290113c6e0467dfeac03b9273e74cb5e144541064d"
+    },
+    "terminal_training": {
+      "file": "results/external-paired-terminal-evidence-calibration.json",
+      "sha256": "0ed208e6736e11a7865f27f46c4fe9efc9d4657310f6394fa2960b610dd853b5"
+    },
+    "physical_contract": {
+      "file": "experiments/external-paired-readouts.json",
+      "sha256": "fe37968627e2c9be63e4d64fb9dc39e5ca6bd24be60e5a5607fcfc6f7ca0fbbb"
+    }
+  },
+  "horizon": 512,
+  "plant": "cartpole",
+  "rate_band": [
+    0.52,
+    0.89
+  ],
+  "conditional_covariance": 0.055,
+  "comparison_mean_offset": 0.005,
+  "guaranteed_power": 0.95,
+  "maximum_finite_rule_adaptive_power": 0.94,
+  "numerical_tolerance": 2e-10,
+  "protocol": [
+    "Take the finite-grid 512-block decision and the composite-power history-weighted terminal decision with the previously frozen parameters. Rebuild both from counts and the terminal pair. Use the same private check window in the second half. All normal trajectories stay within [0.52,0.89] in this control and use the same registered within-block covariance. Compare an iid law with matched shifted mean and two admissible kernels at the band endpoints.",
+    "Before each block the adaptive pure-restored process may select one endpoint using past observable counts only. It may neither see nor be told whether this block is the private check. The chosen rate remains throughout both reads. Compute the exact worst miss probability for this adaptive class for each fixed decision via backward probability transport. Reconstruct the optimizing policy and independently propagate its probability mass forward. Compare with fixed endpoint processes and the stationary one-parameter mixture.",
+    "Compute the selector on the archived calibration laws of the finite-grid decision and commit its digest and the forecast before applying it to the archived holdout decision. Also compute the holdout-optimal selector for an explicit worst-case comparison. Archive both. Check a short direct ordered-history recursion against the compressed count calculation.",
+    "In the holdout require the calibration-frozen adaptive selector to push the finite-grid decision's power below 94 percent while the uniformly valid rule retains at least 95 percent power against its own maximizing selector. Retain all null or failed results. The adaptive construction is a counterexample to extending a concrete finite-grid policy's guarantee. The computation does not yield a universal adaptive-class risk lower bound by itself."
+  ]
+}
