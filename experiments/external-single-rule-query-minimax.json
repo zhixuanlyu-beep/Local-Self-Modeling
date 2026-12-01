@@ -3,7 +3,7 @@
   "base": "d37f791",
   "physical_source": {
     "file": "experiments/external-private-reference.json",
-    "sha256": "b32c74025b3df8f7f362765edb1f4a5794b1f9f32cdda79945143ddc874a02"
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
   },
   "calibration_offsets": [-1.225, -0.793, -0.461, -0.164, 0.021, 0.169, 0.459, 0.794, 1.225],
   "validation_offsets": [-1.152, -0.842, -0.483, -0.118, 0.041, 0.125, 0.488, 0.846, 1.151],
