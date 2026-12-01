@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "base": "5654955",
+  "power": 0.95,
+  "tolerance": 1e-08,
+  "archive": {
+    "file": "results/external-paired-action-gap.json",
+    "sha256": "89d6b8790246fcafdf0f049c4ef52b4734e217b7fce2308907f575811f3ee156"
+  },
+  "horizons": [
+    8,
+    64,
+    512
+  ],
+  "budgets": [
+    1,
+    2,
+    4
+  ],
+  "conditional_caps": [
+    0.02,
+    0.2,
+    1.0
+  ],
+  "exposure_probabilities": [
+    0.0,
+    0.02,
+    0.2,
+    1.0
+  ],
+  "plant_comparison": {
+    "probe_horizon": 512,
+    "gain": "1.0",
+    "budget": 1,
+    "cap": 0.2,
+    "exposure_probabilities": [
+      0.0,
+      0.02,
+      0.2,
+      1.0
+    ]
+  },
+  "short_exact": {
+    "horizon": 4,
+    "budget": 2,
+    "cap": [
+      1,
+      3
+    ],
+    "exposure": [
+      1,
+      4
+    ]
+  },
+  "protocol": [
+    "All read-stage observations remain normal and silent failures affect only the commitment slot, with no feedback before a later read. A single irrevocable intent can be exposed independently with probability ell, after the controller has selected its slot. Fix a hard total fault quota J and a conditional per-slot cap rho. Derive the exact minimax reduction to a game over distributions of the first action slot and feasible occupation measures of the spent fault quota.",
+    "For the declared grid solve the finite occupation-measure problem and recover the controller distribution from dual multipliers. Independently replay the worst fault response to that controller by backward recursion. Check the J=1 closed form, the hidden full-cap limit, and the full-exposure limit. Record comparison to uniform private scheduling. Check a small case by enumerating all extremal Markov response policies using rational arithmetic.",
+    "Use the frozen independent-probe laws at the high restored gain in the two archived dynamics to re-evaluate the earlier secret-candidate receipt-dependent rule. Allow the late failure decision to see current receipts and know that no earlier action occurred. Use the exact conditional distribution of whether the current good receipt is the first selected one. Match 95 percent benign power by a hidden activation coin for each fixed archived law. This is a controlled computation on previous simulator-derived laws, not hardware validation or evidence for scenarios with failures during readout.",
+    "Qualify the exact theorem to the silent-gap contract. In particular the distributions of readouts and policy coins are unaffected before the first action, and exposure occurs after the choice is irrevocable. Keep failed numerical and boundary checks."
+  ]
+}
