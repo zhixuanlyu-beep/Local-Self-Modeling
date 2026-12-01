@@ -756,6 +756,36 @@ def audit_deterministic_composite():
     return dual
 
 
+def audit_adaptive_restoration():
+    raw_plan = (ROOT / "experiments/paired-readout-adaptive-restoration.json").read_bytes()
+    raw_frozen = (ROOT / "results/paired-readout-adaptive-restoration-calibration.json").read_bytes()
+    plan, frozen = json.loads(raw_plan), json.loads(raw_frozen)
+    held = json.loads((ROOT / "results/paired-readout-adaptive-restoration.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), frozen["protocol_sha256"], "adaptive restoration protocol")
+    check(sha256(raw_frozen).hexdigest(), held["calibration_sha256"], "adaptive selector freeze")
+    tolerance = plan["numerical_tolerance"]
+    exact = Fraction(frozen["short_control"]["exact_worst_miss"])
+    check(abs(float(exact) - frozen["short_control"]["forward_miss"]) < tolerance, True, "short adaptive transport")
+    for archive in (frozen, held):
+        for row in archive["policies"].values():
+            counts = row["high_endpoint_choice_count_by_depth"]
+            check(len(counts), plan["horizon"], "adaptive selector covers every depth")
+            check(all(0 <= k <= (n + 1) * (n + 2) // 2 for n, k in enumerate(counts)),
+                  True, "adaptive selectors use count states")
+            check(row["forward_backward_difference"] <= tolerance, True, "adaptive forward and backward match")
+            powers = row["power"]
+            optimum = powers["adaptive_optimum"]
+            check(all(0 <= value <= 1 and optimum <= value + tolerance for value in powers.values()),
+                  True, "adaptive class contains each evaluated selector")
+    finite = held["policies"]["finite_grid"]["power"]["frozen_calibration_selector"]
+    weighted = held["policies"]["terminal_weighted"]["power"]["adaptive_optimum"]
+    check(finite <= plan["maximum_finite_rule_adaptive_power"],
+          held["gates"]["finite_policy_fails_under_frozen_adaptation"], "adaptive counterexample gate")
+    check(weighted >= plan["guaranteed_power"] - tolerance, held["gates"]["composite_policy_retains_guarantee"],
+          "uniform power check")
+    return finite, weighted
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -770,3 +800,4 @@ if __name__ == "__main__":
     print("Terminal evidence Wilson intervals and paired contrasts", audit_paired_terminal_evidence())
     print("Composite-power admissibility and confidence bounds", audit_composite_power_certificates())
     print("Untrimmed finite-grid composite dual", audit_deterministic_composite())
+    print("Adaptive pure-restoration powers", audit_adaptive_restoration())

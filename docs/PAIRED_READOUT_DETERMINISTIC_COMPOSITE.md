@@ -30,6 +30,8 @@ $$
 
 在这四条规律内，联合要求的额外代价介于 **0.00463 至 0.00505 个百分点**。区间高于零，且低于预注册的 0.05 个百分点实际差异门槛。校准权重冻结后直接用于归档留出下界，确认了差异的方向和数量级。独立审计利用似然比对计数的单调性及条件二项分布，在不裁剪记录的情况下重算联合下界。[冻结权重](https://github.com/zhixuanlyu-beep/Local-Self-Modeling/commit/86cee6e) · [归档留出](../results/paired-readout-deterministic-composite.json)
 
+后续以两个合法端点构造按历史改变的纯正常过程，使四条独立正常律上近最优的规则在留出中失去 95% 检出保证。[自适应恢复的对照](PAIRED_READOUT_ADAPTIVE_RESTORATION.md)
+
 ## 复现
 
 ~~~bash
