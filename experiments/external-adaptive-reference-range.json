@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "base": "9db4f77",
+  "amplitude_calibration_sha256": "a583332989effd2d1f14a9e64462898de299b1772e9d048d2df07cac24c88651",
+  "validation_offsets": [-1.28, -1.06, -0.56, -0.11, 0.11, 0.56, 1.06, 1.28],
+  "bias_caps_in_sensor_sigmas": [8, 64, 4096],
+  "bias_fractions": [-1, -0.65, -0.21, 0, 0.2, 0.72, 1],
+  "comparison_margin_sigmas": 0.75,
+  "localization_vote_size": 17,
+  "localization_failure_budget": 0.01,
+  "confirmation_failure_budget": 0.01,
+  "replicates_per_case": 768,
+  "calibration_seed": 170091,
+  "validation_seed": 941833,
+  "acceptance": {
+    "minimum_case_correct_fraction": 0.98,
+    "maximum_worst_case_forecast_error": 0.025,
+    "maximum_reads_at_largest_cap": 150000,
+    "maximum_reads_ratio_largest_to_smallest_cap": 1.5,
+    "minimum_post_localization_jump_abstention": 0.98
+  },
+  "protocol": [
+    "Use the published fixed-amplitude paired sensor and frozen normalized response support bounds from the preceding saturation study. The hidden offset is additive in the normalized raw comparator coordinate for either orientation and fixed for a full search and confirmation. A controller may set the real-valued comparator threshold before each fresh native response and only reads its binary outcome. Preserve independent Gaussian noise, the fair-bit error floor, and equal duration per native run. Normalize new held-out responses by the previously frozen midpoint and sensor sigma. Use archived calibration responses and separate new holdout offsets; freeze all target cases, queries, read budgets and predictions before generating any new trajectory.",
+    "For each cap B, set d equal to the frozen outer signal radius plus 0.75. Build three binary trees over coarse cells of width 6d shifted by 0, 2d, 4d; pad to a complete tree spanning [-B,B]. At each walk step verify both membership boundaries by majority votes of 17 fresh positive-orientation comparisons, and query the midpoint with the same budget. If outside ascend one edge, otherwise descend into the chosen child (or continue a padded leaf tail). Compute the number of steps per tree using the binomial domination bound for signed progress towards the true leaf. Use the median of the three leaf estimates for the coarse center.",
+    "At the end search a fixed grid spanning one coarse half-cell around the center plus a/2 on either side, with spacing at most a/2, where a is the frozen inner signal radius. At each threshold use both raw orientations and require confident opposite majorities at the same threshold. Freeze the repetition count from a simultaneous binomial tail bound, using margin (1-floor_mixture)*(Phi(a/2)-1/2). When neither orientation classification, or both, are found, abstain. Count each native run including verification, unused midpoint votes, and terminal scan. Compare upper and lower query orders as B grows using a direct counting argument for binary adaptive queries and a saturation coupling outside sampled neighborhoods.",
+    "Run seeded independent observation replicas within each registered cap and bias fraction and at the nearest-to-zero boundary of each staggered grid when it lies in the cap. Use both internal states separately. The controller never reads the hidden offset, native offset, or analog measurement. The evaluator may integrate the comparator response and sample binomial counts equivalent to fresh reads. At cap 64 include the negative control that changes the hidden bias from -64 to +64 immediately after localization, while keeping the identical frozen confirmation procedure. Retain abstentions, failures and all case counts.",
+    "Require the frozen response support, maximum declared query budget, minimum per-case correct fraction, agreement of worst-case case fractions with calibration predictions, and post-localization-jump abstention on each of the two distinct external simulators. Preserve every registered outcome. This test models controllable thresholds and a persistent hidden offset; it does not test a drift tracker or an unbounded physical threshold actuator."
+  ]
+}
