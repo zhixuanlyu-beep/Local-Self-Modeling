@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "base": "9007095",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.26, -0.78, -0.43, -0.16, 0.0, 0.16, 0.43, 0.78, 1.26],
+  "validation_offsets": [-1.14, -0.88, -0.51, -0.115, 0.031, 0.115, 0.51, 0.88, 1.14],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "horizons": [3, 4, 5, 6],
+  "external_horizons": [5, 6],
+  "rational_strengths": {
+    "equal": [[1, 2], [1, 2], [1, 2]],
+    "unequal": [[1, 4], [1, 2], [3, 4]]
+  },
+  "tolerance": 1e-9,
+  "maximum_frozen_risk_deviation": 0.003,
+  "protocol": [
+    "Three cells have locally independent unknown signs and known signed-vote strengths. Define the actionable bit as the majority of the three local signs. In the physical fixtures deployment measures the equal-cell aggregate and requires the triangle inequality on the three mean strengths so its sign is exactly majority. A separate rational vote fixture defines its target by majority even with unequal evidence strength.",
+    "Derive fixed-support identifiability by opposite-label pairs and the exact nonadaptive error exponent on the full sign cube when samples at a chosen cell yield symmetric binary votes. State why pivotal cells, rather than all reported variables or only the strongest readout, control this exponent.",
+    "For each rational game compare adaptive choices against the true nonadaptive class, including private randomization over all fixed allocations and optimized terminal decisions. Compute minimax via a Bayes response oracle and a mixture linear program. Verify rational prior and mixed-policy bounds with an independent arithmetic recursion. Determine whether there is a strict finite-budget adaptive advantage.",
+    "On pinned CartPole and four tanks derive the magnitudes from prior protected, independently reset signed probes in three observed cells. Freeze both policy mixtures before validation; use the registered disjoint offsets, DOP853 for calibrating four tanks and RK4 for its holdout. Evaluate the frozen decisions on all eight independently flipped worlds, including all mixed-sign worlds, by exact finite probability propagation. Report minimum worst risk and whether the adaptive mixture transfers an advantage at any registered budget. Keep forecast and superiority failures."
+  ]
+}
