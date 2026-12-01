@@ -1919,6 +1919,92 @@ def audit_robust_error_kernel():
     return evaluated, len(dual)
 
 
+def audit_unlabeled_self_calibration():
+    stem = "external-unlabeled-self-calibration"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_frozen = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (raw_plan, raw_frozen))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "anonymous group experiment")
+    check(sha256(raw_frozen).hexdigest(), report["calibration_sha256"], "frozen anonymous group forecasts")
+
+    def forward_groups(probabilities, size):
+        mass = Counter()
+        for words in product(range(len(probabilities)), repeat=size):
+            relative = tuple(x ^ words[-1] for x in words[:-1])
+            mass[relative] += prod(probabilities[x] for x in words)
+        return mass
+
+    exact = frozen["exact"]
+    positive, negative, translated = [list(map(Fraction, law)) for law in exact["laws"]]
+    for size, archived in zip(range(2, 5), exact["total_variation"], strict=True):
+        a, b, c = (forward_groups(law, size) for law in (positive, negative, translated))
+        tv = sum(abs(a[key] - b[key]) for key in a)/2
+        check(tv, Fraction(archived), "exact anonymous circuit total variation")
+        check(a, c, "common translation leaves all group masses unchanged")
+    check([Fraction(x) for x in exact["total_variation"]], [0, 0, Fraction(9, 16384)], "repeat-order separation")
+
+    tolerance = 3e-10
+    examined = 0
+    addresses = range(4)
+    even = {0, 3}
+    fault = [Fraction(*f) for f in plan["shared_fault_probabilities"]]
+    for name, plant in report["plants"].items():
+        rho = plant["task_strength"]
+        scenes = plant["scenes"]
+        pair_forward = [forward_groups(scenes[s]["kernel"], 2) for s in ("positive_parity", "negative_parity")]
+        check(all(abs(pair_forward[0][x] - pair_forward[1][x]) < tolerance for x in pair_forward[0]), True,
+              "equal pair distributions for reversed signs")
+        differences = []
+        for scene, row in scenes.items():
+            kernel = row["kernel"]
+            group = forward_groups(kernel, 3)
+            shared_group = Counter()
+            for d, probability in enumerate(fault):
+                for relative, mass in forward_groups([kernel[x ^ d] for x in addresses], 3).items():
+                    shared_group[relative] += probability * mass
+            check(all(abs(group[x] - shared_group[x]) < tolerance for x in group), True, "common fault is invisible")
+            check(all(abs(row["observable"][4*i+j] - group[i, j]) < tolerance
+                      for i, j in product(addresses, repeat=2)), True, "anonymous relative group masses")
+            parity = 2*sum(kernel[x] for x in even) - 1
+            changed = "negative_parity" if scene == "positive_parity" else "positive_parity"
+            switched = 2*sum(scenes[changed]["kernel"][x] for x in even) - 1
+            shared_parity = sum(kernel[x]*fault[d] * (1 if x ^ d in even else -1)
+                                for x, d in product(addresses, repeat=2))
+            check(abs(shared_parity) < tolerance, True, "single deployment parity is lost")
+            expected_power = 2*sum(m for (i, _), m in group.items() if i in even) - 1
+            expected_triple = 2*sum(m for (i, j), m in group.items() if (i & 1) == (j >> 1)) - 1
+            for budget, block in row["budgets"].items():
+                n = int(budget)
+                radius = sqrt(2*log(4 / plan["alpha"]) / n)
+                check(abs(block["radius"] - radius) < tolerance, True, "repeat calibration radius")
+                issued = covered_count = 0
+                for trial in block["trials"]:
+                    counts = trial["counts"]
+                    check(len(counts) == 16 and min(counts) >= 0 and sum(counts) == n, True, "anonymous group counts")
+                    power = 2*sum(counts[4*i+j] for i in even for j in addresses)/n - 1
+                    triple = 2*sum(counts[4*i+j] for i, j in product(addresses, repeat=2) if (i & 1) == (j >> 1))/n - 1
+                    covered = max(abs(power-expected_power), abs(triple-expected_triple)) <= radius
+                    orientation = 0 if power <= radius or abs(triple) <= radius else (1 if triple > 0 else -1)
+                    bound = 0.5 if not orientation else (1 - rho*sqrt(power-radius))/2
+                    risk = (1 - rho*orientation*parity)/2
+                    fields = {"pair_power": power, "triple": triple, "risk_bound": bound, "actual_risk": risk,
+                              "switched_risk": (1 - rho*orientation*switched)/2,
+                              "shared_fault_risk": (1 - rho*orientation*shared_parity)/2}
+                    for key, value in fields.items():
+                        check(abs(value - trial[key]) < tolerance, True, key)
+                    check((trial["covered"], trial["orientation"]), (covered, orientation), "anonymous decision certificate")
+                    check(not covered or risk <= bound + tolerance, True, "deployed risk is within certificate")
+                    issued += bool(orientation)
+                    covered_count += covered
+                    examined += 1
+                check((block["issued"], block["covered"]), (issued, covered_count), "seeded group certificate totals")
+                differences.append(abs(issued - frozen["plants"][name]["scenes"][scene]["budgets"][budget]["issued"]))
+        check(plant["forecast_max_fraction_error"], max(differences)/plan["repetitions"], "holdout forecast discrepancy")
+    return examined, exact["total_variation"]
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1955,3 +2041,4 @@ if __name__ == "__main__":
     print("Task rule discovery holdouts and exact rational worlds", audit_task_rule_discovery())
     print("Single rule address holdouts and correlated controls", audit_single_rule_query())
     print("Joint error holdout certificates and exact dual witness", audit_robust_error_kernel())
+    print("Anonymous group risk bounds and exact repeat-order controls", audit_unlabeled_self_calibration())
