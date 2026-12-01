@@ -2309,6 +2309,121 @@ def audit_observable_refresh_coverage():
     return n_checks, exact["total_variation"]
 
 
+def audit_joint_witness_design():
+    stem = "external-joint-witness-design"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_frozen = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (raw_plan, raw_frozen))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "joint witness protocol")
+    check(sha256(raw_frozen).hexdigest(), report["calibration_sha256"], "frozen joint witness forecasts")
+    errors = [Fraction(*p) for p in plan["exact_flip_rates"]]
+    bias = [1-2*e for e in errors]
+    exact = frozen["exact"]
+    check({key: [Fraction(x) for x in val] for key, val in exact["total_variation"].items()},
+          {"direct_pairs": [0, 0, 0], "triple": [prod(bias)/2], "mixed_pairs": [0, 0, bias[0]*bias[2]/2]},
+          "total variation from independent conditional likelihood differences")
+    check(sorted(x for a, b in exact["rank_two_four_dimensional_cover"] for x in (a,b,a ^ b)), list(range(1, 16)),
+          "five two-dimensional subspaces partition nonzero frequencies")
+
+    words = frozenset(range(8))
+
+    def span(generators):
+        vectors = {0}
+        for g in generators:
+            vectors |= {x ^ g for x in vectors}
+        return frozenset(vectors)
+
+    spaces = sorted({span(basis) for basis in product(words, repeat=3)}, key=lambda s: sum(2**x for x in s))
+    check(len(spaces), 16, "all subspaces from generator triples")
+    annihilators = {space: {w for w in words if all((w & x).bit_count() % 2 == 0 for x in space)} for space in spaces}
+    designs = {}
+    for family in ("direct_pairs", "mixed_pairs", "triple"):
+        packets = []
+        for rows in plan[family]:
+            masks = tuple(tuple(i for i in range(len(rows)) if ((selection >> i) & 1)) for selection in range(1, 2**len(rows)))
+            frequencies = []
+            for indices in masks:
+                w = 0
+                for i in indices:
+                    w ^= rows[i]
+                frequencies.append(w)
+            points = tuple(product(range(4), repeat=len(rows)))
+            features = [tuple((-1)**sum(vox[i] % 2 for i in indices) for vox in points) for indices in masks]
+            features += [tuple(1 if vox[i] in (0, 3) else -1 for vox in points) for i in range(len(rows))]
+            packets.append((masks, frequencies, features, [w.bit_length()-1 for w in rows]))
+        designs[family] = packets
+        union = {w for _, directions, _, _ in packets for w in directions}
+        check(union, set(range(1, 7 if family == "direct_pairs" else 8)), "available packet characters")
+
+    def scores(row, features, denominator):
+        return [sum(a*b for a, b in zip(row, channel, strict=True))/denominator for channel in features]
+
+    tolerance = 3e-9
+    evaluated = 0
+    for name, plant in report["plants"].items():
+        n_votes = plan["votes_per_bank"]
+        biases = [float(1 - 2*symmetric_vote_errors(Decimal(str(x)), n_votes)[n_votes]) for x in plant["contrasts"]]
+        differences = []
+        for scene, row in plant["scenes"].items():
+            packets = designs[row["family"]]
+            actual_support = frozenset(row["effective_refresh"])
+            true_coverage = frozenset(row["physical_refresh"]) == words
+            expected = []
+            for support, laws in zip((actual_support, words), row["laws"], strict=True):
+                phase = []
+                for (masks, frequencies, features, banks), law in zip(packets, laws, strict=True):
+                    confidence = [biases[j] for j in banks]
+                    signal = [prod(confidence[i] for i in indices) if w in annihilators[support] else 0
+                              for indices, w in zip(masks, frequencies, strict=True)]
+                    phase.append(signal + [x*x for x in confidence])
+                    check(max(abs(x-y) for x, y in zip(scores(law, features, 1), phase[-1], strict=True)) < tolerance,
+                          True, "packet score laws from independent character calculation")
+                expected.append(phase)
+            for budget, block in row["budgets"].items():
+                n = int(budget)
+                radius = sqrt(2*log(4*sum(len(features) for _, _, features, _ in packets)/plan["alpha"])/n)
+                check(abs(radius - block["radius"]) < tolerance, True, "packet confidence radius")
+                counts_by_result = Counter()
+                covered_count = 0
+                for trial in block["trials"]:
+                    possible = []
+                    covered = True
+                    for table, phase in zip(trial["counts"], expected, strict=True):
+                        required, forbidden = set(), set()
+                        for counts, truth, (masks, frequencies, features, _) in zip(table, phase, packets, strict=True):
+                            check((sum(counts), min(counts) >= 0), (n, True), "packet histogram")
+                            observed = scores(counts, features, n)
+                            covered &= max(abs(e-t) for e, t in zip(observed, truth, strict=True)) <= radius
+                            gains = [max(0, a-radius) for a in observed[len(frequencies):]]
+                            for w, indices, moment in zip(frequencies, masks, observed[:len(frequencies)], strict=True):
+                                if abs(moment) > radius:
+                                    required.add(w)
+                                if (abs(moment)+radius)**2 < prod(gains[i] for i in indices):
+                                    forbidden.add(w)
+                        possible.append([list(sorted(s)) for s in spaces
+                                         if required <= annihilators[s] and not forbidden & annihilators[s]])
+                    outcomes = {set(b) <= set(a) for a, b in product(*possible)}
+                    verdict = "covered" if outcomes == {True} else ("gap" if outcomes == {False} else "unknown")
+                    check((trial["verdict"], trial["possible"], trial["intervals_cover"]), (verdict, possible, covered),
+                          "independent joint packet decision")
+                    check(not covered or verdict == "unknown" or (verdict == "covered") == (actual_support == words),
+                          True, "covered witness decision")
+                    counts_by_result[verdict] += 1
+                    covered_count += covered
+                    evaluated += 1
+                check(block["intervals_cover"], covered_count, "packet confidence coverage")
+                check(block["false_physical_cover"], counts_by_result["covered"] * (not true_coverage),
+                      "all wrong physical interpretations retained")
+                for verdict, count in block["verdicts"].items():
+                    check(count, counts_by_result[verdict], "packet verdict count")
+                    prediction = frozen["plants"][name]["scenes"][scene]["budgets"][budget]["verdicts"][verdict]
+                    differences.append(abs(count-prediction)/plan["repetitions"])
+        check(max(differences), plant["forecast_max_fraction_error"], "joint witness forecast discrepancy")
+    return evaluated, exact["total_variation"]
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2349,3 +2464,4 @@ if __name__ == "__main__":
     print("Fault-selective risks and invertible two-route counterexamples", audit_fault_selective_interventions())
     print("Blind routing decisions and refresh distinguishability", audit_discoverable_fault_routing())
     print("Replicated nuisance coverage and fixed-order aliases", audit_observable_refresh_coverage())
+    print("Synchronous and mixed witness audits", audit_joint_witness_design())

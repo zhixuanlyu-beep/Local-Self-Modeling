@@ -44,6 +44,8 @@ $$
 
 回到系统如何形成关于自身的认识，这项结果给出一种可以由系统实施的校验，以及它必须依赖的因果条件。系统可以从自身重复数据验证可见的变化范围。要把这个结论扩大到其任务可能遭受的扰动，仍需独立证据确认所有任务相关方向都能进入见证，并且见证不会把共同故障当成被校准的变化。实体复测和独立同行审查仍待完成。
 
+进一步的对照区分了见证是否在同一物理扰动上同步，以及混合发生在读出之前还是日志中。[同步、混合与错配](EXTERNAL_JOINT_WITNESS_DESIGN.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_observable_refresh_coverage_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit
