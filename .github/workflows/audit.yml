@@ -867,6 +867,12 @@ jobs:
         run: curl -fLS --retry 2 https://codeload.github.com/iraptis/Liquid-Level-Control-System-Fault-Diagnosis-Data/zip/57557ea940bdc379fc0a5052a04c91ce1c9f86cd -o "$RUNNER_TEMP/workneh-tanks.zip"
       - name: Replay locked predictions and independent leak-meter validation
         run: python -m local_self_modeling.hardware_leak_study verify --dataset "$RUNNER_TEMP/workneh-tanks.zip"
+      - name: Fetch the pinned two-tank hardware clock archive
+        run: curl -fLS --retry 2 'https://zenodo.org/records/23529910/files/Dataset_v2.zip?download=1' -o "$RUNNER_TEMP/two-tank-v2.zip"
+      - name: Verify hardware clock and physical commitment qualification
+        run: |
+          python -m local_self_modeling.hardware_action_clock_qualification_study verify \
+            --two-tank "$RUNNER_TEMP/two-tank-v2.zip" --three-tank "$RUNNER_TEMP/workneh-tanks.zip"
   hardware-bearing-reference:
     runs-on: ubuntu-latest
     env:

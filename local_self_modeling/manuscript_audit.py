@@ -901,6 +901,35 @@ def audit_action_gap():
     return checked
 
 
+def audit_hardware_action_clock():
+    raw_plan = (ROOT / "experiments/hardware-action-clock-qualification.json").read_bytes()
+    plan = json.loads(raw_plan)
+    data = json.loads((ROOT / "results/hardware-action-clock-qualification.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), data["protocol_sha256"], "hardware action-clock protocol")
+    two = data["two_tank"]
+    metrics = two["total"]
+    for metric, total in metrics.items():
+        check(sum(row[metric] for row in two["trials"].values()), total, "independent two-tank sum")
+    check(metrics["nominal_one_second_intervals"], metrics["rows"] - len(two["trials"]), "contiguous nominal clock")
+    three = data["three_tank"]
+    for row in three["trials"].values():
+        collocated = row["common_system_loop_seconds"]
+        for margin in plan["logged_order_margins_ms"]:
+            clock = row["registered_margins_ms"][str(margin)]
+            cells = clock["order_pairs_loop_then_measurement"]
+            check(sum(cells.values()), collocated, "hardware clock row count")
+            unchanged = sum(count for key, count in cells.items() if len(set(key.split("/"))) == 1)
+            check(collocated - unchanged, clock["changed"], "hardware order change")
+    shared = plan["shared_switch_control"]
+    lower, upper = shared["last_good"], shared["first_failed"]
+    windows = shared["exact_action_windows"]
+    values = [sum(read < Fraction(t, 8) <= commit for read, commit in windows)
+              for t in range(lower * 8 + 1, upper * 8 + 1)]
+    check([min(values), max(values)], data["exact_controls"]["shared_event_hit_count_bounds"], "shared hardware switch")
+    return metrics["command_changes_under_same_wall_clock"], sum(
+        row["registered_margins_ms"]["25"]["changed"] for row in three["trials"].values())
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -919,3 +948,4 @@ if __name__ == "__main__":
     print("Adaptive lower-bound improvement over finite-class feasibility", audit_adaptive_risk_increment())
     print("Optional timing probability and admissibility checks", audit_optional_timing())
     print("Action-gap risk predictions", audit_action_gap())
+    print("Hardware clock collisions and changed ordering classifications", audit_hardware_action_clock())
