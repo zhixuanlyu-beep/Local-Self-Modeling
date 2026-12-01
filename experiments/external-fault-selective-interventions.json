@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "base": "43aa15c",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.192, -0.766, -0.411, -0.157, 0.023, 0.179, 0.424, 0.815, 1.199],
+  "validation_offsets": [-1.157, -0.801, -0.477, -0.118, 0.036, 0.124, 0.493, 0.823, 1.143],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "body_vote_budgets": [8, 32, 64],
+  "task_votes": 8,
+  "task_mask": 3,
+  "forecast_absolute_risk_tolerance": 0.06,
+  "high_budget_gain_over_chance": 0.01,
+  "exact_independent_error": [[1, 4], [1, 8]],
+  "protocol": [
+    "For additive readout error and an arbitrary shared fault, derive the exact finite minimax parity error for general fixed linear encodings and unobserved linear nuisance subspaces. State the Fourier support criterion and whether arbitrary task-preserving per-read drift forces an odd zero-sum relation among the task readout masks.",
+    "Verify the noiseless structural claim and rational noisy controls in two bits by computing the full signed law. Under arbitrary independent task-preserving drifts, check every ordered pair of invertible readout encodings and exhibit a three-encoding restoration. Treat a downstream swap as a deterministic relabeling of readings already exposed to the same fault.",
+    "In two continuous benchmark dynamics route two hidden gain bits into two physical response cells before the common XOR readout fault. For the pre-fault swap reassign both inputs before the plant responses. The downstream swap relabels the readout and fault together. For the three-encoding drift control apply each registered invertible XOR encoding to the two hidden gains before the plant responses. The experimenter implements these maps without giving out either hidden gain, the fault, or the drift.",
+    "Use all four hidden words, all four common fault words and all admissible per-read task-preserving drifts with independent noisy diagnostic votes. Freeze the best single compatible product of readout signs per case and calculate risk forecasts before evaluating new offsets. Use DOP853 for four-tank calibration and RK4 on holdout. Validate each frozen policy by summing over the full readout cube and compare its worst risk with the unconstrained finite minimax for the given noise.",
+    "Require both plants to pass the forecast tolerance, remain at chance for plain repeats and downstream swaps, recover under upstream swaps with microstate held fixed, lose recovery under upstream swaps with arbitrary task-preserving drift, and recover under the three-encoding schedule in that same drift class. Impose an unreported one-bit change to the fault on the last read; require frozen recovery to become worse than chance. Retain all risk results and unsupported gates."
+  ]
+}
