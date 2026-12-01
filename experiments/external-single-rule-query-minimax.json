@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "base": "d37f791",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.225, -0.793, -0.461, -0.164, 0.021, 0.169, 0.459, 0.794, 1.225],
+  "validation_offsets": [-1.152, -0.842, -0.483, -0.118, 0.041, 0.125, 0.488, 0.846, 1.151],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "horizons": [16, 64, 256, 512],
+  "forecast_tolerance": 0.005,
+  "rational": {
+    "state_strengths": [[1, 2], [1, 3]],
+    "task_strength": [1, 2],
+    "state_counts": [3, 2],
+    "task_count": 3,
+    "correlated": {
+      "invertible": [[1, 2], [1, 5], [1, 10], [1, 5]],
+      "singular": [[1, 2], [1, 4], [1, 4], [0, 1]]
+    }
+  },
+  "protocol": [
+    "Hold fixed the number of independent symmetric body votes per coordinate and then permit repeated independent task votes at only one adaptively selected address. Task channel strength is common across addresses. Derive the exact finite minimax value over all body states and independent unknown task truth tables. Construct a rule that randomly perturbs the estimated address with the estimated bit-error law and uses signed parity correction.",
+    "Prove a correlated extension for a compressed translation-invariant body word via signed inverse XOR convolution. Use the registered invertible correlated law and singular law with informative individual marginals to test its limits. Separately verify the independent-channel minimax lower bound from a least favorable parity task with arbitrary body transcripts and query selection.",
+    "Use the pinned CartPole and four-tank laws and protected rule-query interface from the previous study, new calibration and validation offsets, DOP853 versus RK4 for tanks, and fixed calibration budgets before opening held-out laws. Freeze calibration perturbation probabilities, then compute exact worst risks over all task tables and states with possible calibration mismatch. Compare the previous pure address guess, a fair coin, and the registered stress setting that forces perturbation rates to one half.",
+    "Require frozen estimates to agree within tolerance and the corrected strategy to beat both the old single-address rule and one half at 16 and 64 observations on both holdouts. Verify all exact short claims by enumerating task truth tables and raw receipt likelihoods or signed address weights. Explicitly scope minimax optimality to one-address querying and preserve mismatch failures."
+  ]
+}
