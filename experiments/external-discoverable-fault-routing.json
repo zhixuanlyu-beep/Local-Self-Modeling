@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "base": "04ca7c0",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.204, -0.744, -0.432, -0.143, 0.018, 0.166, 0.433, 0.806, 1.211],
+  "validation_offsets": [-1.171, -0.817, -0.482, -0.116, 0.036, 0.129, 0.494, 0.832, 1.161],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "body_votes_per_cell": 64,
+  "task_votes": 8,
+  "task_mask": 3,
+  "anchor_strength_fraction": 0.25,
+  "sample_sizes": [128, 2048, 32768],
+  "repetitions": 32,
+  "alpha": 0.01,
+  "seed_calibration": 94082934,
+  "seed_validation": 83092817,
+  "forecast_fraction_tolerance": 0.30,
+  "high_budget_correct_fraction": 0.90,
+  "protocol": [
+    "Discover compatible parity readouts in a finite binary additive observation model using a randomized relative task flip and independent relative nuisance refreshes, with no hidden state labels. Prove the exact span requirement, and exhibit complete observable-law equivalence when one nuisance direction cannot be refreshed. Use a separate weak oriented comparator only for phase; document the global sign obstruction without it.",
+    "In both continuous benchmark dynamics use three readout routes with hidden task-preserving drift and shared readout fault within each schedule. Use two working wiring orders and a downstream confounded control. Give the learner the anonymous complete six-bit readout differences and relative task tags, plus a separate noisy comparator for orientation. Search all 63 nonconstant parities. Do not give the learner the wiring, the true task bit or the fault.",
+    "Use two independent calibration arms, each randomly changing only one of the two common fault coordinates between schedules. Independently refresh the task-preserving drifts between schedules. The noisy orientation comparison uses baseline common fault zero and gives no true state label. Reuse the first arm alone as an intentionally incomplete calibration and quantify its false deployment guarantees for later faults.",
+    "At each registered sample budget freeze certification fractions using calibration offsets and seeds before advancing to new held-out offsets and seeds. Use DOP853 for four-tank calibration and RK4 on holdout. Simultaneously bound both relative-arm scores and noisy orientation moments by a single Hoeffding radius. Retain count tables and recompute exact worst risk across all hidden states and admissible readout faults and drifts.",
+    "Require at highest budget at least 90 percent correct certificates in each working order on each plant, no certificates for the downstream control in the seeded holdout, exact worst risk below the reported bound whenever simultaneous coverage holds, forecast fraction error at most 0.30, and at least 90 percent invalid overchance policies when the second refresh is withheld in each working order. Retain negative outcomes."
+  ]
+}
