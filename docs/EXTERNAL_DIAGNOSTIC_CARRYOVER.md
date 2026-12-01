@@ -51,6 +51,8 @@ $$
 
 第一段在传感器滞留控制中有保证，是因为相同比较器在每组开始前得到恢复。传感器无法清除、每组之间没有可比较的起点、或路线的真实功能随实验变化时，这些条件需要重新建立。当前数值衡量模拟中的提前完成，实体装置的复位质量与安全性仍需同步测量。
 
+随着终态跨组传递，小车在此前有效的 25% 残留权重下退出了模型域，四水箱则出现可量化的诊断到部署偏差。后续给出了分离这两种效应的精确统计保证。[跨组残留与部署](EXTERNAL_DIAGNOSTIC_TRANSPORT.md)
+
 事前登记为 11f409c。校准预测和已知的模型域失败在 2666961 冻结后才运行留出。[登记](../experiments/external-diagnostic-carryover.json) · [预测与校准失败](../results/external-diagnostic-carryover-calibration.json) · [留出与失败记录](../results/external-diagnostic-carryover.json)
 
 ~~~bash

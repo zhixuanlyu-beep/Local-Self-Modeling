@@ -1316,6 +1316,74 @@ def audit_external_diagnostic_carryover():
     return decisions, invalid
 
 
+def audit_external_diagnostic_transport():
+    stem = "external-diagnostic-transport"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_forecast = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, forecast = (json.loads(raw, parse_float=Decimal) for raw in (raw_plan, raw_forecast))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes(), parse_float=Decimal)
+    digest = sha256(raw_plan).hexdigest()
+    check((forecast["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "diagnostic transport plan")
+    check(sha256(raw_forecast).hexdigest(), report["calibration_sha256"], "diagnostic transport frozen forecast")
+    tolerance = Decimal("1e-12")
+
+    for item in forecast["exact_vote_controls"]:
+        p = (1 + Fraction(item["margin"])) / 2
+        n = item["n"]
+        mass = {(0, 1): Fraction(1)}
+        for _ in range(n):
+            updated = Counter()
+            for (hits, last), weight in mass.items():
+                prob = p if last else (1 + p) / 2
+                updated[hits + 1, 1] += prob * weight
+                updated[hits, 0] += (1 - prob) * weight
+            mass = updated
+        expected = sum(weight if 2 * hits < n else weight / 2 if 2 * hits == n else 0
+                       for (hits, _), weight in mass.items())
+        check(expected, Fraction(item["history_dependent_error"]), "exact dependent vote recursion")
+        bound = sum(comb(n, hits) * p**hits * (1 - p)**(n - hits)
+                    * (Fraction(1, 2) if 2 * hits == n else 1) for hits in range(n // 2 + 1))
+        check(bound, Fraction(item["exact_bound"]), "exact vote bound")
+
+    complete, truncated = 0, 0
+    for name, plant in report["plants"].items():
+        laws = plant["deployment_fresh_laws"]
+        target = mean(laws["high"]) - mean(laws["low"])
+        check(abs(target - plant["deployment_contrast"]) < tolerance, True, "separate deployment target")
+        for weight, condition in plant["carry_weights"].items():
+            shifts, chosen = [], 0
+            for row in condition["paths"]:
+                n = row["completed_steps"]
+                trace = row["oracle_contrasts"]
+                check((len(row["routes"]), len(row["receipts"]), len(trace)), (n, n, n), "diagnostic trace length")
+                votes = sum(letter != result for letter, result in zip(row["routes"], row["receipts"], strict=True))
+                check(votes, row["votes_for_high"], "recomputed vote count")
+                if trace:
+                    check(trace[0], row["first_group_contrast"], "first observation contrast")
+                    average = mean(trace)
+                    check(abs(average - row["average_live_contrast"]) < tolerance, True, "live contrast from trajectory")
+                    check(abs(average - target - row["shift_from_fresh"]) < tolerance, True, "live-to-deployment shift")
+                if row["invalid"]:
+                    check(n < plan["path_length"] and row["selected_high"] is None
+                          and all(item["step"] == n + 1 for item in row["invalid"]), True, "retained model-domain stop")
+                    truncated += 1
+                    continue
+                check(n, plan["path_length"], "completed path at registered horizon")
+                if 2 * votes != n:
+                    check(row["selected_high"], 2 * votes > n, "online action-bit decision")
+                chosen += row["selected_high"]
+                shifts.append(abs(average - target))
+                complete += 1
+            check((len(shifts), chosen), (condition["completed_paths"], condition["chosen_high"]), "path-level comparison")
+            if shifts:
+                check(abs(max(shifts) - condition["largest_complete_path_shift"]) < tolerance, True, "maximum complete-path shift")
+            frozen_limit = forecast["plants"][name]["carry_weights"][weight]["frozen_shift_bound"]
+            if frozen_limit is not None:
+                check(condition["gates"]["all_rows_complete"], len(shifts) == plan["path_count"], "complete-path forecast")
+                check(condition["gates"]["frozen_shift_bound"], bool(shifts and max(shifts) <= frozen_limit), "frozen transport prediction")
+    return complete, truncated
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1343,3 +1411,4 @@ if __name__ == "__main__":
     print("Safe diagnostic arms, risk caps and protected orientation grid", audit_safe_action_bit_discovery())
     print("Continuous task-bit transfer dynamics and held-out counts", audit_external_safe_action_bit_transfer())
     print("Carryover decision rates and retained domain failures", audit_external_diagnostic_carryover())
+    print("Transport paths completed and truncated", audit_external_diagnostic_transport())
