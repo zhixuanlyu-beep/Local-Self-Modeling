@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "base": "2e49838",
+  "power": 0.95,
+  "rho": 0.2,
+  "budget": 1,
+  "horizons": [4096, 65536, 1048576],
+  "qualifying_word_lengths": [1, 2, 4, 8, 16],
+  "block_lengths": [128, 1024],
+  "exact_word_check_max_length": 8,
+  "channels": {
+    "persistence": {
+      "stationary": [[2, 3], [1, 6], [1, 6]],
+      "no_intent": [[[7, 8], [0, 1], [1, 8]], [[0, 1], [1, 2], [1, 2]], [[1, 2], [1, 2], [0, 1]]],
+      "intent": [[[7, 8], [0, 1], [1, 8]], [[1, 1], [0, 1], [0, 1]], [[0, 1], [0, 1], [1, 1]]],
+      "task_bit": [0, 1, 1],
+      "coarse_bit": [0, 0, 1],
+      "within_zero_odds_limit": "zero"
+    },
+    "persistent_ambiguity": {
+      "stationary": [[35, 61], [15, 61], [7, 122], [15, 122]],
+      "no_intent": [[[4, 5], [1, 10], [1, 10], [0, 1]], [[1, 10], [2, 5], [0, 1], [1, 2]], [[1, 2], [1, 2], [0, 1], [0, 1]], [[1, 2], [1, 2], [0, 1], [0, 1]]],
+      "intent": [[[4, 5], [1, 10], [1, 10], [0, 1]], [[0, 1], [0, 1], [1, 1], [0, 1]], [[0, 1], [0, 1], [1, 1], [0, 1]], [[0, 1], [0, 1], [1, 1], [0, 1]]],
+      "task_bit": [0, 1, 1, 1],
+      "coarse_bit": [0, 0, 1, 1],
+      "within_zero_odds_limit": "sqrt(5)-2"
+    }
+  },
+  "protocol": [
+    "Keep stationary exogenous pre-action dynamics and a hard fault quota. Reveal a finite-valued observation of the old state before each intent decision. Give the late process the full state and the new transition but no access to the controller's private randomization.",
+    "Derive the limiting minimax risk from the essential infimum of the conditional chance of an intent-exclusive transition. Use a privately sampled rank of repeated favorable observation histories for achievability. Explain what the result requires from observation and why the equilibrium frequency is insufficient.",
+    "In two registered chains, compare a blind controller, full state, the task bit, the current coarse bit alone as a one-observation baseline, and the complete coarse observation history. Derive the stationary posterior for all-zero words and the limiting odds; independently enumerate every positive-probability word up through eight symbols in exact rational arithmetic.",
+    "Audit a finite alternative construction that privately selects one block and acts at the first all-zero qualifying window. For all registered lengths, propagate hidden state and run length, and verify activation power and singular risk with an independent absorbing matrix. Preserve infeasible power cases and report the best certified bound across the predeclared candidate set.",
+    "Treat all chain laws as synthetic. The actor's control over timing, the observable summary, and the hidden-state transition law are assumptions, not physical validation."
+  ]
+}
