@@ -1580,6 +1580,17 @@ def audit_multicell_probe_allocation():
     return rational_cases, physical_cases
 
 
+def symmetric_vote_errors(strength, max_n):
+    p = (1 + strength) / 2
+    values = [Decimal("0.5")]
+    midpoint_mass = Decimal(1)
+    for m in range((max_n + 1) // 2):
+        odd = values[-1] - (p - Decimal("0.5")) * midpoint_mass
+        values.extend((odd, odd))
+        midpoint_mass *= Decimal(2 * (2*m + 1)) / (m + 1) * p * (1 - p)
+    return values
+
+
 def audit_adaptive_probe_exponents():
     stem = "external-adaptive-probe-exponent"
     raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -1591,16 +1602,6 @@ def audit_adaptive_probe_exponents():
     check(sha256(raw_calibration).hexdigest(), report["calibration_sha256"], "frozen adaptive exponent policies")
     tolerance = Decimal("4e-12")
     most = max(plan["horizons"])
-
-    def binary_errors(d):
-        p = (1 + d) / 2
-        values = [Decimal("0.5")]
-        midpoint_mass = Decimal(1)
-        for m in range((most + 1) // 2):
-            odd = values[-1] - (p - Decimal("0.5")) * midpoint_mass
-            values.extend((odd, odd))
-            midpoint_mass *= Decimal(2 * (2*m + 1)) / (m + 1) * p * (1 - p)
-        return values
 
     controls = frozen["exact_short"]
     pilot, follow = controls["pilot"], controls["followup"]
@@ -1636,7 +1637,7 @@ def audit_adaptive_probe_exponents():
             d = row["strengths"]
             specification = frozen["plants"][name]["design"]
             check(row["design"], specification, "held-out rule is frozen")
-            single, second, third = [binary_errors(x) for x in d]
+            single, second, third = [symmetric_vote_errors(x, most) for x in d]
             partial = [min(single[a] + second[t - a] for a in range(t+1)) for t in range(most+1)]
             for h, cell in row["risks"].items():
                 n = int(h)
@@ -1728,6 +1729,59 @@ def audit_local_pivot_probe_rules():
     return checks, not_excluded
 
 
+def audit_task_rule_discovery():
+    stem = "external-task-rule-discovery"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = (json.loads(raw, parse_float=Decimal) for raw in (raw_plan, raw_calibration))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes(), parse_float=Decimal)
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "rule discovery protocol")
+    check(sha256(raw_calibration).hexdigest(), report["calibration_sha256"], "frozen query strategy")
+    witness = frozen["negative_controls"]
+    check(witness["withheld_addresses"], list(range(8)), "opposing task pairs at all addresses")
+    check(witness["body_only_lower_bound"], "1/2", "body-only lower bound")
+    check(witness["withheld_address_lower_bound"], "1/2", "withheld-entry lower bound")
+    exact = frozen["rational"]
+    errors = [Fraction(e) for e in exact["state_errors"]]
+    miss = Fraction(exact["task_error"])
+    check(miss + (1 - 2*miss) * (1 - prod(1 - e for e in errors)), Fraction(exact["maximum"]),
+          "rational worst-case table")
+
+    evaluated = 0
+    limit = max(plan["horizons"])
+    tolerance = Decimal("5e-12")
+    with localcontext() as context:
+        context.prec = 50
+        for name, row in report["plants"].items():
+            recipe = frozen["plants"][name]["recipe"]
+            check(row["recipe"], recipe, "holdout uses the frozen query rule")
+            state, label = row["state_strengths"], row["task_strength"]
+            addresses = 1 << len(state)
+            d = state + [label]
+            info = [-(1 - x*x).ln() / 2 for x in d]
+            exact_fixed = 1 / (sum(1 / x for x in info[:-1]) + addresses / info[-1])
+            selective_rate = min(x * share for x, share in zip(info, recipe["selective"], strict=True))
+            check(abs(exact_fixed - row["optimal_fixed_rate"]) < tolerance, True, "fixed allocation rate")
+            check(abs(selective_rate - row["selective_rate"]) < tolerance, True, "selective allocation rate")
+            errors = [symmetric_vote_errors(x, limit) for x in d]
+            possible = [Decimal(0)] * (limit + 1)
+            for values in errors[:-1] + [errors[-1]] * addresses:
+                possible = [min(possible[t - used] + values[used] for used in range(t + 1))
+                            for t in range(limit + 1)]
+            for n, case in row["cases"].items():
+                body = prod(1 - err[m] for err, m in zip(errors[:-1], case["state_counts"], strict=True))
+                e = errors[-1][case["task_count"]]
+                expected = (1 - body) * (1 - e) + body * e
+                check(abs(expected - case["selective_worst"]) < tolerance, True, "selective worst error")
+                check(len(case["selective_by_state"]), addresses, "all physical start words")
+                lower = possible[int(n)] / (len(state) + addresses)
+                check(abs(lower - case["universal_fixed_lower"]) < tolerance, True, "all fixed distributions lower bound")
+                check(case["strict_exclusion"], expected < lower, "finite comparison with full fixed class")
+                evaluated += 1
+    return evaluated, exact["table_worlds"]
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1761,3 +1815,4 @@ if __name__ == "__main__":
     print("Multicell rational games and frozen physical comparisons", audit_multicell_probe_allocation())
     print("Adaptive exponent holdouts and exact short opposite-world pairs", audit_adaptive_probe_exponents())
     print("Local-pivot task comparisons and unresolved finite exclusions", audit_local_pivot_probe_rules())
+    print("Task rule discovery holdouts and exact rational worlds", audit_task_rule_discovery())

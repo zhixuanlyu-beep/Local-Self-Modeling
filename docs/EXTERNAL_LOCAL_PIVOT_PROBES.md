@@ -54,6 +54,8 @@ $$
 
 两类动力学的预测误差及指数门槛均通过。512 次时，两个任务都排除了同预算下的全部固定分配。四水箱的条件选择在 32 次时，冻结自适应策略误判为 50.6824%，固定实例为 45.2316%。四水箱 128 次的两项对照仍未排除所有固定分配。报告保留这些有限限制。长预算证据说明知道任务规则时如何组织取证，无法证明系统能自动发现任务规则或在部署过程中维持这些回执规律。[留出结果以及未排除的有限对照](../results/external-local-pivot-probes.json)
 
+任务规则也未知时，可以把身体状态证据与任务反馈分开，再查询当前适用的条目。[未知规则的识别与取证指数](EXTERNAL_TASK_RULE_DISCOVERY.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_local_pivot_probes_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit
