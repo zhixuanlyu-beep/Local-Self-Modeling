@@ -83,7 +83,7 @@ def build_predictions(archive, plan, prior, model, original):
         "clock_origin": origin, "target_seconds": [t-origin for t in seconds], "aligned_masks": direct,
         "raw_pressure": {f"tank_{sensor}_{delay}": ordered(row) for (sensor, delay), row in raw.items()},
         "downstream": {str(delay): ordered(row) for delay, row in downstream.items()},
-        "corrections": corrections, "consensus": conditional,
+        "corrections": [list(correction) for correction in corrections], "consensus": conditional,
         "source_heights": [[t-origin, *values.tolist()] for t, values in operation.levels.items()],
         "source_pump_inputs": [[t-origin, *values.tolist()] for t, values in operation.inputs[model["model"]["source"]].items()],
     }
