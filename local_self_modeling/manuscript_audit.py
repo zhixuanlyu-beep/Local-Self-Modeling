@@ -3122,6 +3122,104 @@ def audit_external_random_clock_equal_rate():
     return checked
 
 
+def audit_shared_disturbance_certification():
+    stem = "external-shared-disturbance-certification"
+    plan_raw = (ROOT / f"experiments/{stem}.json").read_bytes()
+    frozen_raw = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(plan_raw), json.loads(frozen_raw)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(plan_raw).hexdigest(), "shared disturbance protocol")
+    check(report["calibration_sha256"], sha256(frozen_raw).hexdigest(), "shared disturbance freeze")
+    k = plan["native_runs_per_block"]
+    check(isclose(report["perfect_copy_payload_rate_ratio"], 1 / k, abs_tol=1e-12), True, "perfect copy control")
+
+    def verify_probabilities(laws):
+        signs = laws["by_sign"]
+        bank = []
+        for length in (1, k):
+            joint = []
+            for state in range(2):
+                conditional = []
+                for timing in range(2):
+                    clock_weights = [(p[state] if timing else 1 - p[state]) / 2 for p in signs["clock"]]
+                    payload = [p[state] for p in signs["payload"]]
+                    mix = [sum(w * comb(length, x) * p**x * (1 - p)**(length - x)
+                               for w, p in zip(clock_weights, payload, strict=True)) for x in range(length + 1)]
+                    for x, mass in enumerate(mix):
+                        check(isclose(mass, laws["joint"][str(length)][state][timing][x], rel_tol=0, abs_tol=2e-12),
+                              True, "shared-sign mixture probability")
+                    conditional.append(mix)
+                joint.append(conditional)
+            bank.append(joint)
+        return bank
+
+    def log_interval(x):
+        def small_interval(value):
+            z = (value - 1) / (value + 1)
+            total = 2 * sum(z**(2*j + 1) / (2*j + 1) for j in range(16))
+            return total, total + 2 * z**33 / (33 * (1 - z*z))
+
+        if x < 1:
+            low, high = log_interval(1 / x)
+            return -high, -low
+        e = 0
+        while x >= 2:
+            x /= 2
+            e += 1
+        low, high = small_interval(x)
+        ln2_low, ln2_high = small_interval(Fraction(2))
+        return low + e * ln2_low, high + e * ln2_high
+
+    def ratio_bounds(null, live):
+        mean_low = mean_high = lower_square = upper_square = Fraction(0)
+        for p, q in zip(null, live, strict=True):
+            low, high = log_interval(q / p)
+            mean_low += q * low
+            mean_high += q * high
+            lower_square += q * (min(low*low, high*high) if low * high > 0 else 0)
+            upper_square += q * max(low*low, high*high)
+        return lower_square / mean_high, upper_square / mean_low
+
+    null = [Fraction(1, 10000), Fraction(9999, 20000), Fraction(9999, 20000)]
+    live = [Fraction(1, 5), Fraction(18, 25), Fraction(2, 25)]
+    full = ratio_bounds(null, live)
+    coarse = ratio_bounds([null[0], sum(null[1:])], [live[0], sum(live[1:])])
+    check(full[1] < coarse[0], True, "refinement need not raise KL-matched burst variance")
+
+    checked = 0
+    for name, observed in report["plants"].items():
+        locked = frozen["plants"][name]
+        if "calibration_failure" in observed or "failure" in observed:
+            continue
+        for laws in (locked["laws"], observed["laws"]):
+            small, large = verify_probabilities(laws)
+            clock = [[sum(bank) for bank in state] for state in small]
+            conditional_kl = [
+                [sum(q / clock[1][c] * log((q / clock[1][c]) / (p / clock[0][c]))
+                     for p, q in zip(bank[0][c], bank[1][c], strict=True)) for c in range(2)]
+                for bank in (small, large)
+            ]
+            if laws is locked["laws"]:
+                for c in range(2):
+                    check(isclose(conditional_kl[0][c] / conditional_kl[1][c], locked["release"][c],
+                                  rel_tol=0, abs_tol=1e-11), True, "frozen conditional KL match")
+                continue
+            clock_kl = sum(q * log(q/p) for p, q in zip(*clock, strict=True))
+            d_low = clock_kl + sum(p*d for p, d in zip(clock[1], conditional_kl[0], strict=True))
+            durations = [k * plan["plants"][name]["cap"] + t for t in reversed(plan["plants"][name]["sample_clocks"])]
+            mean_time = sum(p*t for p, t in zip(clock[1], durations, strict=True))
+            for label, release in (("naive", [1/k, 1/k]), ("repaired", locked["release"])):
+                d_high = clock_kl + sum(p*r*d for p, r, d in zip(clock[1], release, conditional_kl[1], strict=True))
+                for calc, expected in zip((d_low / mean_time, d_high / mean_time), observed["models"][label]["rates"], strict=True):
+                    check(isclose(calc, expected, rel_tol=0, abs_tol=1e-11), True, "holdout conditional information rate")
+        for values in observed["horizons"].values():
+            strongest = max(row["power_upper"] for row in values["passive_bounds"].values())
+            check(isclose(values["feedback_power"] - strongest, values["matched_risk_gain_lower_bound"], abs_tol=1e-12),
+                  True, "reported gain over registered baselines")
+            checked += len(values["passive_bounds"])
+    return checked
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3171,3 +3269,4 @@ if __name__ == "__main__":
     print("Exact second-order controls and preassigned sequences", audit_second_order_controlled_certification())
     print("External equal-rate preassigned counts and equal-risk duals", audit_external_equal_rate_certification())
     print("External random-clock terminal groups and oracle bounds", audit_external_random_clock_equal_rate())
+    print("Shared-disturbance conditionals and passive benchmarks", audit_shared_disturbance_certification())
