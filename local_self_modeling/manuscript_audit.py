@@ -2105,6 +2105,111 @@ def audit_fault_selective_interventions():
     return examined, len(pairs)
 
 
+def audit_discoverable_fault_routing():
+    stem = "external-discoverable-fault-routing"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_frozen = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (raw_plan, raw_frozen))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "unknown routing protocol")
+    check(sha256(raw_frozen).hexdigest(), report["calibration_sha256"], "unknown routing predictions")
+
+    squared_bias = Fraction(9, 25)
+    exact = frozen["exact"]
+    common_law = [(1 + squared_bias*(-1)**(tag ^ x ^ y))/8 for tag, x, y in product(range(2), repeat=3)]
+    check(list(map(Fraction, exact["equivalent_without_refresh"])), common_law, "two aliased raw paired laws")
+    check(sum(abs(p-Fraction(1, 8)) for p in common_law)/2, Fraction(exact["refresh_total_variation"]),
+          "exact full-refresh total variation")
+    check(exact["routing"], {"order_a": {"accepted": [57], "first_only": [8, 57]},
+                             "order_b": {"accepted": [30], "first_only": [2, 30]},
+                             "downstream": {"accepted": [], "first_only": []}}, "exact certified search sets")
+
+    matrices = ((3, 2), (1, 3), (1, 2))
+    layouts = {"order_a": (matrices, False), "order_b": (matrices[1:] + matrices[:1], False),
+               "downstream": (matrices, True)}
+    task = plan["task_mask"]
+    width = 64
+    characters = [[(-1)**((w & x).bit_count() + (x//width)) for x in range(2*width)]
+                  for w in range(width)]
+
+    def translated(mask, matrix):
+        return (matrix[0] if mask & 1 else 0) ^ (matrix[1] if mask & 2 else 0)
+
+    def arm_scores(row, total):
+        return [sum(c*p for c, p in zip(row, signs, strict=True))/total for signs in characters]
+
+    tolerance = 2e-9
+    evaluated = 0
+    for name, plant in report["plants"].items():
+        n_votes = plan["body_votes_per_cell"]
+        body = [float(1-2*symmetric_vote_errors(Decimal(str(x)), n_votes)[n_votes]) for x in plant["contrasts"]]
+        partial = (1, *body, prod(body))
+        rho = plant["task_strength"]
+        kappa = rho * plan["anchor_strength_fraction"]
+        differences = []
+        for layout, row in plant["layouts"].items():
+            matrices, downstream = layouts[layout]
+            structural_truth = []
+            for w in range(width):
+                masks = [(w >> (2*i)) & 3 for i in range(3)]
+                state = [translated(a, b) for a, b in zip(masks, matrices, strict=True)]
+                nuisance_masks = state if downstream else masks
+                nuisance = nuisance_masks[0] ^ nuisance_masks[1] ^ nuisance_masks[2]
+                gain = prod(partial[x] for x in nuisance_masks)
+                preserves_task = all(x in (0, task) for x in state) and (state[0] ^ state[1] ^ state[2]) == task
+                structural_truth.append((gain, preserves_task, nuisance))
+            actual_masks = [w for w, (_, retains_task, nuisance) in enumerate(structural_truth) if retains_task and nuisance == 0]
+            check(row["valid_masks"], actual_masks, "correct nuisance-cancelling masks")
+            expected = [[g*g if use and nuisance & d == 0 else 0 for g, use, nuisance in structural_truth]
+                        for d in (1, 2)] + [[g*kappa if use else 0 for g, use, _ in structural_truth]]
+            def worst_distance(first, second):
+                return max(abs(a-b) for x, y in zip(first, second, strict=True) for a, b in zip(x[1:], y[1:], strict=True))
+
+            check(worst_distance([arm_scores(p, 1) for p in row["laws"]], expected) < tolerance, True,
+                  "intervention score law from independent dual constraints")
+            for budget, block in row["budgets"].items():
+                n = int(budget)
+                radius = sqrt(2*log(6*(width-1)/plan["alpha"])/n)
+                check(abs(radius-block["radius"]) < tolerance, True, "simultaneous score radius")
+                issued = correct = miss = covered_total = 0
+                for trial in block["trials"]:
+                    for counts in trial["counts"]:
+                        check((len(counts), sum(counts), min(counts) >= 0), (128, n, True), "paired and anchor counts")
+                    first, second, anchor = observed = [arm_scores(counts, n) for counts in trial["counts"]]
+                    covered = worst_distance(observed, expected) <= radius
+                    check(trial["covered"], covered, "simultaneous coverage")
+                    covered_total += covered
+                    for key, arms in (("full", (first, second)), ("one_arm", (first,))):
+                        lowers = [min(arm[w] for arm in arms)-radius for w in range(width)]
+                        valid = [w for w in range(1, width) if lowers[w] > 0 and abs(anchor[w]) > radius]
+                        chosen = max(valid, key=lowers.__getitem__, default=None)
+                        orientation, bound, risk = 0, 0.5, 0.5
+                        if chosen is not None:
+                            orientation = 1 if anchor[chosen] > 0 else -1
+                            bound = (1-rho*sqrt(lowers[chosen]))/2
+                            gain, task_compatible, nuisance = structural_truth[chosen]
+                            signed = orientation*gain if task_compatible and nuisance == 0 else -abs(gain)
+                            risk = (1-rho*signed)/2
+                        outcome = trial[key]
+                        check((outcome["mask"], outcome["orientation"]), (chosen, orientation), key)
+                        check(max(abs(bound-outcome["risk_bound"]), abs(risk-outcome["worst_risk"])) < tolerance, True,
+                              "independent deployment risk and certificate")
+                        if key == "full":
+                            check(not covered or risk <= bound+tolerance, True, "covered full certificate is sound")
+                            issued += chosen is not None
+                            correct += risk < 0.5-1e-12
+                        else:
+                            miss += risk > 0.5+1e-12
+                    evaluated += 1
+                check((block["issued"], block["correct"], block["covered"], block["one_arm_worse"]),
+                      (issued, correct, covered_total, miss), "unknown routing outcomes")
+                forecast = frozen["plants"][name]["layouts"][layout]["budgets"][budget]["issued"]
+                differences.append(abs(issued-forecast)/plan["repetitions"])
+        check(max(differences), plant["forecast_max_fraction_error"], "certification fraction forecast")
+    return evaluated, exact["refresh_total_variation"]
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2143,3 +2248,4 @@ if __name__ == "__main__":
     print("Joint error holdout certificates and exact dual witness", audit_robust_error_kernel())
     print("Anonymous group risk bounds and exact repeat-order controls", audit_unlabeled_self_calibration())
     print("Fault-selective risks and invertible two-route counterexamples", audit_fault_selective_interventions())
+    print("Blind routing decisions and refresh distinguishability", audit_discoverable_fault_routing())
