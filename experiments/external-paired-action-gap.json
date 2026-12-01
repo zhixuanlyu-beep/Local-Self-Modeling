@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "base": "5cfb5ed",
+  "parent": {
+    "file": "experiments/external-paired-readouts.json",
+    "sha256": "fe37968627e2c9be63e4d64fb9dc39e5ca6bd24be60e5a5607fcfc6f7ca0fbbb"
+  },
+  "calibration_offsets": [
+    -1.263,
+    -0.685,
+    -0.209,
+    0.209,
+    0.685,
+    1.263
+  ],
+  "validation_offsets": [
+    -1.155,
+    -0.898,
+    -0.338,
+    0.338,
+    0.898,
+    1.155
+  ],
+  "restored_gains": [
+    0.88,
+    1.0
+  ],
+  "horizons": [
+    128,
+    512,
+    2048
+  ],
+  "gap_budgets": [
+    1,
+    4
+  ],
+  "hazard_caps": [
+    0.1,
+    1.0
+  ],
+  "power_requirement": 0.95,
+  "main_horizon": 512,
+  "minimum_action_receipt_gap": 0.49,
+  "maximum_private_worst_risk_one_gap": 0.06,
+  "minimum_visible_risk_one_gap": 0.95,
+  "maximum_forecast_error": 0.005,
+  "short_control": {
+    "slots": 6,
+    "candidates": 2,
+    "good_probability": [
+      2,
+      3
+    ],
+    "gap_budgets": [
+      1,
+      2
+    ],
+    "hazard_caps": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "protocol": [
+    "Recover fresh physical readout laws from the pinned CartPole and four-tank dynamics with disjoint calibration and holdout offsets. Keep the earlier DOP853/RK4 split and inherited sensor and clock. Within a read block use the same stationary restored gain for both readings with independent resets and sensor noise. Two registered normal gains are tested. The controller uses only paired outcomes and a preassigned restored envelope.",
+    "After each paired observation allow a separate short gap before any action takes effect. A selected late fault replaces the action gain by the pinned failed gain and restores the read gain before the next probe, without changing any observed probe. The action truth is the injected gain. An independent plant-response calculation supplies a diagnostic action receipt under either gain for the evaluator only. This models an imposed hidden transition, with no assumption about the natural distribution of physical switch delays.",
+    "Choose uniformly without replacement m private opportunities in the latter half, with m frozen by the original normal envelope for at least 95 percent power. Issue at the first chosen 11. In the blind case put late failures at eligible receipts under a hard slot budget J: use the first J good receipts under unrestricted hazard, and independent per-good proposals capped by the same J in the bounded hazard case. In the revealed case an irreversible dispatch intent is visible inside the same gap. A single late failure then suffices, with probability equal to the hazard cap. Derive exact finite risks by the rank of each good receipt and check the deterministic budget optimum in the unrestricted blind case.",
+    "Before holdout publish both model forecasts and report scheduled and responsive alternatives separately. Require both plant gains to reach 95 percent normal power, both diagnostic action-law gaps to exceed their registered cutoff, and exact private one-gap risk at the main horizon within its registered ceiling while revealed uncapped risk exceeds its registered floor. Calibration versus holdout risk and power must agree within the stated absolute tolerance. Rebuild tiny cases by independent rational enumeration of all receipt words and private candidate sets. Preserve null and failed controls."
+  ]
+}
