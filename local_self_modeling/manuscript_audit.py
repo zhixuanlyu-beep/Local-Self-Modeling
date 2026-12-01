@@ -1027,6 +1027,51 @@ def audit_noisy_action_intent():
     return len(data["channels"]), short["value"]
 
 
+def audit_intent_leakage_identification():
+    raw_plan = (ROOT / "experiments/intent-leakage-identification.json").read_bytes()
+    plan = json.loads(raw_plan, parse_float=Decimal)
+    with gzip.open(ROOT / "results/intent-leakage-identification.json.gz", "rt") as stream:
+        data = json.load(stream, parse_float=Decimal)
+    check(sha256(raw_plan).hexdigest(), data["protocol_sha256"], "risk calibration protocol")
+    limits = [(h, j) for h, j in product(plan["horizons"], plan["budgets"])]
+    check([(row["horizon"], row["budget"]) for row in data["cases"]], limits, "registered calibration grid")
+    beta = plan["error"]
+    tolerance = Decimal("1e-12")
+
+    def binomial_below_at(n, t, a):
+        masses = [comb(n, i) * a**i * (1 - a)**(n - i) for i in range(t + 1)]
+        return sum(masses[:-1]), masses[-1]
+
+    with localcontext() as context:
+        context.prec = 45
+        for row in data["cases"]:
+            u = Decimal(row["budget"]) / (plan["rho"] * row["horizon"])
+            left = plan["high_risk_rate_multiplier"] * u
+            right = plan["low_risk_rate_multiplier"] * u
+            n_struct = row["minimum_structural_samples"]
+            check((1 - right)**n_struct <= beta / (1 - beta) < (1 - right)**(n_struct - 1),
+                  True, "two-point structural sample threshold")
+            n_comp = row["minimum_composite_samples"]
+            for n, key, should_pass in ((n_comp, "optimal_at_minimum", True),
+                                        (n_comp - 1, "optimal_at_predecessor", False)):
+                rule = row[key]
+                t, tie = rule["threshold"], rule["tie_low_risk"]
+                below, at = binomial_below_at(n, t, left)
+                check(1 - below - at <= beta <= 1 - below and 0 <= tie <= 1,
+                      True, "count threshold brackets target size")
+                check(abs(1 - below - (1 - tie) * at - beta) < tolerance,
+                      True, "decimal recomputation of type-I error")
+                below, at = binomial_below_at(n, t, right)
+                type_ii = below + (1 - tie) * at
+                check(abs(type_ii - rule["false_high_risk"]) < tolerance,
+                      True, "decimal recomputation of type-II error")
+                check(type_ii <= beta, should_pass, "minimal fixed-sample test")
+        for n, limit in data["zero_hit_upper_limits"].items():
+            exact_limit = 1 - (beta.ln() / int(n)).exp()
+            check(abs(limit - exact_limit) < tolerance, True, "zero-hit upper confidence limit")
+    return len(data["cases"]), data["cases"][-2]["minimum_composite_samples"]
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1048,3 +1093,4 @@ if __name__ == "__main__":
     print("Hardware clock collisions and changed ordering classifications", audit_hardware_action_clock())
     print("Silent action scheduling grid and rational value", audit_silent_action_minimax())
     print("Noisy intent channel controls and rational witnesses", audit_noisy_action_intent())
+    print("Intent leakage calibration grid and longest one-fault sample size", audit_intent_leakage_identification())
