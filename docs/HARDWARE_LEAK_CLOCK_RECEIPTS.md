@@ -36,6 +36,8 @@ $$
 
 对原始研究问题，新增的操作机制是保留少量能追溯到测量来源的记录，使系统能够排除改变行动的时序解释。必要条件是这些时标在所关心的故障下仍然约束真实采样，并且能在行动期限内到齐。来自同一记录的多个字段无法单凭存在就验证这两件事。当前结果仍是单次实体双漏记录的注入回放。下一项硬件检验需要独立采集接收时钟或物理时间标记，并改变实际开阀次序与延迟。
 
+随后的两套模拟使用系统动作生成实时标记，检验能否消去共享物理迟缓，并保留了单独物理迟缓的同分布反例。[主动时标实验](EXTERNAL_ACTIVE_CLOCK_MARKER.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.hardware_leak_clock_receipts_study verify --dataset /tmp/workneh-tanks.zip
 python -m local_self_modeling.manuscript_audit

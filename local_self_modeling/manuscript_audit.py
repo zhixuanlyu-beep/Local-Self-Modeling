@@ -12,7 +12,7 @@ import gzip
 from hashlib import sha256
 from itertools import combinations, product
 import json
-from math import ceil, comb, exp, floor, isclose, log, prod, sqrt
+from math import ceil, comb, exp, floor, isclose, log, prod, sqrt, tanh
 from pathlib import Path
 from statistics import NormalDist, mean, median
 
@@ -2610,6 +2610,85 @@ def audit_hardware_leak_clock_receipts():
     return cases, distance
 
 
+def audit_active_clock_marker():
+    stem = "external-active-clock-marker"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, calibration = map(json.loads, (raw_plan, raw_calibration))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    digest = sha256(raw_plan).hexdigest()
+    check((calibration["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "active time marker protocol")
+    check(report["calibration_sha256"], sha256(raw_calibration).hexdigest(), "frozen time marker calibration")
+    length = plan["ticks"] + 1
+    examined = 0
+    tolerance = 2e-10
+    for name, plant in report["plants"].items():
+        frozen = calibration["plants"][name]
+        scale = plant["sensor_scale"]
+        check(scale, frozen["sensor_scale"], "unchanged sensor scale at holdout")
+        check(max(abs(x) for pair in frozen["progress"] for path in pair for x in path), scale,
+              "normalization set by maximum calibration progress")
+        forecasts = []
+        for label, scene in plant["scenarios"].items():
+            scenario = plan["cases"][label]
+            common = scenario["common_physical_delay"]
+            extra = scenario["report_delay"] + scenario["differential_physical_delay"]
+            expected = []
+            for bank, delay in enumerate((common, common+extra)):
+                total = [0.0]*length
+                for pair, archived in zip(plant["progress"], scene["probabilities"][bank], strict=True):
+                    for label_id in (0, 1):
+                        sign = (-1, 1)[label_id]
+                        true_path = pair[label_id if label != "unexcited" else 0]
+                        for t in range(length):
+                            value = 0 if t <= delay else tanh(true_path[t-delay-1]/scale)
+                            check(abs((1+sign*value)/2-archived[label_id][t]) < tolerance, True,
+                                  "raw marker potential for each reset and actuation")
+                            total[t] += sign*value
+                expected.append([x/(2*len(plant["progress"])) for x in total])
+            check(all(abs(a-b) < tolerance for x, y in zip(scene["signed_means"], expected, strict=True)
+                      for a, b in zip(x, y, strict=True)), True, "signed actuation moments")
+            for budget, row in scene["budgets"].items():
+                n = int(budget)
+                radius = sqrt(2*log(4*length/plan["alpha"])/n)
+                check(abs(radius-row["radius"]) < tolerance, True, "simultaneous marker intervals")
+                covered_count = 0
+                outcomes = Counter()
+                for trial in row["tests"]:
+                    check((len(trial["allocation"]), sum(trial["allocation"]), min(trial["allocation"]) >= 0),
+                          (2*len(plant["progress"]), n, True), "shared reset and actuation counts")
+                    observed = []
+                    for positive in trial["signed_positive_counts"]:
+                        check(len(positive) == length and all(0 <= x <= n for x in positive), True, "raw signed count domain")
+                        observed.append([(2*x-n)/n for x in positive])
+                    covered = all(abs(a-b) <= radius for x, y in zip(observed, expected, strict=True)
+                                  for a, b in zip(x, y, strict=True))
+                    first, second = ([(m-radius, m+radius) for m in path] for path in observed)
+                    delays = []
+                    for d in plan["candidate_report_delays"]:
+                        translated = [(0, 0)]*d + first[:length-d]
+                        if all(max(a, c) <= min(b, e) for (a, b), (c, e) in zip(second, translated, strict=True)):
+                            delays.append(d)
+                    released = delays[0] if len(delays) == 1 else None
+                    check((trial["covered"], trial["compatible"], trial["issued_report_delay"]), (covered, delays, released),
+                          "shift compatibility via independent interval intersections")
+                    if label != "differential_physical_alias" and covered:
+                        check(scenario["report_delay"] in delays, True, "honest marker retains true report delay")
+                    covered_count += covered
+                    outcomes[released] += 1
+                    examined += 1
+                issued = sum(outcomes.values())-outcomes[None]
+                check((row["issued"], row["correct_reports"], row["covered"], row["induced_two_tick_false_reports"]),
+                      (issued, outcomes[scenario["report_delay"]], covered_count,
+                       outcomes[2] if scenario["report_delay"] != 2 else 0), "marker validation counts")
+                forecasts.append(abs(issued-frozen["scenarios"][label]["budgets"][budget]["issued"])/plan["repetitions"])
+        scenarios = plant["scenarios"]
+        check(scenarios["shared_physical"]["probabilities"][1], scenarios["report"]["probabilities"][1], "single-bank alias")
+        check(scenarios["differential_physical_alias"]["probabilities"], scenarios["report"]["probabilities"], "two-bank alias")
+        check(plant["forecast_max_fraction_error"], max(forecasts), "marker issuance forecast discrepancies")
+    return examined
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2653,3 +2732,4 @@ if __name__ == "__main__":
     print("Synchronous and mixed witness audits", audit_joint_witness_design())
     print("Hardware pressure-clock checks and buffered candidates", audit_hardware_leak_clock_alignment())
     print("Sparse clock receipt decisions and minimum tag distance", audit_hardware_leak_clock_receipts())
+    print("Active time marker count certificates and raw law aliases", audit_active_clock_marker())
