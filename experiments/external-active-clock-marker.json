@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "base": "762cb1f",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.205, -0.758, -0.417, -0.144, 0.011, 0.181, 0.456, 0.806, 1.218],
+  "validation_offsets": [-1.159, -0.827, -0.493, -0.115, 0.034, 0.118, 0.489, 0.826, 1.159],
+  "gains": {"high": 1.0, "low": 0.35},
+  "ticks": 6,
+  "candidate_report_delays": [0, 1, 2, 3],
+  "sample_sizes": [256, 8192, 262144],
+  "repetitions": 32,
+  "alpha": 0.01,
+  "seed_calibration": 20936751,
+  "seed_validation": 61345938,
+  "forecast_fraction_tolerance": 0.30,
+  "high_budget_gate_fraction": 0.90,
+  "cases": {
+    "none": {"common_physical_delay": 0, "report_delay": 0, "differential_physical_delay": 0},
+    "shared_physical": {"common_physical_delay": 2, "report_delay": 0, "differential_physical_delay": 0},
+    "report": {"common_physical_delay": 0, "report_delay": 2, "differential_physical_delay": 0},
+    "both": {"common_physical_delay": 2, "report_delay": 3, "differential_physical_delay": 0},
+    "differential_physical_alias": {"common_physical_delay": 0, "report_delay": 0, "differential_physical_delay": 2},
+    "unexcited": {"common_physical_delay": 0, "report_delay": 0, "differential_physical_delay": 0}
+  },
+  "protocol": [
+    "Characterize clock report lag versus physical response latency for a controlled randomized excitation and two readout paths. Show exact observable aliases when the reference is absent or the test physical path can delay the same response independently. Derive a finite ambiguity set from simultaneous moment intervals under a shared response path.",
+    "Use the pinned external CartPole and PC-Gym dynamics with independently reset states, and take six native-tick readings under privately selected high or low actuator gain. Four tanks use DOP853 calibration and RK4 holdout. Freeze each plant's common sensor scale at the maximum absolute observed calibration progress across ticks and gain modes. Use conditionally independent binary noise at each tick and both readouts with signed mean tanh of physical progress divided by the frozen scale. Pre-response progress is zero.",
+    "Use a single randomized gain label and hidden reset per block, shared across both readouts and repeated tick readings. A reference reports the same physical trajectory without report lag. The other path can receive the same action-induced response later. Replay common physical latency and report delay separately. For the differential-delay control shift the actual test path response by two ticks while keeping its report timely. As an unexcited control, the two gain labels apply the same physical law. Retain exact equality of raw conditional readout probabilities in the registered aliased scenarios.",
+    "Give the estimator only randomized gain labels and reported readouts, with no plant response template or true delays. Use signed averages with simultaneous Hoeffding intervals and candidate shifts of the live reference rather than calibration response template matching. Output a delay only for singleton compatibility. Predict issuance fractions from calibration offsets before opening new offsets and seeds.",
+    "At maximum budget require at least 90 percent correct reports in the four stable shared-physics cases per plant, no determinate report in the unexcited seeded fixture, and at least 90 percent false assertions of a two-tick report lag under differential physical delay. Require no false stable-model assertion within simultaneous coverage, and forecast discrepancies at most 0.30. Archive all block counts and alias failures. No new physical instrumentation is claimed."
+  ]
+}
