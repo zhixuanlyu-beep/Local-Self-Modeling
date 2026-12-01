@@ -77,3 +77,5 @@ python -m local_self_modeling.manuscript_audit
 ~~~
 
 [事前登记](../experiments/safe-action-bit-discovery.json) · [可重建结果](../results/safe-action-bit-discovery.json.gz)
+
+两种连续动力学上的留出已经检验了带路线标签的学习及路线反转后的重新诊断。隔离与复位由模拟环境提供。[外部动力学检验](EXTERNAL_SAFE_ACTION_BIT_TRANSFER.md)

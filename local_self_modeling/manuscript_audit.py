@@ -1211,6 +1211,61 @@ def audit_safe_action_bit_discovery():
     return len(data["bootstrap"]), len(data["risky_diagnostics"]), len(data["protected_orientation"])
 
 
+def audit_external_safe_action_bit_transfer():
+    stem = "external-safe-action-bit-transfer"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_prediction = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, prediction = (json.loads(raw, parse_float=Decimal) for raw in (raw_plan, raw_prediction))
+    data = json.loads((ROOT / f"results/{stem}.json").read_bytes(), parse_float=Decimal)
+    digest = sha256(raw_plan).hexdigest()
+    check((prediction["protocol_sha256"], data["protocol_sha256"]), (digest, digest), "task-bit transfer protocol")
+    check(sha256(raw_prediction).hexdigest(), data["calibration_sha256"], "frozen task-bit transfer predictions")
+    tolerance = Decimal("3e-12")
+
+    def paired_rates(learning, deployment, low, n):
+        p, q = (mean(learning[arm]) for arm in ("high", low))
+        p_after, q_after = (mean(deployment[arm]) for arm in ("high", low))
+        high_hits = [comb(n, k) * p**k * (1 - p)**(n - k) for k in range(n + 1)]
+        low_hits = [comb(n, k) * q**k * (1 - q)**(n - k) for k in range(n + 1)]
+        prefix = Decimal(0)
+        bit_error = Decimal(0)
+        for hi, lo in zip(high_hits, low_hits, strict=True):
+            bit_error += lo * (prefix + hi / 2)
+            prefix += hi
+        accurate = p_after - (p_after - q_after) * bit_error
+        return {"orientation_error": bit_error, "paired_receipt": accurate,
+                "unpaired_receipt": (p_after + q_after) / 2,
+                "stale_after_remap": q_after + (p_after - q_after) * bit_error,
+                "relearned_after_remap": accurate}
+
+    counts = 0
+    for name, observed in data["plants"].items():
+        frozen = prediction["plants"][name]
+        prior_laws = frozen["receipt_laws"]
+        learning, deployment = (observed[key] for key in ("learning_receipt_laws", "deployment_receipt_laws"))
+        for low in ("failed", "weak"):
+            contrast = observed["contrasts"][low]
+            forecast_error, empirical_error = Decimal(0), Decimal(0)
+            for n in plan["paired_sample_counts"]:
+                exact = paired_rates(learning, deployment, low, n)
+                forecast = paired_rates(prior_laws, prior_laws, low, n)
+                for key, value in exact.items():
+                    check(abs(value - contrast["exact"][str(n)][key]) < tolerance, True, "held-out exact task-bit rate")
+                    check(abs(forecast[key] - frozen["forecasts"][low][str(n)][key]) < tolerance,
+                          True, "frozen exact task-bit rate")
+                    forecast_error = max(forecast_error, abs(value - forecast[key]))
+                    for orientation in ("0", "1"):
+                        successes = contrast["counts"][str(n)][orientation][key]
+                        repetitions = plan["validation_repetitions"]
+                        check(0 <= successes <= repetitions, True, "valid held-out task-bit count")
+                        empirical_error = max(empirical_error, abs(Decimal(successes) / repetitions - value))
+                        counts += 1
+            check(abs(forecast_error - contrast["maximum_forecast_error"]) < tolerance, True, "forecast deviation")
+            check(abs(empirical_error - contrast["maximum_empirical_error"]) < tolerance, True, "empirical deviation")
+        check(observed["accepted"], all(observed["gates"].values()), "task-bit transfer acceptance")
+    return len(data["plants"]), counts
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1236,3 +1291,4 @@ if __name__ == "__main__":
     print("Markov intent case grid and burst calibration cases", audit_markov_intent_history())
     print("Controller-visible history models and finite witness candidates", audit_observed_history_limit())
     print("Safe diagnostic arms, risk caps and protected orientation grid", audit_safe_action_bit_discovery())
+    print("Continuous task-bit transfer dynamics and held-out counts", audit_external_safe_action_bit_transfer())
