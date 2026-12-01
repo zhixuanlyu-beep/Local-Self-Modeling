@@ -930,6 +930,49 @@ def audit_hardware_action_clock():
         row["registered_margins_ms"]["25"]["changed"] for row in three["trials"].values())
 
 
+def audit_silent_action_minimax():
+    raw_plan = (ROOT / "experiments/silent-action-gap-minimax.json").read_bytes()
+    plan = json.loads(raw_plan)
+    with gzip.open(ROOT / "results/silent-action-gap-minimax.json.gz", "rt") as stream:
+        data = json.load(stream)
+    check(sha256(raw_plan).hexdigest(), data["protocol_sha256"], "silent action protocol")
+    short = data["short_exact"]
+    mix = short["fault_mixture"]
+    context = plan["short_exact"]
+    check(sum(Fraction(row["weight"]) for row in mix), Fraction(1), "independent short fault-mixture mass")
+    targets = [sum(Fraction(row["weight"]) * Fraction(row["risks"][t]) for row in mix)
+               for t in range(context["horizon"])]
+    check(min(targets), Fraction(short["value"]), "independent rational short lower bound")
+    for row in data["grid"]:
+        m = row["budget"]
+        rho, ell = row["cap"], row["exposure"]
+        weights = row["action_weights"]
+        check(abs(sum(weights) - 1) < plan["tolerance"] and min(weights) >= 0, True, "valid private schedule")
+        future = [0.0] * (m + 1)
+        for w in reversed(weights):
+            updated = [0.0] * (m + 1)
+            for spent in range(m):
+                leak_cost = ell * w * rho
+                hold = future[spent]
+                use = (1 - rho) * hold + rho * ((1 - ell) * w + future[spent + 1])
+                updated[spent] = leak_cost + max(hold, use)
+            future = updated
+        check(abs(future[0] - row["upper"]) < plan["tolerance"], True, "scalar private schedule response")
+        check(abs(row["lower"] - row["upper"]) < plan["tolerance"], True, "matching finite value")
+        if m == 1:
+            cap, leak = Fraction(str(rho)), Fraction(str(ell))
+            h = row["horizon"]
+            if leak == 1:
+                expected = cap
+            elif leak == 0:
+                expected = cap / (1 + (h - 1) * cap)
+            else:
+                growth = 1 + leak * cap / (1 - leak)
+                expected = leak * cap / (1 - (1 - leak) / growth**(h - 1))
+            check(abs(float(expected) - row["lower"]) < plan["tolerance"], True, "exact finite closed form")
+    return len(data["grid"]), short["value"]
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -949,3 +992,4 @@ if __name__ == "__main__":
     print("Optional timing probability and admissibility checks", audit_optional_timing())
     print("Action-gap risk predictions", audit_action_gap())
     print("Hardware clock collisions and changed ordering classifications", audit_hardware_action_clock())
+    print("Silent action scheduling grid and rational value", audit_silent_action_minimax())

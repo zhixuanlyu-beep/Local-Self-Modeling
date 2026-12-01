@@ -49,6 +49,8 @@
 
 行动空档的匹配界表明，意图可见性决定迟发失效能否对准动作。两类动力学的事前留出都通过。两套实体水箱档案现已审计，较细时间戳也缺少独立提交确认和同一空档的状态真值。已给出区间识别公式及需要同步采集的物理事件。[行动空档的匹配界与留出](EXTERNAL_PAIRED_ACTION_GAP.md) · [实体时钟资格](HARDWARE_ACTION_CLOCK_QUALIFICATION.md)
 
+读出始终正常的静默子模型已有有限期限精确最优值。部分泄露与条件失效帽共同决定长期限的下限。下一条实证需求是对提交时的风险帽、泄露以及读出时期失效是否并存做独立记录。[有限排程的精确解](SILENT_ACTION_GAP_MINIMAX.md)
+
 ## 两种候选外部验证
 
 优先筛查两种已有物理基准，分别代表电路动力学和流体动力学。现有公开轨迹可用来筛查状态是否足够、是否需要历史，以及找出保护窗口内会破坏模型的动态。只有能分辨两个已记录的机体配置，并能在两种配置和相关状态中执行所比较的命令时，数据才足以检验主动反馈的期限预测。固定输入记录只支持对已执行命令的分析。[并联 Wiener–Hammerstein 电路测量](https://www.nonlinearbenchmark.org/benchmarks/parallel-wiener-hammerstein) · [带溢出的串联水箱测量](https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks)

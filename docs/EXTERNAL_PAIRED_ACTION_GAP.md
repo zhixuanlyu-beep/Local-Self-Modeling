@@ -69,6 +69,8 @@ $$
 
 后续审计了双水箱与三水箱的实体时间日志，并针对迟发事件给出保留时钟不确定性的锐界。[实体时钟资格审计](HARDWARE_ACTION_CLOCK_QUALIFICATION.md)
 
+若失效只发生在读出以后，可以进一步求得有限期限的精确最优值，并区分部分泄露与完全保密的策略。[静默行动排程](SILENT_ACTION_GAP_MINIMAX.md)
+
 ## 复现
 
 ~~~bash
