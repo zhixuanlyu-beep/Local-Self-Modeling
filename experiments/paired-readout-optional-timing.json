@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "base": "1201591",
+  "inputs": {
+    "calibration": {
+      "file": "results/paired-readout-information-frontier-calibration.json",
+      "sha256": "49c46cfd7cddaa0a31459ee060ef7ea8d410fbe9bb26308adbcc1351734d366f"
+    },
+    "validation": {
+      "file": "results/paired-readout-information-frontier.json",
+      "sha256": "352da961ee64c854d2a1e50de6519c1423ae7b42f5fe789ec3f41cec46a7011e"
+    },
+    "contract": {
+      "file": "experiments/external-paired-readouts.json",
+      "sha256": "fe37968627e2c9be63e4d64fb9dc39e5ca6bd24be60e5a5607fcfc6f7ca0fbbb"
+    }
+  },
+  "horizons": [
+    128,
+    512
+  ],
+  "primary_horizon": 512,
+  "power_requirement": 0.95,
+  "wait_lengths": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "probability_tolerance": 1e-10,
+  "relative_risk_guard": 1e-08,
+  "minimum_cartpole_fixed_over_optional": 1000000.0,
+  "maximum_cartpole_optional_bracket_ratio": 1.15,
+  "maximum_model_free_risk": 0.0001,
+  "minimum_stress_failure_risk": 0.05,
+  "protocol": [
+    "Compare private uniform inspection in the second half to any observation-dependent stopping time for the first issue in that same window. Use the same previously archived CartPole and four-tank known restored law and iid protected failure schedule. State and failure likelihood are tied to the last observed block of any issued certificate. Evaluate at 128 and 512 paired blocks.",
+    "For the simple known-law optional question, lower bound every rule by the minimum terminal failure posterior times the Neyman–Pearson alternative probability for the full horizon. For a feasible upper bound, use a likelihood gate on an initial fixed prefix, then wait for the terminal symbol of minimum failure posterior over a fixed suffix. Use the exact suffix success probabilities. On calibration freeze the terminal symbol and suffix length giving the smallest upper bound. In the archived holdout evaluate the same symbol and suffix; the likelihood gate is allowed to know the two holdout distributions in this oracle comparison.",
+    "Run a second policy that only checks for 11 during the last m blocks, with m determined by the registered minimum normal 11 probability and the 95 percent power requirement. Prove its power uniformly for the entire adaptive restored class without assuming a known restored distribution. Evaluate exact risk under the fixed iid schedule, then derive and evaluate its worst risk under the full failed marginal and covariance contract. Include the admissible all-failed joint law attaining this risk.",
+    "Verify the fixed-prefix test and optional brackets on a short ordered-tree linear program with independent occupancy constraints. Include an exact rational example attaining the posterior lower bound with optional timing. At primary CartPole require the archived fixed-time lower divided by the optional upper to exceed the declared factor and the optional bracket ratio to meet its tolerance. Require the model-free rule in both plants to achieve the registered fixed-schedule and stress risk controls. Keep all failed comparisons. These are computations on archived calibration and holdout laws."
+  ]
+}
