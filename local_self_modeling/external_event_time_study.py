@@ -22,11 +22,16 @@ CALIBRATION = ROOT / "results/external-event-time-calibration.json"
 REPORT = ROOT / "results/external-event-time-certification.json"
 
 
-def cart_progress(plant, settings, clock, mode, offset, nominal):
-    env = plant()
+def cart_initial(settings, mode, offset):
     sign = 1 - 2 * mode
     base = (0, -sign * settings["initial_velocity_magnitude"], 0, 0)
-    env.state = tuple(value + offset * scale for value, scale in zip(base, settings["offset_scales"], strict=True))
+    return tuple(value + offset * scale for value, scale in zip(base, settings["offset_scales"], strict=True))
+
+
+def cart_trajectory(plant, settings, clock, mode, initial, nominal):
+    env = plant()
+    sign = 1 - 2 * mode
+    env.state = tuple(initial)
     check_replay(env.tau, clock["clock_seconds"], "native CartPole step time")
     origin = env.state[1]
     if not nominal:
@@ -35,22 +40,30 @@ def cart_progress(plant, settings, clock, mode, offset, nominal):
     for step in range(1, clock["cap"] + 1):
         _, _, terminated, _, _ = env.step(1 - mode)
         if terminated:
-            raise ValueError(f"CartPole terminated at tick {step}, mode {mode}, offset {offset}, nominal {nominal}")
+            raise ValueError(f"CartPole terminated at tick {step}, mode {mode}, initial {tuple(initial)}, nominal {nominal}")
         if step in clock["sample_clocks"]:
             readings.append(float(sign * (env.state[1] - origin)))
-    return readings
+    return readings, env.state
 
 
-def tank_progress(plant, settings, clock, mode, offset, nominal, split):
+def cart_progress(plant, settings, clock, mode, offset, nominal):
+    return cart_trajectory(plant, settings, clock, mode, cart_initial(settings, mode, offset), nominal)[0]
+
+
+def tank_initial(settings, mode, offset):
+    upper = settings["starting_upper_heights"][::1 - 2 * mode]
+    return bounded_levels(np.array(settings["starting_lower_heights"] + upper)
+                          + offset * np.array(settings["offset_scales"]))
+
+
+def tank_trajectory(plant, settings, clock, mode, initial, nominal, split):
     from scipy.integrate import solve_ivp
 
     tank = plant(int_method="numpy")
     if not nominal:
         tank.k1 *= settings["pump_gain_multiplier_weak"]
         tank.k2 *= settings["pump_gain_multiplier_weak"]
-    upper = settings["starting_upper_heights"][::1 - 2 * mode]
-    initial = bounded_levels(np.array(settings["starting_lower_heights"] + upper)
-                             + offset * np.array(settings["offset_scales"]))
+    initial = bounded_levels(initial)
     command = settings["commands"][mode]
     channel = 3 - mode
     dt = 0.05
@@ -69,6 +82,7 @@ def tank_progress(plant, settings, clock, mode, offset, nominal, split):
             raise ValueError(f"four-tank DOP853 trajectory failed: {run.message}")
         bounded_levels(run.y)
         observed = run.y[channel, sample_indices]
+        terminal = run.y[:, -1]
     else:
         levels = initial.copy()
         observed = []
@@ -80,7 +94,12 @@ def tank_progress(plant, settings, clock, mode, offset, nominal, split):
             levels = bounded_levels(levels + dt / 6 * (a + 2 * b + 2 * c + d))
             if step in sample_indices:
                 observed.append(levels[channel])
-    return [float(value - initial[channel]) for value in observed]
+        terminal = levels
+    return [float(value - initial[channel]) for value in observed], terminal
+
+
+def tank_progress(plant, settings, clock, mode, offset, nominal, split):
+    return tank_trajectory(plant, settings, clock, mode, tank_initial(settings, mode, offset), nominal, split)[0]
 
 
 def trace_reads(name, plant, settings, plan, split):
