@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "base": "ef80cee",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.219, -0.724, -0.446, -0.177, 0.017, 0.171, 0.453, 0.733, 1.227],
+  "validation_offsets": [-1.151, -0.835, -0.481, -0.129, 0.037, 0.126, 0.495, 0.855, 1.158],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "horizons": [16, 64, 256, 512],
+  "rate_margin": 2.5,
+  "forecast_tolerance": 0.005,
+  "rational_fixture": {
+    "state_strengths": [[1, 2], [1, 3]],
+    "task_strength": [1, 2],
+    "state_counts": [3, 2],
+    "task_count": 3
+  },
+  "protocol": [
+    "The actionable bit is f(theta): the body state is a hidden sign word theta, and the deployment rule is an unknown independent Boolean truth table f. Ordinary body probes query one coordinate. Protected rule probes query a requested reference word. The two probe classes return independent noisy signed votes. Prove impossibility without task-distinguishing feedback, the exact fixed-allocation exponent over the independent full cube, and a strictly faster constructive exponent by localizing theta then querying only that rule entry.",
+    "For equal strength at k fixed, report the factor (k+2^k)/(k+1). For equal rule-query strength derive the exact finite worst error of the specified two-stage policy. Validate it by rational enumeration over every state word and every task truth table in a short case. The minimax adaptive exponent is not assumed known.",
+    "Use the pinned CartPole and four-tank simulators, three predeclared state cells, independent reset probes and the existing early-readout comparator. A separate protected task trial uses the neutral-cell plant law with a gain assignment determined by the selected task entry. This implements supplied noisy task feedback; it does not discover a real deployment objective from the dynamics. Use DOP853 for calibration and RK4 for held-out four tanks, and disjoint offset pools.",
+    "Freeze both two-stage and inverse-information fixed allocations before validation. Compute all held-out state words and task truth tables, with a separate independent finite lower bound over all randomized fixed schedules from coordinate-only and task-entry-only opposing pairs. Keep regimes in which the universal lower bound does not establish finite superiority. Require forecast agreement, the rate margin, and superiority to the universal fixed lower bound at the largest budget.",
+    "On both fixtures include body-only probes and a deliberately omitted task address. They give observationally equivalent rule pairs with opposite deployment requirements. Check the missing-address information bound separately from the numerical finite-risk advantage."
+  ]
+}
