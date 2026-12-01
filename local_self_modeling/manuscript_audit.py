@@ -3306,6 +3306,82 @@ def audit_action_clock_certification():
     return checked
 
 
+def audit_persistent_bias_certification():
+    stem = "external-persistent-bias-certification"
+    registration = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(registration), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(registration).hexdigest(), "persistent bias protocol digest")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "persistent bias calibration digest")
+
+    def binomial(n, p):
+        return [comb(n, j) * p**j * (1 - p)**(n - j) for j in range(n + 1)]
+
+    def conditional_pair_test(n, probability, accept):
+        total = 0.
+        for zeros in range(n + 1):
+            for twos in range(n - zeros + 1):
+                ones = n - zeros - twos
+                mass = comb(n, zeros) * comb(n - zeros, twos)
+                mass *= probability[0]**zeros * probability[1]**ones * probability[2]**twos
+                total += mass * accept[zeros][twos]
+        return total
+
+    def ordinary_test(n, p, initial, hazard, accept):
+        # Condition on occupation counts of the hidden signs before drawing any receipts.
+        occupations = {(0, 1): 1 - initial, (1, 0): initial}
+        for _ in range(n - 1):
+            following = Counter()
+            for (last, negative), mass in occupations.items():
+                following[last, negative + (last == 0)] += (1 - hazard) * mass
+                following[1 - last, negative + (last == 1)] += hazard * mass
+            occupations = following
+        total = 0.
+        for (_, negative), mass in occupations.items():
+            for x, px in enumerate(binomial(2 * negative, p[0])):
+                for y, py in enumerate(binomial(2 * (n - negative), p[1])):
+                    total += mass * px * py * accept[x + y]
+        return total
+
+    retained = 0
+    # The rational fixture has different one-step mixtures and identical conditional alias histories.
+    ordinary = [[Fraction(1, 2), Fraction(1, 10)], [Fraction(9, 10), Fraction(1, 2)]]
+    check([sum(row) / 2 for row in ordinary], [Fraction(3, 10), Fraction(7, 10)], "positive marginal separation")
+    check(ordinary[0][0], ordinary[1][1], "exact persistent alias")
+    check(Fraction(1, 20) + 1 - Fraction(1, 2), Fraction(11, 20), "exact ordinary power ceiling")
+
+    for data in (frozen, report):
+        for name, row in data["plants"].items():
+            if "failure" in row:
+                continue
+            probabilities = row["positive_read_by_sign"]
+            for key, outcome in row["horizons"].items():
+                n = int(key)
+                tests = frozen["plants"][name]["horizons"][key]["tests"]
+                for p, label in zip(probabilities, ("paired_false", "paired_power"), strict=True):
+                    pair = [(1 - p[0]) * (1 - p[1]), p[0] + p[1] - 2 * p[0] * p[1], p[0] * p[1]]
+                    value = conditional_pair_test(n, pair, tests["differential"])
+                    check(isclose(value, outcome[label], rel_tol=0, abs_tol=1e-12), True, "direct multinomial pair result")
+                broken = binomial(2, probabilities[0][0])
+                value = conditional_pair_test(n, broken, tests["differential"])
+                check(isclose(value, outcome["broken_pair_false"], rel_tol=0, abs_tol=1e-12), True, "broken paired control")
+                for label, measured in outcome["ordinary_controls"].items():
+                    hazard, initial = float(label), plan["initial_positive_bias_probability"]
+                    for p, key in zip(probabilities, ("ordinary_iid_false", "ordinary_iid_power"), strict=True):
+                        value = ordinary_test(n, p, initial, hazard, tests["ordinary_iid"])
+                        check(isclose(value, measured[key], rel_tol=0, abs_tol=1e-12), True, "occupation-count ordinary test")
+                    near0 = binomial(2 * n, probabilities[0][0])
+                    near1 = binomial(2 * n, probabilities[1][1])
+                    overlap = sum(map(min, near0, near1))
+                    w = min(initial, 1-initial) * (1 - hazard)**(n - 1)
+                    ceiling = min(1., 1 + plan["heldout_false_budget"] - w * overlap)
+                    check(isclose(ceiling, measured["power_upper_at_false_budget"], rel_tol=0, abs_tol=1e-12), True,
+                          "overlap of the persistent alias laws")
+                    retained += 1
+    return retained
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3358,3 +3434,4 @@ if __name__ == "__main__":
     print("Shared-disturbance conditionals and passive benchmarks", audit_shared_disturbance_certification())
     print("Exhaustive prefix/suffix allocation support checks", audit_shared_disturbance_preassigned())
     print("Action-dependent clock path and partial evidence bounds", audit_action_clock_certification())
+    print("Persistent alias overlap and differential tests", audit_persistent_bias_certification())
