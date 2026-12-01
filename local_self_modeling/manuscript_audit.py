@@ -3450,6 +3450,68 @@ def audit_bias_amplitude_range():
     return checked
 
 
+def audit_adaptive_reference_range():
+    from math import erf
+
+    stem = "external-adaptive-reference-range"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    amplitude = json.loads((ROOT / "results/external-bias-amplitude-range-calibration.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "adaptive reference registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "adaptive reference freeze")
+
+    def binomial_interval(lo, hi, n, p):
+        return sum(exp(log(comb(n, k)) + k * log(p) + (n-k) * log(1-p))
+                   for k in range(max(0, lo), min(hi, n) + 1))
+
+    checked = 0
+    trials = plan["replicates_per_case"]
+    votes = plan["localization_vote_size"]
+    mix = source["receipt_randomization"]
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                continue
+            for key, study in plant["ranges"].items():
+                design = plant["designs"][key]
+                cap = int(key)
+                bound = amplitude["plants"][name]["normalized_support"]
+                radius = bound["outer"] + plan["comparison_margin_sigmas"]
+                width = design["width"]
+                expected = 0.5 + (1-mix) * erf(plan["comparison_margin_sigmas"] / sqrt(2)) / 2
+                vote_error = binomial_interval(0, votes // 2, votes, expected)
+                check(isclose(vote_error, design["vote_error_bound"], rel_tol=0, abs_tol=1e-12), True,
+                      "independent majority error")
+                for tree in design["trees"]:
+                    steps, depth = tree["steps"], tree["depth"]
+                    lower, upper = tree["origin"], tree["origin"] + width * (1 << depth)
+                    check(lower <= -cap + 1e-10 and upper >= cap - 1e-10, True, "coarse tree covers known bias cap")
+                    latest_wrong = (steps + depth + 1) // 2 - 1
+                    error = binomial_interval(0, latest_wrong, steps, 1 - 3*vote_error)
+                    check(error <= plan["localization_failure_budget"] / 3 + 1e-12, True, "coarse walk probability")
+                for bias in design["biases"]:
+                    distances = [abs((bias - t["origin"]) - width * round((bias - t["origin"]) / width))
+                                 for t in design["trees"]]
+                    check(sum(d >= radius - 1e-10 for d in distances) >= 2, True, "two staggered grids are separated")
+                r, cutoff, groups = (design[k] for k in ("confirmation_repetitions", "confirmation_cutoff", "scan_points"))
+                gamma = (1 - mix) * erf(bound["inner"] / (2 * sqrt(2))) / 2
+                mistake = (2 * groups * binomial_interval(cutoff, r, r, 0.5)
+                           + 2 * binomial_interval(0, cutoff - 1, r, 0.5 + gamma))
+                check(isclose(mistake, design["confirmation_error_bound"], rel_tol=0, abs_tol=1e-11), True,
+                      "independent final confirmation error")
+                budget = 3 * votes * sum(t["steps"] for t in design["trees"]) + 2 * groups * r
+                check(budget, design["native_reads"], "all native comparison reads")
+                received = [row for cases in study["cases"].values() for row in cases]
+                for cell in received:
+                    check(sum(cell[key] for key in ("correct", "incorrect", "abstained")), trials, "retained trial count")
+                check(isclose(min(row["correct"] for row in received) / trials, study["worst_correct_fraction"], rel_tol=0, abs_tol=1e-12), True, "worst case summary")
+                checked += len(received)
+    return checked
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3504,3 +3566,4 @@ if __name__ == "__main__":
     print("Action-dependent clock path and partial evidence bounds", audit_action_clock_certification())
     print("Persistent alias overlap and differential tests", audit_persistent_bias_certification())
     print("Bias amplitude budgets and fixed-horizon risks", audit_bias_amplitude_range())
+    print("Adaptive reference and confirmation cases", audit_adaptive_reference_range())
