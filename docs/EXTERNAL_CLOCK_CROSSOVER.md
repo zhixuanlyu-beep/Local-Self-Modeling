@@ -40,6 +40,8 @@ $$
 
 这使系统自我认识的一个条件变得可检验。系统靠操作自己的读出路径，可以把同一份时间记录解释为两个可分离的贡献。当不同原因仍会随每次操作一起变化，系统能保证的是它们的合计贡献。纯移位、交换和延迟的物理边界在这两套模拟中由实验提供。还需要实体交叉布线及独立边界记录来检验它们。
 
+后续两套模拟使用物理边界的中间测量，证明了它能解除哪类迟到歧义，以及共同故障如何使证据再次等价。[物理边界的观测](EXTERNAL_CLOCK_BOUNDARY_TAPS.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_clock_crossover_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit

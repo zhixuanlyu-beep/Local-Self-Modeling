@@ -2776,6 +2776,92 @@ def audit_clock_crossover():
     return observations
 
 
+def audit_clock_boundary_taps():
+    stem = "external-clock-boundary-taps"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (raw_plan, raw_calibration))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "physical boundary timing protocol")
+    check(sha256(raw_calibration).hexdigest(), report["calibration_sha256"], "boundary-tap calibration archive")
+    m = len(plan["tap_lag"])
+    edges = tuple(product(range(2), range(2, 2+m)))
+    cuts = []
+    for mask in range(1 << m):
+        side = {0} | {i+2 for i in range(m) if mask & (1 << i)}
+        cuts.append({e for e in edges if (e[0] in side) != (e[1] in side)})
+    check(min(map(len, cuts)), m, "inter-receiver minimum cut")
+    check({e for e in edges if e[0] == 1} in cuts, True, "coherent fault covers an identifying cut")
+
+    bound, fault = plan["relative_bound"], plan["fault_budget"]
+    length = plan["ticks"]+1
+    measured = 0
+    for model, plant in report["plants"].items():
+        check(plant["scale"], frozen["plants"][model]["scale"], "fixed sensor gain")
+        discrepancies = []
+        for name, case in plant["cases"].items():
+            means = [[[mean(2*p-1 for reset in bank for p in (reset[0][t], reset[1][t])) for t in range(length)]
+                      for bank in pair] for pair in case["laws"]]
+            for budget, block in case["budgets"].items():
+                n = int(budget)
+                radius = sqrt(2*log(8*m*length/plan["alpha"])/n)
+                check(abs(radius-block["radius"]) < 2e-12, True, "simultaneous marker radius")
+                aggregate = {key: Counter() for key in ("two", "full")}
+                cover_count = 0
+                for entry in block["trials"]:
+                    check([sum(row) for row in entry["allocation"]], [n]*(2*m), "shared gain groups per edge")
+                    options = []
+                    covered = True
+                    for observed, known in zip(entry["signed_positive_counts"], means, strict=True):
+                        values = [[(2*x-n)/n for x in counts] for counts in observed]
+                        covered &= all(abs(x-y) <= radius for a, b in zip(values, known, strict=True)
+                                       for x, y in zip(a, b, strict=True))
+                        intervals = [[(x-radius, x+radius) for x in bank] for bank in values]
+                        valid = []
+                        for d in range(-bound, bound+1):
+                            early, late = intervals if d >= 0 else intervals[::-1]
+                            step = abs(d)
+                            shifted = [(0, 0)]*step + early[:length-step]
+                            if all(max(w, y) <= min(x, z) for (w, x), (y, z) in zip(shifted, late, strict=True)):
+                                valid.append(d)
+                        options.append(valid)
+                    check((covered, options), (entry["covered"], entry["edge_options"]), "paired timing intervals")
+                    cover_count += covered
+                    for key, taps in (("two", 2), ("full", m)):
+                        possible = set()
+                        available = options[:taps]+options[m:m+taps]
+                        for drop in (set(v) for k in range(fault+1) for v in combinations(range(2*taps), k)):
+                            for d in range(-2*bound, 2*bound+1):
+                                consistent = True
+                                for tap in range(taps):
+                                    g = [{(d if j >= taps else 0)-w for w in available[j]}
+                                         for j in (tap, taps+tap) if j not in drop]
+                                    consistent &= not g or bool(set.intersection(*g))
+                                if consistent:
+                                    possible.add(d)
+                        check(sorted(possible), entry[key], "enum of allowed edge deletions and tap delays")
+                        if len(possible) == 1:
+                            status = "correct" if case["truth"] in possible else "false"
+                        else:
+                            status = "unresolved" if possible else "rejected"
+                        aggregate[key][status] += 1
+                    measured += 1
+                check(cover_count, block["covered"], "coverage count")
+                for key, outcomes in block["outcomes"].items():
+                    for status, count in outcomes.items():
+                        check(count, aggregate[key][status], "boundary timing score")
+                        pred = frozen["plants"][model]["cases"][name]["budgets"][budget]["outcomes"][key][status]
+                        discrepancies.append(abs(count-pred)/plan["repetitions"])
+        cases = plant["cases"]
+        pick = (0, 1, m, m+1)
+        check([cases["one_bad_edge"]["laws"][i] for i in pick], [cases["two_tap_alternative"]["laws"][i] for i in pick],
+              "raw two-tap alias")
+        check(cases["coherent_receiver_failure"]["laws"], cases["healthy_alternative"]["laws"], "raw coherent-fault alias")
+        check(plant["forecast_max_fraction_error"], max(discrepancies), "frozen boundary forecast")
+    return measured, m
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2821,3 +2907,4 @@ if __name__ == "__main__":
     print("Sparse clock receipt decisions and minimum tag distance", audit_hardware_leak_clock_receipts())
     print("Active time marker count certificates and raw law aliases", audit_active_clock_marker())
     print("Crossed timing assignments and their complete-law aliases", audit_clock_crossover())
+    print("Boundary tap observations and identifying cut", audit_clock_boundary_taps())
