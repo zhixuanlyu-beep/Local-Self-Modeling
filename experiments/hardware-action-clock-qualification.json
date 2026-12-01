@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "base": "606e373",
+  "archives": {
+    "two_tank": {
+      "url": "https://zenodo.org/records/23529910/files/Dataset_v2.zip?download=1",
+      "sha256": "e31b41da2376d885774891606d346b26d93db8483d9d7ac6bfcc23e24128e"
+    },
+    "three_tank": {
+      "url": "https://codeload.github.com/iraptis/Liquid-Level-Control-System-Fault-Diagnosis-Data/zip/57557ea940bdc379fc0a5052a04c91ce1c9f86cd",
+      "sha256": "feeaa1858a7ce95a01de27469a379570f85202d6f6dc470ab95eebcb2a5bcb01"
+    }
+  },
+  "three_tank_trials": [
+    "",
+    "2_",
+    "3_"
+  ],
+  "logged_order_margins_ms": [
+    0,
+    10,
+    25
+  ],
+  "shared_switch_control": {
+    "last_good": 0,
+    "first_failed": 4,
+    "exact_action_windows": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        1,
+        3
+      ]
+    ]
+  },
+  "protocol": [
+    "Audit two fixed public hardware archives using the complete v2 two-tank CSV inventory and the three designated Workneh three-tank trials. This is a retrospective measurement qualification, not a causal hardware test of the previously simulated failure schedule.",
+    "Check the two-tank archive's fields, exact Time_s increments, wall-clock repetitions and regressions, logged pump-command changes within identical wall-clock values, and perturbation flag transition brackets. Distinguish loop labels, command values and independent physical acknowledgement. Inspect the primary data and acquisition documentation. For each archive preserve which timestamps and semantics are absent or unverified.",
+    "In each three-tank trial key the three pressure records by their system-loop whole seconds and each PWM record by its system time whole seconds. At matched seconds compare the last logged pressure loop timestamp and the last logged pressure measurement timestamp separately against the earliest and latest PWM log times. Report the whole distribution of measurement-minus-loop lag by channel and how many inferred before/between/after labels change across the two timestamp sources at the registered margins. These are logged time comparisons, with no assumption of calibrated cross-channel phase or equivalence to delivery and hardware commit.",
+    "Give sharp sample partial-identification bounds for one interval-censored failure time and distinct read/commit intervals. Give the sharp pooled bound when several exact action windows share a single unknown transition. Verify the latter by the registered exact rational control and independent subdivision checks. Do not repurpose repeated rows as independent risk trials or report an estimated physical failure rate when no synchronized action acknowledgement and independent subinterval failure witness is available."
+  ]
+}
