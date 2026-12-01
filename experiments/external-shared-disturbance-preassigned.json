@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "base": "2d68b07",
+  "source_protocol_sha256": "24be20a8384246d199d3397b932b02aba253fdb81a75dab02c78334ffceac424",
+  "source_calibration_sha256": "6231fa2cc675e66fe77b5a5fb2ca27fb098fe29a27eda541ee0b59d59e252340",
+  "new_validation_offsets": [-1.31, -1.03, -0.64, -0.18, 0.18, 0.64, 1.03, 1.31],
+  "nominal_block_horizons": [32, 64],
+  "upper_likelihood_units_per_nat": 96,
+  "dual_shifts": [-1, -0.5, 0, 0.5, 1, 1.5, 2],
+  "numerical_margin": 1e-9,
+  "acceptance": {
+    "minimum_predicted_gain": 0.005,
+    "minimum_holdout_gain": 0.005,
+    "maximum_holdout_gain_error": 0.025,
+    "maximum_holdout_power_error": 0.025,
+    "maximum_holdout_relative_rate_gap": 0.001
+  },
+  "protocol": [
+    "Use the prior public shared-disturbance calibration, including fixed thresholds, positive release probabilities, switching rule, and physical deadlines. Do not refit. Use its pinned CartPole and four-tank simulated dynamics and hidden block bias. Freeze the all-preassigned upper-bound forecast using only the prior calibration response laws before evaluating any offset in this protocol's new validation set. Recompute the true feedback false risk and power under each split by physical-clock probability propagation, cross-checking the archived calibration or using its frozen exact values on the calibration split.",
+    "Conditional on the terminal numbers of short and long complete blocks and whether a pending block is already known long, the completed clock order is uniform. For a deterministic preassigned schedule with H high choices among its first n entries, the number of high choices assigned to fast clocks is hypergeometric with parameters n, fast, H. Given this allocation and the clock group, conditional payloads are independent by block, with the shared-disturbance conditional laws for each clock and action type. Preserve the full observable timing likelihood including any known-long pending suffix.",
+    "Round each complete conditional payload log likelihood upward at the registered precision and retain the true clock factor. For each registered multiplier use the positive-part form of the likelihood-ratio bound under the restored state. Evaluate all allocations of high choices by long and short clock, average hypergeometrically, then sum each terminal group into a table indexed by its number of completions and the total high count. Maximize the resulting support function across schedules by a prefix-count dynamic program with increments zero or one. This covers arbitrary mixtures of preassigned schedules with private state-independent randomness and their optimal terminal tests. As a stronger auxiliary comparator, reveal the entire terminal clock sequence in advance and maximize separately within each clock group before averaging.",
+    "Use nonnegative lattice convolution for the conditional receipt distributions, and verify representative two-cohort allocations by direct short convolution. Compare the prefix-count dynamic program against exhaustive deterministic sequences in a short exact-check case. Report the full grid, physical power and risk, bounds and gain of both comparisons, and retained gate failures. On the largest horizon evaluate the five registered gates. Treat the jointly biased receipt and clock within a block and independent block refresh as scope conditions."
+  ]
+}
