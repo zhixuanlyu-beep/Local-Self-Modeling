@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "base": "7341c50",
+  "plant_contract": "external-feedback.json",
+  "plant_contract_sha256": "c0da5ac35f5528afe7e8e21f3791b3a9cbb14fa7e32f5388510c612913fb3587",
+  "plants": {
+    "cartpole": {"mode": 0, "cap": 6, "clock_seconds": 0.02, "sample_clocks": [4, 6]},
+    "four_tank": {"mode": 0, "cap": 6, "clock_seconds": 1, "sample_clocks": [4, 6]}
+  },
+  "calibration_offsets": [-1.16, -0.81, -0.35, 0.35, 0.81, 1.16],
+  "validation_offsets": [-1.27, -0.97, -0.62, -0.15, 0.15, 0.62, 0.97, 1.27],
+  "relative_sensor_sigma": 0.48,
+  "relative_hidden_bias": 0.5,
+  "receipt_randomization": 0.04,
+  "timing_randomization": 0.64,
+  "native_runs_per_block": 6,
+  "score_units_per_nat": 48,
+  "proof_units_per_nat": 96,
+  "nominal_block_horizons": [32, 64],
+  "cutoff_sd_below_mean": 0.8,
+  "dual_log_multiplier_candidates": [-4, -3.5, -3, -2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4],
+  "passive_high_probabilities": [0, 0.25, 0.5, 0.75, 1],
+  "acceptance": {
+    "minimum_conditional_payload_bit_covariance": 0.015,
+    "minimum_absolute_naive_relative_rate_gap": 0.08,
+    "maximum_absolute_repaired_relative_rate_gap": 0.001,
+    "minimum_repaired_sd_ratio": 1.25,
+    "minimum_matched_risk_power_gain": 0.01,
+    "maximum_feedback_power_prediction_error": 0.025,
+    "maximum_matched_risk_gain_prediction_error": 0.025,
+    "numerical_bound_margin": 1e-9
+  },
+  "protocol": [
+    "Use the same independently authored plant implementations and two-bin endogenous completion time as the previous study. Independent resets of the native plant occur within blocks, but every block draws one unobserved fair sign. Add the same signed comparator threshold shift, of size one-half the calibration mean gap in the relevant units, to both the timing comparator and all six payload measurements. Keep this sign hidden even when the block completes. Fresh offsets and individual comparator noise are independent of each other and of the sign. Compute the exact clock and delivered payload count joint laws by summing over the two signs; never replace counts conditional on clock with a single binomial. Use disjoint offsets for calibration and validation. Use DOP853 and RK4 respectively in the two splits for the four-tank plant.",
+    "Low delivers the first payload bit. Naive burst delivers all six with probability 1/6 regardless of clock. Repaired burst delivers all six with a clock-dependent probability equal to calibrated single-bit conditional KL divided by calibrated six-bit conditional KL. This release randomization is state independent conditional on the clock. Reveal the burst decision and payload only at completion. Compare actual information rates and centered likelihood dispersions under all three laws, retaining drift with frozen probabilities. Include a perfect-copy analytic negative control, where conditional KL cannot grow with repeated copies and equal-volume delivery loses information.",
+    "For low and repaired burst, freeze nearest-integer calibration likelihood scores at 48 units per nat. Freeze a deterministic physical deadline at round(n times mean restored block duration), a score cutoff at ceil(physical deadline times the calibrated low mean score rate minus 0.8 low centered standard deviations by that deadline), and the prior variance-switching feedback policy with the low-arm mean. Include pending timing evidence without any pending payload. Compute terminal false risk and power by forward time-score propagation under each state, and check an independent short-clock recursive calculation.",
+    "At the same false risk as feedback, compare to each registered precommitted iid mixture of low and repaired burst, including both constant arms, and to deterministic low/high alternation. Use a likelihood-ratio positive-part upper bound for each comparator at the feedback risk; minimize its upper bound over the declared multiplier grid centered at the frozen cutoff. In the positive-part calculation, round complete and pending true log likelihoods upward at 96 units per nat and use the restored distribution. This upper bounds the exact-law Neyman-Pearson tradeoff regardless of the comparator's choice of terminal classifier. These six competitors are not the entire class of preassigned schedules.",
+    "Publish the calibration joint laws, release probabilities, exact forecasts and frozen parameters before computing any validation trajectories. On the largest horizon require all numerical gates, preserve any failures and smaller-horizon results, and report the maximum competing bound at matched false risk. The experiment addresses a hidden factor shared by the time and payload channels and residual dependence even after observing completion time."
+  ]
+}
