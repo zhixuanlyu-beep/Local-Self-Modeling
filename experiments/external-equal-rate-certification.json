@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "base": "408ec5e",
+  "plant_contract": "external-feedback.json",
+  "plant_contract_sha256": "c0da5ac35f5528afe7e8e21f3791b3a9cbb14fa7e32f5388510c612913fb3587",
+  "plants": {
+    "cartpole": {"mode": 0, "cap": 6, "clock_seconds": 0.02, "sample_clocks": [6]},
+    "four_tank": {"mode": 0, "cap": 6, "clock_seconds": 1, "sample_clocks": [6]}
+  },
+  "calibration_offsets": [-1.18, -0.72, -0.26, 0.26, 0.72, 1.18],
+  "validation_offsets": [-1.26, -0.95, -0.57, -0.12, 0.12, 0.57, 0.95, 1.26],
+  "relative_sensor_sigma": 0.48,
+  "receipt_randomization": 0.04,
+  "native_runs_per_block": 6,
+  "horizons": [32, 64, 128],
+  "cutoff_sd_below_mean": 0.8,
+  "dual_log_multiplier_radius": 16,
+  "dual_log_multiplier_step": 0.25,
+  "acceptance": {
+    "minimum_restored_sd_ratio": 1.5,
+    "minimum_predicted_shared_cutoff_gain": 0.03,
+    "minimum_held_out_shared_cutoff_gain": 0.03,
+    "maximum_held_out_power_prediction_error": 0.025,
+    "maximum_held_out_gain_prediction_error": 0.025,
+    "minimum_held_out_equal_false_risk_gain": 0.02,
+    "numerical_bound_margin": 1e-9
+  },
+  "protocol": [
+    "Use the pinned Gymnasium CartPole state transitions and PC-Gym nonlinear four-tank flow. A native run starts at a fresh independently reset, unobserved offset, sampled uniformly among the current split's declared offsets. Use the registered mode and native clock. Read signed velocity progress in CartPole and progress in the directly pumped upper tank in the four-tank model. With both nominal and weak baseline actuation, compute end-of-run physical progress and freeze a Gaussian comparator's threshold at the midpoint of the two calibration means and its sigma at the declared fraction of their gap. The comparator uses an independent fair bit with the registered small probability. Use the same comparator in all arms. Retain all termination, domain and calibration failures. For four tanks use DOP853 in calibration and the independent RK4 path in validation.",
+    "Every action occupies exactly six native runs with independent resets. The low-dispersion action reads just the first bit. For the high-dispersion action an independent Bernoulli(1/6) release flag, disclosed at block completion, determines whether to read all six bits or none. The release flag is independent of both candidate states. Delivery and action decisions take place only at block boundaries. The physical run schedule, gains, sensor and reset law are the same for both actions. This equalizes information rates exactly at every offset-mixture law common to the actions. On a finite split, integrate comparator noise analytically over native progress and mix over its reset law.",
+    "Freeze the binary likelihood scores, mean and variance from calibration. At each registered horizon n make the final cutoff n times the calibration mean minus 0.8 standard deviations of the low-arm sum. Choose the high-dispersion action if the current frozen score is below the final cutoff minus the remaining blocks times the calibration mean, otherwise the low-dispersion action. Compare the restored power at the frozen cutoff to the best over every feasible high-action count in any preassigned sequence. Compute the exact preassigned distribution by conditioning on the total number of delivered bits. Propagate the adaptive count-pair distribution for failed and restored states with a vectorized finite sum. Independently verify a short-horizon mass or probability with a separate scalar traversal.",
+    "Before running any validation offset in this protocol, publicly commit the calibration sensor, score law, cutoff and predicted power and gain at every horizon, plus any qualification failure. Keep the same frozen policy and cutoffs in validation. At the largest registered horizon require the dispersion and forecast gates, a strictly positive common-cutoff gain over all preassigned sequences, and the registered gain at matched false risk. For the latter compare the adaptive policy's true restored power to a Neyman-Pearson dual upper bound on all mixtures of preassigned schedules at its true false risk. Compute expectations using the evaluation split's exact base bit law, used only by this auditor. Minimize the valid dual bounds over the registered grid in natural log units centered at the policy cutoff. Report the results at shorter horizons and failed gates even if acceptance fails.",
+    "Check a one-run degenerate version at a short horizon: all actions then reveal one bit, and feedback has the same power as a fixed action. These are externally authored simulation mechanisms with deliberately controlled receipt batching and fixed-duration blocks. They test the equal-rate advantage on held-out physical responses and do not by themselves test the joint stochastic-duration result, uncontrolled sensing, or hardware."
+  ]
+}
