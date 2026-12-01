@@ -2210,6 +2210,105 @@ def audit_discoverable_fault_routing():
     return evaluated, exact["refresh_total_variation"]
 
 
+def audit_observable_refresh_coverage():
+    stem = "external-observable-refresh-coverage"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_frozen = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (raw_plan, raw_frozen))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "coverage witness protocol")
+    check(sha256(raw_frozen).hexdigest(), report["calibration_sha256"], "frozen coverage forecasts")
+
+    def character(w, x):
+        return (-1)**((w & x).bit_count())
+
+    exact = frozen["exact"]
+    noise = list(map(Fraction, exact["noise"]))
+    amplitude = Fraction(*plan["exact_basis_noise_amplitude"])
+    check([sum(p*character(j, x) for x, p in enumerate(noise)) for j in range(8)],
+          [1, amplitude, amplitude, 0, amplitude, 0, 0, 0], "basis-only witness spectrum")
+    check(exact["plane"], [x for x in range(8) if x.bit_count() % 2 == 0], "exact missing subspace")
+    assignments = [w for w in product((1, 2, 4), repeat=3) if len(set(w)) == 3]
+    total = sum(abs(sum(prod(character(w, x) for w, x in zip(frequencies, outcome, strict=True))
+                        for frequencies in assignments)) for outcome in product(range(8), repeat=3))
+    check(list(map(Fraction, exact["total_variation"])), [0, 0, amplitude**3 * total / (2*8**3)],
+          "full joint law distances from inverse Walsh expansion")
+
+    decoders = [((0,), {1, 2, 3}), ((0, 1), {2}), ((0, 2), {1}), ((0, 3), {3}), ((0, 1, 2, 3), set())]
+    registered = ((1, 0), (2, 0), (1, 2), (1, 1), (2, 2))
+    response_rows = [tuple(character(a, i)*character(b, j) for i, j in product(range(4), repeat=2))
+                     for a, b in registered]
+    shock = [Fraction(*v) for v in plan["parity_erasure"]]
+    attenuation = [sum(p*character(w, x) for x, p in enumerate(shock)) for w in range(4)]
+    tolerance = 2e-9
+    n_checks = 0
+    for name, plant in report["plants"].items():
+        kernels = []
+        for mode in ("refresh", "deployment"):
+            votes = plan["witness_votes"][mode]
+            diagonal = [float(1-2*symmetric_vote_errors(Decimal(str(d)), votes)[votes]) for d in plant["contrasts"]]
+            strengths = (1, *diagonal, prod(diagonal))
+            translation = plan["deployment_noise_translation"] if mode == "deployment" else 0
+            kernels.append([a*g*character(w, translation) for w, (a, g) in enumerate(zip(attenuation, strengths, strict=True))])
+        differences = []
+        for label, case in plant["phases"].items():
+            expected = []
+            effective = [frozenset(words) for words in case["effective"]]
+            physical = [frozenset(words) for words in case["physical"]]
+            if label == "shared_witness_offset":
+                check(frozenset(x ^ y for x, y in product(physical[0], (0, 1))), effective[0], "common offset alias")
+            elif label == "projected_witness":
+                check([frozenset(x & 1 for x in words) for words in physical], effective, "projected witness alias")
+            else:
+                check(effective, physical, "clean witness is faithful")
+            for words, spectrum, archived in zip(effective, kernels, case["laws"], strict=True):
+                coefficients = {(a, b): spectrum[a]*spectrum[b] if all(character(a ^ b, x) == 1 for x in words) else 0
+                                for a, b in product(range(4), repeat=2)}
+                distribution = [sum(p*character(a, i)*character(b, j) for (a, b), p in coefficients.items())/16
+                                for i, j in product(range(4), repeat=2)]
+                check(max(abs(x-y) for x, y in zip(distribution, archived, strict=True)) < tolerance, True,
+                      "independent reconstruction of both witness laws")
+                expected.append([coefficients[pair] for pair in registered])
+            for budget, block in case["budgets"].items():
+                n = int(budget)
+                radius = sqrt(2*log(20/plan["alpha"])/n)
+                check(abs(radius-block["radius"]) < tolerance, True, "witness concentration radius")
+                outcomes = Counter()
+                coverage_count = 0
+                for trial in block["trials"]:
+                    possibilities = []
+                    covers = True
+                    for counts, truth in zip(trial["counts"], expected, strict=True):
+                        check((len(counts), sum(counts), min(counts) >= 0), (16, n, True), "anonymous witness counts")
+                        estimates = [sum(c*sign for c, sign in zip(counts, row, strict=True))/n for row in response_rows]
+                        covers &= max(abs(x-y) for x, y in zip(estimates, truth, strict=True)) <= radius
+                        second_moments = [max(0, x-radius) for x in estimates[3:]]
+                        squared_lower = [*second_moments, prod(second_moments)]
+                        required = {j for j in range(1, 4) if abs(estimates[j-1]) > radius}
+                        forbidden = {j for j in range(1, 4) if (abs(estimates[j-1])+radius)**2 < squared_lower[j-1]}
+                        possibilities.append([list(words) for words, invariants in decoders
+                                              if required <= invariants and not forbidden & invariants])
+                    check((trial["possible"], trial["intervals_cover"]), (possibilities, covers), "retained witness subspaces")
+                    results = {frozenset(v) <= frozenset(h) for h, v in product(*possibilities)}
+                    verdict = "covered" if results == {True} else ("gap" if results == {False} else "unknown")
+                    check(trial["verdict"], verdict, "coverage classification")
+                    check(not covers or verdict == "unknown" or (verdict == "covered") == (effective[1] <= effective[0]),
+                          True, "effective coverage certificate is valid")
+                    outcomes[verdict] += 1
+                    coverage_count += covers
+                    n_checks += 1
+                for verdict, count in block["verdicts"].items():
+                    check(outcomes[verdict], count, "verdict totals")
+                    prediction = frozen["plants"][name]["phases"][label]["budgets"][budget]["verdicts"][verdict]
+                    differences.append(abs(count-prediction)/plan["repetitions"])
+                check(block["intervals_cover"], coverage_count, "joint confidence coverage")
+                check(block["false_physical_cover"], outcomes["covered"] * (not physical[1] <= physical[0]),
+                      "all apparent physical false positives retained")
+        check(max(differences), plant["forecast_max_fraction_error"], "frozen verdict forecast discrepancy")
+    return n_checks, exact["total_variation"]
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2249,3 +2348,4 @@ if __name__ == "__main__":
     print("Anonymous group risk bounds and exact repeat-order controls", audit_unlabeled_self_calibration())
     print("Fault-selective risks and invertible two-route counterexamples", audit_fault_selective_interventions())
     print("Blind routing decisions and refresh distinguishability", audit_discoverable_fault_routing())
+    print("Replicated nuisance coverage and fixed-order aliases", audit_observable_refresh_coverage())

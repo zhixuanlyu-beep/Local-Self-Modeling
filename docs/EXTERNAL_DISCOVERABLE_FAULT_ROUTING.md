@@ -54,6 +54,8 @@ $$
 
 这提供了一个由局部干预数据发现可行动自身结构的机制。两套仿真共用由实验保证的相对任务翻转、故障刷新能力、保护比较器与读出接口。尤其是，对全部记录都相同的反例，系统须在已有观察之外具备新的干预能力或结构证据才能验证覆盖。一个物理系统何时能自行获得这些能力，以及部署变化后如何再验证，仍待检验。
 
+后续研究表明，独立复测可以验证可见的扰动覆盖，也给出了见证覆盖无法解释为物理覆盖的精确反例。[扰动覆盖的重复见证](EXTERNAL_OBSERVABLE_REFRESH_COVERAGE.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_discoverable_fault_routing_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit

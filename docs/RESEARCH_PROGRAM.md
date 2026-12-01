@@ -85,6 +85,8 @@
 
 未知线性布线时，可从相对任务翻转和扰动刷新中盲选读出。多个局部刷新只需合起来覆盖部署扰动，弱方向比较即可完成校正。漏掉一个方向时，模型可以生成完全相同的诊断记录。下一步是从物理约束或受保护的独立介入验证更新范围与部署范围的一致性。[刷新跨度和无标签搜索](EXTERNAL_DISCOVERABLE_FAULT_ROUTING.md)
 
+重复见证可恢复单次观测消去的覆盖信息，也可确定不同噪声律下可比较的方向。由见证等价推到物理等价需要控制其不可见方向。接下来应检验怎样通过受独立故障影响的见证或可验证的任务不变性建立这一条件。[重复见证的判据和共同盲区](EXTERNAL_OBSERVABLE_REFRESH_COVERAGE.md)
+
 ## 两种候选外部验证
 
 优先筛查两种已有物理基准，分别代表电路动力学和流体动力学。现有公开轨迹可用来筛查状态是否足够、是否需要历史，以及找出保护窗口内会破坏模型的动态。只有能分辨两个已记录的机体配置，并能在两种配置和相关状态中执行所比较的命令时，数据才足以检验主动反馈的期限预测。固定输入记录只支持对已执行命令的分析。[并联 Wiener–Hammerstein 电路测量](https://www.nonlinearbenchmark.org/benchmarks/parallel-wiener-hammerstein) · [带溢出的串联水箱测量](https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks)
