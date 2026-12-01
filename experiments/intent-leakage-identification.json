@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "base": "c6d5d09",
+  "alpha": 0.95,
+  "rho": 0.2,
+  "intent_hint_rate": 0.2,
+  "error": 0.05,
+  "horizons": [512, 4096, 65536],
+  "budgets": [1, 4],
+  "high_risk_rate_multiplier": 0.1,
+  "low_risk_rate_multiplier": 4,
+  "observations_per_zero_hit_example": [100, 1000, 10000],
+  "protocol": [
+    "Retain the silent action-gap model. Calibrate with independent, labeled no-intent slots. Fix the intent hint rate b, and let the no-intent hint rate a vary in [0,b]. Use the same intent law in every comparison.",
+    "Derive the sharp calibration minimax error for binary structural exclusivity against a specified false-hint rate. Give the implied discontinuity of any uniformly valid asymptotic risk-floor classification. Compare with exact zero-count binomial confidence limits, keeping null rejection separate from a guarantee of exclusivity.",
+    "For each registered H and J, put u=J/(rho H). Compare a in [0,0.1u] and a in [4u,b]. Derive the finite-horizon risk separation before calibration, and solve the sharp fixed-sample, two-sided-error calibration problem by randomized binomial count thresholds.",
+    "Independently recompute randomized threshold errors without the binomial survival function for the six minimal sample sizes and their predecessors. Check each J=1 boundary risk with the existing inverse-ROC recursion. Keep the six original thresholds and finite-risk comparisons.",
+    "Treat the data model as an ideal randomized-intervention calibration design. Establish what may be concluded at a specified horizon under this model, and which structural properties still require apparatus evidence."
+  ]
+}
