@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "base": "da2c1c2",
+  "inputs": {
+    "adaptive_protocol": {
+      "file": "experiments/paired-readout-adaptive-restoration.json",
+      "sha256": "3740b4811fedd3e76ff4a7a0fc323c591c02869f15d8c278355fa8f9faf9f691"
+    },
+    "adaptive_calibration": {
+      "file": "results/paired-readout-adaptive-restoration-calibration.json",
+      "sha256": "03eece77987f338ebfd3578e463b697ed35893fc61e9cde79c55d203cb285a91"
+    }
+  },
+  "horizon": 512,
+  "power_requirement": 0.95,
+  "adaptation_fractions": [
+    0.02,
+    0.05,
+    0.12,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "dual_weights": [
+    0.002,
+    0.005,
+    0.01,
+    0.025,
+    0.05,
+    0.1
+  ],
+  "training_paths": 65536,
+  "evaluation_paths": 524288,
+  "training_seed": 20840143,
+  "calibration_seed": 58173317,
+  "validation_seed": 24296819,
+  "coverage": 0.99,
+  "protocol": [
+    "Recover the previously frozen CartPole endpoint selector against the finite-grid policy from calibration. Verify its digest. In each block, mix its endpoint kernel with the stationary shifted pure-restored kernel by the registered adaptation fraction. The selector cannot know the private examination time. Both component kernels arise by choosing endpoint rates in the same allowed band at the same within-block covariance, so the softened process is admissible.",
+    "Add the adapted restored path law to the existing deterministic overlap certificate. For a given nonnegative new multiplier use the exact overlap increment relative to the four-law certificate. Integrate by sampling paths under that adapted law, tracking their ordered likelihood and using iid count likelihoods for the frozen original components and the fixed current-failure measure. Simultaneously bound the integrand by the new multiplier. Check the increment identity and sampled ordered likelihood representation on rational short paths.",
+    "On calibration choose the adaptation and weight pair maximizing its lower increment estimated over all registered candidates. Re-evaluate with a separate seed on calibration, then freeze the chosen pair and forecast before analyzing the archived holdout laws. Apply the same calibration selector replay and the same two scalars in the holdout; the stationary kernel is formed by the same registered function of the archived operating marginal. Use one-sided Hoeffding with registered coverage for the frozen holdout candidate.",
+    "Report a positive policy-independent adaptive cost only if the held-out lower bound including the increment exceeds the independently feasible four-law upper bound. Preserve a null result. Retain the private inspection scheme, terminal failure scoring, and registered protected schedule. This is mathematical and computational reanalysis of earlier simulator laws, not new physical data or a solution of the full adaptive game."
+  ]
+}
