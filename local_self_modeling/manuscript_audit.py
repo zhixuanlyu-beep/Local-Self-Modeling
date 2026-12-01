@@ -3220,6 +3220,48 @@ def audit_shared_disturbance_certification():
     return checked
 
 
+def audit_shared_disturbance_preassigned():
+    stem = "external-shared-disturbance-preassigned"
+    registration = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(registration), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(registration).hexdigest(), "preassigned protocol digest")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "preassigned calibration digest")
+    total = 0
+    for data in (frozen, report):
+        for plant in data["plants"].values():
+            if "failure" in plant:
+                continue
+            for row in plant["horizons"].values():
+                for dual in row["dual_grid"]:
+                    rewards = {int(b): levels for b, levels in dual["weighted_prefix_rewards"].items()}
+                    first, last = min(rewards), max(rewards)
+                    paths = []
+                    for initial_high in range(first + 1):
+                        for decisions in product((0, 1), repeat=last - first):
+                            count, value = initial_high, rewards[first][initial_high]
+                            for n, bit in enumerate(decisions, first + 1):
+                                count += bit
+                                if n in rewards:
+                                    value += rewards[n][count]
+                            paths.append(value)
+                    penalty = exp(row["feedback_log_false_risk"] + dual["log_multiplier"])
+                    reproduced = min(1., max(paths) + penalty + plan["numerical_margin"])
+                    check(isclose(reproduced, dual["preassigned_upper"], rel_tol=0, abs_tol=1e-11), True,
+                          "independent enumeration of the previous prefix and all suffixes")
+                    check(dual["clock_foreknowledge_upper"] >= dual["preassigned_upper"] - 1e-11, True,
+                          "auxiliary bound dominates")
+                    total += 1
+                for prefix in ("preassigned", "clock_foreknowledge"):
+                    best = min(dual[f"{prefix}_upper"] for dual in row["dual_grid"])
+                    check(best, row[f"{prefix}_upper"], "selected grid upper bound")
+                    gain = row["feedback_power"] - best
+                    check(isclose(gain, row[f"{prefix}_gain_lower"], rel_tol=0, abs_tol=1e-12), True,
+                          "replayed all-schedule gap")
+    return total
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3270,3 +3312,4 @@ if __name__ == "__main__":
     print("External equal-rate preassigned counts and equal-risk duals", audit_external_equal_rate_certification())
     print("External random-clock terminal groups and oracle bounds", audit_external_random_clock_equal_rate())
     print("Shared-disturbance conditionals and passive benchmarks", audit_shared_disturbance_certification())
+    print("Exhaustive prefix/suffix allocation support checks", audit_shared_disturbance_preassigned())
