@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "base": "e5543ae",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.231, -0.751, -0.429, -0.172, 0.014, 0.169, 0.432, 0.75, 1.228],
+  "validation_offsets": [-1.132, -0.854, -0.518, -0.123, 0.043, 0.121, 0.513, 0.856, 1.137],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "physical_tasks": ["all", "selector"],
+  "physical_horizons": [32, 128, 512],
+  "small_cases": [
+    {"task": "all", "strengths": [[1, 3], [1, 2]], "horizon": 8},
+    {"task": "parity", "strengths": [[1, 2], [1, 2], [1, 2]], "horizon": 8},
+    {"task": "majority", "strengths": [[1, 2], [1, 2], [1, 2], [1, 2], [1, 2]], "horizon": 12}
+  ],
+  "forecast_tolerance": 0.005,
+  "protocol": [
+    "Extend the two-stage policy to a known Boolean action rule on a full cube of independently unknown signs. At the pilot estimate, find the coordinates whose single flip changes the required answer. If there are any, follow the one with the smallest absolute weighted pilot score. Prove the two-family error inclusion and the strict constructive error-exponent improvement over every fixed allocation whenever at least two coordinates are globally pivotal.",
+    "Exhaustively verify the structural error inclusion for every three-bit Boolean truth table, each pilot/true sign word, all six strict confidence orders and a complete tie. Independently validate finite risks for the registered two-cell conjunction, three-cell parity, and five-cell majority by rational receipt-path enumeration.",
+    "On separately trained and held-out CartPole and four-tank laws, use the same three preregistered cells and independent protected reset interface. Compute two prespecified non-majority action rules: route A only when all three local signs support it, and a selector where the positive cell determines whether the negative or the neutral cell's sign supplies the action. These are imposed task rules, not measured plant behavior.",
+    "Freeze both pilot and fixed allocation recipes before using holdout offsets. Use DOP853 for four-tank calibration and RK4 on holdout. Evaluate all eight sign worlds on both physical fixtures, and report the worst adaptive risk, the inverse-information fixed-policy risk and a lower bound for all randomized fixed allocations. Preserve any finite case where beating the universal lower bound is not established. Require forecast agreement and a strictly higher proved exponent for each calibrated-to-held-out rule."
+  ]
+}
