@@ -2689,6 +2689,93 @@ def audit_active_clock_marker():
     return examined
 
 
+def audit_clock_crossover():
+    stem = "external-clock-crossover"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_frozen = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (raw_plan, raw_frozen))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "crossover protocol")
+    check(sha256(raw_frozen).hexdigest(), report["calibration_sha256"], "frozen crossover forecast")
+    bound = plan["max_relative_lag"]
+    length = plan["ticks"]+1
+    observations = 0
+    for name, plant in report["plants"].items():
+        scale = plant["scale"]
+        check(scale, frozen["plants"][name]["scale"], "archived sensor scale")
+        differences = []
+        for label, scene in plant["scenarios"].items():
+            specifications = plan["cases"][label]
+            path_delays, receiver_delays = specifications["physical"], specifications["receiver"]
+            check(scene["truth"], [path_delays[1]-path_delays[0], receiver_delays[1]-receiver_delays[0]], "causal lags")
+            true_means = []
+            for a, (assignment, bank_laws) in enumerate(zip(plan["assignments"], scene["laws"], strict=True)):
+                means = []
+                for receiver, (path, bank) in enumerate(zip(assignment, bank_laws, strict=True)):
+                    lag = path_delays[path] + receiver_delays[receiver] + specifications["start"][a]
+                    lag += specifications["interaction"][path][receiver]
+                    check(scene["arrivals"][a][receiver], lag, "physical marker timing")
+                    potential = [[] for _ in range(length)]
+                    for reset, progress in enumerate(plant["progress"]):
+                        for mode, response in enumerate(progress):
+                            for tick, pool in enumerate(potential):
+                                m = 0 if tick <= lag else (2*mode-1)*tanh(response[tick-lag-1]/scale)
+                                pool.append(m)
+                                check(abs((1+m)/2-bank[reset][mode][tick]) < 4e-11, True, "raw two-receiver law")
+                    means.append([mean(pool) for pool in potential])
+                true_means.append(means)
+            for budget, block in scene["budgets"].items():
+                n = int(budget)
+                radius = sqrt(2*log(16*length/plan["alpha"])/n)
+                check(abs(radius-block["radius"]) < 2e-12, True, "simultaneous coverage across all assignments")
+                counted = {test: Counter() for test in ("crossed", "full")}
+                coverage_count = 0
+                for row in block["trials"]:
+                    check([sum(counts) for counts in row["allocation"]], [n]*4, "shared trial allocation")
+                    shifts = []
+                    covered = True
+                    for pair, reference in zip(row["signed_positive_counts"], true_means, strict=True):
+                        observed = [[(2*count-n)/n for count in bank] for bank in pair]
+                        covered &= all(abs(x-y) <= radius for p, q in zip(observed, reference, strict=True)
+                                       for x, y in zip(p, q, strict=True))
+                        intervals = [[(x-radius, x+radius) for x in bank] for bank in observed]
+                        compatible_shifts = []
+                        for d in range(-bound, bound+1):
+                            early, late = intervals if d >= 0 else intervals[::-1]
+                            step = abs(d)
+                            translated = [(0, 0)]*step + early[:length-step]
+                            if all(max(a, c) <= min(b, e) for (a,b), (c,e) in zip(late, translated, strict=True)):
+                                compatible_shifts.append(d)
+                        shifts.append(compatible_shifts)
+                    check((shifts,covered), (row["relative_sets"], row["covered"]), "independent interval shift reconstruction")
+                    coverage_count += covered
+                    paired = []
+                    for forward, reverse in product(*shifts[:2]):
+                        if (forward+reverse) % 2 == 0:
+                            paired.append([(forward-reverse)//2, (forward+reverse)//2])
+                    aligned = [v for v in paired if v[1] in shifts[2] and v[1] in shifts[3]]
+                    for test, result in (("crossed", paired), ("full", aligned)):
+                        kept = sorted(result)
+                        check(kept, row[test], "paired integer differences via inverse matrix")
+                        status = "rejected" if not kept else "unresolved"
+                        if len(kept) == 1:
+                            status = "correct" if kept[0] == scene["truth"] else "false"
+                        counted[test][status] += 1
+                    observations += 1
+                check(coverage_count, block["covered"], "crossover simultaneous coverage")
+                for test, outcomes in block["outcomes"].items():
+                    for status, count in outcomes.items():
+                        check(count, counted[test][status], "audited crossover outcomes")
+                        prediction = frozen["plants"][name]["scenarios"][label]["budgets"][budget]["outcomes"][test][status]
+                        differences.append(abs(count-prediction)/plan["repetitions"])
+        cases = plant["scenarios"]
+        check(cases["hidden_interaction"]["laws"][:2], cases["stable_both"]["laws"][:2], "two crossed assignments alias exactly")
+        check(cases["common_receiver_physical_lag"]["laws"], cases["stable_both"]["laws"], "all four assignments alias exactly")
+        check(max(differences), plant["forecast_max_fraction_error"], "forecast comparison")
+    return observations
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2733,3 +2820,4 @@ if __name__ == "__main__":
     print("Hardware pressure-clock checks and buffered candidates", audit_hardware_leak_clock_alignment())
     print("Sparse clock receipt decisions and minimum tag distance", audit_hardware_leak_clock_receipts())
     print("Active time marker count certificates and raw law aliases", audit_active_clock_marker())
+    print("Crossed timing assignments and their complete-law aliases", audit_clock_crossover())
