@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "base": "8080eb2",
+  "deployment_power": 0.95,
+  "late_hazard_cap": 0.2,
+  "diagnostic_risk_caps": [[0, 1], [1, 16], [1, 8], [1, 4], [1, 2]],
+  "protected_sample_sizes": [0, 1, 4, 16, 64],
+  "protected_error_rates": [[1, 10], [1, 4], [2, 5]],
+  "bootstrap": {
+    "targets": [0, 1, 0, 0],
+    "probes": {
+      "passive": {"safe": [0, 1, 2, 3], "supports": [[0], [0], [0], [0]]},
+      "gate": {"safe": [0, 1, 2, 3], "supports": [[0], [0], [1], [1]]},
+      "noisy_gate": {"safe": [0, 1, 2, 3], "supports": [[0, 1], [0, 1], [0, 1], [0, 1]]},
+      "pair_01": {"safe": [0, 1], "supports": [[0], [1], [0], [0]]},
+      "pair_12": {"safe": [1, 2], "supports": [[0], [1], [0], [0]]},
+      "pair_13": {"safe": [1, 3], "supports": [[0], [1], [0], [0]]}
+    },
+    "arms": {
+      "pairwise_only": ["passive", "pair_01", "pair_12", "pair_13"],
+      "protected_gate": ["passive", "gate", "pair_01", "pair_12", "pair_13"],
+      "full_support_gate": ["passive", "noisy_gate", "pair_01", "pair_12", "pair_13"]
+    },
+    "noisy_gate_rates": [[1, 4], [1, 4], [3, 4], [3, 4]]
+  },
+  "protocol": [
+    "Define finite hypotheses with a designated task bit, resettable safe diagnostics with known finite outcome supports, and hard safety in every version-consistent world. Derive an exact version-space characterization of finite guaranteed discovery. Compare every pair of opposite labels with the ability to solve the entire registered task. Include the full-support perturbation of a protected gate and preserve the unresolved pair.",
+    "Independently check the finite characterization by a bottom-up solution over every nonempty subset of the four registered worlds and by forward replay of the optimal policy on each world. Verify that a common task bit does not require identifying the actual world.",
+    "In a separate two-orientation fixture, let passive information be identical and let each orientation-specific diagnostic leave the safety set in the other world. The diagnostic returns the orientation and can be reset; count its adverse event even if the apparatus can continue. Derive the exact learning risk frontier under a uniform per-world cap and check it by an independent finite strategy linear program.",
+    "Give the protected orientation probe an independent uniform context and a binary response equal to the context xor the orientation xor independent noise. Compare preserving their pairing with retaining only responses, and compute exact minimax bit errors by symmetric hypothesis testing at the registered sample sizes and rates. Verify via exact count-law overlap.",
+    "For a fresh deployment with independently sampled contexts, require attempt power conditional on every calibration transcript. Show how irreducible calibration error transfers to the static long-horizon action guarantee. Keep the evidence synthetic and state the assumed reset, labeling and diagnostic-to-deployment relationship."
+  ]
+}
