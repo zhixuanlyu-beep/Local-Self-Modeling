@@ -14,7 +14,7 @@ from itertools import combinations, product
 import json
 from math import ceil, comb, exp, floor, isclose, log, prod, sqrt
 from pathlib import Path
-from statistics import NormalDist, mean
+from statistics import NormalDist, mean, median
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICIES = ("alternate", "learn_then_probe", "likelihood", "revisable_after_warmup")
@@ -2424,6 +2424,100 @@ def audit_joint_witness_design():
     return evaluated, exact["total_variation"]
 
 
+def audit_hardware_leak_clock_alignment():
+    stem = "hardware-leak-clock-alignment"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_predictions = (ROOT / f"results/{stem}-predictions.json").read_bytes()
+    plan, predictions = map(json.loads, (raw_plan, raw_predictions))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(predictions["protocol_sha256"], sha256(raw_plan).hexdigest(), "hardware timing protocol")
+    check(report["prediction_sha256"], sha256(raw_predictions).hexdigest(), "meter score follows frozen clocks")
+    raw_model = (ROOT / plan["frozen_calibration"]).read_bytes()
+    check(predictions["calibration_sha256"], sha256(raw_model).hexdigest(), "frozen local detector")
+    prior = json.loads((ROOT / plan["source_protocol"]).read_bytes())
+    fitted = json.loads(raw_model)
+    c_left, c_right, p_left, _ = fitted["model"]["coefficients"]
+    model_delay = fitted["model"]["lag"]
+    window = prior["median_window_seconds"]
+    thresholds = [x-1e-13 for x in fitted["thresholds"]["local"]]
+    heights = {t: row for t, *row in predictions["source_heights"]}
+    commands = {t: row for t, *row in predictions["source_pump_inputs"]}
+    seconds = predictions["target_seconds"]
+    onsets = report["meter_onsets"]
+    consensus_latency = plan["correction_bound_seconds"]
+
+    def signed_root(x):
+        return sqrt(x) if x >= 0 else -sqrt(-x)
+
+    def clock_mask(sensor, delay):
+        return tuple(delay if sensor == i else 0 for i in (1, 2, 3))
+
+    def reconstructed(t, offsets):
+        values = [[], []]
+        for end in range(t-window+1, t+1):
+            previous = [heights[end-1+d][i] for i, d in enumerate(offsets)]
+            change = [heights[end+d][i]-previous[i] for i, d in enumerate(offsets)]
+            left = c_left * signed_root(previous[1]-previous[0])
+            right = c_right * signed_root(previous[1]-previous[2])
+            pump = commands[end-1-model_delay]
+            values[0].append(left + p_left*pump[0] - change[0])
+            values[1].append(-left-right-change[1])
+        return sum(1 << i for i, scores in enumerate(values) if median(scores) >= thresholds[i])
+
+    aligned = predictions["aligned_masks"]
+    check([reconstructed(t, (0, 0, 0)) for t in seconds], aligned, "physical zero-delay prediction")
+    for case, row in predictions["raw_pressure"].items():
+        _, sensor, delay = case.split("_")
+        check([reconstructed(t, clock_mask(int(sensor), -int(delay))) for t in seconds], row, "raw pressure delays")
+    for d, row in predictions["downstream"].items():
+        check([(x & 1) | (reconstructed(t-int(d), (0, 0, 0)) & 2) for t, x in zip(seconds, aligned, strict=True)],
+              row, "delay confined to tank 2 decision score")
+
+    def score(masks, metrics, latency):
+        issued = {t: int(m) for t, m in zip(seconds, masks, strict=True) if m is not None}
+        label = {t: sum(1 << i for i, at in enumerate(onsets) if t >= at) for t in seconds}
+        correct = sum(label[t] == m for t, m in issued.items())
+        check((metrics["seconds"], metrics["issued"], metrics["correct"], metrics["incorrect"]),
+              (len(seconds), len(issued), correct, len(issued)-correct), "exact mask totals")
+        check(metrics["coverage"], round(len(issued)/len(seconds), 12), "measured coverage")
+        check(metrics["issued_exact_accuracy"], round(correct/len(issued), 12) if issued else None, "issued accuracy")
+        for j, detail in enumerate(metrics["tanks"]):
+            flag = 1 << j
+            needed = prior["alarm_confirmation_seconds"]
+            alarm = next((t for t in seconds if all(issued.get(t-d, 0) & flag for d in range(needed))), None)
+            check(detail["target_alarm_second"], alarm, "first confirmed pressure alarm")
+            released = alarm+latency if alarm is not None else None
+            check(detail["release_alarm_second"], released, "physical buffered release time")
+            check(detail["release_alarm_minus_meter_seconds"], None if released is None else released-onsets[j],
+                  "released alarm delay against independent meter")
+            positives = [bool(m & flag) for t, m in issued.items() if label[t] & flag]
+            negatives = [not bool(m & flag) for t, m in issued.items() if not label[t] & flag]
+            accuracy = round((mean(positives)+mean(negatives))/2, 12) if positives and negatives else None
+            check(detail["balanced_accuracy"], accuracy, "meter-based balanced accuracy")
+            check(detail["pre_onset_flag_fraction"], round(1-mean(negatives), 12) if negatives else None, "pre-onset errors")
+
+    score(aligned, report["aligned"], 0)
+    for family in ("raw_pressure", "downstream"):
+        for case, row in predictions[family].items():
+            score(row, report[family][case], 0)
+    n_trajectories = 0
+    for name, row in predictions["consensus"].items():
+        injected = clock_mask(row["case"]["sensor"], -row["case"]["delay"])
+        possible = []
+        for (sensor, d), saved in zip(predictions["corrections"], row["candidate_masks"], strict=True):
+            combined = tuple(a+b for a, b in zip(injected, clock_mask(sensor, d), strict=True))
+            candidate = [reconstructed(t, combined) for t in seconds]
+            check(candidate, saved, "independent reconstruction under each pressure clock hypothesis")
+            possible.append(candidate)
+            n_trajectories += 1
+        accepted = [next(iter(labels)) if len(labels) == 1 else None for labels in map(set, zip(*possible, strict=True))]
+        check(accepted, row["issued_masks"], "exact buffered agreement")
+        score(accepted, report["consensus"][name], consensus_latency)
+        check(report["consensus"][name]["issued_aligned_disagreements"],
+              sum(a is not None and a != b for a, b in zip(accepted, aligned, strict=True)), "unexpected aligned disagreements")
+    return len(seconds), n_trajectories
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2465,3 +2559,4 @@ if __name__ == "__main__":
     print("Blind routing decisions and refresh distinguishability", audit_discoverable_fault_routing())
     print("Replicated nuisance coverage and fixed-order aliases", audit_observable_refresh_coverage())
     print("Synchronous and mixed witness audits", audit_joint_witness_design())
+    print("Hardware pressure-clock checks and buffered candidates", audit_hardware_leak_clock_alignment())

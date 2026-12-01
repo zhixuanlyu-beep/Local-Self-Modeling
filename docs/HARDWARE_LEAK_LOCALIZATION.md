@@ -28,6 +28,8 @@
 
 这个实验说明正常运行可用来学习一份能跨故障组合复用的局部预测。装置的拓扑和压力标定作为先验给定，结论也依赖不把其他未测流失途径当作已知排除的环境。要区分学习到的部件效应和试验日程捷径，还需要独立改变开阀次序和时间，并重复测量。[上一轮的共同工况限制](HARDWARE_INTASET.md) · [有界环境差异的归因](IMPERFECT_ATTRIBUTION.md)
 
+在后续实体数据回放中，研究者冻结同一诊断器并注入预登记的压力与分数延迟，验证了对齐错误的跨箱传播及缓冲输出的局限。[实体三水箱时差实验](HARDWARE_LEAK_CLOCK_ALIGNMENT.md)
+
 ~~~bash
 python -m pip install numpy==2.3.5 scipy==1.17.0
 curl -fsSL https://codeload.github.com/iraptis/Liquid-Level-Control-System-Fault-Diagnosis-Data/zip/57557ea940bdc379fc0a5052a04c91ce1c9f86cd -o /tmp/workneh-tanks.zip

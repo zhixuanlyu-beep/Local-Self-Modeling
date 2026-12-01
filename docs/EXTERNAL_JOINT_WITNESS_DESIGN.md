@@ -46,6 +46,8 @@ $$
 
 错配对照把整对第三路读数换到独立块。原来的前两路在偶奇偶平面上均匀，错配后的第三路也均匀且独立。由此得到的完整记录和真实完整覆盖同分布，组内同一路的重复一致性也没有改变。要把同步覆盖用于运行保证，必须有数据以外的依据约束记录来源或时间对齐误差。两套试验均由模拟器和预设耦合产生，这个结果尚需实体读出的时间对齐检验。项目已有用独立泄漏流量计核对的三水箱记录，但那项实测验证的是故障定位。 [三水箱实测与核验边界](HARDWARE_LEAK_LOCALIZATION.md)
 
+在后续实体数据回放中，研究者冻结同一诊断器并注入预登记的压力与分数延迟，验证了对齐错误的跨箱传播及缓冲输出的局限。[实体三水箱时差实验](HARDWARE_LEAK_CLOCK_ALIGNMENT.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_joint_witness_design_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit
