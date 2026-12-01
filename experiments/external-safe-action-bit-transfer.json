@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "base": "68f5ce0",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.271, -0.701, -0.177, 0.177, 0.701, 1.271],
+  "learning_holdout_offsets": [-1.193, -0.821, -0.257, 0.257, 0.821, 1.193],
+  "deployment_holdout_offsets": [-1.117, -0.936, -0.383, 0.383, 0.936, 1.117],
+  "high_gain": 1.0,
+  "low_healthy_gain": 0.88,
+  "paired_sample_counts": [1, 4, 16, 64],
+  "primary_paired_count": 16,
+  "event_cutoff_index": 1,
+  "validation_seed": 46109283,
+  "validation_repetitions": 20000,
+  "maximum_deployment_forecast_error": 0.10,
+  "maximum_empirical_error": 0.025,
+  "minimum_strong_gain_separation": 0.45,
+  "maximum_primary_orientation_error": 0.05,
+  "minimum_primary_deployment_gain": 0.18,
+  "minimum_relearning_gain": 0.35,
+  "protocol": [
+    "Use pinned Gymnasium CartPole and PC-Gym four tanks, the existing action-zero early-receipt comparator, and the inherited first failed gain. At logical route labels 0 and 1 use the same physical comparator and input convention, swapping high and low gain to make each hidden orientation. Use high vs inherited failed gain for the main design and high vs 0.88 for the weak contrast.",
+    "Treat the protected diagnostic as an isolated, resettable simulator probe. At each pair collect separately reset Bernoulli early receipts on both logical routes. The learner sees the labeled binary receipts, not gain labels or simulator state. Its orientation bit is the sign of the number of favorable minus unfavorable discordances, with private fair tie-breaking. Removing route labels means giving the unordered receipt pair; use a fair orientation guess for this control.",
+    "Calculate exact learning error and fresh deployment receipt for both protected learners and pooled control. Deployment executes the route selected by the learned bit on an independent probe. Include a registered route remapping, with both the stale bit and a bit relearned on new independently reset protected pairs. Report physical early-receipt probabilities, not an estimate of late-fault or physical safety.",
+    "First publish all anticipated learning and deployment quantities from calibration offsets. Hold out separate offset grids for learning and deployment. For four tanks use DOP853 for the calibration laws and RK4 for both holdouts through the inherited evaluator. Use independently sampled offset/receipt draws for pairs, revision, and deployment; share underlying high and low plant responses across mirrored orientations and matched policies.",
+    "Across both dynamics require primary strong-gap orientation accuracy and deployment advantage, recovery after route remapping, exact unordered-receipt equality in both orientations, and the predeclared forecasts within tolerance. Include the weak-contrast control at every budget and preserve any forecast or main-gate failure. Verify exact finite numeric predictions with independent moment/count arithmetic and check each orientation in a new seeded holdout."
+  ]
+}
