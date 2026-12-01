@@ -63,6 +63,8 @@ $$
 
 此研究给出了从不确定状态中提取可行动答案的一条有限机制。保护查询中所用的任务反馈、独立复位及同强输出由模拟提供。实体装置的接口、风险及相关误差仍需独立测量。[冻结预测](../results/external-single-rule-query-minimax-calibration.json) · [留出和失配对照](../results/external-single-rule-query-minimax.json)
 
+若实际联合核也未知，凸包内每个核都可逆仍不足以保证同一策略有效。后续研究用受保护的成对数据给出有限样本证书，并在两套动力学中保留校准后突变的反例。[联合误差的统一保证](EXTERNAL_ROBUST_ERROR_KERNEL.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_single_rule_query_minimax_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit

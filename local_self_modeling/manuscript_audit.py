@@ -1841,6 +1841,84 @@ def audit_single_rule_query():
     return cases, len(short["correlated"])
 
 
+def audit_robust_error_kernel():
+    stem = "external-robust-error-kernel"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_frozen = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (raw_plan, raw_frozen))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "joint error experiment")
+    check(sha256(raw_frozen).hexdigest(), report["calibration_sha256"], "frozen joint error forecasts")
+
+    addresses = range(4)
+    task_signs = [(1, *tail) for tail in product((-1, 1), repeat=3)]
+
+    def spectrum(law):
+        return [sum(law[x] * (-1)**((x & mask).bit_count()) for x in addresses) for mask in addresses]
+
+    exact = frozen["exact"]
+    laws = [list(map(Fraction, row)) for row in exact["laws"]]
+    e = Fraction(*plan["common_positive_frequency"])
+    expected_spectra = [[1, e, e, e]] + [[1] + [1 if i == j else e for j in range(1, 4)] for i in range(1, 4)]
+    check([spectrum(law) for law in laws], expected_spectra, "all kernels and their hull have positive spectra")
+    for law, gain in zip(laws, exact["single_kernel_gains"], strict=True):
+        check(sum(law) == 1 and min(law) >= 0, True, "rational probability law")
+        inverse = [x / 4 for x in spectrum([1 / x for x in spectrum(law)])]
+        check(1 / sum(map(abs, inverse)), Fraction(gain), "single-law exact gain")
+    dual = [(i, Fraction(w)) for i, w in exact["dual_witness"]]
+    check(min(w for _, w in dual) >= 0 and sum(w for _, w in dual) == 1, True, "probability dual witness")
+    for j in addresses:
+        coefficient = sum(w * sum(laws[i // 8][x] * task_signs[i % 8][x ^ j] for x in addresses) for i, w in dual)
+        check(coefficient, 0, "zero dual coefficient at every address")
+    check(exact["optimal_uniform_gain"], 0, "coin attains the dual upper bound")
+
+    tolerance = 2e-9
+
+    def minimum_over_box(payoffs, lower, upper):
+        # A linear objective is minimized by filling the least costly coordinates first.
+        remaining = 1 - sum(lower)
+        value = sum(p*q for p, q in zip(payoffs, lower, strict=True))
+        for i in sorted(addresses, key=payoffs.__getitem__):
+            increment = min(remaining, upper[i] - lower[i])
+            value += payoffs[i] * increment
+            remaining -= increment
+        check(abs(remaining) < tolerance, True, "confidence box intersects the simplex")
+        return value
+
+    evaluated = 0
+    for plant in report["plants"].values():
+        rho = 1 - 2 * plant["task_error"]
+        stress = plant["cases"]["hidden_parity_loss"]["kernel"]
+        for scene in plant["cases"].values():
+            law = scene["kernel"]
+            for budget, block in scene["budgets"].items():
+                n = int(budget)
+                radius = sqrt(log(8 / plan["alpha"]) / (2*n))
+                check(abs(block["radius"] - radius) < tolerance, True, "calibration confidence radius")
+                for trial in block["trials"]:
+                    counts = trial["counts"]
+                    a = trial["coefficients"]
+                    check(len(counts) == 4 and sum(counts) == n and min(counts) >= 0, True, "recorded calibration counts")
+                    check(sum(map(abs, a)) <= 1 + tolerance, True, "realizable randomized policy")
+                    empirical = [x/n for x in counts]
+                    lower = [max(0, p-radius) for p in empirical]
+                    upper = [min(1, p+radius) for p in empirical]
+                    covered = all(lower[x] <= law[x] <= upper[x] for x in addresses)
+                    check(trial["covered"], covered, "confidence set coverage")
+                    payoffs = [[sum(a[j] * c[x ^ j] for j in addresses) for x in addresses] for c in task_signs]
+                    guaranteed = min(minimum_over_box(row, lower, upper) for row in payoffs)
+                    actual = min(sum(p*q for p, q in zip(row, law, strict=True)) for row in payoffs)
+                    shifted = min(sum(p*q for p, q in zip(row, stress, strict=True)) for row in payoffs)
+                    for expected, key in ((guaranteed, "certificate_gain"), (actual, "true_gain"),
+                                          (shifted, "changed_late_gain"), ((1-rho*actual)/2, "true_worst_error"),
+                                          ((1-rho*guaranteed)/2, "certified_worst_error")):
+                        check(abs(expected - trial[key]) < tolerance, True, key)
+                    check(not covered or actual >= guaranteed - tolerance, True, "uniform upper risk under coverage")
+                    evaluated += 1
+    return evaluated, len(dual)
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1876,3 +1954,4 @@ if __name__ == "__main__":
     print("Local-pivot task comparisons and unresolved finite exclusions", audit_local_pivot_probe_rules())
     print("Task rule discovery holdouts and exact rational worlds", audit_task_rule_discovery())
     print("Single rule address holdouts and correlated controls", audit_single_rule_query())
+    print("Joint error holdout certificates and exact dual witness", audit_robust_error_kernel())
