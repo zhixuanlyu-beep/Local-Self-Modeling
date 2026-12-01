@@ -2518,6 +2518,98 @@ def audit_hardware_leak_clock_alignment():
     return len(seconds), n_trajectories
 
 
+def audit_hardware_leak_clock_receipts():
+    stem = "hardware-leak-clock-receipts"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_frozen = (ROOT / f"results/{stem}-predictions.json").read_bytes()
+    plan, frozen = map(json.loads, (raw_plan, raw_frozen))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    raw_previous = (ROOT / plan["alignment_predictions"]).read_bytes()
+    previous = json.loads(raw_previous)
+    check(frozen["alignment_prediction_sha256"], sha256(raw_previous).hexdigest(), "predictions use the archived clock paths")
+    check(frozen["protocol_sha256"], sha256(raw_plan).hexdigest(), "sparse clock protocol")
+    check(report["prediction_sha256"], sha256(raw_frozen).hexdigest(), "meter scores follow frozen receipt decisions")
+    alignment = json.loads((ROOT / plan["alignment_protocol"]).read_bytes())
+    previous_result = json.loads((ROOT / plan["alignment_report"]).read_bytes())
+    prior = json.loads((ROOT / alignment["source_protocol"]).read_bytes())
+    seconds = previous["target_seconds"]
+    check(frozen["target_seconds"], seconds, "same hardware target seconds")
+    check(frozen["clock_origin"], previous["clock_origin"], "same capture-clock origin")
+    check(report["meter_onsets"], previous_result["meter_onsets"], "same independent meter labels")
+    for clock in frozen["clock_fields"].values():
+        check([row["measurement_second"] for row in clock["anchors"]], plan["capture_seconds"], "actual source measurement tags")
+        check(all(row["measurement_second"] != row["loop_second"] or row["measurement_fraction"] != row["loop_fraction"]
+                  for row in clock["anchors"]), True, "distinct original clock fields at receipt rows")
+
+    horizon = alignment["correction_bound_seconds"]
+    budget = plan["receipt_mismatch_budget"]
+    # Each clock hypothesis induces one predicted tag delay per receipt identity.
+    hypotheses = previous["corrections"]
+    vectors = [(tuple(d if bank == i else 0 for i in (1, 2, 3)), d) for bank, d in hypotheses]
+    width = len(plan["capture_seconds"])
+    distance = min(width*sum(a != b for a, b in zip(x, y, strict=True)) for (x, _), (y, _) in combinations(vectors, 2))
+    check(distance, 3, "three receipt slots per sensor give distance three")
+    truth = [sum(1 << i for i, onset in enumerate(report["meter_onsets"]) if t >= onset) for t in seconds]
+    cases = 0
+    for name, scenario in frozen["scenarios"].items():
+        source = previous["consensus"][scenario["input_case"]]
+        delayed, delay = source["case"]["sensor"], source["case"]["delay"]
+        expected_receipts = []
+        for sensor, t in product((1, 2, 3), plan["capture_seconds"]):
+            arrived = t + (delay if sensor == delayed else 0)
+            wrong = plan["single_bad_receipt"]
+            if name == "co_shifted_source_clock":
+                reading = arrived
+            elif name == "one_bad_receipt" and (sensor, t) == (wrong["sensor"], wrong["capture_second"]):
+                reading = arrived-wrong["reported_delay"]
+            else:
+                reading = t
+            expected_receipts.append((sensor, arrived, reading))
+        actual = [(r["sensor"], r["arrival"], r["source_tag"]) for r in scenario["receipts"]]
+        check(sorted(actual), sorted(expected_receipts), "all sparse receipt data")
+        possible = {}
+        for receiver in range(min(seconds[0], min(arrival for _, arrival, _ in actual)), seconds[-1]+horizon+1):
+            receipts_now = [(sensor-1, end-start) for sensor, end, start in actual if end <= receiver]
+            possible[str(receiver)] = [i for i, (clock, _) in enumerate(vectors)
+                                       if sum(clock[sensor] != value for sensor, value in receipts_now) <= budget]
+        check(scenario["viable_at_receiver"], possible, "incremental receipt filtering from scratch")
+        projected = []
+        for column, t in enumerate(seconds):
+            candidates = [possible[str(r)] for r in range(t, t+horizon+1)]
+            first = next(((r, tuple({source["candidate_masks"][i][column] for i in opts}))
+                          for r, opts in enumerate(candidates, t)
+                          if opts and all(t+vectors[i][1] <= r for i in opts)
+                          and len({source["candidate_masks"][i][column] for i in opts}) == 1), None)
+            if first is None:
+                projected.append({"mask": None, "release": None, "status": "contradiction" if [] in candidates else "ambiguous"})
+            else:
+                projected.append({"mask": first[1][0], "release": first[0], "status": "issued"})
+        check(scenario["calls"], projected, "earliest feasible release per target")
+        row = report["scenarios"][name]
+        counts = [(p["mask"], y, x) for p, y, x in zip(projected, truth, previous["aligned_masks"], strict=True)
+                  if p["mask"] is not None]
+        correct = sum(p == y for p, y, _ in counts)
+        check((row["issued"], row["correct"], row["incorrect"], row["issued_aligned_disagreements"]),
+              (len(counts), correct, len(counts)-correct, sum(p != y for p, _, y in counts)), "frozen receipt case scores")
+        check(row["first_empty_receiver_second"], min((int(t) for t, witnesses in possible.items() if not witnesses), default=None),
+              "first impossible clock")
+        waiting = [p["release"]-t for t, p in zip(seconds, projected, strict=True) if p["release"] is not None]
+        check(row["mean_release_lag_seconds"], round(mean(waiting), 12) if waiting else None, "actual wait before issue")
+        by_time = dict(zip(seconds, projected, strict=True))
+        for bank, alarm in enumerate(row["tanks"]):
+            flag = 1 << bank
+            length = prior["alarm_confirmation_seconds"]
+            fire = []
+            for t in seconds:
+                run = [by_time.get(t-back) for back in range(length)]
+                if all(p and p["mask"] is not None and p["mask"] & flag for p in run):
+                    fire.append((max(p["release"] for p in run), t))
+            check((alarm["release_alarm_second"], alarm["target_alarm_second"]), min(fire, default=(None, None)),
+                  "alarms use physical release order across five flagged target seconds")
+        cases += len(projected)
+    return cases, distance
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2560,3 +2652,4 @@ if __name__ == "__main__":
     print("Replicated nuisance coverage and fixed-order aliases", audit_observable_refresh_coverage())
     print("Synchronous and mixed witness audits", audit_joint_witness_design())
     print("Hardware pressure-clock checks and buffered candidates", audit_hardware_leak_clock_alignment())
+    print("Sparse clock receipt decisions and minimum tag distance", audit_hardware_leak_clock_receipts())

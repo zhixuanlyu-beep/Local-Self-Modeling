@@ -957,6 +957,8 @@ jobs:
         run: python -m local_self_modeling.hardware_leak_study verify --dataset "$RUNNER_TEMP/workneh-tanks.zip"
       - name: Replay pressure delays and buffered clock decisions against independent meters
         run: python -m local_self_modeling.hardware_leak_clock_alignment_study verify --dataset "$RUNNER_TEMP/workneh-tanks.zip"
+      - name: Replay sparse capture receipts, release deadlines, and common clock errors
+        run: python -m local_self_modeling.hardware_leak_clock_receipts_study verify --dataset "$RUNNER_TEMP/workneh-tanks.zip"
       - name: Fetch the pinned two-tank hardware clock archive
         run: curl -fLS --retry 2 'https://zenodo.org/records/23529910/files/Dataset_v2.zip?download=1' -o "$RUNNER_TEMP/two-tank-v2.zip"
       - name: Verify hardware clock and physical commitment qualification

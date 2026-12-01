@@ -46,6 +46,8 @@ $\phi$ 满足 $|\phi(x)-\phi(y)|\le\sqrt{2|x-y|}$。两数异号时平方后用 
 
 现场记录的同步是自我模型的一部分。这里的装置数据提供了真实的水位、泵动作和独立流量计。错配是在回放中注入的。来自单次双漏轨迹的各秒相互依赖，不能当作 178 个独立设备试验。结果明确了可检验的运行条件：保证既需要可信的时差边界，也需要在允许等待时间内保留足够多的可发布状态。实体装置能否自行验证更窄的时差边界，仍待新的独立时钟记录与不同开阀顺序验证。
 
+后续回放保留稀疏采样时标，修复了本轮的发布覆盖缺口，并保留时标与压力共同错位时的误判。[稀疏时标检验](HARDWARE_LEAK_CLOCK_RECEIPTS.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.hardware_leak_clock_alignment_study verify --dataset /tmp/workneh-tanks.zip
 python -m local_self_modeling.manuscript_audit
