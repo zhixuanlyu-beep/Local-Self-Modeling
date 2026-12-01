@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "base": "1abd69e",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.224, -0.783, -0.453, -0.168, 0.015, 0.174, 0.441, 0.786, 1.221],
+  "validation_offsets": [-1.142, -0.834, -0.496, -0.113, 0.036, 0.116, 0.498, 0.836, 1.147],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "body_votes_per_cell": 8,
+  "task_votes": 8,
+  "sample_sizes": [128, 2048, 32768],
+  "repetitions": 32,
+  "alpha": 0.01,
+  "certificate_tolerance": 1e-8,
+  "seed_calibration": 51240891,
+  "seed_validation": 90721534,
+  "forecast_fraction_tolerance": 0.30,
+  "shock_laws": {
+    "independent": [[1,1], [0,1], [0,1], [0,1]],
+    "shared_pair_flip": [[4,5], [0,1], [0,1], [1,5]],
+    "hidden_parity_loss": [[1,2], [1,4], [1,4], [0,1]]
+  },
+  "common_positive_frequency": [1, 8],
+  "protocol": [
+    "Derive the exact robust signed-address strategy against any polytope of compressed XOR error kernels. Provide a four-kernel rational counterexample with all frequencies positive uniformly throughout the hull but no gain over guessing for a shared policy. Independently verify its linear-program dual and single-law inverses.",
+    "For independent labeled calibration of a stable kernel construct simultaneous coordinate confidence intervals plus total probability one, using the registered alpha. Optimize the signed policy on this confidence polytope. Issue a positive gain certificate only for a strictly positive uniform retention and keep the confidence-failure event separate from within-run classification risk.",
+    "On two frozen continuous dynamics use two independently reset body estimates with their protected true state labels and a neutral-cell task comparator. Add the registered compressed-memory shock before learning the joint kernel. Give the learner paired error counts and simulated protected labels without the actual joint law or shock identifier. For both phases use distinct offsets and fresh independently seeded calibration counts from that phase's stable law. Use DOP853 from calibration offsets and RK4 from validation offsets for four tanks.",
+    "Freeze certification fractions and covered-certificate predictions using only calibration laws before running validation. Compare positive confidence certificates with exact true worst risk, an inverse fitted only to the empirical distribution, and the strong hidden-parity stress. Require the highest count to certify the nonsingular cases in at least 90 percent of replicates, no false positive on the singular case in the seeded fixture, forecast fractions within tolerance, and sound upper risk whenever coverage holds.",
+    "Save every empirical count and policy witness. Where deployment changes after labeled calibration, demonstrate that the stable-law guarantee can fail by reusing independent-calibrated policies on the hidden parity-loss law. Retain any observed failures or false coverage claims."
+  ]
+}
