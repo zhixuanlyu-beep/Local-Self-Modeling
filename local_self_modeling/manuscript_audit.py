@@ -3382,6 +3382,74 @@ def audit_persistent_bias_certification():
     return retained
 
 
+def audit_bias_amplitude_range():
+    from math import erfc
+
+    stem = "external-bias-amplitude-range"
+    registration = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(registration), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    polarity = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(registration).hexdigest(), "bias amplitude protocol digest")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "bias amplitude calibration digest")
+
+    def decimal_kl(p, q):
+        return q * (q / p).ln() + (1 - q) * ((1 - q) / (1 - p)).ln()
+
+    def tail(value):
+        return Decimal(str(erfc(value / sqrt(2)))) / 2
+
+    def multinomial_errors(pairs, n):
+        false = miss = 0.
+        for zeros in range(n + 1):
+            for twos in range(n - zeros + 1):
+                ones = n - zeros - twos
+                weight = comb(n, zeros) * comb(n - zeros, twos)
+                if zeros <= twos:
+                    probabilities = pairs[0]
+                    false += weight * probabilities[0]**zeros * probabilities[1]**ones * probabilities[2]**twos
+                else:
+                    probabilities = pairs[1]
+                    miss += weight * probabilities[0]**zeros * probabilities[1]**ones * probabilities[2]**twos
+        return false, miss
+
+    checked = 0
+    with localcontext() as context:
+        context.prec = 72
+        mix = Decimal(str(source["receipt_randomization"]))
+        alpha, beta = [Decimal(str(plan[key])) for key in ("false_budget", "miss_budget")]
+        target = decimal_kl(alpha, 1 - beta)
+        for packet in (frozen, report):
+            for name, plant in packet["plants"].items():
+                if "failure" in plant or "calibration_failure" in plant:
+                    continue
+                sensor = polarity["plants"][name]["sensor"]
+                points = [[(p - sensor["centroid"]) / sensor["sigma"] for p in response]
+                          for response in plant["progress"]]
+                margin = plant["normalized_support"]["inner"]
+                for label, row in plant["budgets"].items():
+                    cap = int(label)
+                    plus = [mix / 2 + (1 - mix) * sum(tail(cap - p) for p in values) / len(values)
+                            for values in points]
+                    minus = [1 - mix / 2 - (1 - mix) * sum(tail(cap + p) for p in values) / len(values)
+                             for values in points]
+                    divergence = decimal_kl(*plus) + decimal_kl(*minus)
+                    mean_gap = (1 - mix) * (tail(cap - margin) - tail(cap + margin))
+                    lower = max(0., float((target / divergence).ln()))
+                    upper = float((2 * (1 / min(alpha, beta)).ln() / mean_gap**2).ln())
+                    pairs = []
+                    for p, q in zip(plus, minus, strict=True):
+                        pairs.append(list(map(float, ((1 - p) * (1 - q), p + q - 2*p*q, p*q))))
+                    false, miss = multinomial_errors(pairs, plan["finite_check_blocks"])
+                    for value, expected in ((lower, row["log_necessary_blocks"]), (upper, row["log_sufficient_blocks"]),
+                                            (false, row["endpoint_false"]), (miss, row["endpoint_miss"])):
+                        check(isclose(value, expected, rel_tol=0, abs_tol=1e-10), True, "independent amplitude forecast")
+                    checked += 1
+    return checked
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3435,3 +3503,4 @@ if __name__ == "__main__":
     print("Exhaustive prefix/suffix allocation support checks", audit_shared_disturbance_preassigned())
     print("Action-dependent clock path and partial evidence bounds", audit_action_clock_certification())
     print("Persistent alias overlap and differential tests", audit_persistent_bias_certification())
+    print("Bias amplitude budgets and fixed-horizon risks", audit_bias_amplitude_range())
