@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "base": "f062a74",
+  "source_protocol_sha256": "24be20a8384246d199d3397b932b02aba253fdb81a75dab02c78334ffceac424",
+  "calibration_offsets": [-1.24, -0.83, -0.36, 0.36, 0.83, 1.24],
+  "validation_offsets": [-1.32, -0.98, -0.61, -0.17, 0.17, 0.61, 0.98, 1.32],
+  "high_action_clock_threshold_gap_fraction": 0.5,
+  "nominal_block_horizons": [24, 48],
+  "proof_units_per_nat": 96,
+  "dual_multiplier_shifts": [-1, -0.5, 0, 0.5, 1, 1.5, 2],
+  "numerical_margin": 1e-9,
+  "acceptance": {
+    "minimum_duration_tv_each_state": 0.05,
+    "maximum_heldout_relative_rate_gap": 0.001,
+    "minimum_heldout_sd_ratio": 1.25,
+    "minimum_predicted_gain": 0.005,
+    "minimum_heldout_gain": 0.005,
+    "maximum_power_prediction_error": 0.025,
+    "maximum_gain_prediction_error": 0.025
+  },
+  "protocol": [
+    "Use the pinned shared-disturbance simulator model, native observations, latent comparator bias, two possible stopping times, and independent fresh shifts between blocks. Use the offsets registered here. Fit the baseline comparators using calibration only. In the burst action change the early stopping comparator upward by half the calibration nominal-minus-weak progress gap, keeping full completion and eligible survival information observable. Move neither the payload comparator nor the clock sampling epochs. Compute both action-dependent clock and conditional payload laws by integrating the shared sign. Compute both physical information rates under the true holdout joint law.",
+    "For the high clock law let B be its timing-only KL, M be its restored expectation of the single-bit conditional KL, and U be mean duration. Let rho be the full rate of the low single-bit arm. For each high clock result set release equal to (rho*U-B)/M times the ratio of its single-bit and full-bundle conditional KL. Retain calibration domain or release probabilities outside (0,1) as failures. Freeze the comparators, release probabilities, nearest-integer likelihood scores at the source precision, test and physical horizon prior to any validation trajectory. Use the low arm's centered score variance, 0.8 below-mean cutoff, and the variance switching rule used in the source procedure.",
+    "At the deadline, a block that has not completed may already be known to be long. Score that partial receipt using the chosen action's clock law. For preassigned policies deposit joint restored mass of all completed durations and scores by prefix counts. The joint law for b completed blocks with h high choices is order-invariant, but the probability and likelihood of still being pending depend on the next choice. For each lambda use the positive-part likelihood bound under the restored law, adding source scores rounded upward at the registered proof precision, including pending evidence. Each prefix reward is labeled by the number of completions, number of high choices, and next action. Maximize the sum of transition rewards with a count dynamic program. Check its scalar short-horizon value against all preassigned action sequences and compute the full-grid bound at the adaptive policy's risk.",
+    "Forecast power and all-sequence gain using calibration only and publicly freeze them before evaluating the disjoint holdout, using DOP853 and RK4 respectively for four tanks. Evaluate every gate at the largest horizon and retain all early and failed outcomes. Tests concern action-dependent stopping with a common latent disturbance that is refreshed between blocks, and allow random preassignments with optimal final classifiers."
+  ]
+}
