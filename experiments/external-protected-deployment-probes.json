@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "base": "92a50a1",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.243, -0.795, -0.456, 0.456, 0.795, 1.243],
+  "probe_validation_offsets": [-1.158, -0.842, -0.521, 0.521, 0.842, 1.158],
+  "deployment_validation_offsets": [-1.108, -0.913, -0.594, 0.594, 0.913, 1.108],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "roster": {"negative": 17, "positive": 3},
+  "probe_counts": [16, 64, 256, 1024],
+  "risk_target": 0.01,
+  "held_out_band": {"cartpole": [0.33, 0.38], "four_tank": [0.15, 0.20]},
+  "short_margins": [[1, 2], [1, 4]],
+  "short_horizons": [2, 4, 6],
+  "post_probe_caps": [0, 0.01, 0.05],
+  "validation_seed": 71928513,
+  "validation_repetitions": 10000,
+  "maximum_forecast_deviation": 0.02,
+  "maximum_empirical_deviation": 0.02,
+  "protocol": [
+    "Before irrevocable deployment, allow protected probes in the actual remap phase. Use the pinned CartPole and four-tank dynamics, independently reset offsets, the original comparator, and the single signed receipt from a private fair route assignment. The controller sees the measured cell and signed receipt only. No physical protection claim is made.",
+    "Compare roster-matched probes, probing only the deployment-dominant cell, and a minority-only sentinel normalized to its former orientation. Include no remap, pre-probe global remap, pre-probe dominant-only remap, and a remap between probes and deployment. Keep the two physical stages on disjoint offset pools.",
+    "Derive the signed binary fixed-budget minimax error for target-matched trials, the exact dominant-cell answer under arbitrary local signs with a dominance inequality, and the globally strongest-probe result when flips are shared. Independently solve a short adaptive voting game in exact arithmetic. State that a late bounded flip can act on correct decisions, and preserve the no-update late remap counterexample.",
+    "Freeze prediction on calibration offsets before separately integrating probe and deployment holdouts, using DOP853 for four-tank calibration and RK4 for both holdouts. Compute each design's exact finite error, minimum count at one percent, and conservative count from the registered margin bands. Replay count predictions with exact binomial checks and independent frozen-seed acquisitions.",
+    "On both plants require registered margins at every evaluated offset, the target sign to follow the dominant cell in every tested phase, dominant-cell and matched probes to recover at their registered budgets under stable phases, the minority-only design to fail under a localized remap, and all designs to expose the late-only failure. Keep any failed exact or empirical prediction."
+  ]
+}
