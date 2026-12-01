@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "base": "31a4f8b",
+  "plant_contract": "external-feedback.json",
+  "plant_contract_sha256": "c0da5ac35f5528afe7e8e21f3791b3a9cbb14fa7e32f5388510c612913fb3587",
+  "plants": {
+    "cartpole": {"mode": 0, "cap": 6, "clock_seconds": 0.02, "sample_clocks": [4, 6]},
+    "four_tank": {"mode": 0, "cap": 6, "clock_seconds": 1, "sample_clocks": [4, 6]}
+  },
+  "calibration_offsets": [-1.2, -0.76, -0.28, 0.28, 0.76, 1.2],
+  "validation_offsets": [-1.28, -0.92, -0.55, -0.11, 0.11, 0.55, 0.92, 1.28],
+  "relative_sensor_sigma": 0.48,
+  "receipt_randomization": 0.04,
+  "timing_randomization": 0.82,
+  "native_runs_per_block": 6,
+  "score_units_per_nat": 32,
+  "nominal_block_horizons": [32, 64, 96],
+  "cutoff_sd_below_mean": 0.8,
+  "dual_log_multiplier_radius": 16,
+  "dual_log_multiplier_step": 0.25,
+  "acceptance": {
+    "minimum_clock_bin_mass": 0.15,
+    "minimum_absolute_likelihood_duration_correlation": 0.02,
+    "minimum_informative_pending_probability": 0.01,
+    "minimum_sd_ratio": 1.45,
+    "minimum_predicted_equal_risk_gain": 0.02,
+    "minimum_held_out_shared_cutoff_gain": 0.02,
+    "minimum_held_out_equal_risk_gain": 0.02,
+    "maximum_held_out_power_prediction_error": 0.025,
+    "maximum_held_out_gain_prediction_error": 0.025,
+    "numerical_bound_margin": 1e-9
+  },
+  "protocol": [
+    "Use the pinned CartPole and nonlinear four-tank plants, nominal and weak actuation, and independently reset native runs. Calibrate independent Gaussian comparators at the midpoint between weak and nominal mean progress at the registered timestamp, with standard deviation equal to the registered fraction of the gap. The bit comparator reads progress at native tick six; the timing comparator reads progress at native tick four. Approximate neither comparator by a hard bin; analytically integrate the additive noise and registered independent fair-bit mixtures. Use DOP853 for the four-tank calibration and classical RK4 on the disjoint holdout.",
+    "Each block first runs six fixed-length native probes. Its separate, independently reset final run ends at tick four if the timing comparator is positive or at tick six otherwise. Each block either delivers exactly one of the first six bits or delivers all six with chance 1/6 and none otherwise. The independent release mechanism and payload bits are unavailable until block completion. All arms run the same physical process and have identical mean information per unit of physical time for any common payload and timing laws. The elapsed time, block completion and absence of completion are observable. Include the long timing factor when the deadline falls after an unfinished probe could first have finished, but credit no unreceived payload.",
+    "Freeze rounded integer log-likelihood scores, using nearest integer with ties to even, for the payload and timing bits. For each nominal block count B set the physical deadline by rounding B times the restored mean block duration to the nearest integer. Freeze the cutoff as the ceiling of the calibrated mean score by that deadline minus 0.8 standard deviations, using the exact centered low-arm score variance per time. Choose the burst action if the current completed score is below the cutoff minus the remaining time times the frozen mean score rate. Compute fixed physical time probabilities by propagating mass on elapsed time and score, with a separate scalar short-clock replay and total mass check.",
+    "As an adversarial upper bound on every preassigned schedule, allow an oracle to know the entire terminal clock record before choosing how many completed blocks burst, including the informative pending suffix. The clock law is action independent and the payload law is independent of clock conditional on state. Conditional on b completions and h burst blocks, delivered bit count is b-h plus six times a binomial(h,1/6) random variable. For the common-cutoff comparison, maximize conditional power over h separately for each terminal clock group. At matched false risk use the likelihood-ratio dual with the true timing (including the pending prefix) and payload moments, maximizing the positive-part contribution separately for each clock group before averaging. Take the smallest valid upper bound over the registered multiplier grid centered at the frozen score cutoff in nats.",
+    "Publish and commit calibration inputs and predictions before any holdout trajectory. At the largest frozen deadline require all registered gates, retain failures and all smaller deadlines, and report equality of physical information rates, both duration masses, likelihood-duration correlation for each arm, informative pending probability, and gaps against both oracle bounds. Treat the simulator integration, independent reset, engineered comparator and deliberately weak but informative timing channel as scope conditions."
+  ]
+}
