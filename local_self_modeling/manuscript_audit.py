@@ -1515,6 +1515,71 @@ def audit_protected_deployment_probes():
     return gold, failures
 
 
+def audit_multicell_probe_allocation():
+    stem = "external-multicell-probe-allocation"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    digest = sha256(raw_plan).hexdigest()
+    plan = json.loads(raw_plan, parse_float=Decimal)
+    calibration = ROOT / f"results/{stem}-calibration.json.gz"
+    with gzip.open(calibration, "rt") as stream:
+        frozen = json.load(stream, parse_float=Decimal)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes(), parse_float=Decimal)
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "three-cell protocol")
+    check(sha256(calibration.read_bytes()).hexdigest(), report["calibration_sha256"], "frozen allocation policies")
+    tolerance = Decimal("1e-10")
+    worlds = ((1, 1, 1), (-1, 1, 1), (1, -1, 1), (1, 1, -1))
+
+    def risk_vector(mixture, strength, horizon, fixed):
+        total_weight = sum(row["weight"] for row in mixture)
+        values = [Decimal(0)] * 4
+        for row in mixture:
+            policy = row["policy"]
+            allocations = set()
+            for bits in product((1, -1), repeat=horizon):
+                count = [0] * 6
+                left, right = [Decimal(1)] * 4, [Decimal(1)] * 4
+                for bit in bits:
+                    query = policy[",".join(map(str, count))]
+                    check(0 <= query < 3, True, "probe occurs before terminal decision")
+                    orientation = [Decimal(world[query] * bit) * strength[query] for world in worlds]
+                    left = [mass * (1 + theta) / 2 for mass, theta in zip(left, orientation, strict=True)]
+                    right = [mass * (1 - theta) / 2 for mass, theta in zip(right, orientation, strict=True)]
+                    count[2 * query + (bit == -1)] += 1
+                decision = policy[",".join(map(str, count))]
+                check(decision in (3, 4), True, "well-formed final action")
+                errors = right if decision == 3 else left
+                share = row["weight"] / (2 * total_weight)
+                for i, mass in enumerate(errors):
+                    values[i] += share * mass
+                allocations.add(tuple(count[i] + count[i + 1] for i in (0, 2, 4)))
+            if fixed:
+                check(len(allocations), 1, "fixed policy uses the same allocation on all histories")
+        return values
+
+    rational_cases = 0
+    for case, games in frozen["short"].items():
+        strength = [Decimal(a) / b for a, b in plan["rational_strengths"][case]]
+        for h, game in games.items():
+            for control, solved in game.items():
+                lower, upper = map(Fraction, solved["exact_bracket"])
+                check(lower, upper, "rational minimax certificate closes exactly")
+                recomputed = max(risk_vector(solved["mixture"], strength, int(h), control == "fixed"))
+                check(abs(recomputed - Decimal(upper.numerator) / upper.denominator) < tolerance,
+                      True, "short strategy mixture risk by complete receipt words")
+                rational_cases += 1
+    physical_cases = 0
+    for name, plant in report["plants"].items():
+        for h, game in plant["games"].items():
+            for control, result in game.items():
+                policy = frozen["plants"][name]["games"][h][control]
+                values = risk_vector(policy["mixture"], plant["strengths"], int(h), control == "fixed")
+                check(max(abs(a - b) for a, b in zip(values, result["by_antipodal_pair"], strict=True)) < tolerance,
+                      True, "physical holdout risk by independent receipt words")
+                check(abs(max(values) - result["worst"]) < tolerance, True, "maximum of all physical worlds")
+                physical_cases += 1
+    return rational_cases, physical_cases
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1545,3 +1610,4 @@ if __name__ == "__main__":
     print("Transport paths completed and truncated", audit_external_diagnostic_transport())
     print("Observable transport certificate and negative-control cases", audit_observable_transport_certificate())
     print("Protected deployment risk comparisons and retained gate failures", audit_protected_deployment_probes())
+    print("Multicell rational games and frozen physical comparisons", audit_multicell_probe_allocation())

@@ -50,6 +50,8 @@ $$
 
 上述证据依赖可复位的模拟试探、声明的强度区间及试探与部署间的时间关系。实际装置还需要验证保护操作是否读取了与正式行动相同的内部机制，以及两者之间会不会有未记录的变化。[登记](../experiments/external-protected-deployment-probes.json) · [冻结预测](../results/external-protected-deployment-probes-calibration.json) · [留出与失败记录](../results/external-protected-deployment-probes.json)
 
+若没有单一决定类别，仍可从相反行动的候选规律找出各个关键类别，并计算固定分配及自适应试探的最坏风险。[多类别试探分配](EXTERNAL_MULTICELL_PROBE_ALLOCATION.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_protected_deployment_probes_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit
