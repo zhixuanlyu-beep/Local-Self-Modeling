@@ -91,7 +91,7 @@ $$
 | 固定耗时 | 74.14% | 83.36% | $-1.08868$ / $-1.20826$ |
 | 回执相关的随机耗时 | 74.14% | 82.64% | $-1.10697$ / $-1.20826$ |
 
-两组各穷举了全部 $2^8=256$ 个预排序列。标准库核验以另一份有理数递推生成策略，再正向传播概率质量。随机耗时组在 512 时钟、$z=-0.75$ 比特时的最优越阈概率为 83.62%，最佳固定单动作 79.67%，方差切换规则 80.92%，式 (1) 给出的极限为 82.26%。有限期限的最佳固定单动作只是一个比较对象，最优预排策略的二阶界由证明给出。零方差差异时，$F$ 退化为普通正态，式 (2) 不给出自适应改进。精确试验是对“平均信息率决定全部期限”的反例。倒立摆和四水箱的固定耗时留出实验验证了二阶效应。同误报风险下，因果策略比所有预排策略多检出至少 7 个百分点。还需检验随机物理耗时与该效应同时存在的预测。 [同信息率外部留出](EXTERNAL_EQUAL_RATE_CERTIFICATION.md) [事前协议](https://github.com/zhixuanlyu-beep/Local-Self-Modeling/commit/f264f47) · [结果](../results/second-order-controlled-certification.json) · [修正试验](EXTERNAL_REVISABLE_CERTIFICATION.md) · [物理事件时钟试验](EXTERNAL_EVENT_TIME_CERTIFICATION.md)
+两组各穷举了全部 $2^8=256$ 个预排序列。标准库核验以另一份有理数递推生成策略，再正向传播概率质量。随机耗时组在 512 时钟、$z=-0.75$ 比特时的最优越阈概率为 83.62%，最佳固定单动作 79.67%，方差切换规则 80.92%，式 (1) 给出的极限为 82.26%。有限期限的最佳固定单动作只是一个比较对象，最优预排策略的二阶界由证明给出。零方差差异时，$F$ 退化为普通正态，式 (2) 不给出自适应改进。精确试验是对“平均信息率决定全部期限”的反例。倒立摆和四水箱的固定耗时留出实验验证了二阶效应。同误报风险下，因果策略比所有预排策略多检出至少 7 个百分点。加入由物理进展决定的随机完成时间后，同风险因果增益的下界仍至少为 6.79 个百分点。[随机耗时外部留出](EXTERNAL_RANDOM_CLOCK_EQUAL_RATE.md) · [固定耗时外部留出](EXTERNAL_EQUAL_RATE_CERTIFICATION.md) · [事前协议](https://github.com/zhixuanlyu-beep/Local-Self-Modeling/commit/f264f47) · [结果](../results/second-order-controlled-certification.json) · [修正试验](EXTERNAL_REVISABLE_CERTIFICATION.md) · [物理事件时钟试验](EXTERNAL_EVENT_TIME_CERTIFICATION.md)
 
 ## 与一手结果的关系
 

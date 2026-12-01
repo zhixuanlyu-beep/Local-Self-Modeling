@@ -3014,6 +3014,114 @@ def audit_external_equal_rate_certification():
     return audited
 
 
+def audit_external_random_clock_equal_rate():
+    stem = "external-random-clock-equal-rate"
+    plan_raw = (ROOT / f"experiments/{stem}.json").read_bytes()
+    frozen_raw = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = json.loads(plan_raw), json.loads(frozen_raw)
+    check(frozen["protocol_sha256"], sha256(plan_raw).hexdigest(), "random clock protocol linkage")
+    check(report["calibration_sha256"], sha256(frozen_raw).hexdigest(), "random clock calibration linkage")
+    k = plan["native_runs_per_block"]
+
+    def terminal_clocks(deadline, short, long, p):
+        live = {(0, 0): 1.0}
+        terminal = {}
+        while live:
+            following = {}
+            for (fast, slow), mass in live.items():
+                age = deadline - short * fast - long * slow
+                if age < short:
+                    terminal[fast, slow, False] = mass
+                    continue
+                key = fast + 1, slow
+                following[key] = following.get(key, 0.0) + mass * p
+                if age < long:
+                    terminal[fast, slow, True] = mass * (1 - p)
+                else:
+                    key = fast, slow + 1
+                    following[key] = following.get(key, 0.0) + mass * (1 - p)
+            live = following
+        return terminal
+
+    def payload_tails(p, max_reads):
+        tails = []
+        for n in range(max_reads + 1):
+            mode = floor((n + 1) * p)
+            mass = [0.] * (n + 1)
+            mass[mode] = exp(log(comb(n, mode)) + mode * log(p) + (n - mode) * log(1 - p))
+            for x in range(mode, 0, -1):
+                mass[x - 1] = mass[x] * x * (1 - p) / ((n - x + 1) * p)
+            for x in range(mode, n):
+                mass[x + 1] = mass[x] * (n - x) * p / ((x + 1) * (1 - p))
+            tails.append([0.] * (n + 2))
+            for x in range(n, -1, -1):
+                tails[-1][x] = tails[-1][x + 1] + mass[x]
+        return tails
+
+    def read_tail(table, score, cutoff, count):
+        hits = ceil((cutoff - count * score[0]) / (score[1] - score[0]))
+        return table[count][min(count + 1, max(0, hits))]
+
+    checked = 0
+    for name, plant in report["plants"].items():
+        bank = frozen["plants"][name]
+        if "calibration_failure" in plant:
+            check(plant["calibration_failure"], bank["failure"], "retained random clock calibration failure")
+            continue
+        if "failure" in plant:
+            check(bool(plant["failure"]), True, "retained random clock holdout failure")
+            continue
+        long, short = bank["durations_long_then_short"]
+        null_clock, restored_clock = plant["laws"]["clock"]["mean"]
+        null_payload, restored_payload = plant["laws"]["payload"]["mean"]
+        true_payload = [log((1 - restored_payload) / (1 - null_payload)), log(restored_payload / null_payload)]
+        horizon_max = max(meta["clock_deadline"] for meta in bank["forecasts"].values())
+        tails0, tails1 = (payload_tails(p, k * (horizon_max // short)) for p in (null_payload, restored_payload))
+        for label, row in plant["horizons"].items():
+            meta = bank["forecasts"][label]
+            count_by_clock = terminal_clocks(meta["clock_deadline"], short, long, restored_clock)
+            clock_under_null = terminal_clocks(meta["clock_deadline"], short, long, null_clock)
+            check(len(count_by_clock), row["terminal_clock_groups"], "independent random clock groups")
+            cutoff = meta["score_cutoff"]
+            dual = cutoff / plan["score_units_per_nat"] + row["dual_log_multiplier_shift"]
+            total = best_power = best_excess = pending_probability = 0.
+            for (fast, slow, pending), likelihood in count_by_clock.items():
+                null = clock_under_null[fast, slow, pending]
+                corrected_dual = dual - log(likelihood / null)
+                corrected_cutoff = cutoff - fast * bank["scores"]["clock"][1] - (slow + pending) * bank["scores"]["clock"][0]
+                n = fast + slow
+                power, excess = [], []
+                for count in range(k * n + 1):
+                    power.append(read_tail(tails1, bank["scores"]["payload"], corrected_cutoff, count))
+                    high = read_tail(tails1, true_payload, corrected_dual, count)
+                    low = read_tail(tails0, true_payload, corrected_dual, count)
+                    excess.append(max(0., high - exp(corrected_dual) * low))
+                power_options, excess_options = [], []
+                for bursts in range(n + 1):
+                    power_sum = excess_sum = 0.
+                    for released in range(bursts + 1):
+                        weight = comb(bursts, released) * (1 / k)**released * (1 - 1 / k)**(bursts - released)
+                        count = n - bursts + k * released
+                        power_sum += weight * power[count]
+                        excess_sum += weight * excess[count]
+                    power_options.append(power_sum)
+                    excess_options.append(excess_sum)
+                best_power += likelihood * max(power_options)
+                best_excess += likelihood * max(excess_options)
+                pending_probability += likelihood * pending
+                total += likelihood
+            bound = min(1., exp(dual + row["feedback_log_false_risk"]) + best_excess
+                        + plan["acceptance"]["numerical_bound_margin"])
+            for calculated, expected in ((total, 1.), (best_power, row["shared_cutoff_oracle_bound"]),
+                                         (bound, row["equal_risk_oracle_bound"]),
+                                         (pending_probability, row["informative_pending_probability"])):
+                check(isclose(calculated, expected, rel_tol=0, abs_tol=1e-10), True,
+                      "independent terminal-clock and conditional payload sums")
+            checked += len(count_by_clock)
+    return checked
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3062,3 +3170,4 @@ if __name__ == "__main__":
     print("Boundary tap observations and identifying cut", audit_clock_boundary_taps())
     print("Exact second-order controls and preassigned sequences", audit_second_order_controlled_certification())
     print("External equal-rate preassigned counts and equal-risk duals", audit_external_equal_rate_certification())
+    print("External random-clock terminal groups and oracle bounds", audit_external_random_clock_equal_rate())

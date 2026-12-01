@@ -2,7 +2,7 @@
 
 ## 相同信息率下的认证期限
 
-对一个已知失败态和一个已知恢复态，无重叠探测共享同一正平均信息率，且联合耗时与回执满足有限支撑等条件时，证明给出最小误报指数的精确二阶系数。方差不同且检出要求超过一半时，因果动作选择严格优于任何预排动作序列。固定耗时与回执相关的随机耗时两组各穷举了 256 个预排序列，另用标准库有理数正向传播复核。两组在 8 时钟、2 比特门槛下的最佳预排越阈概率均为 74.14%，最优因果策略分别为 83.36% 和 82.64%。倒立摆与四水箱的固定耗时留出实验也验证了该效应，按共同误报风险比较时，检出分别至少增加 7.03 和 7.05 个百分点。随机物理耗时与该效应的联合留出仍待进行。[外部留出](EXTERNAL_EQUAL_RATE_CERTIFICATION.md) [证明和范围](SECOND_ORDER_CONTROLLED_CERTIFICATION.md) · [冻结协议](../experiments/second-order-controlled-certification.json) · [公开结果](../results/second-order-controlled-certification.json)
+对一个已知失败态和一个已知恢复态，无重叠探测共享同一正平均信息率，且联合耗时与回执满足有限支撑等条件时，证明给出最小误报指数的精确二阶系数。方差不同且检出要求超过一半时，因果动作选择严格优于任何预排动作序列。固定耗时与回执相关的随机耗时两组各穷举了 256 个预排序列，另用标准库有理数正向传播复核。两组在 8 时钟、2 比特门槛下的最佳预排越阈概率均为 74.14%，最优因果策略分别为 83.36% 和 82.64%。倒立摆与四水箱的固定耗时留出实验也验证了该效应，按共同误报风险比较时，检出分别至少增加 7.03 和 7.05 个百分点。加入信息性随机耗时后，两个留出模拟在同风险下仍分别超出时钟先知对照上界 6.79 和 6.80 个百分点。[随机耗时外部留出](EXTERNAL_RANDOM_CLOCK_EQUAL_RATE.md) · [固定耗时外部留出](EXTERNAL_EQUAL_RATE_CERTIFICATION.md) · [证明和范围](SECOND_ORDER_CONTROLLED_CERTIFICATION.md) · [冻结协议](../experiments/second-order-controlled-certification.json) · [公开结果](../results/second-order-controlled-certification.json)
 
 ## 有限运行证据
 
