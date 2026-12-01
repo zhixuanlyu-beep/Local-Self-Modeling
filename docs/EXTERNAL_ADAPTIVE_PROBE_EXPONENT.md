@@ -58,6 +58,8 @@ $$
 
 这些计算覆盖指定模拟器的独立取证、三类同权部署和稳定的取向。未检验实体装置上的采样依赖，也未求出最优自适应指数或普遍最小预算。[事前协议](../experiments/external-adaptive-probe-exponent.json) · [冻结权重与预测](../results/external-adaptive-probe-exponent-calibration.json) · [留出与有限对照](../results/external-adaptive-probe-exponent.json)
 
+后续证明把多数规则推广到任意已知布尔任务。需要补测的是当前配置下能够改变答案且置信度最低的坐标。[一般行动规则及非多数留出](EXTERNAL_LOCAL_PIVOT_PROBES.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_adaptive_probe_exponent_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit

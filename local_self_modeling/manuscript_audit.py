@@ -1656,6 +1656,78 @@ def audit_adaptive_probe_exponents():
     return tested, len(positive)
 
 
+def audit_local_pivot_probe_rules():
+    stem = "external-local-pivot-probes"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_frozen = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = (json.loads(raw, parse_float=Decimal) for raw in (raw_plan, raw_frozen))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes(), parse_float=Decimal)
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "Boolean probe protocol")
+    check(sha256(raw_frozen).hexdigest(), report["calibration_sha256"], "frozen local-pivot predictions")
+    # For any given pilot word, making its three neighbors agree leaves five binary table entries free.
+    branch_count = 8 * 8 * 7 * (2 * 256 - 2**5)
+    check(frozen["structural"]["checked_branches"], branch_count, "exhaustive structural branch count")
+
+    def label(name, word, k):
+        if name == "all":
+            return all(word)
+        if name == "parity":
+            return sum(word) % 2 == 1
+        if name == "majority":
+            return sum(word) > k / 2
+        return word[0] if word[2] else word[1]
+
+    for case, control in zip(plan["small_cases"], frozen["short"], strict=True):
+        k = len(case["strengths"])
+        d = [Fraction(*part) for part in case["strengths"]]
+        names = list(range(k))
+        count, follow = control["pilot"], control["followup"]
+        query_coefficients = [log(float((1 + x) / (1 - x))) for x in d]
+        errors = []
+        for mask in range(1 << k):
+            truth = [bool(mask & (1 << i)) for i in names]
+            p = [(1 + x if sign else 1 - x) / 2 for x, sign in zip(d, truth, strict=True)]
+            target = label(case["task"], truth, k)
+            error = Fraction(0)
+            for draws in product(*(range(q + 1) for q in count)):
+                margin = [2 * a - n for a, n in zip(draws, count, strict=True)]
+                word = [value >= 0 for value in margin]
+                pilot_answer = label(case["task"], word, k)
+                challengers = []
+                for i in names:
+                    moved = word.copy()
+                    moved[i] = not moved[i]
+                    if label(case["task"], moved, k) != pilot_answer:
+                        challengers.append(i)
+                weight = prod(comb(n, a) * prob**a * (1 - prob)**(n - a)
+                              for n, a, prob in zip(count, draws, p, strict=True))
+                if not challengers:
+                    error += weight * (pilot_answer != target)
+                    continue
+                picked = min(challengers, key=lambda i: (abs(margin[i]) * query_coefficients[i], i))
+                for end in range(follow + 1):
+                    word[picked] = margin[picked] + 2 * end - follow >= 0
+                    if label(case["task"], word, k) != target:
+                        error += weight * comb(follow, end) * p[picked]**end * (1 - p[picked])**(follow - end)
+            errors.append(error)
+        check(errors, list(map(Fraction, control["by_world"])), "exact pilot-count audit of Boolean task")
+
+    checks, not_excluded = 0, 0
+    for name, plant in report["plants"].items():
+        check(plant["design"], frozen["plants"][name]["design"], "frozen local-pivot rule")
+        for budget in plant["budgets"].values():
+            for task in budget["tasks"].values():
+                check(len(task["adaptive_by_world"]), 8, "complete held-out sign cube")
+                check(max(task["adaptive_by_world"]), task["adaptive_worst"], "adaptive worst-case error")
+                check(max(task["fixed_by_world"]), task["fixed_worst"], "fixed worst-case error")
+                check(task["beats_universal_fixed_lower"], task["adaptive_worst"] < budget["universal_fixed_lower"],
+                      "fixed-class exclusion result")
+                checks += 1
+                not_excluded += not task["beats_universal_fixed_lower"]
+    return checks, not_excluded
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1688,3 +1760,4 @@ if __name__ == "__main__":
     print("Protected deployment risk comparisons and retained gate failures", audit_protected_deployment_probes())
     print("Multicell rational games and frozen physical comparisons", audit_multicell_probe_allocation())
     print("Adaptive exponent holdouts and exact short opposite-world pairs", audit_adaptive_probe_exponents())
+    print("Local-pivot task comparisons and unresolved finite exclusions", audit_local_pivot_probe_rules())
