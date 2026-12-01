@@ -786,6 +786,37 @@ def audit_adaptive_restoration():
     return finite, weighted
 
 
+def audit_adaptive_risk_increment():
+    raw_plan = (ROOT / "experiments/paired-readout-adaptive-certificate.json").read_bytes()
+    raw_frozen = (ROOT / "results/paired-readout-adaptive-certificate-calibration.json").read_bytes()
+    plan, frozen = json.loads(raw_plan), json.loads(raw_frozen)
+    report = json.loads((ROOT / "results/paired-readout-adaptive-certificate.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), frozen["protocol_sha256"], "adaptive risk protocol")
+    check(sha256(raw_frozen).hexdigest(), report["calibration_sha256"], "adaptive risk prediction freeze")
+    candidate = max(frozen["training_candidates"], key=lambda x: x["one_sided_lower"])
+    choice = {key: candidate[key] for key in ("fraction", "weight")}
+    check(choice, report["frozen_candidate"], "selected adaptive certificate")
+    check(frozen["frozen_candidate"], choice, "adaptive candidate remains frozen")
+    adaptive = json.loads((ROOT / plan["inputs"]["adaptive_protocol"]["file"]).read_bytes())
+    validation = json.loads((ROOT / adaptive["inputs"]["finite_validation"]["file"]).read_bytes())["cartpole"]
+    held = report["held_out"]
+    check(held["finite_grid_feasible_upper"], validation["joint"]["upper"], "finite benchmark")
+    check(held["previous_lower"], validation["joint"]["lower"], "baseline lower")
+    weight = choice["weight"]
+    for row in (frozen["forecast"], held):
+        inc = row["increment"]
+        check(inc["paths"], plan["evaluation_paths"], "adaptive integration sample count")
+        expected = weight * sqrt(-log(1 - plan["coverage"]) / (2 * inc["paths"]))
+        check(abs(inc["hoeffding_margin"] - expected) < 1e-12, True, "one-sided adaptive confidence radius")
+        check(abs(inc["one_sided_lower"] - inc["estimate"] + expected) < 1e-12,
+              True, "confidence bound on the adaptive increment")
+        check(abs(row["previous_lower"] + max(0, inc["one_sided_lower"]) - row["new_adaptive_lower"]) < 1e-12,
+              True, "adaptive compound lower bound")
+        check(row["new_adaptive_lower"] > row["finite_grid_feasible_upper"], row["exceeds_finite_grid_optimum"],
+              "adaptive lower bound versus the finite feasible policy")
+    return held["new_adaptive_lower"] - held["finite_grid_feasible_upper"]
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -801,3 +832,4 @@ if __name__ == "__main__":
     print("Composite-power admissibility and confidence bounds", audit_composite_power_certificates())
     print("Untrimmed finite-grid composite dual", audit_deterministic_composite())
     print("Adaptive pure-restoration powers", audit_adaptive_restoration())
+    print("Adaptive lower-bound improvement over finite-class feasibility", audit_adaptive_risk_increment())
