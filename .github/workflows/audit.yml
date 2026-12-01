@@ -801,6 +801,10 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
         run: python -m local_self_modeling.silent_action_gap_minimax_study verify
+      - name: Replay the noisy intent-signal game
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.noisy_action_intent_minimax_study verify
       - name: Verify repeated revocation controls and exact mixture truncation
         run: |
           python -m local_self_modeling.repeated_hidden_revocation_study run --output "$RUNNER_TEMP/repeated-hidden-revocation.json.gz"

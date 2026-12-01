@@ -32,22 +32,36 @@ def one_gap(horizon, cap, exposure):
     return exposure * cap / denom
 
 
-def worst_response(weights, budget, cap, exposure):
+def channel_worst_response(weights, budget, cap, no_intent, intent):
     """Backward recursion, independent of the occupation-measure optimization."""
+    no_intent, intent = np.asarray(no_intent), np.asarray(intent)
     value = np.zeros(budget + 1)
     for weight in reversed(weights):
-        gain_if_marked = (1 - exposure) * weight + (value[1:] - value[:-1])
-        value[:-1] += exposure * cap * weight + cap * np.maximum(gain_if_marked, 0)
+        gain_if_marked = intent * weight + (value[1:] - value[:-1])[:, None] * no_intent
+        value[:-1] += cap * np.maximum(gain_if_marked, 0).sum(axis=1)
     return float(value[0])
 
 
+def worst_response(weights, budget, cap, exposure):
+    return channel_worst_response(weights, budget, cap, (1, 0), (1 - exposure, exposure))
+
+
 def minimax(horizon, budget, cap, exposure, tolerance):
+    return channel_minimax(horizon, budget, cap, (1, 0), (1 - exposure, exposure), tolerance)
+
+
+def channel_minimax(horizon, budget, cap, no_intent, intent, tolerance):
     capacity = min(horizon, budget)
     if not cap or not capacity:
         return {"lower": 0.0, "upper": 0.0, "uniform": 0.0,
                 "action_weights": [1 / horizon] * horizon}
+    no_intent, intent = np.asarray(no_intent), np.asarray(intent)
+    signals = len(no_intent)
+    check_replay(no_intent.shape, intent.shape, "intent signal alphabet")
+    check_replay(bool(min(no_intent.min(), intent.min()) >= 0 and abs(no_intent.sum() - 1) < tolerance and
+                      abs(intent.sum() - 1) < tolerance), True, "intent channel is normalized")
     occupancy = np.arange(horizon * (capacity + 1)).reshape(horizon, capacity + 1)
-    mark = np.arange(occupancy.size, occupancy.size + horizon * capacity).reshape(horizon, capacity)
+    mark = np.arange(occupancy.size, occupancy.size + horizon * capacity * signals).reshape(horizon, capacity, signals)
     theta = occupancy.size + mark.size
     eq_rows, eq_cols, eq_values = [], [], []
     for t in range(horizon - 1):
@@ -55,27 +69,28 @@ def minimax(horizon, budget, cap, exposure, tolerance):
             i = t * (capacity + 1) + used
             terms = [(occupancy[t + 1, used], 1), (occupancy[t, used], -1)]
             if used < capacity:
-                terms.append((mark[t, used], 1))
+                terms.extend(zip(mark[t, used], no_intent, strict=True))
             if used > 0:
-                terms.append((mark[t, used - 1], -1))
+                terms.extend(zip(mark[t, used - 1], -no_intent, strict=True))
             for column, value in terms:
                 eq_rows.append(i)
                 eq_cols.append(column)
                 eq_values.append(value)
     ab_rows, ab_cols, ab_values = [], [], []
     for t in range(horizon):
-        for column, coefficient in [(theta, 1), *[(c, -(1 - exposure)) for c in mark[t]],
-                                    *[(c, -exposure * cap) for c in occupancy[t, :-1]]]:
+        terms = [(theta, 1), *zip(mark[t].ravel(), np.tile(-intent, capacity), strict=True)]
+        for column, coefficient in terms:
             ab_rows.append(t)
             ab_cols.append(column)
             ab_values.append(coefficient)
         for used in range(capacity):
-            index = horizon + t * capacity + used
-            ab_rows.extend((index, index))
-            ab_cols.extend((mark[t, used], occupancy[t, used]))
-            ab_values.extend((1, -cap))
+            for z in range(signals):
+                index = horizon + (t * capacity + used) * signals + z
+                ab_rows.extend((index, index))
+                ab_cols.extend((mark[t, used, z], occupancy[t, used]))
+                ab_values.extend((1, -cap))
     rows_eq = (horizon - 1) * (capacity + 1)
-    rows_ub = horizon * (capacity + 1)
+    rows_ub = horizon + mark.size
     constraints = coo_matrix((eq_values, (eq_rows, eq_cols)), shape=(rows_eq, theta + 1)).tocsr()
     limits = coo_matrix((ab_values, (ab_rows, ab_cols)), shape=(rows_ub, theta + 1)).tocsr()
     bounds = [(0, None)] * (theta + 1)
@@ -97,13 +112,14 @@ def minimax(horizon, budget, cap, exposure, tolerance):
     states = solution.x[occupancy]
     marks = solution.x[mark]
     check_replay(bool(np.max(abs(states.sum(axis=1) - 1)) <= tolerance and
-                      np.max(marks - cap * states[:, :-1]) <= tolerance),
+                      np.max(marks - cap * states[:, :-1, None]) <= tolerance),
                  True, "feasible fault occupation measure")
-    lower = float(np.min((1 - exposure) * marks.sum(axis=1) + exposure * cap * states[:, :-1].sum(axis=1)))
-    upper = worst_response(weights, capacity, cap, exposure)
+    lower = float(np.min(marks.sum(axis=1) @ intent))
+    upper = channel_worst_response(weights, capacity, cap, no_intent, intent)
     check_replay(abs(upper - lower) <= tolerance and abs(lower - float(-solution.fun)) <= tolerance,
                  True, "independent scheduler values agree")
-    return {"lower": lower, "upper": upper, "uniform": worst_response(np.full(horizon, 1 / horizon), capacity, cap, exposure),
+    return {"lower": lower, "upper": upper,
+            "uniform": channel_worst_response(np.full(horizon, 1 / horizon), capacity, cap, no_intent, intent),
             "action_weights": weights.tolist()}
 
 

@@ -9,7 +9,7 @@ from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction
 import gzip
 from hashlib import sha256
-from itertools import combinations
+from itertools import combinations, product
 import json
 from math import ceil, comb, exp, floor, isclose, log, sqrt
 from pathlib import Path
@@ -973,6 +973,60 @@ def audit_silent_action_minimax():
     return len(data["grid"]), short["value"]
 
 
+def audit_noisy_action_intent():
+    raw_plan = (ROOT / "experiments/noisy-action-intent-minimax.json").read_bytes()
+    plan = json.loads(raw_plan)
+    with gzip.open(ROOT / "results/noisy-action-intent-minimax.json.gz", "rt") as stream:
+        data = json.load(stream)
+    check(sha256(raw_plan).hexdigest(), data["protocol_sha256"], "noisy action protocol")
+    short, settings = data["exact_short"], plan["short"]
+    horizon = settings["horizon"]
+    cap = Fraction(*settings["cap"])
+    masks = tuple(product((0, 1), repeat=len(settings["intent"])))
+    probabilities = {}
+    for mask in masks:
+        probabilities[mask] = tuple(
+            cap * sum(Fraction(*entry) for flag, entry in zip(mask, settings[name], strict=True) if flag)
+            for name in ("no_intent", "intent")
+        )
+    responses = set()
+    for schedule in product(masks, repeat=horizon):
+        available = Fraction(1)
+        risk = []
+        for mask in schedule:
+            spend, actual = probabilities[mask]
+            risk.append(available * actual)
+            available *= 1 - spend
+        responses.add(tuple(risk))
+    check(len(masks)**horizon, short["extreme_responses"], "number of extremal mark schedules")
+    weights = tuple(map(Fraction, short["weights"]))
+    check(sum(weights) == 1 and min(weights) >= 0, True, "rational private schedule")
+    upper = max(sum(w * risk for w, risk in zip(weights, row, strict=True)) for row in responses)
+    mix = [(Fraction(row["weight"]), tuple(map(Fraction, row["risks"])))
+           for row in short["attaining_fault_mixture"]]
+    check(all(w >= 0 and row in responses for w, row in mix), True, "realizable rational fault mixture")
+    check(sum(w for w, _ in mix), Fraction(1), "fault mixture probability")
+    lower = min(sum(w * row[t] for w, row in mix) for t in range(horizon))
+    check((lower, upper), (Fraction(short["value"]),) * 2, "rational interval for the game")
+
+    tolerance = plan["tolerance"]
+    for name, channel in plan["channels"].items():
+        p0 = [Fraction(str(q)) for q in channel["no_intent"]]
+        p1 = [Fraction(str(q)) for q in channel["intent"]]
+        observed = data["channels"][name]
+        singular_mass = sum(b for a, b in zip(p0, p1, strict=True) if a == 0)
+        expected_floor = Fraction(str(plan["power"])) * Fraction(str(plan["rho"])) * singular_mass
+        check(Fraction(str(observed["long_limit"])), expected_floor, "singular risk floor")
+        variation = sum(abs(a - b) for a, b in zip(p0, p1, strict=True)) / 2
+        check(Fraction(str(observed["total_variation"])), variation, "registered channel total variation")
+        for row in observed["finite"].values():
+            bounds = row["roc_bounds"]
+            check(bounds["lower"] - tolerance <= row["risk"] <= row["uniform"] + tolerance
+                  and row["uniform"] <= bounds["upper"] + tolerance,
+                  True, "finite value and uniform schedule lie in the ROC bracket")
+    return len(data["channels"]), short["value"]
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -993,3 +1047,4 @@ if __name__ == "__main__":
     print("Action-gap risk predictions", audit_action_gap())
     print("Hardware clock collisions and changed ordering classifications", audit_hardware_action_clock())
     print("Silent action scheduling grid and rational value", audit_silent_action_minimax())
+    print("Noisy intent channel controls and rational witnesses", audit_noisy_action_intent())
