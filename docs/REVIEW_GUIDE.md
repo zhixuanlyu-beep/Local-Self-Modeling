@@ -12,6 +12,7 @@ python -m pip install numpy==2.3.5 scipy==1.17.0 gymnasium==1.2.1 'jax[cpu]==0.4
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.second_order_controlled_certification_study verify
 curl -fsSL https://raw.githubusercontent.com/MaximilianB2/pc-gym/f78d195162ad6056ab1d047d3b6ac53d78b2f13b/src/pcgym/model_classes.py -o /tmp/pc-gym-models.py
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_revisable_certification_study verify --pc-gym-source /tmp/pc-gym-models.py
+OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_equal_rate_certification_study verify --pc-gym-source /tmp/pc-gym-models.py
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_event_time_study verify --pc-gym-source /tmp/pc-gym-models.py
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_event_time_study verify --pc-gym-source /tmp/pc-gym-models.py \
   --protocol experiments/external-event-time-cartpole-followup.json \
@@ -19,7 +20,7 @@ OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_event_time_study v
   --report results/external-event-time-cartpole-followup.json
 ~~~
 
-The two exact likelihood tables were registered before the numerical run. At clock eight and the same two-bit cutoff, the return-dependent duration model should give $4864/6561$ for the best preassigned sequence and $7498932027983896928/9073861266125232027$ for the best causal rule. The cutoff experiment compares restored-state power. The theorem establishes the corresponding asymptotic improvement in minimum false certification at fixed power. The earlier CartPole and nonlinear four-tank holdouts test revisable evidence and event-driven probe completion in simulation. The original event-time replay preserves CartPole's registered termination failure. The last command replays its separately registered follow-up. A plant or hardware holdout with tied information rates and separated variances remains open. [Second-order registration](https://github.com/zhixuanlyu-beep/Local-Self-Modeling/commit/f264f47) · [Plant registration and results](EXTERNAL_REVISABLE_CERTIFICATION.md) · [Event-time registration and results](EXTERNAL_EVENT_TIME_CERTIFICATION.md)
+The two exact likelihood tables were registered before the numerical run. At clock eight and the same two-bit cutoff, the return-dependent duration model should give $4864/6561$ for the best preassigned sequence and $7498932027983896928/9073861266125232027$ for the best causal rule. The fixed-duration plant study reproduces at least a seven-percentage-point power advantage at matched false risk in both CartPole and nonlinear four tanks. The standard-library audit independently sums the preassigned likelihoods and dual envelopes for 454 choices of high-variance block count across three horizons and two plants. The original event-time replay preserves CartPole's registered termination failure. The last command replays its separately registered follow-up. The joint effect of tied information rates and stochastic duration in plant holdouts remains open. [Second-order registration](https://github.com/zhixuanlyu-beep/Local-Self-Modeling/commit/f264f47) · [Equal-rate preregistration and results](EXTERNAL_EQUAL_RATE_CERTIFICATION.md) · [Event-time registration and results](EXTERNAL_EVENT_TIME_CERTIFICATION.md)
 
 ## Independent review targets
 

@@ -2931,6 +2931,89 @@ def audit_second_order_controlled_certification():
     return audited
 
 
+def audit_external_equal_rate_certification():
+    stem = "external-equal-rate-certification"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration_raw = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan = json.loads(protocol)
+    calibration = json.loads(calibration_raw)
+    holdout = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(calibration["protocol_sha256"], sha256(protocol).hexdigest(), "equal-rate protocol digest")
+    check(holdout["calibration_sha256"], sha256(calibration_raw).hexdigest(), "equal-rate calibration digest")
+    k = plan["native_runs_per_block"]
+    release = 1 / k
+    thresholds = plan["acceptance"]
+    audited = 0
+    for name, observed in holdout["plants"].items():
+        frozen = calibration["plants"][name]
+        if "calibration_failure" in observed:
+            check(observed["calibration_failure"], frozen["failure"], "retained equal-rate calibration failure")
+            continue
+        if "failure" in observed:
+            check(bool(observed["failure"]), True, "retained equal-rate holdout failure")
+            continue
+        p0, p1 = observed["bit_probabilities"]["mean"]
+        actual_misses = log((1 - p1) / (1 - p0))
+        actual_hits = log(p1 / p0)
+        actual_mean = p1 * actual_hits + (1 - p1) * actual_misses
+        low_variance = p1 * (1 - p1) * (actual_hits - actual_misses)**2
+        dispersion_ratio = sqrt(1 + (k - 1) * actual_mean**2 / low_variance)
+        check(isclose(observed["model"]["sd_ratio"], dispersion_ratio, abs_tol=1e-11), True, "equal-rate dispersion")
+        frozen_miss, frozen_hit = frozen["model"]["scores"]
+        for horizon in plan["horizons"]:
+            label = str(horizon)
+            row = observed["horizons"][label]
+            cutoff = frozen["cutoffs"][label]
+            dual = cutoff + row["dual_log_multiplier_shift"]
+            tail, excess = [], []
+            for delivered in range(k * horizon + 1):
+                tail_mass = excess_mass = 0.0
+                for hits in range(delivered + 1):
+                    misses = delivered - hits
+                    trained_score = misses * frozen_miss + hits * frozen_hit
+                    actual_score = misses * actual_misses + hits * actual_hits
+                    if trained_score >= cutoff or actual_score > dual:
+                        log_mass = log(comb(delivered, hits)) + hits * log(p1) + misses * log(1 - p1)
+                        mass = exp(log_mass)
+                        if trained_score >= cutoff:
+                            tail_mass += mass
+                        if actual_score > dual:
+                            excess_mass += mass * (1 - exp(dual - actual_score))
+                tail.append(tail_mass)
+                excess.append(excess_mass)
+            best_tail = best_excess = 0.0
+            for high in range(horizon + 1):
+                tail_mass = excess_mass = 0.0
+                for batches in range(high + 1):
+                    delivered = horizon - high + k * batches
+                    mass = comb(high, batches) * release**batches * (1 - release)**(high - batches)
+                    tail_mass += mass * tail[delivered]
+                    excess_mass += mass * excess[delivered]
+                best_tail = max(best_tail, tail_mass)
+                best_excess = max(best_excess, excess_mass)
+            dual_bound = min(1.0, exp(row["feedback_log_false_risk"] + dual) + best_excess
+                             + thresholds["numerical_bound_margin"])
+            for value, expected in ((best_tail, row["best_preassigned_power"]),
+                                    (dual_bound, row["equal_false_risk_preassigned_power_bound"])):
+                check(isclose(value, expected, abs_tol=1e-11), True, "independent binomial and dual sum")
+            audited += horizon + 1
+        last = str(max(plan["horizons"]))
+        forecast, result = frozen["forecasts"][last], observed["horizons"][last]
+        gain_error = abs(result["shared_cutoff_gain"] - forecast["shared_cutoff_gain"])
+        power_error = abs(result["feedback_power"] - forecast["feedback_power"])
+        rebuilt = {
+            "separated_variances": dispersion_ratio >= thresholds["minimum_restored_sd_ratio"],
+            "predicted_gain": forecast["shared_cutoff_gain"] >= thresholds["minimum_predicted_shared_cutoff_gain"],
+            "held_out_gain": result["shared_cutoff_gain"] >= thresholds["minimum_held_out_shared_cutoff_gain"],
+            "power_prediction": power_error <= thresholds["maximum_held_out_power_prediction_error"],
+            "gain_prediction": gain_error <= thresholds["maximum_held_out_gain_prediction_error"],
+            "gain_at_equal_false_risk": result["equal_false_risk_gain_lower_bound"] >= thresholds["minimum_held_out_equal_false_risk_gain"],
+        }
+        check(rebuilt, observed["gates"], "equal-rate acceptance gates")
+        check(all(rebuilt.values()), observed["accepted"], "equal-rate plant disposition")
+    return audited
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2978,3 +3061,4 @@ if __name__ == "__main__":
     print("Crossed timing assignments and their complete-law aliases", audit_clock_crossover())
     print("Boundary tap observations and identifying cut", audit_clock_boundary_taps())
     print("Exact second-order controls and preassigned sequences", audit_second_order_controlled_certification())
+    print("External equal-rate preassigned counts and equal-risk duals", audit_external_equal_rate_certification())
