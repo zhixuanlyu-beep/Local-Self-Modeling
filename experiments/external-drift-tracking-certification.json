@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "base": "43f2f61",
+  "amplitude_calibration_sha256": "a583332989effd2d1f14a9e64462898de299b1772e9d048d2df07cac24c88651",
+  "validation_offsets": [-1.26, -1.02, -0.54, -0.19, 0.19, 0.54, 1.02, 1.26],
+  "reference_step_sigmas": 0.75,
+  "initial_bias_sigmas": 0.5,
+  "false_budget": 0.05,
+  "proof_comparator_margin_sigmas": 0.65,
+  "horizons": [64, 128, 256, 512],
+  "tracking_radius_sigmas": 2,
+  "schedule_profiles": {
+    "up_slow": {"speed": 0.12, "kind": "up"},
+    "reversing_slow": {"speed": 0.12, "kind": "reverse", "half_period": 24},
+    "away_slow": {"speed": 0.12, "kind": "away"},
+    "near_capacity": {"speed": 0.69, "kind": "up"},
+    "over_servo_limit": {"speed": 0.74, "kind": "up"},
+    "over_actuator_limit": {"speed": 0.9, "kind": "up"}
+  },
+  "replicates_per_case": 1536,
+  "calibration_seed": 718411,
+  "validation_seed": 291411,
+  "acceptance": {
+    "minimum_slow_tracking_power": 0.98,
+    "maximum_false_rate": 0.06,
+    "maximum_fixed_reference_up_slow_power": 0.1,
+    "minimum_slow_near_fraction": 0.9,
+    "minimum_fast_final_mean_error": 45,
+    "maximum_fast_power": 0.2,
+    "maximum_holdout_power_error": 0.04
+  },
+  "protocol": [
+    "Use the pinned CartPole and PC-Gym four-tank normalized responses, Gaussian read noise and independent fair-bit substitutions. Use the archived fixed-reference calibration responses and certified support witnesses. Rebuild disjoint held-out responses with the prior integrators. Every fixed-duration pair senses two opposite raw orientations at the same current reference and the same hidden bias, with fresh independent raw responses and noise. Bias changes only between pairs and is hidden from the controller.",
+    "At each pair update the reference by h times the sum of its two bits minus one. Use the difference of those same bits as the state evidence. Compare with a fixed reference driven by the same physical schedule formulas and the same read budget. For the away schedule allow the environment to see the chosen new reference before moving the bias by the declared speed away from it. For other profiles the bias schedule is preassigned.",
+    "At each registered horizon declare recovery if the cumulative signed difference reaches sqrt(2*n*log(1/alpha)). Freeze all thresholds and every measured calibration case before holdout. Prove the null bound even with unbounded drift and history-dependent schedules as long as the bias is shared within a pair. Prove a tracking and positive-occupation guarantee using bounded increments when speed is below h times one minus the fair-bit substitution probability, and prove the servo is outrun almost surely by strictly faster constant drift. Log the one-step proof slack for the registered slow case and the threshold speed.",
+    "At fixed physical costs regenerate seeded paired receipts by integrating analytic comparator probabilities over the declared normalized responses. Use common uniforms across the tracking and fixed methods within each state and schedule, but compute the away schedule in each method's actual causal history. Retain all horizons, separate reports by hypothesis, tracking-radius occupancy, cumulative signed evidence and final absolute tracking error. Independently check representative scalar trajectories.",
+    "Require support coverage, all three slow tracking cases to meet the registered restored power, final tracking-radius occupation and deviation from the frozen forecast, and all declared false-rate checks. In the upward slow case, the fixed-reference control must fail the declared power threshold at 128 pairs. At 512 pairs the over-actuator-limit control must exceed the registered absolute mean tracking error and fail the power threshold. Archive near-capacity and over-servo-limit results regardless of their outcome. These are simulations of a slew-limited reference with no claim about fast within-pair drift or actuator hardware."
+  ]
+}
