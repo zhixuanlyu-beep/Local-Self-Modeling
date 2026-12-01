@@ -3512,6 +3512,66 @@ def audit_adaptive_reference_range():
     return checked
 
 
+def audit_drift_tracking_certification():
+    from math import erf
+
+    stem = "external-drift-tracking-certification"
+    registration = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(registration), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    amplitude = json.loads((ROOT / "results/external-bias-amplitude-range-calibration.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(registration).hexdigest(), "drift tracking protocol digest")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "drift tracking calibration digest")
+    step = plan["reference_step_sigmas"]
+    mix = source["receipt_randomization"]
+    v = plan["schedule_profiles"]["up_slow"]["speed"]
+    c = plan["proof_comparator_margin_sigmas"]
+    trials = plan["replicates_per_case"]
+    kappa = step * (1-mix) * erf(c / sqrt(2)) - v
+    audited = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                continue
+            bound = amplitude["plants"][name]["normalized_support"]
+            radius = max(step+v, bound["outer"] + c)
+            a = bound["inner"]
+            contrast = (1-mix) * (erf((radius+a)/sqrt(2))-erf((radius-a)/sqrt(2))) / 2
+            expected = {"servo_limit": step*(1-mix), "actuator_limit": step, "proof_radius": radius,
+                        "radial_slack": kappa, "finite_radius_contrast_gap": contrast,
+                        "tracking_error_exponent": kappa / (step+v)**2,
+                        "moment_contraction": exp(-kappa**2 / (2*(step+v)**2))}
+            for key, value in expected.items():
+                check(isclose(value, plant["rules"][key], rel_tol=0, abs_tol=1e-12), True, "tracking proof constant")
+            for label, profile in plant["profiles"].items():
+                case = plan["schedule_profiles"][label]
+                for method, branch in profile.items():
+                    for rows in branch.values():
+                        for key, cell in rows.items():
+                            horizon = int(key)
+                            t = sqrt(2*horizon*log(1/plan["false_budget"]))
+                            check(isclose(t, plant["rules"]["thresholds"][key], rel_tol=0, abs_tol=1e-12),
+                                  True, "fixed-horizon false-risk threshold")
+                            check(cell["trials"], trials, "drift trial count")
+                            check(0 <= cell["certified"] <= trials, True, "bounded certificate count")
+                            check(0 <= cell["near_count"] <= trials*horizon, True, "bounded occupation count")
+                            check(abs(cell["mean_final_reference"]) <= step*horizon + 1e-10, True, "slew limit")
+                            if case["kind"] == "up":
+                                bias = plan["initial_bias_sigmas"] + case["speed"]*horizon
+                                if method == "fixed":
+                                    check(isclose(cell["mean_abs_final_error"], bias, rel_tol=0, abs_tol=1e-9),
+                                          True, "deterministic fixed-reference error")
+                                if case["speed"] > step:
+                                    check(cell["mean_abs_final_error"] >= bias-step*horizon-1e-9, True,
+                                          "deterministic outrun witness")
+                            if method == "fixed":
+                                check(cell["mean_final_reference"], 0., "fixed reference")
+                            audited += 1
+    return audited
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3567,3 +3627,4 @@ if __name__ == "__main__":
     print("Persistent alias overlap and differential tests", audit_persistent_bias_certification())
     print("Bias amplitude budgets and fixed-horizon risks", audit_bias_amplitude_range())
     print("Adaptive reference and confirmation cases", audit_adaptive_reference_range())
+    print("Drift tracking constants and certification cases", audit_drift_tracking_certification())
