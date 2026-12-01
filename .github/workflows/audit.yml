@@ -731,6 +731,10 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
         run: python -m local_self_modeling.external_shared_disturbance_preassigned_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
+      - name: Replay the all-schedule comparison under action-dependent stopping
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.external_action_clock_certification_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay both preregistered outcomes and the schedule challenge
         run: python -m local_self_modeling.external_feedback_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay imperfect sham controls on both held-out simulations

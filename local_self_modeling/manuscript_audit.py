@@ -3262,6 +3262,50 @@ def audit_shared_disturbance_preassigned():
     return total
 
 
+def audit_action_clock_certification():
+    stem = "external-action-clock-certification"
+    registration = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(registration), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(registration).hexdigest(), "action-clock protocol digest")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "action-clock calibration digest")
+
+    # With no completed block, a pending long action can already identify the state.
+    p0, p1 = Fraction(1, 5), Fraction(4, 5)
+    check(max(p1 - p0, 0) + max((1 - p1) - (1 - p0), 0), Fraction(3, 5), "pending-action likelihood witness")
+    check(max(Fraction(1, 2) - Fraction(1, 2), 0), 0, "nondiscriminating pending action")
+
+    checked = 0
+    for packet in (frozen, report):
+        for plant in packet["plants"].values():
+            if "failure" in plant:
+                continue
+            for row in plant["horizons"].values():
+                for dual in row["dual_grid"]:
+                    rewards = {int(n): v for n, v in dual["prefix_rewards"].items()}
+                    first, last = min(rewards), max(rewards)
+                    support = 0.
+                    for initial_high in range(first + 1):
+                        for suffix in product((0, 1), repeat=last - first + 1):
+                            score, high = 0., initial_high
+                            for completed, selected in enumerate(suffix, first):
+                                if completed in rewards:
+                                    score += rewards[completed][selected][high]
+                                high += selected
+                            support = max(support, score)
+                    bound = min(1., support + exp(dual["lambda_log"] + row["feedback_log_false_risk"])
+                                + plan["numerical_margin"])
+                    check(isclose(bound, dual["bound"], rel_tol=0, abs_tol=1e-11), True,
+                          "enumerated action-clock reward paths")
+                    checked += 1
+                best = min(dual["bound"] for dual in row["dual_grid"])
+                check(best, row["preassigned_upper"], "selected action-clock bound")
+                check(isclose(row["feedback_power"] - best, row["preassigned_gain_lower"], rel_tol=0, abs_tol=1e-12),
+                      True, "action-clock matched-risk gain")
+    return checked
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3313,3 +3357,4 @@ if __name__ == "__main__":
     print("External random-clock terminal groups and oracle bounds", audit_external_random_clock_equal_rate())
     print("Shared-disturbance conditionals and passive benchmarks", audit_shared_disturbance_certification())
     print("Exhaustive prefix/suffix allocation support checks", audit_shared_disturbance_preassigned())
+    print("Action-dependent clock path and partial evidence bounds", audit_action_clock_certification())
