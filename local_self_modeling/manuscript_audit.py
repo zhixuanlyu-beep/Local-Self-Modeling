@@ -817,6 +817,48 @@ def audit_adaptive_risk_increment():
     return held["new_adaptive_lower"] - held["finite_grid_feasible_upper"]
 
 
+def audit_optional_timing():
+    raw_plan = (ROOT / "experiments/paired-readout-optional-timing.json").read_bytes()
+    raw_frozen = (ROOT / "results/paired-readout-optional-timing-calibration.json").read_bytes()
+    plan, frozen = json.loads(raw_plan), json.loads(raw_frozen)
+    held = json.loads((ROOT / "results/paired-readout-optional-timing.json").read_bytes())
+    check(sha256(raw_plan).hexdigest(), frozen["protocol_sha256"], "optional timing protocol")
+    check(sha256(raw_frozen).hexdigest(), held["calibration_sha256"], "optional timing predictions")
+    data = json.loads((ROOT / plan["inputs"]["validation"]["file"]).read_bytes())
+    contract = json.loads((ROOT / plan["inputs"]["contract"]["file"]).read_bytes())
+    check(Fraction(frozen["short_control"]["equal_law_exact_cost"]), Fraction(7, 256), "exact stopping portion")
+    checked = 0
+    for plant, waits in held["plants"].items():
+        a = contract["plants"][plant]["restored_rate_interval"][0]
+        d = contract["plants"][plant]["failed_rate_interval"][1]
+        eta = contract["plants"][plant]["covariance_bound"]
+        q11 = data["plants"][plant]["operating"][-1]
+        f11 = data["plants"][plant]["terminal_failure"][-1]
+        for horizon, case in waits.items():
+            policy = case["uniform_normal_rule"]
+            known = case["known_law"]
+            rule = known["selected_rule"]
+            locked = frozen["plants"][plant][horizon]["known_law"]["selected_rule"]
+            check((rule["symbol"], rule["waiting_blocks"]), (locked["symbol"], locked["waiting_blocks"]),
+                  "unchanged optional timing parameters")
+            check(known["lower"] <= known["upper"], True, "optional bounds remain ordered")
+            m = policy["blocks"]
+            gamma, omega = max(a*a - eta, 2*a - 1, 0), min(d*d + eta, d)
+            witness = policy["all_failed_witness"]
+            check(abs(sum(witness) - 1) < 1e-12 and min(witness) >= 0, True, "failed witness has valid mass")
+            check(abs(witness[2] + witness[3] - d) < 1e-12 and abs(witness[3] - d*d) <= eta + 1e-12,
+                  True, "failed witness obeys marginal and covariance limits")
+            expected = {
+                "guaranteed_power": 1 - (1 - gamma)**m,
+                "fixed_schedule_false_risk": f11 / q11 * (1 - (1 - q11)**m),
+                "worst_contract_false_risk": 1 - (1 - omega)**m,
+            }
+            for key, value in expected.items():
+                check(isclose(policy[key], value, rel_tol=1e-10), True, "independent waiting probability")
+                checked += 1
+    return checked
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -833,3 +875,4 @@ if __name__ == "__main__":
     print("Untrimmed finite-grid composite dual", audit_deterministic_composite())
     print("Adaptive pure-restoration powers", audit_adaptive_restoration())
     print("Adaptive lower-bound improvement over finite-class feasibility", audit_adaptive_risk_increment())
+    print("Optional timing probability and admissibility checks", audit_optional_timing())
