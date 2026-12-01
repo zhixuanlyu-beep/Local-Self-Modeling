@@ -97,3 +97,5 @@ python -m local_self_modeling.manuscript_audit
 ~~~
 
 [事前登记](../experiments/markov-intent-history.json) · [可重建结果](../results/markov-intent-history.json.gz)
+
+控制器也能观测旧状态或它的压缩回执时，可以主动选择有利时机。长期风险此时由可达的后验风险决定。[控制器看见历史时的精确极限](OBSERVED_HISTORY_ACTION_LIMIT.md)

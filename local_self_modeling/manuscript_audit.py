@@ -1121,6 +1121,51 @@ def audit_markov_intent_history():
     return cases, len(data["burst_calibration"])
 
 
+def audit_observed_history_limit():
+    raw_plan = (ROOT / "experiments/observed-history-action-limit.json").read_bytes()
+    plan = json.loads(raw_plan, parse_float=Decimal)
+    with gzip.open(ROOT / "results/observed-history-action-limit.json.gz", "rt") as stream:
+        data = json.load(stream, parse_float=Decimal)
+    check(sha256(raw_plan).hexdigest(), data["protocol_sha256"], "controller-visible history protocol")
+    alpha, cap = plan["power"], plan["rho"]
+    tolerance = Decimal("1e-11")
+
+    def decimal(fraction):
+        return Decimal(fraction.numerator) / fraction.denominator
+
+    candidates = 0
+    for name, spec in plan["channels"].items():
+        observed = data["channels"][name]
+        pi = [Fraction(*value) for value in spec["stationary"]]
+        q = [[Fraction(*value) for value in row[:2]] for row in spec["no_intent"][:2]]
+        odds = pi[1] / pi[0]
+        for n in range(1, max(plan["qualifying_word_lengths"]) + 1):
+            if n in plan["qualifying_word_lengths"]:
+                check(odds / (1 + odds), Fraction(observed["all_zero_word_cost"][str(n)]),
+                      "exact posterior by odds update")
+            odds = (q[0][1] + q[1][1] * odds) / (q[0][0] + q[1][0] * odds)
+        floor_odds = Decimal(0) if q[0][1] == 0 else Decimal(5).sqrt() - 2
+        limits = {"blind": alpha * cap * decimal(1 - pi[0]), "task_bit": 0, "full_state": 0,
+                  "one_symbol_baseline": alpha * cap * decimal(pi[1] / (pi[0] + pi[1])),
+                  "coarse_history": alpha * cap * floor_odds / (1 + floor_odds)}
+        for key, risk in limits.items():
+            check(abs(observed["comparison"][key] - risk) < tolerance, True, "history-dependent long risk")
+        for policy, result in observed["block_rules"].items():
+            candidates += len(result["candidates"])
+            for h in plan["horizons"]:
+                upper_bounds = []
+                for row in result["candidates"]:
+                    blocks, p = h // row["block"], row["natural_power"]
+                    check(row["certifies_target_power"], p >= alpha, "recorded block power")
+                    if blocks and row["certifies_target_power"]:
+                        bound = alpha * (cap * row["cost"] + observed["likelihood_ratio"] * plan["budget"] / (p * blocks))
+                        upper_bounds.append(min(alpha * cap, bound))
+                check(abs(result["best"][str(h)]["risk_upper"] - min(upper_bounds)) < tolerance,
+                      True, "recorded best usable witness")
+                check(min(upper_bounds) >= limits[policy] - tolerance, True, "long risk lower bound")
+    return len(data["channels"]), candidates
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1144,3 +1189,4 @@ if __name__ == "__main__":
     print("Noisy intent channel controls and rational witnesses", audit_noisy_action_intent())
     print("Intent leakage calibration grid and longest one-fault sample size", audit_intent_leakage_identification())
     print("Markov intent case grid and burst calibration cases", audit_markov_intent_history())
+    print("Controller-visible history models and finite witness candidates", audit_observed_history_limit())
