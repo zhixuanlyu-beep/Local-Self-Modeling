@@ -2862,6 +2862,75 @@ def audit_clock_boundary_taps():
     return measured, m
 
 
+def audit_second_order_controlled_certification():
+    stem = "second-order-controlled-certification"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    plan = json.loads(raw_plan)
+    result = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(result["protocol_sha256"], sha256(raw_plan).hexdigest(), "controlled dispersion protocol")
+    horizon, cutoff = plan["exact_short_horizon"], plan["exact_short_likelihood_threshold_bits"]
+    rate = Fraction(*plan["common_information_bits_per_tick"])
+    audited = 0
+    for model, raw in plan["models"].items():
+        actions = [{(t, s): Fraction(p, q) for s, t, p, q in table} for table in raw.values()]
+        max_step = max(abs(s) for action in actions for _, s in action)
+        variances, branches = [], []
+        for a in actions:
+            length = sum(t*p for (t, _), p in a.items())
+            check(sum(a.values()), 1, "valid restored mass")
+            check(sum(p*Fraction(2)**(-s) for (_, s), p in a.items()), 1, "valid failure mass")
+            check(sum(s*p for (_, s), p in a.items())/length, rate, "tied physical information rates")
+            variances.append(sum(p*(s-rate*t)**2 for (t, s), p in a.items())/length)
+            time_tables = []
+            for remain in range(horizon+1):
+                seen = {(t, s): p for (t, s), p in a.items() if t <= remain}
+                pending = sum(p for (t, _), p in a.items() if t > remain)
+                null = sum(p*Fraction(2)**(-s) for (t, s),p in a.items() if t > remain)
+                time_tables.append((seen, pending, null))
+            branches.append(time_tables)
+        row = result["models"][model]
+        check([str(v) for v in variances], row["variance_bits_squared_per_tick"], "duration-adjusted dispersion")
+        limit = max_step * horizon
+        value = {(horizon, x): Fraction(x >= cutoff) for x in range(-limit, limit + 1)}
+        choices = {}
+        for elapsed in range(horizon - 1, -1, -1):
+            remain = horizon - elapsed
+            limit = max_step * elapsed
+            for x in range(-limit, limit + 1):
+                totals = []
+                for bank in branches:
+                    completes, pending, null = bank[remain]
+                    finish = sum(p*value[elapsed+t,x+s] for (t,s),p in completes.items())
+                    totals.append(finish + (pending if pending >= null * Fraction(2)**(cutoff-x) else 0))
+                value[elapsed,x] = max(totals)
+                choices[elapsed,x] = totals.index(max(totals))
+
+        def forward(schedule):
+            mass = [{(0, 0): Fraction(1)}] + [{} for _ in range(horizon)]
+            success = Fraction(0)
+            for elapsed, layer in enumerate(mass):
+                for (s, step), p in layer.items():
+                    if elapsed == horizon:
+                        success += p * (s >= cutoff)
+                        continue
+                    chosen = choices[elapsed,s] if schedule is None else schedule[step]
+                    completes, open_case, null_open = branches[chosen][horizon-elapsed]
+                    if open_case >= null_open * Fraction(2)**(cutoff-s):
+                        success += p*open_case
+                    for (t, score), q in completes.items():
+                        future = mass[elapsed+t]
+                        key = (s+score, step+1)
+                        future[key] = future.get(key, 0)+p*q
+            return success
+
+        check(forward(None), Fraction(row["exact_short"]["optimal"]), "exact forward selected-policy probability")
+        check(max(map(forward, product(range(len(actions)), repeat=horizon))), Fraction(row["exact_short"]["best_fixed"]),
+              "all preassigned short-clock sequences enumerated independently")
+        check(forward(row["exact_short"]["best_sequence"]), Fraction(row["exact_short"]["best_fixed"]), "saved best sequence")
+        audited += len(actions)**horizon
+    return audited
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -2908,3 +2977,4 @@ if __name__ == "__main__":
     print("Active time marker count certificates and raw law aliases", audit_active_clock_marker())
     print("Crossed timing assignments and their complete-law aliases", audit_clock_crossover())
     print("Boundary tap observations and identifying cut", audit_clock_boundary_taps())
+    print("Exact second-order controls and preassigned sequences", audit_second_order_controlled_certification())

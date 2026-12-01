@@ -1,0 +1,28 @@
+# Reconstructing and reviewing the certification results
+
+The manuscript makes two deadline claims. The first-order theorem treats multiple failed and restored states and a policy that continually revises its leading restored type. The second-order theorem treats a known pair and actions tied on mean information per unit time. Its falsifiable claim is that unequal duration-adjusted variances improve the optimal error exponent at order $\sqrt n$ through feedback. The effect changes the lifetime deadline at order $\sqrt{\log r}$. [First-order theorem](MANUSCRIPT.md#3-uniform-deadline-theorem) · [Second-order theorem](MANUSCRIPT.md#31-optimal-second-order-deadline-for-a-known-pair)
+
+## Rebuild from a clean checkout
+
+Use Python 3.12 and run from the repository root. The first command uses only the standard library. It checks the exact finite likelihood tables by separately propagating rational probabilities through the physical clock and recomputes the recorded plant summary statistics from committed counts and probabilities. The line reporting exact second-order controls should end in 512, representing all 256 preassigned sequences on each of two models. The simulator commands build plant trajectories from the pinned model implementations.
+
+~~~bash
+python -m local_self_modeling.manuscript_audit
+python -m pip install numpy==2.3.5 scipy==1.17.0 gymnasium==1.2.1 'jax[cpu]==0.4.38'
+OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.second_order_controlled_certification_study verify
+curl -fsSL https://raw.githubusercontent.com/MaximilianB2/pc-gym/f78d195162ad6056ab1d047d3b6ac53d78b2f13b/src/pcgym/model_classes.py -o /tmp/pc-gym-models.py
+OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_revisable_certification_study verify --pc-gym-source /tmp/pc-gym-models.py
+OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_event_time_study verify --pc-gym-source /tmp/pc-gym-models.py
+OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_event_time_study verify --pc-gym-source /tmp/pc-gym-models.py \
+  --protocol experiments/external-event-time-cartpole-followup.json \
+  --calibration results/external-event-time-cartpole-calibration.json \
+  --report results/external-event-time-cartpole-followup.json
+~~~
+
+The two exact likelihood tables were registered before the numerical run. At clock eight and the same two-bit cutoff, the return-dependent duration model should give $4864/6561$ for the best preassigned sequence and $7498932027983896928/9073861266125232027$ for the best causal rule. The cutoff experiment compares restored-state power. The theorem establishes the corresponding asymptotic improvement in minimum false certification at fixed power. The earlier CartPole and nonlinear four-tank holdouts test revisable evidence and event-driven probe completion in simulation. The original event-time replay preserves CartPole's registered termination failure. The last command replays its separately registered follow-up. A plant or hardware holdout with tied information rates and separated variances remains open. [Second-order registration](https://github.com/zhixuanlyu-beep/Local-Self-Modeling/commit/f264f47) · [Plant registration and results](EXTERNAL_REVISABLE_CERTIFICATION.md) · [Event-time registration and results](EXTERNAL_EVENT_TIME_CERTIFICATION.md)
+
+## Independent review targets
+
+- Check the random-time argument with an adversarial joint law of the return and the duration. In particular, allow completion itself to reveal information and allow a visible prefix to carry evidence before completion. The proof uses bounded overshoot and the prefix likelihood factor, and computes variance from the centered reward $\ell-\rho T$.
+- Compare the causal and preassigned classes with the same observations at the same physical deadline and required restored-state power. A preassigned sequence may depend on the deadline and independent randomness. An observed-duration-dependent choice of the next action belongs to the causal class.
+- Check whether a prior theorem already implies the same optimal error expansion and lifetime threshold under these assumptions. The controlled-diffusion envelope and the unit-step feedback coding quantile have established precedents. [Primary literature comparison](MANUSCRIPT.md#4-prior-theorems-and-the-proposed-contribution)
