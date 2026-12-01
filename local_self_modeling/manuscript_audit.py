@@ -12,7 +12,7 @@ import gzip
 from hashlib import sha256
 from itertools import combinations, product
 import json
-from math import ceil, comb, exp, floor, isclose, log, sqrt
+from math import ceil, comb, exp, floor, isclose, log, prod, sqrt
 from pathlib import Path
 from statistics import NormalDist, mean
 
@@ -1580,6 +1580,82 @@ def audit_multicell_probe_allocation():
     return rational_cases, physical_cases
 
 
+def audit_adaptive_probe_exponents():
+    stem = "external-adaptive-probe-exponent"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = (json.loads(raw, parse_float=Decimal) for raw in (raw_plan, raw_calibration))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes(), parse_float=Decimal)
+    digest = sha256(raw_plan).hexdigest()
+    check((frozen["protocol_sha256"], report["protocol_sha256"]), (digest, digest), "adaptive exponent protocol")
+    check(sha256(raw_calibration).hexdigest(), report["calibration_sha256"], "frozen adaptive exponent policies")
+    tolerance = Decimal("4e-12")
+    most = max(plan["horizons"])
+
+    def binary_errors(d):
+        p = (1 + d) / 2
+        values = [Decimal("0.5")]
+        midpoint_mass = Decimal(1)
+        for m in range((most + 1) // 2):
+            odd = values[-1] - (p - Decimal("0.5")) * midpoint_mass
+            values.extend((odd, odd))
+            midpoint_mass *= Decimal(2 * (2*m + 1)) / (m + 1) * p * (1 - p)
+        return values
+
+    controls = frozen["exact_short"]
+    pilot, follow = controls["pilot"], controls["followup"]
+    positive = ((1, 1, 1), (-1, 1, 1), (1, -1, 1), (1, 1, -1))
+    worlds = positive + tuple(tuple(-x for x in row) for row in positive)
+    probability = (1 + Fraction(*plan["rational_strengths"][0])) / 2
+    risk = []
+    for world in worlds:
+        law = [probability if sign == 1 else 1 - probability for sign in world]
+        wanted = sum(world) > 0
+        total = Fraction(0)
+        for hits in product(*(range(n + 1) for n in pilot)):
+            scores = [2*k - n for k, n in zip(hits, pilot, strict=True)]
+            signs = [v >= 0 for v in scores]
+            vote = sum(signs) >= 2
+            mass = prod(comb(n, k) * p**k * (1 - p)**(n-k)
+                        for n, k, p in zip(pilot, hits, law, strict=True))
+            if all(sign == vote for sign in signs):
+                total += mass * (vote != wanted)
+                continue
+            queried = min((i for i, sign in enumerate(signs) if sign == vote), key=lambda i: (abs(scores[i]), i))
+            p = law[queried]
+            total += mass * sum(comb(follow, k) * p**k * (1-p)**(follow-k)
+                                for k in range(follow+1) if ((scores[queried] + 2*k - follow >= 0) != wanted))
+        risk.append(total)
+    check([(a+b)/2 for a, b in zip(risk[:4], risk[4:], strict=True)], list(map(Fraction, controls["risks"])),
+          "exact pilot-count control")
+
+    tested = 0
+    with localcontext() as context:
+        context.prec = 50
+        for name, row in report["plants"].items():
+            d = row["strengths"]
+            specification = frozen["plants"][name]["design"]
+            check(row["design"], specification, "held-out rule is frozen")
+            single, second, third = [binary_errors(x) for x in d]
+            partial = [min(single[a] + second[t - a] for a in range(t+1)) for t in range(most+1)]
+            for h, cell in row["risks"].items():
+                n = int(h)
+                lower = min(third[k] + partial[n-k] for k in range(n+1)) / 3
+                check(abs(lower - cell["universal_fixed_lower"]) < tolerance, True, "independent fixed-design lower bound")
+                check(max(cell["adaptive_pair_risks"]), cell["adaptive_worst"], "all adaptive opposite worlds")
+                check(max(cell["fixed_pair_risks"]), cell["fixed_worst"], "all fixed opposite worlds")
+                check(cell["adaptive_worst"] <= cell["proved_finite_upper"] + tolerance,
+                      True, "adaptive risk within its proved finite bound")
+                tested += 1
+            fixed_rate = 1 / sum(-2 / (1 - x*x).ln() for x in d)
+            check(abs(fixed_rate - row["rates"]["optimal_fixed_rate"]) < tolerance,
+                  True, "nonadaptive asymptotic exponent")
+            last = row["risks"][str(most)]
+            check(row["gates"]["beats_every_fixed_design"], last["adaptive_worst"] < last["universal_fixed_lower"],
+                  "strict advantage over all fixed designs")
+    return tested, len(positive)
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1611,3 +1687,4 @@ if __name__ == "__main__":
     print("Observable transport certificate and negative-control cases", audit_observable_transport_certificate())
     print("Protected deployment risk comparisons and retained gate failures", audit_protected_deployment_probes())
     print("Multicell rational games and frozen physical comparisons", audit_multicell_probe_allocation())
+    print("Adaptive exponent holdouts and exact short opposite-world pairs", audit_adaptive_probe_exponents())

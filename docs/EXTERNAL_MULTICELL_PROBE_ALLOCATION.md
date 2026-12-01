@@ -52,6 +52,8 @@ $$
 
 两类模型均通过预测及自适应优势门槛。最大预测偏差为 0.0036 个百分点。差距在四水箱更小。六次试探下的绝对风险仍高。这些数字检验了策略之间的有限比较，实体安全保证还需要更多证据、可独立核实的试探接口和试探到部署间的稳定性。[完整留出结果](../results/external-multicell-probe-allocation.json)
 
+后续证明给出了任意三类正票强度下严格更快的可达误差指数，并在 512 次留出中排除了所有同预算固定策略。[自适应指数和长预算留出](EXTERNAL_ADAPTIVE_PROBE_EXPONENT.md)
+
 ~~~bash
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_multicell_probe_allocation_study verify --pc-gym-source /tmp/pc-gym-models.py
 python -m local_self_modeling.manuscript_audit
