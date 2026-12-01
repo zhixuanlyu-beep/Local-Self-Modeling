@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "base": "b0b6c26",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.213, -0.755, -0.437, -0.156, 0.012, 0.158, 0.446, 0.808, 1.191],
+  "validation_offsets": [-1.152, -0.825, -0.485, -0.109, 0.035, 0.125, 0.497, 0.832, 1.154],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "votes_per_bank": 64,
+  "sample_sizes": [128, 2048, 8192],
+  "repetitions": 32,
+  "alpha": 0.01,
+  "seed_calibration": 94092361,
+  "seed_validation": 11857423,
+  "forecast_fraction_tolerance": 0.30,
+  "high_budget_gate_fraction": 0.90,
+  "direct_pairs": [[1,2], [1,4], [2,4]],
+  "mixed_pairs": [[1,2], [1,4], [1,6]],
+  "triple": [[1,2,4]],
+  "exact_flip_rates": [[1,4], [1,5], [1,8]],
+  "protocol": [
+    "For unknown uniform nuisance subspaces observed by a family of jointly recorded linear witness packets, derive the full-law equivalence and the universal coverage condition. Give a tight example in which every original sensor pair has the same complete law and still a higher-order gap exists. Check the small optimal constructions using mixed rank-two packets.",
+    "In both continuous benchmark dynamics construct three noisy witness banks using the negative, positive and neutral response cells. Each bank in a packet contributes two conditionally independent decoded votes for the same hidden value with its unknown bank error. Compare all three direct pairs, one synchronized triple, and three mixed pairs. A mixed pair changes how the hidden perturbation feeds the physical response before measurement.",
+    "Compare complete refresh and a missing even-parity direction against full deployment. Use all subspaces consistent with confidence bounds on packet moments and repeat agreements. In a mispairing control, replace the third-bank refresh record by an independent block and verify that the entire nominal triple law equals complete refresh, while the actual joint refresh still lacks the direction.",
+    "Freeze predictions before new offsets and seeds. Four tanks use DOP853 then RK4. Both plants at the highest budget must abstain on the direct-pair alias, classify at least 90 percent of synchronized and mixed clean cases correctly, and show at least 90 percent apparent coverage in the mispairing control. Forecast error must be at most 0.30 over cell verdict fractions, and no model-valid verdict on the interval-coverage event may be wrong.",
+    "Archive all paired counts and exact alias witnesses. Independently compute all subspace decisions, and state what is needed to certify time alignment in physical operation."
+  ]
+}
