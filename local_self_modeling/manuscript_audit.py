@@ -1072,6 +1072,55 @@ def audit_intent_leakage_identification():
     return len(data["cases"]), data["cases"][-2]["minimum_composite_samples"]
 
 
+def audit_markov_intent_history():
+    raw_plan = (ROOT / "experiments/markov-intent-history.json").read_bytes()
+    plan = json.loads(raw_plan, parse_float=Decimal)
+    with gzip.open(ROOT / "results/markov-intent-history.json.gz", "rt") as stream:
+        data = json.load(stream, parse_float=Decimal)
+    check(sha256(raw_plan).hexdigest(), data["protocol_sha256"], "Markov intent protocol")
+    cap, power = plan["rho"], plan["power"]
+    tolerance = plan["tolerance"]
+    cases = 0
+    for name, channel in plan["channels"].items():
+        pi, left, right = (channel[key] for key in ("stationary", "no_intent", "intent"))
+        states = range(len(pi))
+        floor = cap * power * sum(pi[x] * right[x][y] for x, y in product(states, states) if left[x][y] == 0)
+        marginals = [[sum(pi[x] * matrix[x][y] for x in states) for y in states] for matrix in (left, right)]
+        tv = sum(abs(a - b) for a, b in zip(*marginals, strict=True)) / 2
+        observed = data["channels"][name]
+        check(abs(observed["risk_floor"] - floor) < tolerance, True, "stationary exceptional transitions")
+        check(abs(observed["marginal_tv"] - tv) < tolerance, True, "projected single-symbol variation")
+        for row in observed["cases"]:
+            value = row["risk"]
+            check(floor - tolerance <= value <= row["uniform"] + tolerance
+                  and row["uniform"] <= row["roc_upper"] + tolerance, True, "Markov risk envelope")
+            if name == "cyclic_opaque" and row["budget"] == 1:
+                exact = power * cap / (1 + (row["horizon"] - 1) * cap)
+                check(abs(value - exact) < tolerance, True, "opaque Markov channel recovers hidden schedule")
+            cases += 1
+
+    settings = plan["burst_calibration"]
+    delta, beta = settings["false_hint_rate"], settings["error_target"]
+    check([row["refresh_probability"] for row in data["burst_calibration"]],
+          settings["refresh_probabilities"], "burst calibration grid")
+    with localcontext() as context:
+        context.prec = 45
+        for row in data["burst_calibration"]:
+            zero_transition = 1 - delta * row["refresh_probability"]
+            reference_zero = (1 - delta) * zero_transition**(settings["reference_rows"] - 1)
+            error = reference_zero / (1 + reference_zero)
+            check(abs(row["error_at_reference"] - error) < tolerance, True, "burst reference error")
+            minimum = row["minimum_rows"]
+            target = beta / (1 - beta)
+            if minimum is None:
+                check(zero_transition == 1 and 1 - delta > target, True, "frozen burst never meets target")
+            else:
+                first_pass = (1 - delta) * zero_transition**(minimum - 1)
+                predecessor = (1 - delta) * zero_transition**(minimum - 2)
+                check(first_pass <= target < predecessor, True, "sharp burst row count")
+    return cases, len(data["burst_calibration"])
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1094,3 +1143,4 @@ if __name__ == "__main__":
     print("Silent action scheduling grid and rational value", audit_silent_action_minimax())
     print("Noisy intent channel controls and rational witnesses", audit_noisy_action_intent())
     print("Intent leakage calibration grid and longest one-fault sample size", audit_intent_leakage_identification())
+    print("Markov intent case grid and burst calibration cases", audit_markov_intent_history())

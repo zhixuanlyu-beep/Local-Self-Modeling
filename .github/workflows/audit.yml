@@ -809,6 +809,10 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
         run: python -m local_self_modeling.intent_leakage_identification_study verify
+      - name: Replay the Markov intent-history games
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.markov_intent_history_study verify
       - name: Verify repeated revocation controls and exact mixture truncation
         run: |
           python -m local_self_modeling.repeated_hidden_revocation_study run --output "$RUNNER_TEMP/repeated-hidden-revocation.json.gz"

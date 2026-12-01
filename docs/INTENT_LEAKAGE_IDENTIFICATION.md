@@ -60,3 +60,5 @@ python -m local_self_modeling.manuscript_audit
 ~~~
 
 [事前登记](../experiments/intent-leakage-identification.json) · [数值结果](../results/intent-leakage-identification.json.gz)
+
+提示成簇时，连续日志的样本门槛还受刷新概率约束。同样的逐槽误报率可以对应相差千倍的日志长度。[依赖历史的精确对照](MARKOV_INTENT_HISTORY.md)
