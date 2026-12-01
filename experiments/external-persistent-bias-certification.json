@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "base": "5c4067f",
+  "source_protocol_sha256": "24be20a8384246d199d3397b932b02aba253fdb81a75dab02c78334ffceac424",
+  "calibration_offsets": [-1.21, -0.75, -0.34, 0.34, 0.75, 1.21],
+  "validation_offsets": [-1.29, -0.93, -0.58, -0.19, 0.19, 0.58, 0.93, 1.29],
+  "half_bias_gap_fraction": 0.5,
+  "block_horizons": [4, 8, 16],
+  "initial_positive_bias_probability": 0.5,
+  "switch_probabilities": [0, 0.005, 0.05, 0.5],
+  "calibration_false_budget": 0.04,
+  "heldout_false_budget": 0.05,
+  "acceptance": {
+    "minimum_single_receipt_marginal_kl": 0.15,
+    "minimum_paired_kl": 0.3,
+    "minimum_paired_power": 0.97,
+    "maximum_paired_forecast_error": 0.01,
+    "maximum_slow_switch_alias_power": 0.65,
+    "minimum_wrong_iid_false_risk": 0.25,
+    "minimum_broken_pair_false_risk": 0.2,
+    "maximum_paired_sign_tv": 1e-12
+  },
+  "protocol": [
+    "Use the same CartPole and nonlinear four-tank native responses, sensor noise and source model pins as the shared-disturbance study. Fit the payload Gaussian comparator on disjoint calibration offsets only. Every native run freshly draws an unobserved reset offset from the corresponding split. Integrate comparator noise analytically. Set additive comparator bias to plus or minus half the calibration response gap. The sign is hidden, initially fair, constant inside each two-run block, and flips between blocks with the registered hazard for ordinary controls. Use DOP853 and RK4 for four-tank calibration and holdout respectively.",
+    "Both interfaces use two equal-duration native runs per block. The ordinary interface uses two positive-polarity readings. The differential interface inverts the second raw response and its reference before applying the same comparator offset and then flips the returned bit orientation. The two oriented probabilities at fixed hidden sign are thus p(theta,z) and p(theta,-z). Deliver their sum. This provides a candidate invariant even if the sign is selected from prior history. Neither interface observes the sign. There are no within-block observations before the pair is complete.",
+    "On calibration freeze a likelihood-ranked terminal test with exact 0.04 false risk at every registered horizon, with randomized boundary, using the differential sum counts. Also freeze the ordinary terminal test that would be calibrated if signs were independently fair between the two-run blocks. Compute its actual false risk under every registered switching probability by an exact hidden-state count recursion. For the ordinary interface give a testing upper bound at 0.05 false risk using the no-switch pair of ambiguous frozen-sign branches. Compute their finite transcript total variation via exact binomial probabilities, alongside the product coupling bound. Include an exact rational frozen-sign example with positive marginal KL and a nonzero testing floor.",
+    "As a negative control change sign between the two reads, choosing the first negative and the second positive in failed-state evaluation while keeping the frozen differential test. Report its false risk. Verify the two causal polarities can no longer be represented by the same block sign in this control. Replay the count recursions against explicit short transcript enumeration.",
+    "Publicly freeze calibration laws, release boundaries, predicted false risks and powers and alias bounds before any validation trajectory. Evaluate all registered quantities on the disjoint held-out response laws. Apply all gates at the largest horizon, including a strong paired test, an ordinary slow-switch upper bound, miscalibration of the independent-block ordinary test and failure of the broken pair control. Retain every horizon and failed gate. The test uses engineered sign inversion and fixed block duration. It concerns a hidden nuisance shared across time, with renewal in the native plant and observation noise."
+  ]
+}
