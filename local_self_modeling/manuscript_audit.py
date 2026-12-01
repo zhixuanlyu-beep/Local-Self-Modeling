@@ -1266,6 +1266,56 @@ def audit_external_safe_action_bit_transfer():
     return len(data["plants"]), counts
 
 
+def audit_external_diagnostic_carryover():
+    stem = "external-diagnostic-carryover"
+    raw_plan = (ROOT / f"experiments/{stem}.json").read_bytes()
+    raw_forecast = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, forecast = (json.loads(raw, parse_float=Decimal) for raw in (raw_plan, raw_forecast))
+    data = json.loads((ROOT / f"results/{stem}.json").read_bytes(), parse_float=Decimal)
+    check(forecast["protocol_sha256"], sha256(raw_plan).hexdigest(), "diagnostic carryover plan")
+    check(data["protocol_sha256"], forecast["protocol_sha256"], "holdout carryover plan")
+    check(data["calibration_sha256"], sha256(raw_forecast).hexdigest(), "frozen carryover forecast")
+    tolerance = Decimal("5e-11")
+    invalid, decisions = 0, 0
+    for name, row in data["plants"].items():
+        high, low = (mean(row["deployment_clean"][route]) for route in ("high", "low"))
+        has_domain_failure = False
+        for key, condition in row["conditions"].items():
+            if "invalid_rows" in condition:
+                has_domain_failure = True
+                failures = condition["invalid_rows"]
+                check(len(failures) == len({(item["order"], tuple(item["offsets"])) for item in failures}),
+                      True, "distinct carryover domain errors")
+                invalid += len(failures)
+                continue
+            high_first, low_first = (condition["joint"][order] for order in ("high_first", "low_first"))
+            first = high_first[2] + high_first[3] - low_first[2] - low_first[3]
+            second = low_first[1] + low_first[3] - high_first[1] - high_first[3]
+            check(abs((first + second) / 2 - condition["contrasts"]["balanced"]) < tolerance,
+                  True, "independent carryover decomposition")
+            for n in plan["pair_budgets"]:
+                for method, stats in condition["budgets"][str(n)].items():
+                    error = stats["orientation_error"]
+                    check(abs(stats["deployment_early"] - ((1 - error) * high + error * low)) < tolerance,
+                          True, "selected clean-route outcome")
+                    decisions += 1
+                current = condition["budgets"][str(n)]["first_period"]
+                check(current, row["conditions"]["physical/0"]["budgets"][str(n)]["first_period"],
+                      "first period unaffected by subsequent carryover")
+                if key == "sensor/1":
+                    check(high_first[1] == high_first[2] and low_first[1] == low_first[2],
+                          True, "latched readout symmetric within either order")
+                    check(condition["budgets"][str(n)]["balanced"]["orientation_error"], Decimal("0.5"),
+                          "latched balanced rule guesses")
+        check(row["gates"]["registered_domains"], not has_domain_failure, "carryover domain acceptance")
+        check(row["accepted"], all(row["gates"].values()), "carryover acceptance")
+    controls = forecast["exact_controls"]
+    check(Fraction(controls["route_carryover_second"]["contrasts"]["balanced"]), Fraction(-7, 40), "reversal witness")
+    check(Fraction(controls["route_carryover_second"]["two_pair_errors"]["balanced"]), Fraction(1271, 2000),
+          "exact reversal error")
+    return decisions, invalid
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -1292,3 +1342,4 @@ if __name__ == "__main__":
     print("Controller-visible history models and finite witness candidates", audit_observed_history_limit())
     print("Safe diagnostic arms, risk caps and protected orientation grid", audit_safe_action_bit_discovery())
     print("Continuous task-bit transfer dynamics and held-out counts", audit_external_safe_action_bit_transfer())
+    print("Carryover decision rates and retained domain failures", audit_external_diagnostic_carryover())

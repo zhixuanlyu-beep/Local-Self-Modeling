@@ -39,6 +39,8 @@ $$
 
 这里的结果检验了从带标签诊断到后续物理模拟回执的因果对照。受保护诊断由隔离模拟与独立复位提供，增益交换和二元任务类别由设计给定。报告的回执率衡量在规定截止前达到比较器阈值，实体装置的诊断安全、动作提交失效率和更广泛的任务发现仍需另外验证。[可重建留出](../results/external-safe-action-bit-transfer.json)
 
+放宽组内复位后，仅有标签和平衡顺序仍可能学错。后续留出区分了物理终态残留和传感器残留，并保留了小车的模型域失败。[复位残留检验](EXTERNAL_DIAGNOSTIC_CARRYOVER.md)
+
 ~~~bash
 python -m pip install numpy==2.3.5 scipy==1.17.0 gymnasium==1.2.1 'jax[cpu]==0.4.38'
 curl -fsSL https://raw.githubusercontent.com/MaximilianB2/pc-gym/f78d195162ad6056ab1d047d3b6ac53d78b2f13b/src/pcgym/model_classes.py -o /tmp/pc-gym-models.py

@@ -28,7 +28,7 @@ def cart_initial(settings, mode, offset):
     return tuple(value + offset * scale for value, scale in zip(base, settings["offset_scales"], strict=True))
 
 
-def cart_trajectory(plant, settings, clock, mode, initial, nominal):
+def cart_trajectory(plant, settings, clock, mode, initial, nominal, *, offset=None):
     env = plant()
     sign = 1 - 2 * mode
     env.state = tuple(initial)
@@ -40,14 +40,16 @@ def cart_trajectory(plant, settings, clock, mode, initial, nominal):
     for step in range(1, clock["cap"] + 1):
         _, _, terminated, _, _ = env.step(1 - mode)
         if terminated:
-            raise ValueError(f"CartPole terminated at tick {step}, mode {mode}, initial {tuple(initial)}, nominal {nominal}")
+            start = f"initial {tuple(initial)}" if offset is None else f"offset {offset}"
+            raise ValueError(f"CartPole terminated at tick {step}, mode {mode}, {start}, nominal {nominal}")
         if step in clock["sample_clocks"]:
             readings.append(float(sign * (env.state[1] - origin)))
     return readings, env.state
 
 
 def cart_progress(plant, settings, clock, mode, offset, nominal):
-    return cart_trajectory(plant, settings, clock, mode, cart_initial(settings, mode, offset), nominal)[0]
+    initial = cart_initial(settings, mode, offset)
+    return cart_trajectory(plant, settings, clock, mode, initial, nominal, offset=offset)[0]
 
 
 def tank_initial(settings, mode, offset):
