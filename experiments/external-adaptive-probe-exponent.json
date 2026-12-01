@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "base": "dba788e",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.277, -0.791, -0.416, -0.163, 0.013, 0.161, 0.422, 0.789, 1.276],
+  "validation_offsets": [-1.143, -0.872, -0.493, -0.121, 0.027, 0.117, 0.507, 0.883, 1.141],
+  "gains": {"high": 1.0, "low": 0.88},
+  "neutral_width_in_offset_units": 0.2,
+  "event_cutoff_index": 1,
+  "horizons": [32, 64, 128, 256, 512],
+  "short_horizon": 12,
+  "rational_strengths": [[1, 2], [1, 2], [1, 2]],
+  "forecast_tolerance": 0.005,
+  "minimum_rate_ratio": 1.4,
+  "protocol": [
+    "Three independent hidden signs determine the majority action. Use independent signed votes and a fixed total budget. Start with pilot counts proportional to inverse per-cell Chernoff information, then, if the pilot signs split, spend the remaining budget on the least-confident cell among the pilot majority, comparing absolute log-likelihood scores. If the pilot is unanimous, issue that sign. Symmetrize globally.",
+    "Derive the finite union bound from the only two terminal error families: two pilot true-signed scores sum to a nonpositive number, or one full hypothetical score is nonpositive. Balance the exponents and compare them to the established optimum over all nonadaptive allocations. Do not claim the exact adaptive exponent.",
+    "For two physical benchmark models, freeze pilot allocations, weights and all anticipated risks from independent calibration offsets. Evaluate the fixed policy under every sign configuration on disjoint physical holdouts. Retain the input laws, worst risks, and ratio of the proved attainable adaptive exponent to the exact fixed exponent. Use the inherited DOP853/RK4 split on four tanks.",
+    "Evaluate finite errors exactly over pilot counts and binomial second votes, verify short risks by enumerating full receipt paths with rational arithmetic, and compute a lower bound over every randomized nonadaptive allocation from the three pivotal opposing pairs. Keep separately the exponent-optimal fixed allocation baseline and the universal finite lower bound.",
+    "Compare both finite comparators across all budgets, and explicitly retain any failure of the stronger stress gate requiring held-out adaptive risk at the largest budget to beat the universal nonadaptive lower bound. Require the registered forecast tolerance and calibration-predicted exponent ratio on both held-out law families."
+  ]
+}
