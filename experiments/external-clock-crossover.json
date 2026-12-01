@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "base": "a7facbc",
+  "physical_source": {
+    "file": "experiments/external-private-reference.json",
+    "sha256": "b32c74025b3df8f7f362765edb1f1f4a5794b1f9f32cdda79945143ddc874a02"
+  },
+  "calibration_offsets": [-1.201, -0.752, -0.425, -0.151, 0.014, 0.173, 0.447, 0.812, 1.212],
+  "validation_offsets": [-1.155, -0.821, -0.487, -0.111, 0.039, 0.126, 0.492, 0.829, 1.153],
+  "gains": {"high": 1.0, "low": 0.35},
+  "ticks": 7,
+  "sample_sizes": [8192, 262144],
+  "repetitions": 32,
+  "alpha": 0.01,
+  "seed_calibration": 51029383,
+  "seed_validation": 34768321,
+  "forecast_fraction_tolerance": 0.30,
+  "high_budget_gate_fraction": 0.90,
+  "max_relative_lag": 4,
+  "assignments": [[0,1],[1,0],[0,0],[1,1]],
+  "cases": {
+    "stable_both": {"physical": [0,2], "receiver": [0,1], "start": [0,1,0,1], "interaction": [[0,0],[0,0]]},
+    "stable_physical": {"physical": [0,2], "receiver": [0,0], "start": [1,0,1,0], "interaction": [[0,0],[0,0]]},
+    "stable_receiver": {"physical": [0,0], "receiver": [0,2], "start": [0,1,0,1], "interaction": [[0,0],[0,0]]},
+    "hidden_interaction": {"physical": [0,2], "receiver": [0,0], "start": [0,0,0,1], "interaction": [[0,2],[1,1]]},
+    "common_receiver_physical_lag": {"physical": [0,2], "receiver": [0,0], "start": [0,1,0,1], "interaction": [[0,1],[0,1]]}
+  },
+  "protocol": [
+    "Test whether swapping two physical paths across two readout receivers separates relative physical and report lags, with an unknown common start time in each assignment. Add both same-path assignments as consistency checks. Derive what an integer-lag confidence set can certify and construct complete-law aliases that limit the causal attribution.",
+    "Use the pinned CartPole and PC-Gym trajectories under high and low randomized gain from new reset offsets. Collect seven native ticks and freeze the common observation scale from calibration. Keep the paired binary-sensor mechanism of the active clock marker study. Use DOP853 calibration and RK4 holdout for four tanks.",
+    "Expose private gain-signed observations to the estimator, keeping separate blocks for each assignment, no labelled delays and no response template. Compare signed mean intervals under candidate relative shifts and compute mutually compatible integer differences under the crossed and four-assignment models. Score stable recovery, unresolved cases and rejection separately.",
+    "The hidden non-additive interaction must match complete raw laws of the stable case under both swapped assignments while same-path controls expose the inconsistency. The pure receiver-linked pre-report lag must match the stable complete raw laws for all four assignments while true report delay is different. Use exact replay assertions for the aliases.",
+    "Freeze predictions before validation. Both plants at highest budget must recover the registered stable differences in at least 90 percent of trials, detect at least 90 percent of hidden interactions with the four-way check, and misattribute at least 90 percent of the intentionally aliased receiver-linked pre-report lag. Forecast fraction errors must be at most 0.30. Archive counts, ambiguity sets and all failures."
+  ]
+}
