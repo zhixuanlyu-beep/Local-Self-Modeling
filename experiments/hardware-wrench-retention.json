@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "base": "72d68491938b932613f032608aaa92e33ff7af94",
+  "record": 11096791,
+  "files": {
+    "baseline": ["1-baseline_wrench.csv", "7b45134e2e6158423677e010806163c9"],
+    "vibration": ["2-vibrations_wrench.csv", "2615e4ea26bee3cfcfe06f919d931165"],
+    "contact": ["3-vibrations-contact_wrench.csv", "1c271a0085c8abcfa4bb99b36910da41"]
+  },
+  "window_ms": [20, 50, 100, 200],
+  "minimum_retained_samples": 3,
+  "maximum_read_gap_ms": 5,
+  "hypothetical_force_error_n": 0.05,
+  "baseline_band_quantile": 0.995,
+  "baseline_band_padding_n": 0.15,
+  "minimum_half_band_n": 0.30,
+  "slew_calibration_multiplier": 2.0,
+  "gates": {"minimum_eligible_per_profile": 40, "minimum_contact_excursions_with_accepted_endpoints": 3, "require_nominal_slew_refuted_in_some_holdout": true},
+  "protocol": [
+    "Use all three pinned ATI wrist force-torque files from the KUKA LBR Med rotation experiment. Read only the baseline until publication of the numeric calibration. Work in each FTS file's own microsecond time, use the force-vector norm, and explicitly do not infer command, actuation or cross-sensor synchronization. The measured load includes gravity, inertia and contact. The task band is an analytic replay convention, not a device safety limit.",
+    "Freeze band center at the baseline median and half-width at max(minimum_half_band, quantile of absolute deviation plus padding). For a falsifiable directional slew candidate use two times the largest positive and negative one-step baseline slope, separately. This is a candidate to refute on validation samples, not a verified continuous-time rate.",
+    "Partition each held-out FTS record into nonoverlapping timestamp bins for each registered duration starting at its first sample. Keep bins whose start and end observations are within the registered gap of the bin edges, with at least the registered number of samples and no internal timestamp gap above the same bound. Score only between the first and last actual sample in each eligible bin. Compare first-only, both endpoints and the rate-cone rule applied to the two endpoints using the hypothetical force error. An observed excursion occurs when a recorded interior value, even with that error, is outside the band. Test the same observations for inconsistency with the baseline rate allowing endpoint error, using all pairs within each eligible window. Report outcomes by run and duration and do not pool overlapping durations as independent trials.",
+    "Prove sharp intersample extrema under bounded interval measurements and certified asymmetric slew. Give a same-ends counterexample to unconditional retention, and an independent checker. Publish calibration before reading holdout numeric values. Retain all failed gates and report whether the data can verify physical interlock or continuous retention."
+  ]
+}
