@@ -156,14 +156,8 @@ def run(plan, law, passive, reference, detector, private, center, mix, weak, sca
     return round_report(result)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("calibrate", "validate", "verify"))
-    parser.add_argument("--pc-gym-source", type=Path, required=True)
-    args = parser.parse_args()
-    raw = PLAN.read_bytes()
-    plan, digest = read_json(raw), sha256(raw).hexdigest()
-    previous = pinned(PASSIVE_CALIBRATION, plan["passive_calibration_sha256"])
+def physical_inputs(passive_calibration_sha256, pc_gym_source):
+    previous = pinned(PASSIVE_CALIBRATION, passive_calibration_sha256)
     passive = pinned(PASSIVE_PLAN, previous["protocol_sha256"])
     source_reference = pinned(REFERENCE_CALIBRATION, passive["reference_calibration_sha256"])
     reference = pinned(REFERENCE_PLAN, source_reference["protocol_sha256"])
@@ -178,9 +172,19 @@ def main():
     private = pinned(PRIVATE_PLAN, mirror["private_order_sha256"])
     center = pinned(CENTER, mirror["center_calibration_sha256"])["plants"]["four_tank"]["sensor"]
     contract = pinned(PLAN.with_name(source["plant_contract"]), source["plant_contract_sha256"])
-    plant = load_plants(contract, args.pc_gym_source)["four_tank"]
-    setup = (plan, law, passive, reference, mirror["detector"], private, center, source["receipt_randomization"],
-             contract["four_tank"]["pump_gain_multiplier_weak"], scale, plant)
+    plant = load_plants(contract, pc_gym_source)["four_tank"]
+    return (law, passive, reference, mirror["detector"], private, center, source["receipt_randomization"],
+            contract["four_tank"]["pump_gain_multiplier_weak"], scale, plant)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", choices=("calibrate", "validate", "verify"))
+    parser.add_argument("--pc-gym-source", type=Path, required=True)
+    args = parser.parse_args()
+    raw = PLAN.read_bytes()
+    plan, digest = read_json(raw), sha256(raw).hexdigest()
+    setup = (plan, *physical_inputs(plan["passive_calibration_sha256"], args.pc_gym_source))
     if args.stage in ("calibrate", "verify"):
         rebuilt = {"protocol_sha256": digest, "prediction": run(*setup)}
         if args.stage == "calibrate":
