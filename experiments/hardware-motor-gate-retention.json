@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "base": "e02e3bc9e83a73480c918eca115a40f053f4ca21",
+  "archive": {
+    "dataset_id": "gphc6wy6p5",
+    "id": "6d7710fe-d167-44f3-8cae-c4eb84e007c5",
+    "bytes": 8166135697,
+    "tail_bytes": 262144,
+    "tail_sha256": "62fd19a70d72d832c602cb2a624b701f79a68543b2f37c1454d2cba5f217d931"
+  },
+  "root": "BLDC_LSEC_Dataset_v1/",
+  "runs": {
+    "calibration": "runs/PI_Controller/20261127_PI500RPM_CC0p275A/Run01",
+    "same_condition_stall": "runs/PI_Controller/20261127_PI500RPM_CC0p275A/Run03",
+    "other_condition_stall": "runs/PI_Controller/20261127_PI400RPM_CC0p150A/Run01"
+  },
+  "members": {
+    "BLDC_LSEC_Dataset_v1/runs/PI_Controller/20261127_PI500RPM_CC0p275A/Run01/digital.csv.gz": {
+      "start": 6833493288,
+      "end": 6877934456,
+      "bytes": 46798592,
+      "crc32": 200480757,
+      "sha256": "b0ddffcffdd39ad39fce9196e1e16bb62340739a6c97262802d0e49cdac3caa4"
+    },
+    "BLDC_LSEC_Dataset_v1/runs/PI_Controller/20261127_PI500RPM_CC0p275A/Run01/msp.csv": {
+      "start": 6877948706,
+      "end": 6878022200,
+      "bytes": 537320,
+      "crc32": 327837989,
+      "sha256": "b3fd8a648fc21b03c94ac8facfd9402f8b01900143eab30d381b8d1bce80dc14"
+    },
+    "BLDC_LSEC_Dataset_v1/runs/PI_Controller/20261127_PI500RPM_CC0p275A/Run01/f280.csv": {
+      "start": 6877934456,
+      "end": 6877948706,
+      "bytes": 104147,
+      "crc32": 3510367789,
+      "sha256": "af1ada08e765502c9c324ba5708743b2ba793d83c528cd3295dc1064a5dc892b"
+    },
+    "BLDC_LSEC_Dataset_v1/runs/PI_Controller/20261127_PI500RPM_CC0p275A/Run03/digital.csv.gz": {
+      "start": 6922327968,
+      "end": 6964210957,
+      "bytes": 44105399,
+      "crc32": 354734171,
+      "sha256": "1beb1c80fd3d3adb0d86e940b89aa5c3c8439303c79208e3ac35ece9b711d9f4"
+    },
+    "BLDC_LSEC_Dataset_v1/runs/PI_Controller/20261127_PI500RPM_CC0p275A/Run03/msp.csv": {
+      "start": 6964225130,
+      "end": 6964297644,
+      "bytes": 536736,
+      "crc32": 2848967793,
+      "sha256": "80b4d3a3b16fc4dc03d6e8246e20131aa7f1bf64d703d4cd857bd114c7d10e2f"
+    },
+    "BLDC_LSEC_Dataset_v1/runs/PI_Controller/20261127_PI500RPM_CC0p275A/Run03/f280.csv": {
+      "start": 6964210957,
+      "end": 6964225130,
+      "bytes": 104067,
+      "crc32": 4280123850,
+      "sha256": "2589267d869321e643fb5f32bfba2f652140efdf680fab62c96d051d99553d68"
+    },
+    "BLDC_LSEC_Dataset_v1/runs/PI_Controller/20261127_PI400RPM_CC0p150A/Run01/digital.csv.gz": {
+      "start": 5731954816,
+      "end": 5772402226,
+      "bytes": 42455463,
+      "crc32": 3237798076,
+      "sha256": "aa448e0cd1dc85059ddbf44c55da2183eed84a5d7e135622cb931341e1af671c"
+    },
+    "BLDC_LSEC_Dataset_v1/runs/PI_Controller/20261127_PI400RPM_CC0p150A/Run01/msp.csv": {
+      "start": 5772416429,
+      "end": 5772489558,
+      "bytes": 535359,
+      "crc32": 3177195510,
+      "sha256": "2dbacd5d2715f2b6bf10b5744ece4d5fd45e90f1512ccc650b089966a17e3334"
+    },
+    "BLDC_LSEC_Dataset_v1/runs/PI_Controller/20261127_PI400RPM_CC0p150A/Run01/f280.csv": {
+      "start": 5772402226,
+      "end": 5772416429,
+      "bytes": 104031,
+      "crc32": 403044696,
+      "sha256": "37e7abbacc741ba4d95a6c60134493e0f2cf0afd30f9801345aef36e48de8d32"
+    }
+  },
+  "minimum_all_off_ms": [
+    20,
+    50,
+    100
+  ],
+  "minimum_coherent_hall_steps": 3,
+  "reference_encoder_cpr": 4000,
+  "gates": {
+    "minimum_holdouts_with_software_stall": 2,
+    "minimum_holdouts_with_same_clock_motion_after_gate_low": 1
+  },
+  "protocol": [
+    "Use the pinned Penn State BLDC-LSEC measurement release. Identify the three runs from the public metadata before using signal values. The rotating 500 RPM, 0.275 A Run01 is calibration. Hold out the same-condition Run03 and the 400 RPM, 0.150 A Run01. They were tagged stall and restart by the publisher; no digital gate-rotor outcomes were read. Fetch only the registered ZIP members, verify the public file manifest and source directory fingerprint, and archive the calibration before reading held-out measurement values.",
+    "Reconstruct routed Hall and high-side gate-driver input states on the same Saleae digital time base. An all-low episode starts only after a recorded active input changes to all three inputs low. Close it at any high input or the last observed recorder timestamp. Count legal Hall steps only strictly within the episode. Require the two codes to be consecutive on the six-sector Gray cycle. Reset the signed streak on an invalid or opposite transition. Declare observed coherent rotor motion when at least three consecutive steps have the same direction. Use the 20 ms minimum as primary; 50 and 100 ms are sensitivity. Record median cadence from the separate direct encoder and MSP fault-state counts, and do not subtract times across those clocks without an independent calibration.",
+    "Test both held-out software stalls and at least one same-clock sustained gate-low episode containing coherent Hall motion. Label the electrical observation at the measured high-side input probe, not absence of torque, physical motor isolation, or validated safety interlock. Distinguish fault-state telemetry, electrical probe state and mechanical evidence. Give an exact sampled-motion counterexample with no detected movement, and retain all failed gates."
+  ]
+}
