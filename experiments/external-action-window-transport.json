@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "base": "3f4984c8a36aa073888fa0ad19614d2652ec75f4",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.19, -0.62, -0.27, 0.24, 0.73, 1.16],
+  "validation_offsets": [-1.34, -0.91, -0.57, -0.18, 0.16, 0.51, 0.86, 1.28],
+  "calibration_seed": 440829,
+  "validation_seed": 990687,
+  "deadlines": [6144, 12288, 24576],
+  "window_width": 128,
+  "capture_cutoff_padding": 256,
+  "replicates_per_case": 1536,
+  "inward_margin_sigma": 0.26,
+  "positive_saturation_sigma": 0.45,
+  "pilot_probability": 0.3333333333333333,
+  "upward_displacement_sigma": 1.18,
+  "cart_force_multipliers": [0.871, 0.949, 1.095, 1.134],
+  "tank_outlet_multipliers": [1.067, 1.019, 0.956, 0.916],
+  "profiles": {
+    "forward_safe": {"capture": 1, "action": 1, "timing": "within"},
+    "forward_failure": {"capture": 2, "action": 3, "timing": "within"},
+    "reverse_failure": {"capture": 1, "action": 0, "timing": "within"},
+    "expiry_failure": {"capture": 1, "action": 0, "timing": "after"}
+  },
+  "policies": ["snapshot", "directional", "symmetric"],
+  "acceptance": {
+    "minimum_safe_directional_power": 0.93,
+    "maximum_safe_symmetric_power": 0.065,
+    "minimum_stale_snapshot_false_release": 0.93,
+    "maximum_in_scope_false_release": 0.065,
+    "minimum_unchecked_release": 0.93,
+    "maximum_forecast_error": 0.065
+  },
+  "protocol": [
+    "Inherit native preparations, reference brackets, comparator phases, scales, physical clock charges and bets. Use four fixed hidden force or outlet factors, in order from low-outside through two interior values to high-outside. Re-evaluate all native responses at the registered new preparation offsets. Use DOP853 for four-tank calibration and RK4 in validation. Within each episode an offset is fixed. After capture cutoff the hidden factor stays fixed or changes once as specified, before the candidate action window unless it is an expiry stress. The transition direction and magnitude contract is supplied and evaluated on this finite family. No continuous-time actuator or load bound is assumed from the simulator alone.",
+    "Treat each deadline T as a separate design for the appointment window [T-window_width,T]. Only captures delivered by T-window_width-capture_cutoff_padding contribute. Choose the actual action time at either endpoint according to the last completed signal receipt. In the expiry stress deliver the action at T+1 plus that receipt, when the late change has already happened. The directional and symmetric policies enforce the declared interval; the snapshot rule is a stale control that permits the release after expiry. Archive the counterfactual directional counts if its expiry check is omitted. Hold the capture response fixed while drawing the pilot or an independent fair boundary direction. Use the previously proved score and shared detector noise. Directional tightens only the upper boundary by the displacement bound. Symmetric tightens both; snapshot tightens neither. Use common preparations and underlying RNG across policy and attack comparisons where meaningful, with realized receipt-dependent clocks for each policy.",
+    "For each fixed appointment prove that unsafe action selections cannot retain evidence from a captured state whose entire reachable action window is safe. Stop a shadow capital at the first such capture without revealing it to the controller. This yields risk control for a data-dependent selection inside that window without conditioning on the final state. Specify valid risk allocation across appointments. Prove maximal deterministic transport under sharp signed displacement bounds and an exact indistinguishability example after cutoff, then check native state geometry and all registered comparisons at the same costs. Freeze forecasts before running validation and retain failures."
+  ]
+}
