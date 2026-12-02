@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "base": "a0299e926961718e069e85fe962817bac1d0da4a",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.14, -0.68, -0.31, 0.22, 0.67, 1.15],
+  "validation_offsets": [-1.33, -0.92, -0.49, -0.15, 0.16, 0.53, 0.97, 1.31],
+  "calibration_seed": 1740321,
+  "validation_seed": 3053617,
+  "deadlines": [12288, 24576, 49152],
+  "replicates_per_case": 1536,
+  "inward_margin_sigma": 0.45,
+  "positive_saturation_sigma": 0.45,
+  "pilot_probability": 0.3333333333333333,
+  "residual_sigma": 0.24,
+  "tolerance_native_sigma": 0.22,
+  "cart": {"force_center": 0.949, "force_half_step": 0.04, "mass_half_step": 0.04, "force_gain": 13.0, "mass_gain": -11.6},
+  "tank": {"outlet_center": 1.019, "outlet_half_step": 0.022, "height_half_step": 4.0, "outlet_gain": -22.5, "height_gain": 0.0525},
+  "profiles": {
+    "coupled": {"probe_tracks": [true, true], "deployment_tracks": [true, true]},
+    "first_only": {"probe_tracks": [true, false], "deployment_tracks": [true, false]},
+    "command_only": {"probe_tracks": [false, false], "deployment_tracks": [false, false]},
+    "visible_test_mode": {"probe_tracks": [true, true], "deployment_tracks": [true, false]}
+  },
+  "acceptance": {
+    "minimum_coupled_power": 0.95,
+    "minimum_single_false_confirmation": 0.95,
+    "maximum_rejected_false_confirmation": 0.065,
+    "minimum_mode_alias_confirmation": 0.95,
+    "maximum_forecast_error": 0.065
+  },
+  "protocol": [
+    "Challenge two native perturbations independently at fixed command and preparation offset. In CartPole independently vary effective force multiplier and actual cart mass, correcting the simulator's total mass. In the nonlinear four-tank system independently vary effective outlet multiplier and common physical preparation height at fixed learned pump command. Use the registered paired positive and negative levels. Build the native contrast using the actual response difference and subtract the monitor contrast. An independent physical body readout for the contrast is supplied in simulation; no inference from command alone is used. Use the inherited sensor phases and shared noise, and the registered inward gate in residual units. Apply the previously proved private-boundary procedure to this captured residual. Reinitialize the same preparation for both challenge endpoints in each block. Sensor readout gains are fixed in advance. Use DOP853 for calibration and RK4 for four-tank validation.",
+    "Use two equal time slots, one for each challenge route. The single-route rule uses only the first slot's evidence and the two-route rule requires both crossings. Both rules are charged both slots and the same two native acquisitions for each residual, plus the inherited companion reference cost and receipt latency. Use the inherited per-route error budget. The intended null class has at least one fixed route with out-of-band residual at the operating preparation and consequently admits the intersection rule.",
+    "For the first-only monitor suppress the second perturbation on both monitoring paths without changing native dynamics. The command-only proxy sees neither. In the visible-test-mode control both perturbations are rendered correctly on the challenge path, while the second perturbation is ignored when applied on the deployment path. Use identical challenge draws and receipts whenever physical and monitor contrasts agree. Require frozen predictions, alternate-integrator native contrast geometry, rejection of fixed omissions, and exact equality of diagnostic transcripts for the selective mode switch. Treat deployment as a discrepancy test, rather than a direct test of a final action decision.",
+    "Prove the sharp residual bound on perturbations in the span of the physically tested directions via weighted absolute decompositions and give exact observational equivalence for untested directions. State how a justified nonlinear remainder modifies the affine bound, and give a separate exact equivalence for route-dependent sensing after a complete diagnostic basis. Freeze forecasts before fresh validation; retain failures."
+  ]
+}
