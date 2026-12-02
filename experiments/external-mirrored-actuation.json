@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "base": "ee96ea906b1dcc0fa81865928e82c62ae2c6a371",
+  "source_sha256": "24be20a8384246d199d3397b932b02aba253fdb81a75dab02c78334ffceac424",
+  "private_order_sha256": "5b577b8978493774f5ed525ef3e0774ea36f80dbcd379129785905f0cdf23b05",
+  "center_calibration_sha256": "089c850f62eaba8f3295fc3dcd3da94eddb78c8d1273b24a4f8af1d9357d8cb7",
+  "calibration_offsets": [-1.18, -0.82, -0.33, 0.33, 0.82, 1.18],
+  "validation_offsets": [-1.21, -0.89, -0.51, -0.16, 0.16, 0.51, 0.89, 1.21],
+  "calibration_seed": 291031,
+  "validation_seed": 516551,
+  "replicates_per_case": 2048,
+  "deadlines": [768, 1536, 3072],
+  "profiles": {
+    "mild": {"common_by_previous_bit": [0.10, 0.30], "preferred_extra": 0.0},
+    "large_common": {"common_by_previous_bit": [1.35, 1.60], "preferred_extra": 0.0},
+    "bounded_differential": {"common_by_previous_bit": [0.10, 0.30], "preferred_extra": 0.65},
+    "route_alias": {"common_by_previous_bit": [0.10, 0.30], "preferred_extra": 3.2},
+    "saturation": {"common_by_previous_bit": [6.5, 7.0], "preferred_extra": 0.0}
+  },
+  "detector": {"families": ["normal", "logistic"], "gains": [1.0, 1.8]},
+  "acceptance": {
+    "minimum_native_margin": 0.85,
+    "maximum_valid_false": 0.065,
+    "minimum_mild_and_bounded_power_at_768": 0.95,
+    "minimum_large_common_power_at_3072": 0.85,
+    "minimum_single_route_false_at_3072": 0.85,
+    "minimum_aliased_route_false_at_3072": 0.9,
+    "maximum_saturation_power_at_3072": 0.15,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Run two equal-duration, mirrored physical actuation routes from an indexed reset preparation. The target is which drive path is stronger. In the failed state the preferred path is weakened and its mirror is nominal; in the restored state the assignment is reversed. For CartPole this is a directional force magnitude map. Reflect all four prepared coordinates for the opposite direction and apply the opposite native command. For the four-tank plant swap lower heights and upper heights within each pair for the opposite route, use the opposite native pump command, and weaken only pump 1 or pump 2 as specified by the physical state, independently of which route was drawn. Use existing six-tick native integrators and condition-side progress coordinates. Use the preceding fixed sensor center and scale, without refitting them on new trajectories.",
+    "The downstream binary detector applies one monotone response, from the registered alternating families, to the normalized progress plus a common additive displacement dependent on the last bit (initially high). The two stress controls add a route-specific displacement or saturate the common response. Privately choose one route fairly after the indexed reset block is prepared. Draw the indexed offset independently, using the same potential offset in both counterfactual routes. Charge six native ticks plus one if the received bit is high for all rules. Use the preceding false budget and bet mixture. Compare route sign times the signed bit with the signed bit only on the preferred route (unit factor elsewhere), at the same receipts and times.",
+    "Prove the monotone conditional contrast and robust ordering boundary. For finitely many simultaneously available routes and unrestricted strictly increasing detector curves, characterize exact potential receipt-law overlap under a bounded differential offset by testing weak and strict precedence constraints, including ties at the boundary. Provide an independent exact rational enumeration. The strict-monotonicity result is separate from the saturation control. Record native counterpart margins, exact or adversarial witnesses, all first crossings and acceptance gates. Keep domain failures distinct from certification results. Calibration and validation use independent native offset grids and seeds; freeze all numerical forecasts before generating validation trajectories."
+  ]
+}
