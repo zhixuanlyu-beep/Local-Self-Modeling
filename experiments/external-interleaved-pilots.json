@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "base": "13916bde1122bb466a25184367e65a6ab54cfd88",
+  "guarded_calibration_sha256": "722e76787cd441406c10bdd62b32743c5db4df3cd63912560300e6b74480d0f3",
+  "private_order_sha256": "5b577b8978493774f5ed525ef3e0774ea36f80dbcd379129785905f0cdf23b05",
+  "source_sha256": "24be20a8384246d199d3397b932b02aba253fdb81a75dab02c78334ffceac424",
+  "validation_offsets": [-1.26, -0.94, -0.54, -0.11, 0.11, 0.54, 0.94, 1.26],
+  "deadlines": [6144, 12288, 24576],
+  "replicates_per_case": 2048,
+  "calibration_seed": 769415,
+  "validation_seed": 482363,
+  "bet": 0.5,
+  "transfer_tilt": 0.25,
+  "transfer_risk": 0.05,
+  "orientation_offset": 0.10,
+  "off_path_shift": -1.5,
+  "profiles": {
+    "shared": {"family_by_previous_bit": ["normal", "normal"], "gain_by_previous_bit": [1, 1.25], "offset_by_previous_bit": [-0.15, 0.15], "live_shift": 0},
+    "changing_link": {"family_by_previous_bit": ["normal", "logistic"], "gain_by_previous_bit": [1, 1.8], "offset_by_previous_bit": [-0.4, 0.45], "live_shift": 0},
+    "saturated": {"family_by_previous_bit": ["normal", "normal"], "gain_by_previous_bit": [1, 1.25], "offset_by_previous_bit": [7, 7], "live_shift": 0},
+    "live_path_split": {"family_by_previous_bit": ["normal", "logistic"], "gain_by_previous_bit": [1, 1.8], "offset_by_previous_bit": [-0.4, 0.45], "live_shift": 2.05}
+  },
+  "acceptance": {
+    "maximum_valid_task_false": 0.065,
+    "minimum_valid_task_power_at_6144": 0.95,
+    "minimum_shared_pilot_readiness_at_24576": 0.8,
+    "maximum_transfer_breach_at_24576": 0.065,
+    "minimum_off_path_false_at_12288": 0.95,
+    "minimum_split_path_false_at_12288": 0.95,
+    "maximum_saturation_task_and_pilot_readiness_at_24576": 0.15,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Use the pinned prior native plants, native comparator-centered response, sign-dependent native clock law, and frozen inner support margin a. Select orientation A and the 24 or 40 tick capture as before; afterwards use one private fair four-way choice: live response X, known input -a through the live path, known input +a through the live path, or the same low reference through a separate path. The last arm has a fixed oriented displacement and provides the off-path control. All methods receive the same observations and are charged the same waits including one extra delivery tick for raw bit Y=1.",
+    "The oriented bit Z=A(2Y-1) is positive with probability m/2+(1-m)H(g*(value+b+A*orientation_offset)), with link H, gain g and oriented offset b depending on the publicly observed previous raw bit. The live input alone gains a positive shift in the path-split control. Treat all link shapes, gains and offsets as unknown to the scoring rule. Saturation can erase the gap despite correct routing.",
+    "Use factor 1+bet*Z on the live arm, 1-bet*Z on the shared low arm and 1 elsewhere for task certification. For pilot capability use high arm in place of live; for the off-path comparator use separate low arm in place of shared low. For the log pilot to task ratio use the exact conditional bound M=(1+cosh(tilt*(-log(1-bet))))/2 per completed read, under restored-state shared monotonicity. Archive at each deadline the first threshold crossing, any transfer risk bound crossing, and whether pilot capability crossed the task threshold plus its time-varying transfer allowance. A capability crossing is not a certification of the actual state. Compare both at common deadlines. Compute the calibration forecast before new holdout trajectories and report every gate and missed case.",
+    "Prove the conditional null and capability implications under unknown history-dependent monotone readout, derive and attain the exact ratio moment including the probability of an irrelevant arm, and construct two full-transcript counterexamples for unrestricted live-only shifts and detector saturation. Preserve observed performance under a split path and do not treat pilot separation as verification of path sharing."
+  ]
+}
