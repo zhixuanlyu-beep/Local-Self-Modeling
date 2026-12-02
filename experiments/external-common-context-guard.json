@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "base": "054f9f4c0f87c0bb6f257608fbf46d5823cdc1c2",
+  "powered_calibration_sha256": "39a4715349d8b438a8a39805ca5cf5eea8a213a8c2a5de9b36a16d339790752d",
+  "calibration_offsets": [-1.17, -0.78, -0.33, 0.33, 0.78, 1.17],
+  "validation_offsets": [-1.27, -0.93, -0.54, -0.17, 0.17, 0.54, 0.93, 1.27],
+  "calibration_seed": 878105,
+  "validation_seed": 451763,
+  "replicates_per_case": 2048,
+  "deadlines": [6144, 12288, 24576],
+  "cart_force_multipliers": [0.65, 1.0, 1.35],
+  "cart_force_reference_multipliers": [0.88, 1.12],
+  "cart_observation_sigma": 0.09,
+  "tank_outlet_multipliers": [2, 1, 0.48],
+  "tank_height_offset_scale": 0.001,
+  "common_bias": [-0.15, 0.15],
+  "scenarios": ["valid", "held_invalid", "refreshed_invalid", "shared_noise_valid"],
+  "acceptance": {
+    "minimum_valid_paired_power": 0.95,
+    "maximum_held_invalid_paired_false": 0.065,
+    "minimum_held_invalid_pooled_false": 0.95,
+    "minimum_refreshed_invalid_paired_false": 0.9,
+    "maximum_shared_noise_paired_power": 0.065,
+    "minimum_shared_noise_pooled_power": 0.95,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "For CartPole, use the pinned implementation, established prepared direction and six-tick velocity progress with the declared hidden force multipliers. Fix two reference progress values from the respective force multipliers at the exact reference preparation. Charge one native trajectory for each side comparison. For four tanks, use the locked powered height-gap readout with the previously learned pump command, a weak suspect pump, and the declared outlet factors. Propagate the same shift of both prepared gaps from the registered height grid and use the preceding tightened reference gap values. Charge two six-tick trajectories for each side comparison. Reference readings incur the same acquisition costs. Use DOP853 in calibration and RK4 in validation, with distinct native offsets and seeds.",
+    "Complete two side comparisons per block. The first compares the native readout against the lower reference, the second compares the upper reference against the native readout. The comparator family and common offset are fixed before both choices and alternate by block. Within each side select one comparator input fairly, independently of the other side. Use the previous normal and logistic detector families, the registered sensor scales and fair-bit substitution. Both policies use the same realized receipts and block completion clock. Charge one extra tick per high receipt.",
+    "The valid profile holds the nominal context in both sides with independent detector uniforms. In the held-invalid profile choose a fresh equiprobable low or high invalid context for each block and preserve it for both sides. In the refreshed-invalid profile choose that hidden context independently for each side. In the shared-noise-valid profile hold the nominal context but use one common detector uniform across the two sides. All choices are independent of comparator assignments. Score each side by assignment sign times signed receipt. Compare the product of the two side scores to conjunction of their separate evidence processes, using the inherited bet grid and threshold. Both policies publish only after a completed block. Freeze numerical forecasts before new native validation offsets and random draws.",
+    "Prove the all-contexts-invalid bound under independent side kernels and under a latent ordered potential-outcome coupling, distinguish it from certification of every context, and derive exact aliases for a refreshed hidden context. Prove why common noise under ordered thresholds can remove power despite preserving the null guarantee. Check either stream's separate eligibility, all preregistered outcomes and exact rational counterexamples. Preserve failures."
+  ]
+}
