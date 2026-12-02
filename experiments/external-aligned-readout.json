@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "base": "8321f631ab773fc6bc04192128ddf6ae1c49fb72",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.09, -0.61, -0.28, 0.22, 0.67, 1.13],
+  "validation_offsets": [-1.31, -0.96, -0.58, -0.10, 0.13, 0.46, 0.89, 1.30],
+  "calibration_seed": 1827919,
+  "validation_seed": 2403347,
+  "replicates_per_case": 1536,
+  "deadlines": [1536, 3072, 12288],
+  "misalignment_sigma": 2.0,
+  "profiles": {
+    "legacy_shared_valid": {"encoding": "legacy", "noise": "shared", "context": "valid"},
+    "aligned_shared_valid": {"encoding": "aligned", "noise": "shared", "context": "valid"},
+    "aligned_independent_valid": {"encoding": "aligned", "noise": "independent", "context": "valid"},
+    "misaligned_shared_valid": {"encoding": "misaligned", "noise": "shared", "context": "valid"},
+    "aligned_shared_held_invalid": {"encoding": "aligned", "noise": "shared", "context": "held_invalid"},
+    "aligned_shared_refreshed_invalid": {"encoding": "aligned", "noise": "shared", "context": "refreshed_invalid"}
+  },
+  "acceptance": {
+    "minimum_aligned_shared_valid_power": 0.95,
+    "minimum_shared_advantage_at_second_deadline": 0.18,
+    "maximum_null_or_disjoint_crossing": 0.065,
+    "minimum_refreshed_invalid_false_release": 0.45,
+    "maximum_forecast_error": 0.065,
+    "maximum_moment_error": 0.012
+  },
+  "protocol": [
+    "Inherit the previous physical response and reference definitions, sensor scales, clock charges, common bias and alternating detector families. Use new offsets and seeds, DOP853 for four-tank calibration and RK4 for validation. Each route charges its complete native acquisition or reference comparator cost; upper/lower polarity and level changes occur at the sensor input and are assumed to require no additional clock tick. Any hardware switching or settling costs are unmeasured.",
+    "Choose target or reference independently and fairly for each side. Under legacy encoding apply one common increasing link to both slots, with the upper side scored as reference versus target. Under aligned encoding the lower target is (x-l)/sigma, the upper target is (u-x)/sigma, and their respective reference levels are both zero before bias. Both sides now score target versus reference. Under misaligned encoding add the registered two-sigma offset to both upper routes. A common uniform generates both threshold events except in the independent control. Record paired scores, count crossings only after both acquisitions, and charge one extra tick per high receipt. Apply the inherited bet mixture and false budget.",
+    "For fixed held context and ordered binary potential outcomes under private assignments, prove the product sign and the sharp upper bound on positive joint mean for given marginal positive differences. Predict shared aligned evidence reaches this upper bound, legacy and shifted references have disjoint sensitivity intervals in valid cases, and independently generated readouts have a product of their marginal means. Prove that an unsensed change of context can invalidate the aligned test. Treat the held-all-invalid case separately from certifying any particular context.",
+    "Require both plants pass each registered rate gate: aligned late positive power, shared advantage over independence at the second deadline, suppression for legacy and shifted-disjoint positive cases and for held invalid, resurgence under refreshed invalid, and maximum observed versus frozen forecast error across profiles and deadlines. Independently check native brackets, phase-by-offset contrasts and overlap bounds, moments, trace chronology, and the exact negative controls. Freeze rate forecasts before the holdout. A failed gate remains in the record."
+  ]
+}
