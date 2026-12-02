@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "base": "85e8687e9959be61e3512d9d2a5d35a7dfabaf1e",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.21, -0.75, -0.25, 0.22, 0.67, 1.23],
+  "validation_offsets": [-1.42, -0.99, -0.55, -0.16, 0.19, 0.56, 1.01, 1.41],
+  "calibration_seed": 432816,
+  "validation_seed": 529463,
+  "replicates_per_case": 768,
+  "looks": [512, 1024, 2048, 4096, 8192, 16384],
+  "deadlines": [34000, 137000, 517000],
+  "alpha": 0.05,
+  "monitor_gain": 2.0,
+  "receipt_randomization": [0.57, 0.55],
+  "minimum_physical_gaps": [0.40, 0.42],
+  "minimum_hidden_variance": 0.24,
+  "assumed_covariance_change": 0.008,
+  "scenarios": {
+    "common_dependence": {"prevalence": 0.40, "shared_residual": -0.070, "route_change": -0.008, "swap_routes": false},
+    "opposite_dependence": {"prevalence": 0.60, "shared_residual": 0.070, "route_change": 0.008, "swap_routes": false},
+    "exact_alias": {"prevalence": 0.50, "shared_residual": 0.0, "route_change": "cancel_state_covariance", "swap_routes": false},
+    "swapped_route": {"prevalence": 0.40, "shared_residual": 0.0, "route_change": 0.0, "swap_routes": true}
+  },
+  "acceptance": {
+    "minimum_routed_correct": 0.95,
+    "maximum_routed_wrong": 0.05,
+    "minimum_pooled_wrong_at_adverse_sign": 0.90,
+    "maximum_alias_any": 0.10,
+    "minimum_swapped_wrong": 0.95,
+    "maximum_forecast_error": 0.075
+  },
+  "protocol": [
+    "Use the same two hidden response modes as the preceding common-context experiment. Prepare two candidate body runs independently from one unknown mixture. Fairly randomize which run is sent to the target channel after both latent draws. The witness samples the first run. In one route the target sees that same hidden state and the same physical reset offset; in the other it sees the independently prepared run and offset. Do not release the latent states, prevalence, calibration centers, offsets, or probabilities to the decision. Rebuild both native models on new offsets, using DOP853 for four-tank calibration and RK4 in validation.",
+    "Use the native logistic probability comparisons with independent prescribed randomization levels, recentered by a fixed per-sensor shift so the equally weighted state means average to one half. Reverse the target sign in its negative stratum. Generate a Bernoulli pair using its native conditional marginal probabilities and a specified joint 11 probability. For the same-run route adjust its conditional circuit covariance for the offset covariance obtained by averaging at fixed hidden state, so the net covariance at fixed hidden states equals the registered common term plus any route change. Check nonnegative conditional cell probabilities in every stratum. In the cancellation control select the change to erase the state covariance for either target orientation. In the swapped control swap actual sample selection, preserving the announced route label and circuit covariance.",
+    "Compare the randomized route contrast of centered receipt products to a baseline that ignores routing and estimates pooled covariance from disjoint consecutive pairs of blocks. Use bounded-score simultaneous confidence over both estimators and all registered looks. The routed certificate additionally deducts its registered covariance-change allowance. Charge both native candidate runs, one switch tick, and a tick per high receipt. Record the first sign before each deadline on every replicate. Freeze all calibration frequency predictions before validation, check both target signs and both directions of common dependence, and test exact full pair and clock equivalence in the cancellation control plus failure when physical route labels are swapped."
+  ]
+}
