@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "base": "b80420b69c019fc29efd7dad011f109fb6518165",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.19, -0.72, -0.22, 0.23, 0.75, 1.17],
+  "validation_offsets": [-1.41, -1.01, -0.50, -0.13, 0.16, 0.58, 0.95, 1.40],
+  "calibration_seed": 276143,
+  "validation_seed": 317479,
+  "replicates_per_case": 512,
+  "looks": [512, 1024, 2048, 4096, 8192, 16384],
+  "deadlines": [114000, 471000, 1850000],
+  "alpha": 0.05,
+  "monitor_gain": 2.0,
+  "receipt_randomization": [0.47, 0.47],
+  "minimum_physical_gaps": [0.51, 0.51],
+  "minimum_state_probability": 0.40,
+  "pilot_gain": 0.90,
+  "covariance_leakage_bound": 0.004,
+  "scenarios": {
+    "regular": {"prevalence": 0.42, "agreeing_selection": [0.06, 0.94], "disagreeing_selection": [0.06, 0.94], "shared_residual": 0.020, "leakage": 0.004},
+    "reversed": {"prevalence": 0.58, "agreeing_selection": [0.94, 0.06], "disagreeing_selection": [0.94, 0.06], "shared_residual": -0.020, "leakage": -0.004},
+    "selective_alias": {"prevalence": 0.50, "agreeing_selection": [0.10, 0.90], "disagreeing_selection": [0.50, 0.50], "shared_residual": "cancel_half_signal", "leakage": 0.0},
+    "selective_reversal": {"prevalence": 0.50, "agreeing_selection": [0.02, 0.98], "disagreeing_selection": [0.80, 0.20], "shared_residual": 0.0, "leakage": 0.0}
+  },
+  "acceptance": {
+    "minimum_safe_correct": 0.95,
+    "maximum_safe_wrong": 0.05,
+    "minimum_command_wrong_after_reversal": 0.95,
+    "minimum_naive_wrong_after_selectivity": 0.90,
+    "maximum_guarded_any_after_selectivity": 0.10,
+    "maximum_alias_any": 0.10,
+    "maximum_forecast_error": 0.095
+  },
+  "protocol": [
+    "Under each command, lock the actual source after preparing two independent unobserved native response modes, then draw independent probe and task episodes using that same conditional switch law. The probe episode alone sends opposite private source markers through the locked route, with a fixed binary calibration gain. The task episode alone releases two body receipts. The classifier receives command-stratified task and probe receipts but no native mode, prevalence, selection chance, or simulator response. Allow routing to depend on whether the two unobserved states agree. Derive the sharp balanced-population identified set for routing when the states disagree and a conservative lower bound across the registered uncertain prevalence interval.",
+    "Use new physical offsets in both CartPole and the nonlinear four-tank, and switch from DOP853 to RK4 for four-tank validation. Use centered logistic margins for the two native receipts, with covariances from the preceding experiment, accounting for a common offset in same-run measurements. Charge two physical candidates and a switch per episode, two extra probe operations per four-episode group, and a tick for every high bit. Generate each probe by imposing opposite input signs at the two sources and applying the registered independent flip channel after physical source selection. The probe and task available records use different independently prepared episodes.",
+    "Use the difference of centered task covariances from two independent command episodes per group, via (W1-W0)*(Y1+Y0-1). For probes use the signed correlation under each command and the known gain. Use simultaneous Hoeffding intervals over three scores and six prespecified looks. Compare a conservative bound on the covariance-relevant source change to two controls, trusting the command and treating the marginal source contrast as the task-relevant contrast. Test both target signs, a reversible command fault, complete observable equivalence with apparently useful marginal tracking, and task reversal under state-selective routing. Freeze the frequency predictions at every deadline before validation."
+  ]
+}
