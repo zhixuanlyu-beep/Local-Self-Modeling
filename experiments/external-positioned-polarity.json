@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "base": "7a14cd3f61caa8fb8dd885aa2102cfd095f2ff8e",
+  "interleaved_calibration_sha256": "ca597c277c7aa989273c5867447bc2e56361dbe084a1a4e8e6e4ba0b6c581ee7",
+  "private_order_sha256": "5b577b8978493774f5ed525ef3e0774ea36f80dbcd379129785905f0cdf23b05",
+  "source_sha256": "24be20a8384246d199d3397b932b02aba253fdb81a75dab02c78334ffceac424",
+  "validation_offsets": [-1.22, -0.88, -0.49, -0.08, 0.08, 0.49, 0.88, 1.22],
+  "deadlines": [6144, 12288, 24576],
+  "replicates_per_case": 2048,
+  "calibration_seed": 608193,
+  "validation_seed": 471025,
+  "task_bet": 0.30,
+  "localizer_bet": 0.50,
+  "identity_bet": 0.50,
+  "orientation_offset": 0.10,
+  "profiles": {
+    "healthy": {"upstream": 0.0, "middle_by_previous_bit": [0.0, 0.0]},
+    "middle": {"upstream": 0.0, "middle_by_previous_bit": [1.42, 1.62]},
+    "saturated_middle": {"upstream": 0.0, "middle_by_previous_bit": [5.8, 6.2]},
+    "upstream_alias": {"upstream": 2.10, "middle_by_previous_bit": [0.0, 0.0]}
+  },
+  "detector": {
+    "families": ["normal", "logistic"],
+    "gains": [1.0, 1.8],
+    "offsets": [-0.13, 0.12]
+  },
+  "acceptance": {
+    "maximum_valid_false": 0.065,
+    "minimum_healthy_early_power_at_6144": 0.95,
+    "minimum_middle_early_power_at_24576": 0.95,
+    "minimum_middle_fault_detection_at_6144": 0.95,
+    "minimum_middle_late_false_at_24576": 0.9,
+    "minimum_upstream_early_and_late_false_at_12288": 0.95,
+    "maximum_saturated_early_power_at_24576": 0.15,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Reuse both pinned physical integrators and frozen centered signals and orientation-dependent acquisition clocks. Fix a public orientation and the 24 or 40 tick proposal, then choose privately and fairly an early or late reversal placement P and an independent applied sign S. Both choices use the actual native signal. In a detector-oriented frame the early input is S(X+upstream)+B, and the late input is S(X+upstream+B). The middle offset B depends on the most recent raw bit only. The common monotone detector uses the given link family, gain and offset (also based on that bit), and the inherited fair-bit mixture. Turning the aligned detector bit into a raw bit follows public orientation. Delivery adds one tick if the raw bit is high.",
+    "Use early-only or late-only sign scores 1_P*S*Z, where Z is the aligned signed reading. Localize a positive middle offset with 1_{S=-1}*(1_E-1_L)*Z, and test positive-sign input equality in both directions with the analogous score on S=+1. Use the stated fixed bets and common evidence threshold from the private order protocol. On the positive-sign identity test average the two products testing opposite directions. All five individual factors share the same receipt and timeline. Record physical deadline counts for the four outputs.",
+    "Prove sign validity under an arbitrary common monotone response and predictable hidden middle offset, the exact scope of the positive-sign equality check, the effect of bounded route-dependent residuals, and a full-record indistinguishability witness for upstream shifts. Exercise healthy, middle fault, saturated middle and upstream alias profiles in both states and models. Freeze calibration predictions before fresh native validation trajectories and new seeds. Retain all failed timing predictions and any observed false certifications."
+  ]
+}
