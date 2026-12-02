@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "base": "88b5630d9199eb25514a87a7e0264bec598ceff7",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.14, -0.64, -0.21, 0.26, 0.71, 1.18],
+  "validation_offsets": [-1.29, -1.02, -0.51, -0.14, 0.19, 0.52, 0.94, 1.33],
+  "calibration_seed": 2212703,
+  "validation_seed": 3010421,
+  "deadlines": [3072, 6144, 12288],
+  "replicates_per_case": 1536,
+  "inward_margin_sigma": 0.70,
+  "positive_saturation_sigma": 0.45,
+  "pilot_probability": 0.3333333333333333,
+  "profiles": {
+    "valid_shared": {"context": "valid", "noise": "shared"},
+    "valid_independent": {"context": "valid", "noise": "independent"},
+    "invalid_private_shared": {"context": "private", "noise": "shared"},
+    "invalid_private_independent": {"context": "private", "noise": "independent"},
+    "invalid_visible_shared": {"context": "visible", "noise": "shared"}
+  },
+  "acceptance": {
+    "minimum_valid_shared_power": 0.95,
+    "maximum_valid_independent_power": 0.10,
+    "maximum_private_invalid_release": 0.065,
+    "minimum_visible_invalid_release": 0.95,
+    "maximum_forecast_error": 0.065,
+    "maximum_moment_error": 0.012
+  },
+  "protocol": [
+    "Use the pinned physical preparations, native responses, brackets, sensor scales, read times, and false budget from the common-context study. Give CartPole and the nonlinear four-tank plant new offsets and RNG seeds. Use DOP853 for calibration and RK4 for the four-tank holdout. Charge each block two complete physical acquisitions, including a native capture even when the pilot branch is selected, and one extra delivery tick per high receipt. The capture stores an analog response through routing. Storage and switching overhead and fidelity are assumed in the simulator.",
+    "After preparing and capturing the live response x, select the pilot branch with probability one third and choose a fair guard direction privately. The test branch encodes (x-l)/sigma or (u-x)/sigma, then subtracts the inward margin m. The pilot branch encodes -m. Acquire two bits using the encoded signal and a zero anchor. Use the inherited alternating gain, bias and monotone link, clipping the analog input above at the specified saturation before applying them. Use one shared U for the two bits except for independent-readout controls. Score anchor minus signal on pilot blocks, and minus the indicator for a high anchor with low signal on test blocks. Reuse the inherited mixture of bets. Count only completed blocks.",
+    "In private invalid profiles choose the captured response independently of branch and direction, with half low-invalid and half high-invalid preparations at each new block. The orientation-visible adversary uses a high-invalid preparation when the lower guard was selected and a low-invalid preparation for the upper guard. Under the registered plateau the favorable invalid target and the valid target have exactly the same conditional probabilities. The exact rational audit must check equality for the full released transcript including branch, direction, bits and receipt-dependent time. Do not treat hidden simulator context or the audit's internal RNG draws as released observations.",
+    "Prove a conditional anytime bound against every predictable all-invalid sequence with private routing and matched comparator marginals, allowing arbitrary coupling of the two detector noises and arbitrary context changes after genuine capture. Prove positive drift under exact shared-threshold readout when all captured responses are sufficiently inward. Register checks on classifier geometry, equality of the complete observable conditional laws on the saturation attack, shared-noise power, independent-noise loss of power, null protection, and the visible-orientation failure. Freeze forecasts before running the holdout and retain all failures."
+  ]
+}
