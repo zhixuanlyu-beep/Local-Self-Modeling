@@ -4692,6 +4692,183 @@ def audit_source_pilot_orientation():
     return points, fractions, trace_count, look_count, time_counts
 
 
+def audit_joint_source_orientation():
+    stem = "external-joint-source-orientation"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    parent = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = map(json.loads, (protocol, calibration))
+    check(plan["inherited_protocol_sha256"], sha256(parent).hexdigest(), "joint source native protocol")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "joint source preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "joint source freeze")
+
+    bits = (-1, 1)
+    outcomes = tuple(product(bits, repeat=3))
+
+    def task_mass(x, y, a, b, corr):
+        return (1+x*a+y*b+x*y*corr)/4
+
+    def pilot_mass(m, match, score, center, strength, coupling):
+        return (1+m*(match*strength+coupling*(score-match*center)))/2
+
+    q_gain, q_signal = map(Fraction, ("0.6", "0.14"))
+    exact_cells = 0
+    for sign, fraction in product(bits, (Fraction(0), Fraction(1, 2), Fraction(1))):
+        target = sign*q_signal
+        distortion = q_gain*q_signal*fraction
+        coupling = -sign*distortion/(1-target**2)
+        for x, y, m in outcomes:
+            mass = 0
+            for u, v, same in outcomes:
+                a, b = Fraction(2, 5)*u, Fraction(2, 5)*sign*(u if same == 1 else v)
+                c = target if same == 1 else a*b-target
+                w = task_mass(x, y, a, b, c)
+                l = pilot_mass(m, same, x*y, target, q_gain, coupling)
+                check(0 <= w*l <= 1, True, "valid exact joint block")
+                mass += w*l/8
+            check(mass, (1+sign*(q_gain*q_signal-distortion)*x*y*m)/8,
+                  "rational least-favorable joint kernel")
+            exact_cells += 1
+
+    traces = looks = counts = 0
+    n = plan["replicates_per_case"]
+    gain = plan["pilot_gain"]
+    limits = plan["acceptance"]
+    signs = ("positive", "negative")
+    rules = ("joint", "task_only")
+    good = ("clean", "bounded")
+    inverse = dict(zip(signs, reversed(signs), strict=True))
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            native = plant["native"]
+            sigma, cost, center = plant["native_sigma"], plant["native_cost"], mean(plant["references"])
+            means = []
+            for mix in plan["receipt_randomization"]:
+                probability = [[mix/2+(1-mix)/(1+exp(-plan["monitor_gain"]*(z-center)/sigma)) for z in row]
+                               for row in native]
+                diff = [hi-lo for lo, hi in zip(*probability, strict=True)]
+                means.append([[-v for v in diff], diff])
+            scenarios, errors = plant["scenarios"], []
+            for case, spec in plan["scenarios"].items():
+                agreement = spec["first_if_agreeing"]
+                for orientation, row in scenarios[case].items():
+                    sign = 1 if orientation == "positive" else -1
+                    a, y = means
+                    if sign == -1:
+                        y = y[::-1]
+                    body = mean(a[1])*mean(y[1])
+                    matched = body-sign*plan["matched_noise_allowance"]
+                    leak = spec["adverse_pilot_product_leakage"]
+                    if leak == "cancel_matched_signal":
+                        leak = gain*abs(matched)
+                    coupling = -sign*leak/(1-matched**2)
+
+                    def shift(witness):
+                        return -matched-body*(2*agreement-1)*(2*witness-1)
+
+                    offset_count = len(native[0])
+                    offsets = range(offset_count)
+                    for witness in (0, 1):
+                        expected = [0.]*8
+                        masses = [0., 0.]
+                        by_match = [0., 0.]
+                        for u0, u1, source in product((0, 1), repeat=3):
+                            first = agreement if u0 == u1 else 1-agreement
+                            latent = (u0, u1)
+                            same = 1 if witness == source else -1
+                            state_weight = (first if source == 0 else 1-first)/4
+                            o_choices = [(j, j) for j in offsets] if same == 1 else list(product(offsets, repeat=2))
+                            weight = state_weight/len(o_choices)
+                            for i, j in o_choices:
+                                west, east = a[latent[witness]][i], y[latent[source]][j]
+                                corr = matched if same == 1 else west*east+shift(witness)
+                                for idx, (x, z, m) in enumerate(outcomes):
+                                    task = task_mass(x, z, west, east, corr)
+                                    pilot = pilot_mass(m, same, x*z, matched, gain, coupling)
+                                    check(min(task, pilot) >= 0, True, "valid physical triple cell")
+                                    joint = weight*task*pilot
+                                    expected[idx] += joint
+                                    which = (1+same)//2
+                                    masses[which] += joint
+                                    by_match[which] += m*joint
+                        observed = row["kernel_given_witness"][witness]
+                        check(all(isclose(e, x, abs_tol=1e-10) for e, x in zip(expected, observed, strict=True)),
+                              True, "independently enumerated native observable kernel")
+                        check(all(isclose(x/y, e, abs_tol=1e-10)
+                                  for x, y, e in zip(by_match, masses, row["pilot_mean_given_match"], strict=True)),
+                              True, "true marginal pilot gain within matched and unmatched cases")
+                    clock = 0
+                    for t in row["trace"]:
+                        u0, u1, route, o0, o1, w, tag_seed, receipts, mark_draw = t["draws"]
+                        states = [int(u0 >= .5), int(u1 >= .5)]
+                        source = int(route >= (agreement if states[0] == states[1] else 1-agreement))
+                        witness = int(w >= .5)
+                        inds = [floor(o0*offset_count), floor(o1*offset_count)]
+                        marker = 1 if tag_seed >= .5 else -1
+                        acc = a[states[witness]][inds[witness]]
+                        tgt = y[states[source]][inds[source]]
+                        same = 1 if source == witness else -1
+                        corr = matched if same == 1 else acc*tgt+shift(witness)
+                        thresholds = [task_mass(x, z, acc, tgt, corr) for x, z in ((1, 1), (1, -1), (-1, 1))]
+                        task_class = sum(receipts >= sum(thresholds[:j]) for j in (1, 2, 3))
+                        x, z = ((1, 1), (1, -1), (-1, 1), (-1, -1))[task_class]
+                        m_bit = int(mark_draw < pilot_mass(marker, same, x*z, matched, gain, coupling))
+                        observed_bits = [(1+x)//2, (1+z)//2, m_bit]
+                        clock += 2*cost+2+sum(observed_bits)
+                        check([t[k] for k in ("states", "source", "witness", "offsets", "marker", "bits", "clock")],
+                              [states, source, witness, inds, marker, observed_bits, clock],
+                              "joint replay after locked source choice")
+                        traces += 1
+                    for idx, t in enumerate(row["look_trace"]):
+                        size = plan["looks"][idx]
+                        radius = sqrt(2*log(4*len(plan["looks"])/plan["alpha"])/size)
+                        joint = (gain*t["task_sum"]+t["joint_component"])/size
+                        raw = t["task_sum"]/size
+                        threshold = plan["pilot_product_leakage_bound"]+(1+gain)*radius
+                        verdicts = [int(x > y)-int(x < -y) for x, y in ((joint, threshold), (raw, radius))]
+                        check([t["look"], t["verdicts"]], [size, verdicts], "registered joint orientation decision")
+                        check((2*cost+2)*size <= t["clock"] <= (2*cost+5)*size, True, "joint physical look time")
+                        looks += 1
+                    for rule in rules:
+                        calls = row["calls"][rule]
+                        check(all(a+b <= n for a, b in zip(calls["positive"], calls["negative"], strict=True)),
+                              True, "one first verdict")
+                        for tag, values in calls.items():
+                            check(values, sorted(values), "joint deadline counts")
+                            check(len(values), len(plan["deadlines"]), "all joint physical deadlines")
+                            counts += len(values)
+                            if packet is report:
+                                old = frozen["plants"][name]["scenarios"][case][orientation]["calls"][rule][tag]
+                                errors.extend(abs(a-b)/n for a, b in zip(old, values, strict=True))
+            if packet is report:
+                def rate(case, sign, rule, verdict):
+                    return scenarios[case][sign]["calls"][rule][verdict][-1]/n
+
+                def issued(case, sign, rule):
+                    return sum(rate(case, sign, rule, v) for v in signs)
+
+                alias, invalid = scenarios["boundary_alias"], scenarios["invalid_product_leakage"]
+                gates = {
+                    "native_signed_means": all(min(v[1]) >= k for v, k in zip(means, plan["minimum_signed_means"], strict=True)),
+                    "joint_valid": all(rate(case, s, "joint", s) >= limits["minimum_valid_correct"]
+                                       and rate(case, s, "joint", inverse[s]) <= limits["maximum_valid_wrong"]
+                                       for case, s in product(good, signs)),
+                    "task_only_abstains": all(issued(case, s, "task_only") <= limits["maximum_task_only_any"]
+                                              for case, s in product(good, signs)),
+                    "alias_equal": alias["positive"]["kernel_given_witness"] == alias["negative"]["kernel_given_witness"],
+                    "alias_abstains": all(issued("boundary_alias", s, rule) <= limits["maximum_alias_any"]
+                                          for s, rule in product(signs, rules)),
+                    "invalid_apparent_gain": all(invalid[s]["pilot_mean_given_match"] == scenarios["clean"][s]["pilot_mean_given_match"]
+                                                 and rate("invalid_product_leakage", s, "joint", inverse[s])
+                                                 >= limits["minimum_invalid_wrong"] for s in signs),
+                    "forecast": max(errors) <= limits["maximum_forecast_error"],
+                }
+                check(plant["gates"], gates, "independently reconstructed joint source gates")
+                check(plant["accepted"], all(gates.values()), "independently reconstructed joint source acceptance")
+    return exact_cells, traces, looks, counts
+
+
 def audit_action_local_code():
     stem = "external-action-local-code"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -6538,3 +6715,4 @@ if __name__ == "__main__":
     print("Unknown mixture observations, decisions, and counts", *audit_unknown_mixture_orientation())
     print("Covariance routing observations, decisions, and counts", *audit_covariance_routing_orientation())
     print("Source pilot bounds, vertices, traces, decisions, and counts", *audit_source_pilot_orientation())
+    print("Joint source exact cells, observations, decisions, and counts", *audit_joint_source_orientation())
