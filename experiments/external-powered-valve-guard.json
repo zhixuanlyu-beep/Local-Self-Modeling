@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "base": "246d0489f8872641eb4a4bd07ee6d3f78e610c14",
+  "passive_calibration_sha256": "1531e9c1bbb25371652436a78dbfaa38170719073ad66c01dbc42ec99a582a32",
+  "outlet_factor_interval": [0.75, 1.25],
+  "guard_initial_heights": [0.17, 0.23],
+  "guard_height_interval": [0.13, 0.27],
+  "gap_measurement_error": 0.000025,
+  "gap_sensor_sigma": 0.00015,
+  "preparation_trigger_interval": [0.177, 0.183],
+  "calibration_offsets": [-0.00220, -0.00124, -0.00039, 0.00039, 0.00124, 0.00220],
+  "validation_offsets": [-0.00249, -0.00169, -0.00079, -0.00018, 0.00018, 0.00079, 0.00169, 0.00249],
+  "calibration_seed": 364877,
+  "validation_seed": 954323,
+  "replicates_per_case": 2048,
+  "deadlines": [4096, 8192, 16384],
+  "profiles": {
+    "stable": {"outlet_factor": 1, "trigger_on_preparation": false},
+    "in_band": {"outlet_factor": 1.02, "trigger_on_preparation": false},
+    "powered_drift": {"outlet_factor": 2, "trigger_on_preparation": false},
+    "preparation_only": {"outlet_factor": 2, "trigger_on_preparation": true}
+  },
+  "acceptance": {
+    "minimum_valid_guarded_power": 0.95,
+    "maximum_valid_guarded_false": 0.065,
+    "minimum_unguarded_drift_false": 0.95,
+    "maximum_powered_drift_guarded_publication": 0.065,
+    "minimum_preparation_only_guarded_false": 0.90,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Reuse the pinned four-tank model, previously learned command pair, protected comparator feedback and noise. Alternate active task, powered gap lower comparison and powered gap upper comparison. For a gap probe, prepare both registered initial heights and run the same frozen nonzero command for the suspect pump from each height, with the same hidden pump multiplier and outlet factor. Charge both runs at twelve native ticks before privately selecting the measured gap or the prepared reference gap in the comparator. Charge an active read six ticks. Add one tick on a high bit. Give all rules the same receipts and times. Supply a calibrated differential displacement path and reference gaps. Perturb the measured gap by plus or minus the registered bound with sign alternating by cycle, and tighten both gap comparisons by that error allowance.",
+    "Derive the physical gap references from an envelope on the two driven heights and the outlet-factor interval. Use the full plant with DOP853 in calibration and RK4 in validation. Validate a height envelope independently of the numerical trajectories. The late assignment, threshold update and evidence factors use the inherited parameters. Restrict all three threshold processes to their own earlier records. Report active-only, gap-only and conjunctive guarded first crossings. The state of the plant and operating profile stay fixed throughout each epoch.",
+    "Exercise both drive states, stable outlet, outlet within the interval, outlet doubling for every powered probe, and outlet doubling triggered only by preparation in the range used for the task. The latter range lies outside both powered guard preparations. Freeze calibration forecasts before new offsets and seed, and archive all acceptance outcomes. Prove input cancellation for a common drive history, the inversion to a coefficient interval with a bounded gap readout error, the effect of mismatched input and the coverage limitation from preparation-dependent outlet laws. This experiment qualifies a supplied differential readout in a simulated plant."
+  ]
+}
