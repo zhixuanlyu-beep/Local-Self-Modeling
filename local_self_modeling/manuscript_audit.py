@@ -27,6 +27,117 @@ def check(actual, expected, label):
         raise ValueError(f"{label}: got {actual!r}, expected {expected!r}")
 
 
+def audit_motor_gate_retention(dataset=None):
+    from calendar import timegm
+    from functools import lru_cache
+    from time import strptime
+
+    stem = "hardware-motor-gate-retention"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = map(json.loads, (protocol, calibration))
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "gate experiment preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "gate calibration freeze")
+
+    # Identical sector observations on a constant and an out-and-back trajectory.
+    for t in (Fraction(k, 16) for k in range(17)):
+        steady, moving = Fraction(1, 2), Fraction(1, 2)+min(t, 1-t)/2
+        check(floor(steady), floor(moving), "hidden movement within a sector")
+
+    order = (1, 5, 4, 6, 2, 3)
+    direction = {(a, b): sign for i, a in enumerate(order) for b, sign in
+                 ((order[(i+1) % 6], 1), (order[(i-1) % 6], -1))}
+
+    @lru_cache(maxsize=360)
+    def second(stamp):
+        return timegm(strptime(stamp.decode(), "%Y-%m-%dT%H:%M:%S")) * 10**9
+
+    def nanos(raw):
+        return second(raw[:19])+int(raw[20:29])
+
+    def raw_intervals(path, expected):
+        intervals, transitions = [], []
+        gate_on = False
+        start, previous_hall, previous_fault = None, None, None
+        rows = faults = 0
+        cutoff = min(plan["minimum_all_off_ms"])*10**6
+        with gzip.open(path, "rb") as stream:
+            stream.readline()
+            for line in stream:
+                stamp, a, b, c, u, v, w, _, fault = line.strip().split(b",")
+                if rows == 0:
+                    origin = nanos(stamp)
+                rows += 1
+                hall = (int(a) << 2) | (int(b) << 1) | int(c)
+                if previous_hall is not None and hall != previous_hall:
+                    transitions.append((nanos(stamp)-origin, previous_hall, hall))
+                previous_hall = hall
+                faults += int(previous_fault == b"1" and fault == b"0")
+                previous_fault = fault
+                active = (u, v, w) != (b"0", b"0", b"0")
+                if active != gate_on:
+                    if gate_on:
+                        start = stamp
+                    elif start is not None:
+                        start_tick = nanos(start)
+                        stop_tick = nanos(stamp)
+                        if stop_tick-start_tick >= cutoff:
+                            intervals.append((start_tick-origin, stop_tick-origin, False))
+                        start = None
+                    gate_on = active
+        last = nanos(stamp)-origin
+        if start is not None and last-(nanos(start)-origin) >= cutoff:
+            intervals.append((nanos(start)-origin, last, True))
+        check(rows, expected["rows"], "complete independent digital row count")
+        check(last, expected["duration_ns"], "full digital span")
+        check(faults, expected["nfault_falling_edges"], "hardware fault signal transitions")
+        check(len(intervals), len(expected["episodes"]), "all long gate intervals verified directly")
+        for (a, b, right_censored), e in zip(intervals, expected["episodes"], strict=True):
+            check((a, b-a, right_censored), (e["start_ns"], e["duration_ns"], e["censored"]),
+                  "source-derived gate low boundaries")
+            actual = [[t-a, x, y] for t, x, y in transitions if a < t < b]
+            check(actual, e["events"], "Hall transitions independently joined to gate intervals")
+
+    runs = {**frozen["calibration"], **report["holdout"]}
+    episodes = 0
+    for name, row in runs.items():
+        digital = row["digital"]
+        for ep in digital["episodes"]:
+            signs = [direction.get((a, b), 0) for _, a, b in ep["events"]]
+            longest = max((sum(1 for _ in g) for sign, g in groupby(signs) if sign), default=0)
+            legal = [t for (t, _, _), sign in zip(ep["events"], signs, strict=True) if sign]
+            check(longest, ep["max_coherent_steps"], "physical Gray-cycle streak")
+            check(len(legal), ep["legal_hall_transitions"], "recorded legal Hall edges")
+            check(legal[-1] if legal else None, ep["last_hall_ns_after_low"], "last valid Hall edge")
+            check(all(0 < t < ep["duration_ns"] for t, _, _ in ep["events"]), True, "strict interior times")
+            episodes += 1
+        for threshold in plan["minimum_all_off_ms"]:
+            selected = [ep for ep in digital["episodes"] if ep["duration_ns"] >= threshold*10**6]
+            check(digital["by_minimum_ms"][str(threshold)], {
+                "gate_low": len(selected),
+                "with_motion": sum(e["max_coherent_steps"] >= plan["minimum_coherent_hall_steps"] for e in selected),
+            }, "rebuild threshold sensitivity")
+        if dataset is not None:
+            prefix = plan["root"]+plan["runs"][name]+"/"
+            path = Path(dataset) / (prefix+"digital.csv.gz")
+            check(sha256(path.read_bytes()).hexdigest(), plan["members"][prefix+"digital.csv.gz"]["sha256"],
+                  "pinned independent digital source")
+            raw_intervals(path, digital)
+    cutoff = str(min(plan["minimum_all_off_ms"]))
+    limits = plan["gates"]
+    holdout = report["holdout"].values()
+    check(report["gates"], {
+        "software_stall": sum(row["telemetry"]["fault_codes"].get("4", 0) > 0 for row in holdout)
+                          >= limits["minimum_holdouts_with_software_stall"],
+        "same_clock_gate_low_rotor_motion": sum(row["digital"]["by_minimum_ms"][cutoff]["with_motion"] > 0
+                                              for row in holdout)
+                                          >= limits["minimum_holdouts_with_same_clock_motion_after_gate_low"],
+    }, "keep tested software flag and failed physical criterion distinct")
+    check(report["accepted"], all(report["gates"].values()), "preserve negative hardware result")
+    return len(runs), episodes
+
+
 def audit_motion_load_overlap(data_archive=None, classification_archive=None):
     from io import TextIOWrapper
     from zipfile import ZipFile
@@ -5757,6 +5868,7 @@ if __name__ == "__main__":
     print("Hardware clock collisions and changed ordering classifications", audit_hardware_action_clock())
     print("Hardware wrist-load windows and interior excursions", *audit_wrench_retention())
     print("Hardware measured motion and load overlap", *audit_motion_load_overlap())
+    print("Hardware gate and rotor shared-clock intervals", *audit_motor_gate_retention())
     print("Silent action scheduling grid and rational value", audit_silent_action_minimax())
     print("Noisy intent channel controls and rational witnesses", audit_noisy_action_intent())
     print("Intent leakage calibration grid and longest one-fault sample size", audit_intent_leakage_identification())

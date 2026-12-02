@@ -1120,6 +1120,19 @@ jobs:
           curl -fLS --retry 2 "$src/def3fcb3-d029-4564-9bd6-83cf37739e14/download/classification_type.zip" -o "$RUNNER_TEMP/hannover-classification.zip"
           python -m local_self_modeling.hardware_motion_load_overlap_study verify --force "$RUNNER_TEMP/hannover-force.zip" --classification "$RUNNER_TEMP/hannover-classification.zip"
           python -c 'from local_self_modeling.manuscript_audit import audit_motion_load_overlap; import sys; print(audit_motion_load_overlap(*sys.argv[1:]))' "$RUNNER_TEMP/hannover-force.zip" "$RUNNER_TEMP/hannover-classification.zip"
+  hardware-motor-gate-retention:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Fetch registered digital and telemetry archive slices
+        run: python -m local_self_modeling.hardware_motor_gate_retention_study fetch --dataset "$RUNNER_TEMP/bldc"
+      - name: Replay shared-clock rotor and gate intervals
+        run: |
+          python -m local_self_modeling.hardware_motor_gate_retention_study verify --dataset "$RUNNER_TEMP/bldc"
+          python -c 'from local_self_modeling.manuscript_audit import audit_motor_gate_retention; import sys; print(audit_motor_gate_retention(sys.argv[1]))' "$RUNNER_TEMP/bldc"
   hardware-bearing-reference:
     runs-on: ubuntu-latest
     env:

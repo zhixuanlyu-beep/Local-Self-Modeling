@@ -40,3 +40,5 @@ curl -fLS "$src/def3fcb3-d029-4564-9bd6-83cf37739e14/download/classification_typ
 python -m local_self_modeling.hardware_motion_load_overlap_study verify --force /tmp/hannover-force.zip --classification /tmp/hannover-classification.zip
 python -c 'from local_self_modeling.manuscript_audit import audit_motion_load_overlap; print(audit_motion_load_overlap("/tmp/hannover-force.zip", "/tmp/hannover-classification.zip"))'
 ~~~
+
+后续电机试验用同一逻辑分析仪记录电气输入与机械位置变化，仍保留了机械反馈的分辨率边界。[同钟门极与转子证据](HARDWARE_MOTOR_GATE_RETENTION.md)
