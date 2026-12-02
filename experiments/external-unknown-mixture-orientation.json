@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "base": "e32021a3eac65cd6c9ae203a88defab9c1a4a98d",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.17, -0.73, -0.21, 0.24, 0.66, 1.19],
+  "validation_offsets": [-1.39, -0.91, -0.52, -0.14, 0.17, 0.54, 0.97, 1.38],
+  "calibration_seed": 834159,
+  "validation_seed": 961753,
+  "replicates_per_case": 1536,
+  "looks": [128, 256, 512, 1024, 2048, 4096],
+  "deadlines": [6000, 24000, 96000],
+  "alpha": 0.05,
+  "monitor_gain": 2.0,
+  "receipt_randomization": [0.10, 0.50],
+  "gap_limits": [[0.85, 0.92], [0.45, 0.52]],
+  "marginal_bias_bounds": [0.015, 0.12],
+  "scenarios": {
+    "shared": {"rates": [0.13, 0.87], "reverse_witness": false},
+    "reversed": {"rates": [0.87, 0.13], "reverse_witness": false},
+    "alias": {"rates": [0.375, 0.625], "reverse_witness": false},
+    "invalid_witness": {"rates": [0.13, 0.87], "reverse_witness": true}
+  },
+  "acceptance": {
+    "minimum_joint_correct": 0.95,
+    "maximum_joint_wrong": 0.05,
+    "maximum_separate_any": 0.10,
+    "maximum_alias_any": 0.10,
+    "minimum_invalid_wrong": 0.95,
+    "maximum_forecast_error": 0.065
+  },
+  "protocol": [
+    "Check the shared-mixture contrast identification region, a case where it certifies an orientation while one channel cannot certify its own contrast sign, and exact conditional record aliases in the centered separate-reset Bernoulli model. Prove simultaneous confidence across the six predeclared checks and both channels. The analyst gets one randomized arm label and two bits per block, the two gap ranges, and the marginal bias allowances. They get no state labels, realized mixture proportions, mixture order, or readout probabilities. Check every seed including abstentions and refuted-model outcomes.",
+    "Use CartPole and the nonlinear four-tank native response brackets; use their outer states and independent reset trials for the witness and target in each block. Draw both states at the same withheld arm proportion, with independently sampled offsets. Randomize receipt orientation by testing both the registered sign and its reversal as distinct strata. The witness gap is oriented by construction except in the registered violation control. Apply arm-specific flips to pull the receipt marginal toward the center of its two physical probabilities by at most the registered bound. Four-tank calibration uses DOP853 and holdout uses RK4.",
+    "Evaluate joint interval feasibility against each channel's separate sign certificate with the same finite-look confidence intervals, charging the clock two native comparison costs and a tick per high receipt. Report the first unique verdict delivered by each deadline, and count inconsistent models separately. Attain the joint correctness and separate-baseline abstention gates with both physical orders. Enforce equality of the released arms' conditional receipt laws for the alias, and check the witness-violation sign reversal. Freeze native calibration frequency forecasts for every scenario, both target signs, both decision rules, all three deadlines, and all outcomes before running holdouts."
+  ]
+}
