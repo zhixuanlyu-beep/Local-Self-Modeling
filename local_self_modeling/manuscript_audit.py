@@ -3762,6 +3762,118 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_aligned_readout():
+    stem = "external-aligned-readout"
+    registration = (ROOT / f"experiments/{stem}.json").read_bytes()
+    inherited = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, parent, frozen = map(json.loads, (registration, inherited, calibration))
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    check(plan["inherited_protocol_sha256"], sha256(inherited).hexdigest(), "aligned readout protocol ancestry")
+    check(frozen["protocol_sha256"], sha256(registration).hexdigest(), "alignment registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "alignment forecast freeze")
+
+    def enumerate_ports(left, right):
+        edges = sorted({0, 1, *left, *right})
+        score = dual_target = 0
+        for lo, hi in zip(edges[:-1], edges[1:], strict=True):
+            noise = (lo+hi)/2
+            dual_target += (hi-lo)*int(noise < left[0] and noise < right[0])
+            for a, b in product((0, 1), repeat=2):
+                bit_l, bit_u = int(noise < left[a]), int(noise < right[b])
+                score += (hi-lo)*(1-2*a)*(1-2*b)*(2*bit_l-1)*(2*bit_u-1)/4
+        return score, dual_target
+
+    ref, target = Fraction(1, 2), Fraction(5, 8)
+    low, high = Fraction(3, 8), Fraction(7, 8)
+    held = enumerate_ports((target, ref), (target, ref))
+    refreshed = [enumerate_ports((a, ref), (b, ref)) for a, b in product((low, high), repeat=2)]
+    check(held, (Fraction(1, 8), Fraction(5, 8)), "exact aligned valid product and joint receipt")
+    check(tuple(mean(z) for z in zip(*refreshed, strict=True)), (Fraction(1, 8), Fraction(1, 2)),
+          "refreshed hidden states alias the product and separate on raw receipts")
+    check(enumerate_ports((low, ref), (high, ref))[0], 0, "opposite signs have no overlap at a common reference")
+    check(enumerate_ports((target, ref), (high, Fraction(3, 4)))[0], 0, "offset disconnects positive sensitivities")
+
+    mirror = mirror["detector"]
+    mix = source["receipt_randomization"]
+    cdf = NormalDist().cdf
+    traces = counts = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "invalid physical domain")
+                continue
+            lower, upper = plant["references"]
+            native, sigma = plant["native"], plant["comparator_sigma"]
+            cost, n = plant["comparison_cost"], plan["replicates_per_case"]
+            for profile, spec in plan["profiles"].items():
+                case = plant["profiles"][profile]
+                allowed = (1,) if spec["context"] == "valid" else (0, 2)
+                pairs = product(allowed, repeat=2) if spec["context"] == "refreshed_invalid" else zip(allowed, allowed)
+                moments = []
+
+                def ports(a, b, offset, phase):
+                    x, y = native[a][offset], native[b][offset]
+                    if spec["encoding"] == "legacy":
+                        center = (lower+upper)/2
+                        inputs = (((x-center)/sigma, (lower-center)/sigma),
+                                  ((upper-center)/sigma, (y-center)/sigma))
+                    else:
+                        shift = plan["misalignment_sigma"] if spec["encoding"] == "misaligned" else 0.
+                        inputs = (((x-lower)/sigma, 0.), ((upper-y)/sigma+shift, shift))
+
+                    def prob(value):
+                        z = mirror["gains"][phase]*(value+parent["common_bias"][phase])
+                        p = cdf(z) if mirror["families"][phase] == "normal" else 1/(1+exp(-z))
+                        return mix/2+(1-mix)*p
+
+                    return tuple(tuple(map(prob, pair)) for pair in inputs)
+
+                for a, b in pairs:
+                    for offset, phase in product(range(len(native[0])), range(2)):
+                        p, q = ports(a, b, offset, phase)
+                        dl, du = p[0]-p[1], q[0]-q[1]
+                        joint = enumerate_ports(p, q)[0] if spec["noise"] == "shared" else dl*du
+                        if profile == "aligned_shared_valid":
+                            check(isclose(joint, min(dl, du), abs_tol=1e-12), True, "attains the Bernoulli overlap bound")
+                        if profile in ("legacy_shared_valid", "misaligned_shared_valid", "aligned_shared_held_invalid"):
+                            check(isclose(joint, 0., abs_tol=1e-12), True, "disjoint conditional contrasts")
+                        moments.append((dl, du, joint))
+                pairscores = [row[-1] for row in moments]
+                expected = [*(mean(z) for z in zip(*moments, strict=True)), min(pairscores), max(pairscores)]
+                stored = case["moments"]
+                for a, b in zip(expected, (*stored["means"], *stored["pair_range"]), strict=True):
+                    check(isclose(a, b, abs_tol=1e-9), True, "scalar potential-result enumeration")
+                for a, b in zip(expected[:3], case["mean_scores"], strict=True):
+                    check(isclose(a, b, rel_tol=0, abs_tol=plan["acceptance"]["maximum_moment_error"]),
+                          True, "realized scores agree with conditional moments")
+                tick = 0
+                for step, row in enumerate(case["trace"]):
+                    a, b = row["contexts"]
+                    check(a in allowed and b in allowed, True, "eligible contexts")
+                    if spec["context"] != "refreshed_invalid":
+                        check(a, b, "context retained between reads")
+                    if spec["noise"] == "shared":
+                        check(row["noise"][0], row["noise"][1], "shared noise seen in both receipts")
+                    thresholds = ports(a, b, row["offset"], step % 2)
+                    bits = [int(u < p[arm]) for u, p, arm in
+                            zip(row["noise"], thresholds, row["choices"], strict=True)]
+                    check(bits, row["reads"], "scalar aligned receipt replay")
+                    tick += 2*cost+sum(bits)
+                    check(tick, row["clock"], "paired physical delivery clock")
+                    traces += 1
+                for crossings in case["crossing"].values():
+                    values = [crossings[str(t)] for t in plan["deadlines"]]
+                    check(values, sorted(values), "aligned readout deadline order")
+                    check(all(0 <= v <= n for v in values), True, "aligned crossing count domain")
+                    counts += len(values)
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), f"{name} aligned-readout acceptance")
+    return traces, counts
+
+
 def audit_common_context_guard():
     stem = "external-common-context-guard"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -4888,3 +5000,4 @@ if __name__ == "__main__":
     print("Powered valve guard chronology and deadlines", *audit_powered_valve_guard())
     print("Post-latch qualification chronology and deadlines", *audit_postlatch_valve_guard())
     print("Same-context qualification chronology and deadlines", *audit_common_context_guard())
+    print("Aligned readout chronology and deadlines", *audit_aligned_readout())
