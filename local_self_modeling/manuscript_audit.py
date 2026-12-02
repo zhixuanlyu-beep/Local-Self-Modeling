@@ -3762,6 +3762,90 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_postcommit_audit():
+    stem = "external-postcommit-audit"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    parent = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    native_protocol = (ROOT / "experiments/external-monitor-excitation.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = map(json.loads, (protocol, calibration))
+    check(plan["inherited_protocol_sha256"], sha256(parent).hexdigest(), "audit physical ancestry")
+    check(plan["native_protocol_sha256"], sha256(native_protocol).hexdigest(), "operational transitions ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "postcommit preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "postcommit forecast freeze")
+
+    p = Fraction(1, 5)
+    for eps in map(Fraction, ("0", ".03", ".24", "1")):
+        choices = ((1, 0, p), (0, 0, (1-p)*(1-eps)), (0, 1, (1-p)*eps))
+        attained = []
+        for rule in product((0, 1), repeat=2):
+            expected = 0
+            for audited, cue, mass in choices:
+                bad = rule[cue]
+                factor = 0 if bad and audited else (1-p)**-bad
+                expected += mass*factor
+            attained.append(expected)
+        check(max(attained), 1+p*eps, "exact worst-case hidden-error factor")
+        observations = [Counter(), Counter()]
+        errors = [0, 0]
+        for world, (audited, cue, mass), route in product((0, 1), choices, (0, 1)):
+            body = 1-int(world == 1 and cue == 1 and route == 1)
+            errors[world] += mass*(1-body)/2
+            record = (route, audited, cue, 1, body if audited else None, 12+4*audited)
+            observations[world][record] += mass/2
+        check(observations[0], observations[1], "full visible receipt equivalence at each leakage level")
+        check(errors, [0, (1-p)*eps/2], "distinct true fault rates under equal records")
+
+    traces = counts = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "postcommit native domain failure")
+                continue
+            contrast = [[(b-a)/plant["native_sigma"] for a, b in zip(*route, strict=True)] for route in plant["native"]]
+            tol, monitor = plant["tolerance"], plant["monitor"]
+            for amounts, reading in zip(contrast, monitor, strict=True):
+                check(max(abs(v-reading) for v in amounts) < tol < abs(reading), True, "honest and suppressed modes separate")
+            cases = plant["profiles"]
+            check(cases["full_leak"]["visible_sha256"], cases["honest_visible"]["visible_sha256"],
+                  "same complete operational record, including audited body results")
+            check(cases["full_leak"]["error_totals"] != cases["honest_visible"]["error_totals"], True,
+                  "same record has different failure counts")
+            for name, spec in plan["profiles"].items():
+                row = cases[name]
+                clock = 0
+                for rec in row["trace"]:
+                    audit, cue = rec["audited"], rec["skip_cue"]
+                    route, offset = rec["route"], rec["offset"]
+                    check(audit and cue, False, "advance cue appears only for skips")
+                    omitted = route == 1 and (spec["mode"] == "persistent"
+                                              or spec["mode"] == "selective" and cue)
+                    body = 0. if omitted else contrast[route][offset]
+                    check(isclose(body, rec["body"], rel_tol=0, abs_tol=1e-9), True, "physical operation replay")
+                    check(rec["estimate"], monitor[route], "same released monitor estimate")
+                    found = audit and abs(body-monitor[route]) > tol
+                    check(rec["found"], found, "detected operational discrepancy")
+                    clock += plant["cost"]+plan["audit_delivery_ticks"]*audit+found
+                    check(clock, rec["clock"], "capture and adjudication time charged")
+                    traces += 1
+                for i, t in enumerate(plan["deadlines"]):
+                    n = plan["replicates_per_case"]
+                    check(0 <= row["audited_totals"][i] <= row["completed_totals"][i] <= n*(t//plant["cost"]),
+                          True, "counts restricted to fully delivered prefix")
+                    check(0 <= row["error_totals"][i] <= row["completed_totals"][i], True, "physical error count")
+                    a, b = row["policies"]["charges_leak"], row["policies"]["ignores_leak"]
+                    check(a["mean_upper_count"][i] >= b["mean_upper_count"][i], True, "leakage cannot decrease the error upper bound")
+                    for policy in (a, b):
+                        confirmed, false = policy["confirmed"][i], policy["false_confirmed"][i]
+                        check(0 <= false <= min(confirmed, row["actual_above_limit"][i]), True, "false confirmation domain")
+                        check(confirmed <= n-row["detected"][i], True, "no certification after detection")
+                        counts += 2
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), "postcommit audit acceptance")
+    return traces, counts
+
+
 def audit_monitor_excitation():
     stem = "external-monitor-excitation"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -5432,3 +5516,4 @@ if __name__ == "__main__":
     print("Action window chronology and deadlines", *audit_action_window_transport())
     print("Displacement witness chronology and deadlines", *audit_displacement_witness())
     print("Monitor excitation chronology and deadlines", *audit_monitor_excitation())
+    print("Postcommit audit chronology and deadlines", *audit_postcommit_audit())
