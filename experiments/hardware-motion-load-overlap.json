@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "base": "aa3dd9dadf2d203e68000834f32c7f91c3e49260",
+  "force_archive_sha256": "4d7ff219b24d275c7cddacdb60f910e5f7c87ebdf2d67184e464ce1b64103ac8",
+  "classification_archive_sha256": "e150ffd21a2c8ceced7327be60d0ede1ee27bfdef8713e69c17fb2028e6b41d5",
+  "force_member": "regression_location_force/data.csv",
+  "classification_headers": ["classification_type/train.csv", "classification_type/test.csv"],
+  "calibration_location": "0.5",
+  "holdout_locations": ["0.25", "0.75"],
+  "window_samples": 50,
+  "minimum_consecutive_overlap": 3,
+  "relative_offsets_samples": [0, 1, 2, 5],
+  "thresholds_n": [5, 10, 20],
+  "force_separation_n": 0.5,
+  "minimum_speed_m_per_s": 0.005,
+  "primary_threshold_n": 10,
+  "primary_offset_samples": 5,
+  "gates": {"minimum_holdout_runs": 6, "minimum_runs_with_robust_missed_load": 2},
+  "protocol": [
+    "Pin the published Hannover parallel robot resource archives. Before numeric calibration inspect only CSV headers, documentation, episode boundaries and location labels. In the regression file treat a timestamp reset to zero as a new run and verify 1 ms sample increments and constant body, chain, link, and location. Use location 0.50 per link for calibration, and 0.25 and 0.75 as untouched numeric holdouts. For the classification resource only audit raw headers against available independent force fields.",
+    "Use the horizontal norm from the two projected force-torque-sensor components and from the two estimated force components in the same base frame. Use planar measured end-effector velocity to indicate actual motion. As a comparison use differences in successive commanded Cartesian positions, charged the same duration. This does not infer actuation from either channel. Keep the hypothetical low-load window only when all 50 estimated readings are below threshold minus 0.5 N. In each eligible window record whether physically measured load above threshold plus 0.5 N and motion above 0.005 m/s overlap on at least three consecutive grid samples. Use disjoint windows starting at sample zero; the first commanded-speed sample is unavailable and does not indicate motion.",
+    "Treat absolute relative wrench offsets at most 0, 1, 2, and 5 samples as sensitivity classes for one shared offset per window, not as calibrated timing error. Restrict scoring to windows with edge coverage at the largest offset. For each offset enumerate the actual intersection and its longest consecutive run. Count opportunities where the overlap exists for every offset and those where it is possible for some. Archive results by held-out run and every threshold; do not pool windows or runs as independent repeats. In addition retain counts from the finalized command-only comparison, which uses the same measured load.",
+    "Publish calibration before reading holdout numeric channels. The primary gate requires robust missed-load overlap at 10 N and ±5 samples in at least two of six held-out runs. Prove sharp partial identification under shared integer offset and demonstrate exact same-record alternatives for actual execution time in the absence of an explicit actuation-commit channel. Report whether the archive can validate an interlock."
+  ]
+}
