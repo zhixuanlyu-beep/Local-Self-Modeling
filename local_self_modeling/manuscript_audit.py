@@ -3703,6 +3703,64 @@ def audit_matched_capture_clocks():
     return total
 
 
+def audit_continuous_capture_correction():
+    from math import erf, erfc
+
+    stem = "external-continuous-capture-correction"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "continuous timing protocol")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "continuous timing freeze")
+    mix = source["receipt_randomization"]
+    speed = plan["maximum_bias_speed_per_tick"]
+    delta, width = plan["negative_first_extra_ticks"], plan["jitter_width_ticks"]
+
+    def charge(distance):
+        return (1 - mix) * erf(speed*distance/(2*sqrt(2))) / 2
+
+    half_shift = speed*delta/2
+    raw_positive = mix/2 + (1-mix)*erfc(-half_shift/sqrt(2))/2
+    raw_negative = mix/2 + (1-mix)*erfc(half_shift/sqrt(2))/2
+    check(isclose((raw_positive-raw_negative)/2, charge(delta), rel_tol=0, abs_tol=1e-12),
+          True, "sharp single-slot Gaussian null witness")
+    tolerance = plan["match_tolerance_ticks"]
+    check(delta > width and delta+width <= tolerance, True, "disjoint actual-time support and positive near-matching")
+    expected_charge = 0.
+    midpoint_count = 2000
+    dx = 2*width/midpoint_count
+    for step in range(midpoint_count):
+        x = -width + (step+.5)*dx
+        expected_charge += charge(delta+x) * (width-abs(x))*dx / width**2
+    last = plan["late_second_base_native_ticks"] + delta + width
+    trials = plan["replicates_per_case"]
+    audited = 0
+    for packet in (frozen, report):
+        for plant in packet["plants"].values():
+            if "failure" in plant:
+                continue
+            check(plant["radii"]["maximum_actual_duration_ticks"], last, "maximum continuous completion time")
+            check(plant["radii"]["minimum_opposite_order_distance_ticks"], delta-width, "support separation")
+            check(isclose(plant["radii"]["worst_charged_drift"], charge(tolerance), rel_tol=0, abs_tol=1e-12),
+                  True, "maximum time correction")
+            check(plant["radii"]["slow_per_match_mean_lower"] > 0, True, "positive slow power margin")
+            for states in plant["profiles"].values():
+                for row in states.values():
+                    check(row["trials"], trials, "continuous capture trial count")
+                    check(row["exact_matches"], 0, "exact match impossible")
+                    check(0 < row["kept"] <= row["simulated_rounds"]*trials, True, "eligible pair count")
+                    check(isclose(row["mean_penalty_on_admission"], expected_charge, rel_tol=0, abs_tol=0.001),
+                          True, "independent triangular-jitter expectation")
+                    for outcome in row["first_crossing"].values():
+                        counts = [outcome[str(t)] for t in plan["deadlines_in_native_ticks"]]
+                        check(counts, sorted(counts), "continuous wall-clock crossing counts")
+                        check(all(0 <= n <= trials for n in counts), True, "admissible certification counts")
+                        audited += len(counts)
+    return audited
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3761,3 +3819,4 @@ if __name__ == "__main__":
     print("Drift tracking constants and certification cases", audit_drift_tracking_certification())
     print("Private-order physical-clock certificates and controls", audit_private_order_action_clock())
     print("Matched capture timing laws and deadline cases", audit_matched_capture_clocks())
+    print("Continuous capture penalties and deadline cases", audit_continuous_capture_correction())

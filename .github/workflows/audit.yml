@@ -759,6 +759,10 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
         run: python -m local_self_modeling.external_matched_capture_clocks_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
+      - name: Replay continuity correction for continuous acquisition times
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.external_continuous_capture_correction_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay both preregistered outcomes and the schedule challenge
         run: python -m local_self_modeling.external_feedback_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay imperfect sham controls on both held-out simulations
