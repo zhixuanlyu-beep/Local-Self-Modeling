@@ -42,3 +42,5 @@ $$
 | 不安全下降，新鲜报告只读命令，误执行 | 各 1,536 | 各 1,536 | 各 1,536 |
 
 两个模型都通过九项门槛。各个冻结期限的最大留出差为 2.15 个百分点。标准库用有理数独立核对固定零点消除与等价记录，并复算有限族传递残差、96 个取证块和 216 个期限计数。两种模型的最后一个窗口均在时钟 24,576 结束。[冻结校准](../results/external-displacement-witness-calibration.json) · [新留出](../results/external-displacement-witness.json) · [复现指引](REVIEW_GUIDE.md)
+
+后续实验保持命令不变，分别改变两种能影响实际响应的物理量，并比较机体响应与监测报告，确认哪些变化能被监测器看到。[监测器的物理干预](EXTERNAL_MONITOR_EXCITATION.md)

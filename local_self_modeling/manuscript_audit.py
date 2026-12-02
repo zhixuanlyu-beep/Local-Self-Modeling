@@ -3762,6 +3762,105 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_monitor_excitation():
+    stem = "external-monitor-excitation"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    parent = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, inherited, frozen = map(json.loads, (protocol, parent, calibration))
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())["detector"]
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    law = json.loads((ROOT / "experiments/external-law-matched-tanks.json").read_bytes())
+    check(plan["inherited_protocol_sha256"], sha256(parent).hexdigest(), "monitor protocol ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "excitation preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "excitation forecast freeze")
+
+    grid = [Fraction(i, 4) for i in range(-4, 5)]
+    r = list(product(grid, repeat=2))
+    check(max(abs(a+b) for a, b in r), 2, "two axis limits attain the summed error")
+    check(max(abs(a+b) for a, b in r if abs(a+b) <= Fraction(1, 2)),
+          Fraction(1, 2), "redundant direction tightens the exact bound")
+    for missing in (-100, -1, 1, 100):
+        healthy = tuple((p, p) for p in grid)
+        incomplete = tuple((p, p+missing*q) for p, q in product(grid, (0,)))
+        check(incomplete, healthy, "any orthogonal error is invisible on the first route")
+    for test, p, q in product((False, True), grid, grid):
+        expected = p+q
+        switched_monitor = p+q if test else p
+        check(expected-switched_monitor, 0 if test else q, "exact test-mode alias with differing deployment residual")
+
+    cdf = NormalDist().cdf
+    mix = source["receipt_randomization"]
+    tol, scale = plan["tolerance_native_sigma"], plan["residual_sigma"]
+    traces = counts = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "monitor excitation native domain failure")
+                continue
+            sigma = plant["native_sigma"]
+            if name == "cartpole":
+                p = plan["cart"]
+                monitor = (2*p["force_half_step"]*p["force_gain"], -2*p["mass_half_step"]*p["mass_gain"])
+                cost = 2*source["plants"]["cartpole"]["cap"]
+            else:
+                p = plan["tank"]
+                monitor = (-2*p["outlet_half_step"]*p["outlet_gain"], 2*p["height_half_step"]*p["height_gain"])
+                cost = 4*law["seconds"]
+            check(all(isclose(a, b, rel_tol=0, abs_tol=1e-12)
+                      for a, b in zip(plant["monitor"], monitor, strict=True)), True,
+                  "fixed conversion gains from physical perturbations")
+            check(plant["comparison_cost"], cost, "two paired native acquisitions")
+            check(plant["traces"][0]["offset"], plant["traces"][1]["offset"], "both routes share one preparation")
+            native = [[(b-a)/sigma for a, b in zip(*route, strict=True)] for route in plant["native"]]
+            for route, (body, reported, logbook) in enumerate(zip(native, monitor, plant["traces"], strict=True)):
+                readout = body[logbook["offset"]]
+                clocks = [0, 0]
+                for step, row in enumerate(logbook["records"]):
+                    phase = step % 2
+
+                    def probability(value):
+                        z = mirror["gains"][phase]*(value+inherited["common_bias"][phase])
+                        link = cdf(z) if mirror["families"][phase] == "normal" else 1/(1+exp(-z))
+                        return mix/2+(1-mix)*link
+
+                    received = int(row["noise"] < probability(0.))
+                    check(received, row["reference"], "matched anchor receipt")
+                    for monitor_arm, residual in enumerate((readout-reported, readout)):
+                        signed = residual if row["direction"] == 0 else -residual
+                        margin = plan["inward_margin_sigma"]
+                        encoded = -margin if row["pilot"] else min((signed+tol)/scale-margin,
+                                                                   plan["positive_saturation_sigma"])
+                        bit = int(row["noise"] < probability(encoded))
+                        score = received-bit if row["pilot"] else -int(bit < received)
+                        check(row["signal"][monitor_arm], bit, f"route {route} scalar receipt")
+                        check(row["scores"][monitor_arm], score, "monitor comparison score")
+                        clocks[monitor_arm] += 2*cost+bit+received
+                    check(clocks, row["clocks"], "actual charged route clocks")
+                    traces += 1
+            profiles = plant["profiles"]
+            for profile, spec in plan["profiles"].items():
+                row = profiles[profile]
+                for i, (body, amount, coupled) in enumerate(zip(native, monitor, spec["deployment_tracks"], strict=True)):
+                    errors = [v-coupled*amount for v in body]
+                    for a, b in zip((min(errors), max(errors)), row["deployment_error_bounds"][i], strict=True):
+                        check(isclose(a, b, rel_tol=0, abs_tol=4e-9), True, "deployment residual unlike diagnostic status")
+                for i, (a, b, combined) in enumerate(zip(row["first_route"], row["second_route"],
+                                                          row["two_routes"], strict=True)):
+                    check(0 <= combined <= min(a, b) <= max(a, b) <= plan["replicates_per_case"],
+                          True, "two-route crossing needs both directed checks")
+                    for policy in ("first_route", "second_route", "two_routes"):
+                        check(row[policy][i], sorted(row[policy])[i], "deadline count order")
+                        counts += 1
+            for policy in ("first_route", "second_route", "two_routes"):
+                check(profiles["coupled"][policy], profiles["visible_test_mode"][policy],
+                      "switch after diagnostic mode preserves all diagnostic crossings")
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), "monitor excitation holdout acceptance")
+    return traces, counts
+
+
 def audit_displacement_witness():
     stem = "external-displacement-witness"
     registration = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -5332,3 +5431,4 @@ if __name__ == "__main__":
     print("Postcapture private guard chronology and deadlines", *audit_postcapture_bound())
     print("Action window chronology and deadlines", *audit_action_window_transport())
     print("Displacement witness chronology and deadlines", *audit_displacement_witness())
+    print("Monitor excitation chronology and deadlines", *audit_monitor_excitation())
