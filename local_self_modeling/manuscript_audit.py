@@ -3762,6 +3762,96 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_single_read_reference():
+    stem = "external-single-read-reference"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    sensors = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "single-read reference registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "single-read reference freeze")
+    mix = source["receipt_randomization"]
+    cap, slew = plan["reference_limit"], plan["reference_step"]
+    detector = mirror["detector"]
+    cdf = NormalDist().cdf
+    trials = plan["replicates_per_case"]
+
+    signal = (Fraction(-3, 4), Fraction(3, 4))
+    intended = Fraction(2, 5)
+    for option, value in enumerate(signal):
+        hidden_reference = intended+value-signal[1-option]
+        check(value-hidden_reference, signal[1-option]-intended, "exact private-route reference alias")
+    for high in (Fraction(1, 5), Fraction(4, 5)):
+        low = 1-high
+        score_atoms = [(p if y == 1 else 1-p, sign*y, y)
+                       for sign, p in ((1, high), (-1, low)) for y in (-1, 1)]
+        check(sum(p*y for p, _, y in score_atoms)/2, 0, "one-bit midpoint balance")
+        check(sum(p*w for p, w, _ in score_atoms)/2, high-low, "one-bit route contrast")
+
+    def bias_on_step(case, index):
+        if case == "slow_ramp":
+            half = plan["ramp_half_period"]
+            side = index // half
+            local = index % half
+            return (-1)**side*plan["ramp_peak"]*(1-2*local/half)
+        if case == "fast_flip":
+            return (-1)**index*plan["fast_flip_offset"]
+        return plan["constant_offset"]
+
+    traces = checks = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "failed native domain")
+                continue
+            sensor = sensors["plants"][name]["sensor"]
+            cap_cost = source["plants"][name]["cap"]
+            for case, states in plant["profiles"].items():
+                regime = "stale" if case == "stale_valve" else "stable"
+                for i, state in enumerate(("failed", "restored")):
+                    native = plant["native"][regime][i]
+                    inputs = [[(p-sensor["centroid"])/sensor["sigma"] for p in route] for route in native]
+                    expected_gap = min((2*i-1)*(a-b) for a, b in zip(*inputs, strict=True))
+                    check(isclose(plant["margins"][regime][i], expected_gap, abs_tol=2e-10),
+                          True, "independent native route ordering")
+                    cell = states[state]
+                    check(cell["trials"], trials, "single-read reference trials")
+                    references, times = [0., 0.], [0, 0]
+                    for step, row in enumerate(cell["trace"]):
+                        route, j = row["route"], row["offset_index"]
+                        slot = step % 2
+                        gain = detector["gains"][slot]
+                        link = cdf if detector["families"][slot] == "normal" else lambda x: 1/(1+exp(-x))
+                        common = bias_on_step(case, step)
+                        extra = (1-2*route)*plan["postdraw_offset"] if case == "postdraw_leak" else 0.
+                        for method, (reference, y, completion) in enumerate(row["methods"]):
+                            before = references[method]
+                            check(isclose(reference, before, rel_tol=0, abs_tol=2e-12),
+                                  True, "intended reference computed from past bits only")
+                            p = mix/2+(1-mix)*link(gain*(inputs[route][j]+common+extra-before))
+                            check(y, int(row["uniform"] < p), "scalar recentered binary outcome")
+                            times[method] += cap_cost+y
+                            check(completion, times[method], "method-specific physical clock")
+                            if method == 1:
+                                references[method] = max(-cap, min(cap, before+slew*(2*y-1)))
+                            if case in ("constant", "slow_ramp", "fast_flip"):
+                                a, b = (link(gain*(arm[j]+common-before)) for arm in inputs)
+                                check((2*i-1)*(a-b) >= 0, True, "shared predictable threshold preserves native sign")
+                            traces += 1
+                    check(all(0 <= value <= 1 for value in cell["occupancy"].values()), True, "valid occupancy fraction")
+                    for counts in cell["crossing"].values():
+                        path = [counts[str(t)] for t in plan["deadlines"]]
+                        check(path, sorted(path), "single-read physical deadline order")
+                        check(all(0 <= v <= trials for v in path), True, "single-read crossing counts")
+                        checks += len(path)
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), "single-read reference acceptance")
+    return traces, checks
+
+
 def audit_law_matched_tanks():
     stem = "external-law-matched-tanks"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -4388,3 +4478,4 @@ if __name__ == "__main__":
     print("Positioned polarity identities and deadline cases", audit_positioned_polarity())
     print("Mirrored actuation order fixtures and deadlines", *audit_mirrored_actuation())
     print("Law-matched tank binary receipts and deadlines", *audit_law_matched_tanks())
+    print("Single-read threshold chronology and deadlines", *audit_single_read_reference())
