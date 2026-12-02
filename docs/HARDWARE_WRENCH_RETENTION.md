@@ -54,3 +54,5 @@ python -c 'from local_self_modeling.manuscript_audit import audit_wrench_retenti
 ~~~
 
 两套实现都从公开原始记录重算。独立审计用逐对不等式代替主实现的顺序极值检验，重算八个窗口分组并核对 28 个原始内部越界示例。
+
+后续使用有速度反馈和独立力传感器的平行机器人记录，核对载荷和实际运动的时间重叠。该档案仍没有实际执行触点。[平行机器人复核](HARDWARE_MOTION_LOAD_OVERLAP.md)

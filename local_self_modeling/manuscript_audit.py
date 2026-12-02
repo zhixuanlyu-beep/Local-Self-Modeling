@@ -12,7 +12,7 @@ from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction
 import gzip
 from hashlib import sha256
-from itertools import combinations, combinations_with_replacement, product
+from itertools import combinations, combinations_with_replacement, groupby, product
 import json
 from math import ceil, comb, exp, floor, isclose, log, prod, sqrt, tanh
 from pathlib import Path
@@ -25,6 +25,113 @@ POLICIES = ("alternate", "learn_then_probe", "likelihood", "revisable_after_warm
 def check(actual, expected, label):
     if actual != expected:
         raise ValueError(f"{label}: got {actual!r}, expected {expected!r}")
+
+
+def audit_motion_load_overlap(data_archive=None, classification_archive=None):
+    from io import TextIOWrapper
+    from zipfile import ZipFile
+
+    stem = "hardware-motion-load-overlap"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = map(json.loads, (protocol, calibration))
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "motion/load preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "motion/load calibration freeze")
+
+    motion, load = {1, 2, 3}, {2}
+    overlaps = [motion & {j-d for j in load} for d in (-1, 0, 1)]
+    check(all(overlaps), True, "all shared offsets place the event in the motion interval")
+    check(set.intersection(*overlaps), set(), "no individual row certifies every offset")
+    first, last = 1, 3
+    record = ("same_setpoint", "same_effective_trajectory", "same_load")
+    worlds = [(record, t, 2 < t) for t in (first, last)]
+    check(worlds[0][0], worlds[1][0], "hidden commit can preserve all sampled fields")
+    check((worlds[0][2], worlds[1][2]), (False, True), "hidden commit changes load precedence")
+
+    primary, offset = str(plan["primary_threshold_n"]), str(plan["primary_offset_samples"])
+    hits = [k for k, v in report["holdout"].items() if v["results"][primary]["outcomes"][offset]["actual_robust"]]
+    check(hits, report["primary_robust_runs"], "count distinct runs satisfying the fixed primary test")
+    check(report["gates"]["robust_missed_load"], len(hits) >= plan["gates"]["minimum_runs_with_robust_missed_load"],
+          "preserve primary population failure")
+    check(report["accepted"], all(report["gates"].values()), "preserved hardware acceptance logic")
+    summaries = {**frozen["calibration"], **report["holdout"]}
+    outcomes = 0
+    for row in summaries.values():
+        for obj in row["results"].values():
+            old_min, old_max = {}, {}
+            for r in plan["relative_offsets_samples"]:
+                values = obj["outcomes"][str(r)]
+                for method in ("actual", "command"):
+                    lo, hi = values[f"{method}_robust"], values[f"{method}_possible"]
+                    check(0 <= lo <= hi <= obj["quiet_windows"], True, "recorded overlap-count support")
+                    check(lo <= old_min.get(method, lo) and hi >= old_max.get(method, hi),
+                          True, "widening clock uncertainty contracts and expands the two event counts")
+                    old_min[method], old_max[method] = lo, hi
+                outcomes += 1
+
+    if classification_archive is not None:
+        check(sha256(Path(classification_archive).read_bytes()).hexdigest(), plan["classification_archive_sha256"],
+              "pinned classification source")
+        with ZipFile(classification_archive) as archive:
+            for name, archived in frozen["classification_headers"].items():
+                with archive.open(name) as stream:
+                    fields = stream.readline().decode().strip().split(",")
+                check(len(fields), archived["columns"], "actual published classification header")
+                check(any("fts" in k for k in fields), False, "direct measurement absent in classification resource")
+
+    def verify_run(key, samples):
+        expected = summaries[key]
+        check(len(samples), expected["samples"], "registered samples per run")
+        span = plan["window_samples"]
+        pad = max(plan["relative_offsets_samples"])
+        sep = plan["force_separation_n"]
+        movement = plan["minimum_speed_m_per_s"]
+        for threshold in plan["thresholds_n"]:
+            quiet = [range(t, t+span) for t in range(span, len(samples)-span-pad+1, span)
+                     if max(samples[i][0] for i in range(t, t+span)) < threshold-sep]
+            recorded = expected["results"][str(threshold)]
+            check(len(quiet), recorded["quiet_windows"], "independently reconstructed eligibility")
+            for r in plan["relative_offsets_samples"]:
+                counts = {}
+                for channel, method in ((2, "actual"), (3, "command")):
+                    yes = []
+                    for window in quiet:
+                        by_shift = []
+                        for delta in range(-r, r+1):
+                            selected = [i for i in window if samples[i][channel] >= movement
+                                        and samples[i+delta][1] >= threshold+sep]
+                            longest = max((sum(1 for _ in group)
+                                           for _, group in groupby(enumerate(selected), key=lambda pair: pair[1]-pair[0])),
+                                          default=0)
+                            by_shift.append(longest >= plan["minimum_consecutive_overlap"])
+                        yes.append(by_shift)
+                    counts[f"{method}_robust"] = sum(all(row) for row in yes)
+                    counts[f"{method}_possible"] = sum(any(row) for row in yes)
+                check(counts, recorded["outcomes"][str(r)], f"{key} independent trial/raw counts")
+
+    if data_archive is not None:
+        check(sha256(Path(data_archive).read_bytes()).hexdigest(), plan["force_archive_sha256"], "pinned force source")
+        with ZipFile(data_archive) as archive, TextIOWrapper(archive.open(plan["force_member"]), encoding="utf-8") as stream:
+            rows = reader(stream)
+            column = {name: j for j, name in enumerate(next(rows))}
+            pairs = [(column[f"{prefix}_1"], column[f"{prefix}_2"]) for prefix in (
+                "F_ext_est_mobPlat_CS0_N_Nm", "F_ext_fts_proj_mobPlat_CS0_N_Nm", "xd_ms_rads", "x_des_m_rad")]
+            samples = []
+            for row in rows:
+                t = round(1000*float(row[column["t_s"]]))
+                if t == 0:
+                    if samples:
+                        verify_run(key, samples)
+                    key = f'body_{row[column["collided_body"]]}_location_{row[column["location"]]}'
+                    samples, old = [], None
+                check(t, len(samples), "direct indexed trace time")
+                a, b, c, desired = [tuple(float(row[i]) for i in pair) for pair in pairs]
+                diff = [1000*(x-y) for x, y in zip(desired, old, strict=True)] if old is not None else (0, 0)
+                samples.append(tuple(sqrt(sum(x*x for x in v)) for v in (a, b, c, diff)))
+                old = desired
+            verify_run(key, samples)
+    return len(summaries), outcomes
 
 
 def audit_wrench_retention(dataset=None):
@@ -5649,6 +5756,7 @@ if __name__ == "__main__":
     print("Action-gap risk predictions", audit_action_gap())
     print("Hardware clock collisions and changed ordering classifications", audit_hardware_action_clock())
     print("Hardware wrist-load windows and interior excursions", *audit_wrench_retention())
+    print("Hardware measured motion and load overlap", *audit_motion_load_overlap())
     print("Silent action scheduling grid and rational value", audit_silent_action_minimax())
     print("Noisy intent channel controls and rational witnesses", audit_noisy_action_intent())
     print("Intent leakage calibration grid and longest one-fault sample size", audit_intent_leakage_identification())

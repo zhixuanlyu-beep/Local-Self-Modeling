@@ -1113,6 +1113,13 @@ jobs:
           done
           python -m local_self_modeling.hardware_wrench_retention_study verify --dataset "$RUNNER_TEMP/kuka-wrist"
           python -c 'from local_self_modeling.manuscript_audit import audit_wrench_retention; import sys; print(audit_wrench_retention(sys.argv[1]))' "$RUNNER_TEMP/kuka-wrist"
+      - name: Verify pinned parallel-robot force and motion observations
+        run: |
+          src='https://data.uni-hannover.de/dataset/9de10f70-364b-4d90-9651-d891dbb7d918/resource'
+          curl -fLS --retry 2 "$src/87fb1ea7-ce32-479f-a41c-67429bf45e56/download/regression_location_force.zip" -o "$RUNNER_TEMP/hannover-force.zip"
+          curl -fLS --retry 2 "$src/def3fcb3-d029-4564-9bd6-83cf37739e14/download/classification_type.zip" -o "$RUNNER_TEMP/hannover-classification.zip"
+          python -m local_self_modeling.hardware_motion_load_overlap_study verify --force "$RUNNER_TEMP/hannover-force.zip" --classification "$RUNNER_TEMP/hannover-classification.zip"
+          python -c 'from local_self_modeling.manuscript_audit import audit_motion_load_overlap; import sys; print(audit_motion_load_overlap(*sys.argv[1:]))' "$RUNNER_TEMP/hannover-force.zip" "$RUNNER_TEMP/hannover-classification.zip"
   hardware-bearing-reference:
     runs-on: ubuntu-latest
     env:
