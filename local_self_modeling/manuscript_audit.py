@@ -3762,6 +3762,92 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_passive_valve_guard():
+    stem = "external-passive-valve-guard"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    reference = json.loads((ROOT / "experiments/external-single-read-reference.json").read_bytes())
+    law = json.loads((ROOT / "experiments/external-law-matched-tanks.json").read_bytes())
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    sensor = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    center = sensor["plants"]["four_tank"]["sensor"]
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "passive guard registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "passive guard freeze")
+    T, h0 = law["seconds"], law["reference_height"]
+    radius = max(abs(1-x) for x in plan["outlet_factor_interval"])
+    gain_envelope = max(k*f for k, f in zip((.00085, .00095), law["asset"]["pump_gain_multipliers"], strict=True))
+    start = h0 + max(*plan["calibration_offsets"], *plan["validation_offsets"])
+    max_height = start + T * .8 * gain_envelope * law["voltage_limit"]
+    check(max_height < plan["transport_height_upper"], True, "drive height envelope without drainage")
+    cap, step = reference["reference_limit"], reference["reference_step"]
+    mix = source["receipt_randomization"]
+    detector = mirror["detector"]
+    cdf = NormalDist().cdf
+
+    for command, root_h in product((Fraction(0), Fraction(3, 2)), (Fraction(1, 2), Fraction(3, 2))):
+        native = (Fraction(13, 20)*command, command)
+        target = min(native)
+        corrected = [u - (u-target)/root_h*root_h for u in native]
+        check(corrected, [target, target], "exact flow-dependent outlet alias")
+
+    traces = counts = 0
+    for packet in (frozen["prediction"], report["holdout"]):
+        c0, cr = (packet["coefficients"][k] for k in ("suspect_nominal", "reference"))
+        deduction = radius*c0*T*sqrt(plan["transport_height_upper"])
+        check(isclose(packet["transport"]["deduction"], deduction, abs_tol=2e-12), True, "conditional valve transport deduction")
+        check(isclose(packet["transport"]["conditional_margin"],
+                      plan["conditional_prior_native_margin"]-deduction, abs_tol=2e-12),
+              True, "remaining conditional native margin")
+        profiles = packet["profiles"]
+        if any("failure" in case for case in profiles.values()):
+            continue
+        check(profiles["stable"]["passive"], profiles["flow_only_drift"]["passive"], "passive equivalence under flow-only drift")
+        check(profiles["persistent_drift"]["native"], profiles["flow_only_drift"]["native"], "matching driven drift")
+        for name, profile in plan["profiles"].items():
+            cell = profiles[name]
+            coast = cell["passive"]
+            for prepared, ending in zip(coast["initial"], coast["endpoints"], strict=True):
+                for height, terminal, c in zip(prepared, ending, (c0*profile["passive_outlet_factor"], cr, cr), strict=True):
+                    check(isclose(terminal, max(0., sqrt(height)-c*T/2)**2, rel_tol=0, abs_tol=2e-10),
+                          True, "passive endpoint from independent closed form")
+                for terminal, factor in zip(ending[1:], reversed(plan["outlet_factor_interval"]), strict=True):
+                    check(isclose(terminal, (sqrt(prepared[0])-factor*c0*T/2)**2, rel_tol=0, abs_tol=2e-10),
+                          True, "prepared reference endpoint")
+            for state, outcomes in cell["states"].items():
+                check(outcomes["trials"], plan["replicates_per_case"], "passive guard trajectory count")
+                credit = outcomes["crossing"]
+                for n in map(str, plan["deadlines"]):
+                    check(credit["guard"][n] <= min(credit["above_low"][n], credit["below_high"][n]),
+                          True, "both passive comparisons precede readiness")
+                    check(credit["guarded"][n] <= min(credit["active"][n], credit["guard"][n]),
+                          True, "guarded certification follows all three crossings")
+                for row in credit.values():
+                    path = [row[str(t)] for t in plan["deadlines"]]
+                    check(path, sorted(path), "passive guard deadline order")
+                    check(all(0 <= v <= outcomes["trials"] for v in path), True, "passive guard crossing domain")
+                    counts += len(path)
+                family_inputs = (cell["native"][state], coast["above_low"], coast["below_high"])
+                refs, tick = [0., 0., 0.], 0
+                for i, (route, index, random, stored, y, actual_time) in enumerate(outcomes["trace"]):
+                    family, slot = i % 3, i % 2
+                    r = refs[family]
+                    check(isclose(r, stored, rel_tol=0, abs_tol=2e-12), True, "passive family's predictable reference")
+                    value = (family_inputs[family][route][index]-center["centroid"])/center["sigma"]
+                    x = detector["gains"][slot]*(value+reference["constant_offset"]-r)
+                    p = cdf(x) if detector["families"][slot] == "normal" else 1/(1+exp(-x))
+                    check(y, int(random < mix/2+(1-mix)*p), "independent passive guard outcome")
+                    tick += T+y
+                    check(actual_time, tick, "passive guard physical clock")
+                    refs[family] = max(-cap, min(cap, r+step*(2*y-1)))
+                    traces += 1
+        if "gates" in packet:
+            check(packet["accepted"], all(packet["gates"].values()), "passive guard acceptance")
+    return traces, counts
+
+
 def audit_single_read_reference():
     stem = "external-single-read-reference"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -4479,3 +4565,4 @@ if __name__ == "__main__":
     print("Mirrored actuation order fixtures and deadlines", *audit_mirrored_actuation())
     print("Law-matched tank binary receipts and deadlines", *audit_law_matched_tanks())
     print("Single-read threshold chronology and deadlines", *audit_single_read_reference())
+    print("Passive valve guard chronology and deadlines", *audit_passive_valve_guard())
