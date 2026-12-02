@@ -3761,6 +3761,101 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_guarded_switch_margin():
+    stem = "external-guarded-switch-margin"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    late = json.loads((ROOT / "experiments/external-late-sham-switch.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    polarity = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    supports = json.loads((ROOT / "results/external-bias-amplitude-range-calibration.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "guarded margin registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "guarded margin freeze")
+    mix = source["receipt_randomization"]
+    error = plan["guard_error_sigmas"]
+    trials = plan["replicates_per_case"]
+    cdf = NormalDist().cdf
+
+    def grid_cap(difference, extent):
+        grid = [-extent + 2*extent*k/1000 for k in range(1001)]
+        return (1-mix)*max(cdf(u+difference)-cdf(u) for u in grid)
+
+    # The report can be identical at the exact joint uncertainty boundary.
+    margin, displacement_error = Fraction(7, 8), Fraction(1, 4)
+    diameter = margin-displacement_error
+    sham = Fraction(1, 8)
+    for direction, live in product((-1, 1), (0, 1)):
+        readings = []
+        for state in (-1, 1):
+            actual_shift = -state*displacement_error
+            realized_offset = sham-live*direction*state*diameter
+            readings.append((0, realized_offset+live*direction*(state*margin+actual_shift)))
+        check(readings, [(0, sham)]*2, "report and comparator overlap at the joint boundary")
+
+    bad_probability, cap, bet = Fraction(1, 20), Fraction(-1, 2), Fraction(1, 2)
+    factor_on_bad = 1 + bet*(1-cap)
+    expectation = 1-bad_probability + bad_probability*factor_on_bad
+    check(expectation > 1, True, "report-dependent betting needs protection on bad reports")
+    check(expectation / (1+bad_probability*bet*(1-cap)), 1, "compensated expected factor")
+
+    checks = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            margin = supports["plants"][name]["normalized_support"]["inner"]
+            sensor = polarity["plants"][name]["sensor"]
+            for case, spec in plan["profiles"].items():
+                profile = late["profiles"][spec["switch_profile"]]
+                extent = abs(profile["offset"])+late["history_bias_sigmas"]+abs(profile["selector_shift"])
+                diameter = profile["certified_diameter"]
+                shifts = spec["shifts_by_previous_bit"]
+                available = spec["guard_available"]
+                for index, state in enumerate(("failed", "restored")):
+                    row = plant["profiles"][case][state]
+                    check(row["trials"], trials, "guarded margin trial count")
+                    check(row["guard_reads"], trials*row["rounds"] if available else 0, "visible witness availability")
+                    check(row["guard_misses"], 0, "guarded margin coverage")
+                    stale = grid_cap(diameter-margin+error, extent)
+                    check(isclose(row["stale_charge"], stale, abs_tol=3e-7), True, "stale signed charge")
+                    bounds = row["guarded_charge_range_by_previous_bit"]
+                    if available:
+                        for h, shift in enumerate(shifts):
+                            for endpoint, displacement in enumerate((shift, shift+2*error)):
+                                cap = grid_cap(diameter-margin+displacement, extent)
+                                check(isclose(bounds[h][endpoint], cap, abs_tol=3e-7),
+                                      True, "signed Gaussian extremum from numerical maximization")
+                        check(min(v[0] for v in bounds) <= row["mean_guarded_charge"] <= max(v[1] for v in bounds),
+                              True, "mean charge within its available interval")
+                    else:
+                        check(bounds, None, "no witness-based cap when the report is missing")
+                        check(set(row["crossing"]["guarded"].values()), {0}, "unit update on missing witness")
+                    points = [(v-sensor["centroid"])/sensor["sigma"] for v in plant["progress"]["payload"][index]]
+                    for order, sign in enumerate((-1, 1)):
+                        for h, shift in enumerate(shifts):
+                            base = profile["offset"] + late["history_bias_sigmas"]*(2*h-1)
+                            sham_p = mix/2+(1-mix)*cdf(sign*(base-profile["selector_shift"]))
+                            live_p = mix/2+(1-mix)*mean(
+                                cdf(sign*(base+profile["selector_shift"]+shift+x)) for x in points
+                            )
+                            for actual, expected in zip(row["probabilities"][order][h], (sham_p, live_p), strict=True):
+                                check(isclose(actual, expected, abs_tol=2e-10), True, "independent guarded response law")
+                            if available and state == "failed":
+                                check(sign*(live_p-sham_p) <= bounds[h][0], True, "coverage controls the null mean")
+                    for values in row["crossing"].values():
+                        path = [values[str(t)] for t in plan["deadlines"]]
+                        check(path, sorted(path), "guarded deadline order")
+                        check(all(0 <= count <= trials for count in path), True, "guarded deadline counts")
+                        checks += len(path)
+            if "gates" in plant:
+                limit = plan["acceptance"]["minimum_stale_false_at_6144"]
+                stale_misfires = min(plant["profiles"][case]["failed"]["crossing"]["stale"]["6144"]
+                                     for case in ("drifting", "unavailable"))
+                check(plant["gates"]["stale_false"], stale_misfires/trials >= limit, "archived stale forecast outcome")
+                check(plant["accepted"], all(plant["gates"].values()), "guarded margin overall acceptance")
+    return checks
+
+
 def audit_late_sham_switch():
     stem = "external-late-sham-switch"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -3946,3 +4041,4 @@ if __name__ == "__main__":
     print("Continuous capture penalties and deadline cases", audit_continuous_capture_correction())
     print("Synchronized reference bounds and deadline cases", audit_local_bias_witness())
     print("Late sham switch score laws and deadline cases", audit_late_sham_switch())
+    print("Guarded switch margin score laws and deadline cases", audit_guarded_switch_margin())
