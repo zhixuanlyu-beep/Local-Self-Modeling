@@ -3762,6 +3762,115 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_action_window_transport():
+    stem = "external-action-window-transport"
+    registration = (ROOT / f"experiments/{stem}.json").read_bytes()
+    ancestry = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, parent, frozen = map(json.loads, (registration, ancestry, calibration))
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())["detector"]
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    law = json.loads((ROOT / "experiments/external-law-matched-tanks.json").read_bytes())
+    check(plan["inherited_protocol_sha256"], sha256(ancestry).hexdigest(), "transport protocol ancestry")
+    check(frozen["protocol_sha256"], sha256(registration).hexdigest(), "action window preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "action window forecast freeze")
+
+    for fall, rise in product(map(Fraction, ("0", "1/4", "1/2", "1")), repeat=2):
+        for capture in (Fraction(j, 8) for j in range(-8, 25)):
+            check(0 < capture-fall and capture+rise < 2, fall < capture < 2-rise,
+                  "sharp signed interval transport on rational boundary cases")
+    captured = Fraction(3, 2)
+    endpoints = (captured, Fraction(9, 4))
+    check(all(0 <= x-captured <= 1 for x in endpoints), True, "both continuations obey forward bounds")
+    check(tuple(0 < x < 2 for x in endpoints), (True, False), "identical prior response and opposite action labels")
+    alias = [Counter(), Counter()]
+    for world in range(len(endpoints)):
+        for latest_receipt in (0, 1):
+            released = (captured, latest_receipt, 16-latest_receipt)
+            alias[world][released] += Fraction(1, 2)
+    check(alias[0], alias[1], "complete observed action time law is the same under coupled prefixes")
+
+    width = plan["window_width"]
+    cdf = NormalDist().cdf
+    mix = source["receipt_randomization"]
+    traces = counts = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "transport native domain failure")
+                continue
+            lo, hi = plant["references"]
+            sigma = plant["comparator_sigma"]
+            drift = sigma*plan["upward_displacement_sigma"]
+            margin = sigma*plan["inward_margin_sigma"]
+            cost = source["plants"]["cartpole"]["cap"] if name == "cartpole" else 2*law["seconds"]
+            check(plant["comparison_cost"], cost, "two full physical acquisitions")
+            expected = ((lo, hi), (lo, hi-drift), (lo+drift, hi-drift))
+            for policy, (l, u) in zip(plan["policies"], expected, strict=True):
+                actual = plant["thresholds_by_policy"][policy]
+                check(all(isclose(a, b, rel_tol=0, abs_tol=2e-12)
+                          for a, b in zip(actual, (l, u), strict=True)), True, "direction-specific boundary deductions")
+            safe_checks, forward_checks, reverse_checks = [], [], []
+            for low, stable, before, after in zip(*plant["native"], strict=True):
+                safe_checks.append(lo+margin < stable < min(hi-drift-margin, lo+drift))
+                forward_checks.append(hi-drift < before < hi-margin and hi < after <= before+drift)
+                reverse_checks.append(stable-drift <= low < lo)
+            check(plant["geometry"], {"directional_interior": all(safe_checks),
+                                      "upper_alias_and_rise": all(forward_checks),
+                                      "reverse_out_of_contract": all(reverse_checks)}, "native geometry across preparations")
+            for context, case in plant["captures"].items():
+                x = plant["native"][int(context)][case["trace_offset"]]
+                clocks = [0]*len(plan["policies"])
+                for step, row in enumerate(case["trace"]):
+                    phase = step % 2
+
+                    def probability(value):
+                        z = mirror["gains"][phase]*(value+parent["common_bias"][phase])
+                        link = cdf(z) if mirror["families"][phase] == "normal" else 1/(1+exp(-z))
+                        return mix/2+(1-mix)*link
+
+                    reference = int(row["noise"] < probability(0.))
+                    check(row["reference"], reference, "shared anchor received")
+                    for j, (lower, upper) in enumerate(expected):
+                        gap = (x-lower if row["direction"] == 0 else upper-x)/sigma
+                        m = plan["inward_margin_sigma"]
+                        value = -m if row["pilot"] else min(gap-m, plan["positive_saturation_sigma"])
+                        signal = int(row["noise"] < probability(value))
+                        score = reference-signal if row["pilot"] else -int(signal < reference)
+                        check(row["signal"][j], signal, "scalar receipt from transported guard")
+                        check(row["scores"][j], score, "transported binary qualification score")
+                        clocks[j] += 2*cost+signal+reference
+                    check(row["clocks"], clocks, "recorded clocks include both readouts and their deliveries")
+                    traces += 1
+            histories = {case: profile["histories"] for case, profile in plant["profiles"].items()}
+            for case, spec in plan["profiles"].items():
+                for policy, row in histories[case].items():
+                    for i, (t, y) in enumerate(zip(plan["deadlines"], row["trace_last_bits"], strict=True)):
+                        when = t+1+y if spec["timing"] == "after" else t-width*y
+                        check(row["trace_action_times"][i], when, "action time selected by an observable receipt")
+                    issued = row["acted"]
+                    eligible = row["approved"]
+                    if policy == "snapshot" or spec["timing"] == "within":
+                        check(issued, eligible, "approved action executes when there is no expiry violation")
+                    else:
+                        check(issued, [0]*len(eligible), "action is refused after expiry")
+                    for series in (issued, eligible):
+                        check(series, sorted(series), "action confirmation by cutoff")
+                        check(all(0 <= k <= plan["replicates_per_case"] for k in series), True,
+                              "admissible action and approval counts")
+                        counts += len(series)
+            for policy in plan["policies"]:
+                for case in ("reverse_failure", "expiry_failure"):
+                    equal_prefix = histories[case][policy]
+                    safe = histories["forward_safe"][policy]
+                    check(equal_prefix["approved"], safe["approved"], "coupled past has exactly equal approvals")
+                    check(equal_prefix["trace_last_bits"], safe["trace_last_bits"], "coupled past has equal last receipts")
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), "transport acceptance")
+    return traces, counts
+
+
 def audit_postcapture_bound():
     stem = "external-postcapture-bound"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -5125,3 +5234,4 @@ if __name__ == "__main__":
     print("Same-context qualification chronology and deadlines", *audit_common_context_guard())
     print("Aligned readout chronology and deadlines", *audit_aligned_readout())
     print("Postcapture private guard chronology and deadlines", *audit_postcapture_bound())
+    print("Action window chronology and deadlines", *audit_action_window_transport())
