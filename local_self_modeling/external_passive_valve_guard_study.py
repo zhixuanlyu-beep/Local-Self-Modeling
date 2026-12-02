@@ -100,11 +100,11 @@ def active_rows(plant, law, scale, profile, offsets, weak_multiplier, split):
     return cases
 
 
-def evaluate(points, plan, law, reference, detector, private, mix, rng):
+def evaluate(points, plan, law, reference, detector, private, mix, rng, *, costs=None, gap_error=0.):
     n = plan["replicates_per_case"]
     deadlines = plan["deadlines"]
-    cost = law["seconds"]
-    rounds = max(deadlines)//cost
+    costs = (law["seconds"],)*3 if costs is None else costs
+    rounds = max(deadlines)//min(costs)
     bets = np.asarray(private["bet_sizes"])
     threshold = log(1/private["false_budget"])
     links = {"normal": ndtr, "logistic": expit}
@@ -122,11 +122,15 @@ def evaluate(points, plan, law, reference, detector, private, mix, rng):
         arm = points[group]
         index = (len(arm[0])*randoms[:, 1]).astype(int)
         old = refs[group].copy()
-        x = detector["gains"][slot]*(arm[route, index]+bias-old)
+        values = arm[route, index]
+        if gap_error and group:
+            measured = route == group-1
+            values = values + measured*gap_error*(1-2*((step//3) % 2))
+        x = detector["gains"][slot]*(values+bias-old)
         p = mix/2+(1-mix)*links[detector["families"][slot]](x)
         y = (randoms[:, 2] < p).astype(int)
         signed = 2*y-1
-        clock += cost+y
+        clock += costs[group]+y
         capital[group] += np.log1p(((1-2*route)*signed)[:, None]*bets)
         log_mean = np.logaddexp.reduce(capital[group], axis=-1)-log(len(bets))
         np.copyto(crossed[group], clock, where=np.isposinf(crossed[group]) & (log_mean >= threshold))
