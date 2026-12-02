@@ -3762,6 +3762,129 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_postcapture_bound():
+    stem = "external-postcapture-bound"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    parent = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, inherited, frozen = map(json.loads, (protocol, parent, calibration))
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())["detector"]
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    law = json.loads((ROOT / "experiments/external-law-matched-tanks.json").read_bytes())
+    check(plan["inherited_protocol_sha256"], sha256(parent).hexdigest(), "postcapture protocol ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "postcapture registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "postcapture calibration freeze")
+    check(plan["pilot_probability"], 1/3, "one third pilot allocation")
+
+    def two_bits(p, q, shared):
+        both = min(p, q) if shared else p*q
+        return (1-p-q+both, q-both, p-both, both)
+
+    clip = Fraction(1, 2)
+    pilot, anchor, positive = map(Fraction, ("1/4", "1/2", "3/4"))
+    link = {Fraction(-1, 2): pilot, Fraction(0): anchor, clip: positive}
+    alias = [Counter(), Counter()]
+    for direction, on_pilot in product((0, 1), (False, True)):
+        x_bad = (Fraction(5, 2), Fraction(-1, 2))[direction]
+        for world, capture in enumerate((Fraction(1), x_bad)):
+            encoded = capture if direction == 0 else 2-capture
+            value = -clip if on_pilot else min(encoded-clip, clip)
+            for (s, a), probability in zip(product((0, 1), repeat=2), two_bits(link[value], anchor, True), strict=True):
+                score = a-s if on_pilot else -int(a == 1 and s == 0)
+                alias[world][direction, on_pilot, s, a, 12+s+a, score] += probability*Fraction(1 if on_pilot else 2, 6)
+    check(alias[0], alias[1], "visible direction copies the full receipt and delivery law exactly")
+    r = anchor-pilot
+    for joint_at_wrong_direction in (max(0, anchor+pilot-1), min(anchor, pilot)):
+        inversion = anchor-joint_at_wrong_direction
+        check((r-inversion)/3 <= 0, True, "all-invalid sign across extreme couplings")
+    check(r*Fraction(1, 2)-(1-Fraction(1, 2))*r/2, r/4,
+          "overallocating pilots breaks the bound at an invalid boundary")
+
+    cdf = NormalDist().cdf
+    mix = source["receipt_randomization"]
+    margin, plateau = plan["inward_margin_sigma"], plan["positive_saturation_sigma"]
+    traces = counts = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "postcapture native domain failure")
+                continue
+            lower, upper = plant["references"]
+            native, sigma = plant["native"], plant["comparator_sigma"]
+            cost = source["plants"]["cartpole"]["cap"] if name == "cartpole" else 2*law["seconds"]
+            check(plant["comparison_cost"], cost, "charge one native capture and one anchor")
+
+            def probability(value, phase):
+                z = mirror["gains"][phase]*(value+inherited["common_bias"][phase])
+                mapped = cdf(z) if mirror["families"][phase] == "normal" else 1/(1+exp(-z))
+                return mix/2+(1-mix)*mapped
+
+            def threshold(phase, direction, context, offset, on_pilot):
+                if on_pilot:
+                    return probability(-margin, phase)
+                x = native[context][offset]
+                gap = (x-lower if direction == 0 else upper-x)/sigma
+                return probability(min(gap-margin, plateau), phase)
+
+            for profile, spec in plan["profiles"].items():
+                case = plant["profiles"][profile]
+                n = plan["replicates_per_case"]
+                check(case["trials"], n, "registered replication count")
+                shared = spec["noise"] == "shared"
+                mode = spec["context"]
+                offsets = range(len(native[0]))
+                directions = ((0, 1), (1, 1)) if mode == "valid" else (
+                    ((0, 2), (1, 0)) if mode == "visible" else list(product((0, 1), (0, 2)))
+                )
+                contrasts, inversions, scores = [], [], []
+                for phase in range(2):
+                    a = probability(0, phase)
+                    r = a-probability(-margin, phase)
+                    live = []
+                    for (d, x), j in product(directions, offsets):
+                        signal = threshold(phase, d, x, j, False)
+                        if mode == "visible":
+                            check(signal, threshold(phase, d, 1, j, False), "saturation matches the full live law")
+                        live.append(two_bits(signal, a, shared)[1])
+                    contrasts.append(r)
+                    inversions.append(mean(live))
+                    scores.append((r-2*inversions[-1])/3)
+                predicted = case["moments"]
+                observed = (predicted["pilot_contrast"], predicted["live_inversion"],
+                            predicted["mean_score"], *predicted["phase_scores"])
+                expected = (mean(contrasts), mean(inversions), mean(scores), *scores)
+                for a, b in zip(observed, expected, strict=True):
+                    check(isclose(a, b, rel_tol=0, abs_tol=1e-8), True, "postcapture conditional joint moments")
+                pilots, pilot_events, tests, inversions_total, net = case["totals"]
+                check(pilots+tests, n*case["rounds"], "exhaustive branch counts")
+                check(net, pilot_events-inversions_total, "score decomposes into pilot and boundary events")
+                check(isclose(net/(n*case["rounds"]), mean(scores), rel_tol=0,
+                              abs_tol=plan["acceptance"]["maximum_moment_error"]), True, "predicted observed drift")
+                tick = 0
+                for step, row in enumerate(case["trace"]):
+                    phase = step % 2
+                    d, x, j, p = row["direction"], row["context"], row["offset"], row["pilot"]
+                    check((d, x) in directions, True, "preparation allowed for direction")
+                    u, v = row["noise"]
+                    if shared:
+                        check(u, v, "two receipts share one noise value")
+                    s = int(u < threshold(phase, d, x, j, p))
+                    a = int(v < probability(0, phase))
+                    check(row["bits"], [s, a], "independent scalar bit replay")
+                    check(row["score"], a-s if p else -int(a == 1 and s == 0), "paired raw receipt score")
+                    tick += 2*cost+s+a
+                    check(tick, row["clock"], "receipt-dependent physical completion")
+                    traces += 1
+                path = [case["crossing"][str(t)] for t in plan["deadlines"]]
+                check(path, sorted(path), "postcapture deadline order")
+                check(all(0 <= z <= n for z in path), True, "postcapture crossing domain")
+                counts += len(path)
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), "postcapture acceptance")
+    return traces, counts
+
+
 def audit_aligned_readout():
     stem = "external-aligned-readout"
     registration = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -5001,3 +5124,4 @@ if __name__ == "__main__":
     print("Post-latch qualification chronology and deadlines", *audit_postlatch_valve_guard())
     print("Same-context qualification chronology and deadlines", *audit_common_context_guard())
     print("Aligned readout chronology and deadlines", *audit_aligned_readout())
+    print("Postcapture private guard chronology and deadlines", *audit_postcapture_bound())
