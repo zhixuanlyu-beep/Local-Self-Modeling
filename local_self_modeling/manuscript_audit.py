@@ -3762,6 +3762,110 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_common_context_guard():
+    stem = "external-common-context-guard"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    law = json.loads((ROOT / "experiments/external-law-matched-tanks.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "common-context registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "common-context freeze")
+
+    bad_lo, low, good, high, bad_hi = map(Fraction, (".19", ".20", ".50", ".80", ".81"))
+    for p in (bad_lo, bad_hi):
+        check((p-low)*(high-p), Fraction(-61, 10000), "exact held-context negative product")
+    for slot in range(2):
+        for arm in range(2):
+            p = good if arm == slot else (low, high)[slot]
+            mixture = mean((bad_lo, bad_hi)) if arm == slot else (low, high)[slot]
+            check((mixture, 1-mixture), (p, 1-p), "refreshed context gives identical conditional receipt law")
+    check((good-low)*(high-good), Fraction(9, 100), "independent valid pair exact product")
+    edges = [Fraction(0), low, good, high, Fraction(1)]
+    shared_result = Fraction(0)
+    for a, b in zip(edges[:-1], edges[1:], strict=True):
+        u = (a+b)/2
+        for arm_lo, arm_hi in product((-1, 1), repeat=2):
+            bit_lo = int(u < (good if arm_lo == 1 else low))
+            bit_hi = int(u < (high if arm_hi == 1 else good))
+            shared_result += (b-a)*arm_lo*arm_hi*(2*bit_lo-1)*(2*bit_hi-1)/4
+    check(shared_result, 0, "shared uniform removes the positive product")
+
+    detector = mirror["detector"]
+    mix = source["receipt_randomization"]
+    cdf = NormalDist().cdf
+    traces = counts = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "domain failure recorded")
+                continue
+            x = plant["native"]
+            l, h = plant["references"]
+            midpoint = (l+h)/2
+            sigma = plant["comparator_sigma"]
+            cost = source["plants"]["cartpole"]["cap"] if name == "cartpole" else 2*law["seconds"]
+            check(plant["comparison_cost"], cost, "physical cost per complementary side")
+
+            def probability(value, phase):
+                z = detector["gains"][phase]*((value-midpoint)/sigma+plan["common_bias"][phase])
+                link = cdf(z) if detector["families"][phase] == "normal" else 1/(1+exp(-z))
+                return mix/2+(1-mix)*link
+
+            for scenario, case in plant["profiles"].items():
+                expected = [[], [], []]
+                valid = not scenario.endswith("_invalid")
+                contexts = (1,) if valid else (0, 2)
+                for phase in range(2):
+                    p_l, p_h = (probability(endpoint, phase) for endpoint in (l, h))
+                    for j in range(len(x[0])):
+                        probs = [probability(x[c][j], phase) for c in contexts]
+                        dlo, dhi = [p-p_l for p in probs], [p_h-p for p in probs]
+                        expected[0].append(mean(dlo))
+                        expected[1].append(mean(dhi))
+                        if scenario == "refreshed_invalid":
+                            expected[2].append(mean(dlo)*mean(dhi))
+                        elif scenario == "shared_noise_valid":
+                            expected[2].append(0.)
+                        else:
+                            expected[2].append(mean(a*b for a,b in zip(dlo, dhi, strict=True)))
+                if scenario == "held_invalid":
+                    check(max(expected[2]) <= 0, True, "paired null sign conditional on preparation")
+                for a, estimates in zip(case["mean_scores"], expected, strict=True):
+                    check(isclose(a, mean(estimates), rel_tol=0, abs_tol=.008), True, "replayed moment forecast")
+                tick = 0
+                for i, row in enumerate(case["trace"]):
+                    phase = i % 2
+                    selected = row["contexts"]
+                    offset = row["offset"]
+                    check(all(c in contexts for c in selected), True, "registered hidden context")
+                    if scenario != "refreshed_invalid":
+                        check(selected[0], selected[1], "pair retains its preparation")
+                    if scenario == "shared_noise_valid":
+                        check(row["noise"][0], row["noise"][1], "literal common detector noise")
+                    ports = ((x[selected[0]][offset], l), (h, x[selected[1]][offset]))
+                    estimated = [int(u < probability(inputs[arm], phase))
+                                 for u, inputs, arm in zip(row["noise"], ports, row["choices"], strict=True)]
+                    check(row["reads"], estimated, "independent scalar block receipts")
+                    tick += 2*cost+sum(estimated)
+                    check(row["clock"], tick, "both sides and delivery are charged")
+                    traces += 1
+                crossing = case["crossing"]
+                for t in map(str, plan["deadlines"]):
+                    check(crossing["pooled"][t] <= min(crossing["lower"][t], crossing["upper"][t]),
+                          True, "pooled conjunction of separate boundary crossings")
+                for row in crossing.values():
+                    path = [row[str(t)] for t in plan["deadlines"]]
+                    check(path, sorted(path), "pair qualification deadline order")
+                    check(all(0 <= v <= case["trials"] for v in path), True, "pair qualification crossing domain")
+                    counts += len(path)
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), "same-context acceptance")
+    return traces, counts
+
+
 def audit_postlatch_valve_guard():
     stem = "external-postlatch-valve-guard"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -4783,3 +4887,4 @@ if __name__ == "__main__":
     print("Passive valve guard chronology and deadlines", *audit_passive_valve_guard())
     print("Powered valve guard chronology and deadlines", *audit_powered_valve_guard())
     print("Post-latch qualification chronology and deadlines", *audit_postlatch_valve_guard())
+    print("Same-context qualification chronology and deadlines", *audit_common_context_guard())
