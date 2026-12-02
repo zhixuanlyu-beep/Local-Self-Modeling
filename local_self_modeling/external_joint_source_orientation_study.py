@@ -50,7 +50,7 @@ def observation_model(plan, probabilities, scenario, sign):
         raise ValueError("registered unmatched two-bit distribution is infeasible")
     if np.any((matched < abs(a+y)-1) | (matched > 1-abs(a-y))):
         raise ValueError("registered matched two-bit distribution is infeasible")
-    triple_mean = gain*matched+coupling*(1-matched**2)
+    triple_mean = float(gain*matched+coupling*(1-matched**2))
     kernel = [(1+w_bit*y_bit*m_bit*triple_mean)/8 for w_bit, y_bit, m_bit in product((-1, 1), repeat=3)]
     return a, y, agreement, matched, unmatched_shift, coupling, kernel
 
