@@ -4327,6 +4327,185 @@ def audit_unknown_mixture_orientation():
     return traces, looks, counts
 
 
+def audit_covariance_routing_orientation():
+    stem = "external-covariance-routing-orientation"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    parent = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = map(json.loads, (protocol, calibration))
+    check(plan["inherited_protocol_sha256"], sha256(parent).hexdigest(), "covariance routing physical ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "covariance routing registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "covariance routing frozen forecast")
+
+    def cells(w, y, cov):
+        joint = w*y+cov
+        return (1-w-y+joint, y-joint, w-joint, joint)
+
+    def combine(conditionals):
+        return [sum(weight*table[i] for weight, table in conditionals) for i in range(4)]
+
+    half, quarter, gap = map(Fraction, ("0.5", "0.25", "0.4"))
+    margin = quarter*gap**2
+    for sign in (-1, 1):
+        for route in (0, 1):
+            effect = -sign*margin*route
+            joint = []
+            missignal = []
+            for u, v in product((0, 1), repeat=2):
+                weight = half*int(u == v) if route else quarter
+                wrong_weight = quarter if route else half*int(u == v)
+                w = half+(u-half)*gap
+                table = cells(w, half+sign*(v-half)*gap, effect)
+                check(min(table) >= 0, True, "exact cancellation has feasible conditional probabilities")
+                joint.append((weight, table))
+                missignal.append((wrong_weight, cells(w, half-sign*(v-half)*gap, sign*margin)))
+            check(combine(joint), [quarter]*4, "both signs have both full kernels equal at the boundary")
+            check(combine(missignal), list(cells(half, half, sign*margin*route)),
+                  "swapping route plus sign with a changed shared covariance preserves the full kernel")
+
+    # Different source populations can change the target's marginal. The
+    # independently estimated witness center still recovers the covariance contrast.
+    p, q, baseline = map(Fraction, ("0.4", "0.7", "0.01"))
+    ref = Fraction("0.25")+gap*p
+    expectation = 0
+    marginals = []
+    for r in (0, 1):
+        conditional = []
+        for u, v in product((0, 1), repeat=2):
+            mass = (p if u else 1-p) * (int(u == v) if r else (q if v else 1-q))
+            conditional.append((mass, cells(Fraction("0.25")+gap*u, Fraction("0.32")+gap*v, baseline)))
+        table = combine(conditional)
+        marginals.append(table[1]+table[3])
+        for index, weight in enumerate(table):
+            w, y = divmod(index, 2)
+            for center in (0, 1):
+                expectation += half*weight*(ref if center else 1-ref)*2*(2*r-1)*(w-center)*(y-half)
+    check(marginals[0] != marginals[1], True, "detached population changes the target marginal")
+    check(expectation, p*(1-p)*gap**2, "independent witness centering preserves the orientation contrast")
+
+    traced = looks = counts = 0
+    signs = ("positive", "negative")
+    rules = ("routed", "pooled")
+    inverse = dict(zip(signs, reversed(signs), strict=True))
+    n = plan["replicates_per_case"]
+    limits = plan["acceptance"]
+    good = ("common_dependence", "opposite_dependence")
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "native routing domain failure")
+                continue
+            sigma, cost = plant["native_sigma"], plant["native_cost"]
+            center = mean(plant["references"])
+            predicted = []
+            for mix in plan["receipt_randomization"]:
+                raw = [[mix/2+(1-mix)/(1+exp(-plan["monitor_gain"]*(x-center)/sigma))
+                        for x in values] for values in plant["native"]]
+                offset = .5-mean(raw[0]+raw[1])
+                predicted.append([[x+offset for x in row] for row in raw])
+            gaps = [mean(channel[1])-mean(channel[0]) for channel in predicted]
+            scenarios = plant["scenarios"]
+            discrepancies = []
+            for case, spec in plan["scenarios"].items():
+                p = spec["prevalence"]
+                k = len(plant["native"][0])
+                for sign, profile in scenarios[case].items():
+                    w, y = predicted
+                    if sign == "negative":
+                        y = y[::-1]
+                    change = spec["route_change"]
+                    if change == "cancel_state_covariance":
+                        change = -(1 if sign == "positive" else -1)*prod(gaps)*p*(1-p)
+                    joint_shifts = []
+                    for route in (0, 1):
+                        same = bool(route) != spec["swap_routes"]
+                        weighted = []
+                        shift = {}
+                        for u, v in product((0, 1), repeat=2):
+                            offset_cov = mean(x*z for x, z in zip(w[u], y[v], strict=True))-mean(w[u])*mean(y[v])
+                            shift[u, v] = spec["shared_residual"]+route*change-same*offset_cov
+                            if same and u != v:
+                                continue
+                            mass = (p if u else 1-p)*(1 if same else (p if v else 1-p))
+                            choices = [(j, j) for j in range(k)] if same else list(product(range(k), repeat=2))
+                            for a, b in choices:
+                                table = cells(w[u][a], y[v][b], shift[u, v])
+                                check(min(table) >= 0, True, "valid joint receipt cells")
+                                weighted.append((mass/len(choices), table))
+                        expected = combine(weighted)
+                        actual = profile["observable_kernel"][route]
+                        check(all(isclose(a, b, abs_tol=1e-10) for a, b in zip(actual, expected, strict=True)),
+                              True, "enumerated physical route kernel")
+                        joint_shifts.append(shift)
+                    clock = 0
+                    for row in profile["trace"]:
+                        coin, u0, u1, off0, off1, draw = row["draws"]
+                        route = int(coin >= .5)
+                        states = [int(u0 < p), int(u1 < p)]
+                        offsets = [floor(off0*k), floor(off1*k)]
+                        j = int(bool(route) == spec["swap_routes"])
+                        u, v = states[0], states[j]
+                        p11, p10, p01, _ = reversed(cells(w[u][offsets[0]], y[v][offsets[j]],
+                                                           joint_shifts[route][u, v]))
+                        sampled = next(code for code, ceiling in ((3, p11), (2, p11+p10),
+                                                                    (1, p11+p10+p01), (0, 1))
+                                       if draw < ceiling)
+                        bits = list(divmod(sampled, 2))
+                        clock += 2*cost+1+sum(bits)
+                        check([row[key] for key in ("route", "candidate_states", "offsets", "target_candidate",
+                                                   "bits", "clock")], [route, states, offsets, j, bits, clock],
+                              "switch selects the physical source before adding joint noise")
+                        traced += 1
+                    for idx, row in enumerate(profile["look_trace"]):
+                        blocks = plan["looks"][idx]
+                        route_score, pooled_score = row["score_numerators"]
+                        width = sqrt(log(4*len(plan["looks"])/plan["alpha"])/(2*blocks))
+                        comparisons = ((route_score/(2*blocks), width+plan["assumed_covariance_change"]),
+                                       (pooled_score/blocks, sqrt(2)*width))
+                        check(row["signs"], [int(x > y)-int(x < -y) for x, y in comparisons],
+                              "independent routing and pooled direction decisions")
+                        check(row["blocks"], blocks, "prespecified look index")
+                        check((2*cost+1)*blocks <= row["clock"] <= (2*cost+3)*blocks, True, "physical look deadline")
+                        looks += 1
+                    for rule in rules:
+                        calls = profile["calls"][rule]
+                        check(all(a+b <= n for a, b in zip(calls["positive"], calls["negative"], strict=True)),
+                              True, "exclusive verdicts")
+                        for tag, values in calls.items():
+                            check(values, sorted(values), "physical deadline counts")
+                            check(len(values), len(plan["deadlines"]), "all physical deadlines")
+                            counts += len(values)
+                            if packet is report:
+                                old = frozen["plants"][name]["scenarios"][case][sign]["calls"][rule][tag]
+                                discrepancies.extend(abs(a-b)/n for a, b in zip(old, values, strict=True))
+            if packet is report:
+                def rate(case, sign, rule, verdict):
+                    return scenarios[case][sign]["calls"][rule][verdict][-1]/n
+
+                alias = scenarios["exact_alias"]
+                gates = {
+                    "gap_and_variance": all(a >= b for a, b in zip(gaps, plan["minimum_physical_gaps"], strict=True))
+                                        and all(plan["scenarios"][case]["prevalence"]
+                                                *(1-plan["scenarios"][case]["prevalence"])
+                                                >= plan["minimum_hidden_variance"] for case in good),
+                    "routed_orientation": all(rate(case, s, "routed", s) >= limits["minimum_routed_correct"]
+                                              and rate(case, s, "routed", inverse[s]) <= limits["maximum_routed_wrong"]
+                                              for case, s in product(good, signs)),
+                    "pooled_wrong": all(rate(case, s, "pooled", inverse[s]) >= limits["minimum_pooled_wrong_at_adverse_sign"]
+                                        for case, s in zip(good, signs, strict=True)),
+                    "alias_equal_kernel": alias["positive"]["observable_kernel"] == alias["negative"]["observable_kernel"],
+                    "alias_abstains": all(sum(rate("exact_alias", s, rule, v) for v in signs)
+                                          <= limits["maximum_alias_any"] for s, rule in product(signs, rules)),
+                    "swapped_route_wrong": all(rate("swapped_route", s, "routed", inverse[s])
+                                               >= limits["minimum_swapped_wrong"] for s in signs),
+                    "forecast": max(discrepancies) <= limits["maximum_forecast_error"],
+                }
+                check(plant["gates"], gates, "independently reconstructed routing gates")
+                check(plant["accepted"], all(gates.values()), "independently reconstructed routing acceptance")
+    return traced, looks, counts
+
+
 def audit_action_local_code():
     stem = "external-action-local-code"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -6171,3 +6350,4 @@ if __name__ == "__main__":
     print("Action-local code chronology and outcomes", *audit_action_local_code())
     print("Unlabeled orientation chronology and decisions", *audit_unlabeled_orientation())
     print("Unknown mixture observations, decisions, and counts", *audit_unknown_mixture_orientation())
+    print("Covariance routing observations, decisions, and counts", *audit_covariance_routing_orientation())
