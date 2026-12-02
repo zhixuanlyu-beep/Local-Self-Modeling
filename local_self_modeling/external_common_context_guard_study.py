@@ -62,7 +62,7 @@ def detector_tables(values, bounds, sigma, detector, plan, mix):
     ])
 
 
-def simulate(table, plan, private, scenario, cost, rng):
+def simulate(table, plan, private, scenario, cost, rng, *, shared_noise=None):
     n = plan["replicates_per_case"]
     deadlines = plan["deadlines"]
     rounds = max(deadlines)//(2*cost)
@@ -74,12 +74,14 @@ def simulate(table, plan, private, scenario, cost, rng):
     totals = np.zeros(3, dtype=int)
     trace = []
     n_offsets = table.shape[3]
+    if shared_noise is None:
+        shared_noise = scenario == "shared_noise_valid"
     for step, draws in enumerate(rng.random((rounds, n, 7))):
         choice_lo, choice_hi = ((draws[:, 3+i] >= .5).astype(int) for i in range(2))
         offset = (draws[:, 2]*n_offsets).astype(int)
         context_lo = 2*(draws[:, 0] >= .5).astype(int) if scenario.endswith("_invalid") else np.ones(n, dtype=int)
         context_hi = 2*(draws[:, 1] >= .5).astype(int) if scenario == "refreshed_invalid" else context_lo
-        u, v = (draws[:, 5], draws[:, 5] if scenario == "shared_noise_valid" else draws[:, 6])
+        u, v = draws[:, 5], draws[:, 5] if shared_noise else draws[:, 6]
         phase = step % 2
         low_read = (u < table[phase, 0, context_lo, offset, choice_lo]).astype(int)
         high_read = (v < table[phase, 1, context_hi, offset, choice_hi]).astype(int)
@@ -133,27 +135,32 @@ def assess(plan, values, bounds, profiles, forecast):
     return {"accepted": all(gates.values()), "gates": gates, "max_forecast_error": error}
 
 
-def run(plan, powered, certificate, settings, clock, powered_setup, *, frozen=None):
+def native_brackets(plan, powered, certificate, settings, clock, powered_setup, split, name):
     from gymnasium.envs.classic_control.cartpole import CartPoleEnv
 
-    law, _, _, detector, private, _, mix, weak, scale, plant = powered_setup
-    split = "calibration" if frozen is None else "validation"
+    law, _, _, _, _, _, _, weak, scale, plant = powered_setup
     offsets = plan[f"{split}_offsets"]
+    if name == "cartpole":
+        native = [[cart_progress(CartPoleEnv, settings, clock, k, h) for h in offsets]
+                  for k in plan["cart_force_multipliers"]]
+        bounds = [cart_progress(CartPoleEnv, settings, clock, k, 0.)
+                  for k in plan["cart_force_reference_multipliers"]]
+        return native, bounds, plan["cart_observation_sigma"], clock["cap"]
+    native = [[tank_gap(plant, law, powered, scale, weak, k, h*plan["tank_height_offset_scale"], split)
+               for h in offsets] for k in plan["tank_outlet_multipliers"]]
+    return native, certificate["gap_references"], powered["gap_sensor_sigma"], 2*law["seconds"]
+
+
+def run(plan, powered, certificate, settings, clock, powered_setup, *, frozen=None):
+    _, _, _, detector, private, _, mix, _, _, _ = powered_setup
+    split = "calibration" if frozen is None else "validation"
     seed = plan[f"{split}_seed"]
     result = {}
     for i, name in enumerate(("cartpole", "four_tank")):
         try:
-            if name == "cartpole":
-                native = [[cart_progress(CartPoleEnv, settings, clock, k, h) for h in offsets]
-                          for k in plan["cart_force_multipliers"]]
-                bounds = [cart_progress(CartPoleEnv, settings, clock, k, 0.)
-                          for k in plan["cart_force_reference_multipliers"]]
-                sigma, cost = plan["cart_observation_sigma"], clock["cap"]
-            else:
-                native = [[tank_gap(plant, law, powered, scale, weak, k, h*plan["tank_height_offset_scale"], split)
-                           for h in offsets] for k in plan["tank_outlet_multipliers"]]
-                bounds = certificate["gap_references"]
-                sigma, cost = powered["gap_sensor_sigma"], 2*law["seconds"]
+            native, bounds, sigma, cost = native_brackets(
+                plan, powered, certificate, settings, clock, powered_setup, split, name
+            )
         except ValueError as error:
             result[name] = {"failure": str(error), "accepted": False, "gates": {"native_domain": False}}
             continue
@@ -167,6 +174,15 @@ def run(plan, powered, certificate, settings, clock, powered_setup, *, frozen=No
     return round_report(result)
 
 
+def physical_setup(plan, pc_gym_source):
+    prior = pinned(POWERED_CALIBRATION, plan["powered_calibration_sha256"])
+    powered = pinned(POWERED_PLAN, prior["protocol_sha256"])
+    source = pinned(SOURCE_PLAN, "24be20a8384246d199d3397b932b02aba253fdb81a75dab02c78334ffceac424")
+    contract = pinned(PLAN.with_name(source["plant_contract"]), source["plant_contract_sha256"])
+    return (powered, prior["prediction"]["certificate"], contract["cartpole"],
+            source["plants"]["cartpole"], physical_inputs(powered["passive_calibration_sha256"], pc_gym_source))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("calibrate", "validate", "verify"))
@@ -174,12 +190,7 @@ def main():
     args = parser.parse_args()
     raw = PLAN.read_bytes()
     plan, digest = read_json(raw), sha256(raw).hexdigest()
-    prior = pinned(POWERED_CALIBRATION, plan["powered_calibration_sha256"])
-    powered = pinned(POWERED_PLAN, prior["protocol_sha256"])
-    source = pinned(SOURCE_PLAN, "24be20a8384246d199d3397b932b02aba253fdb81a75dab02c78334ffceac424")
-    contract = pinned(PLAN.with_name(source["plant_contract"]), source["plant_contract_sha256"])
-    setup = (plan, powered, prior["prediction"]["certificate"], contract["cartpole"],
-             source["plants"]["cartpole"], physical_inputs(powered["passive_calibration_sha256"], args.pc_gym_source))
+    setup = (plan, *physical_setup(plan, args.pc_gym_source))
     if args.stage in ("calibrate", "verify"):
         rebuilt = {"protocol_sha256": digest, "plants": run(*setup)}
         if args.stage == "calibrate":
