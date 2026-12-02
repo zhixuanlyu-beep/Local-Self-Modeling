@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "base": "6094c43081195ee2d6316162da86c7830b653d8b",
+  "law_matched_calibration_sha256": "4f2e22eb8a867f0e71fa604f6cb2c8778dca84f816ecd7250c808255d73b9c16",
+  "mirror_calibration_sha256": "94029b9186a8a57a87c3230a512529b59767d8fa9e0707c737eb6d43b4f84011",
+  "cart_calibration_offsets": [-1.16, -0.76, -0.34, 0.34, 0.76, 1.16],
+  "cart_validation_offsets": [-1.23, -0.87, -0.57, -0.13, 0.13, 0.57, 0.87, 1.23],
+  "tank_calibration_height_offsets": [-0.0022, -0.0014, -0.00046, 0.00046, 0.0014, 0.0022],
+  "tank_validation_height_offsets": [-0.00242, -0.00161, -0.00064, -0.00021, 0.00021, 0.00064, 0.00161, 0.00242],
+  "calibration_seed": 601713,
+  "validation_seed": 292717,
+  "replicates_per_case": 2048,
+  "deadlines": [768, 1536, 3072],
+  "reference_step": 0.22,
+  "reference_limit": 9.0,
+  "useful_radius": 1.25,
+  "occupancy_burn_in": 128,
+  "constant_offset": 2.75,
+  "ramp_peak": 2,
+  "ramp_half_period": 80,
+  "fast_flip_offset": 7.5,
+  "postdraw_offset": 2.6,
+  "acceptance": {
+    "minimum_protected_power_at_1536": 0.95,
+    "minimum_constant_power_gain_at_1536": 0.35,
+    "minimum_protected_occupancy_after_burn_in": 0.65,
+    "maximum_protected_false": 0.065,
+    "maximum_fast_flip_power_at_3072": 0.20,
+    "minimum_postdraw_false_at_1536": 0.95,
+    "minimum_stale_valve_false_at_1536": 0.95,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Replay the preceding mirrored CartPole direction-sensitive force test and the four-tank physical drives learned in the separate healthy binary calibration. Keep the learned scale frozen. Use new native reset grids for calibration and holdout. Four-tank DOP853 and RK4 use the previous physical law and voltage cap. Integrate the holdout after freezing the forecast. Preserve out-of-domain outcomes and distinguish native route-order reversals from threshold failures.",
+    "For each completed read choose the same fresh fair route, prepared offset index, and detector random number for a fixed-zero-reference comparator and a causal-feedback comparator. The latter starts at reference zero and projects its next reference to [-9,9] after adding 0.22 times the signed bit. The decision factor uses signed bit times route sign with the inherited bet mixture. The current reference is decided before knowing the current private route. Use the preceding normal and logistic link families, alternating by completed-read index. Use constant shift +2.75, a triangle starting at +2 spanning +/-2 over 80 reads per half wave, rapid alternating +/-7.5, and a control where the effective comparator shift additionally depends on the just-drawn route, +/-2.6. In four tanks keep the inherited stale-valve state under the constant offset. The two policies share draws, with completion tick differences when the bit differs. Each probe costs six native ticks and adds one delivery tick on a high bit.",
+    "Prove simultaneous reference feedback and task-evidence validity using predictable thresholds, symmetry of the binary midpoint, a bounded-step occupation estimate for the useful interval and the effect of comparator saturation. Include a full-record alias when the current reference is allowed to depend on the private route. Keep simulated outcomes for the shared slow and fast offsets, assignment leakage and stale physical calibration. Archive first-crossing counts, post-burn-in reference occupancy and native route ordering. The runtime reference controller does not observe the state, shift, trajectory midpoint, or analog outcome."
+  ]
+}
