@@ -3641,6 +3641,68 @@ def audit_private_order_action_clock():
     return checked
 
 
+def audit_matched_capture_clocks():
+    from math import erfc
+
+    stem = "external-matched-capture-clocks"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "matched capture protocol")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "matched capture freeze")
+
+    k_plus, k_minus = Fraction(3, 4), Fraction(1, 4)
+    check((k_plus-k_minus)/2, Fraction(1, 4), "schedule confounding despite private assignment")
+    check((k_plus*k_minus-k_minus*k_plus)/2, 0, "matched null contrast")
+    check(k_plus*k_minus + (1-k_plus)*(1-k_minus), Fraction(3, 8), "independent collision")
+    check(min(k_plus, k_minus)+min(1-k_plus, 1-k_minus), Fraction(1, 2), "exact common sublaw")
+    check(min(Fraction(1), Fraction(0))+min(Fraction(0), Fraction(1)), 0, "disjoint clock support")
+
+    total = 0
+    trials = plan["replicates_per_case"]
+    mix = source["receipt_randomization"]
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                continue
+            sensor = frozen["plants"][name]["clock_sensor"]
+            shift = sensor["sigma"] / source["relative_sensor_sigma"] * plan["clock_threshold_gap_fraction"]
+            for readings, state in zip(plant["progress"]["clock"], ("failed", "restored"), strict=True):
+                index = int(state == "restored")
+                estimated = []
+                for sign in (1, -1):
+                    threshold = sensor["centroid"] + sign*shift
+                    p = mix/2 + (1-mix)*mean(erfc((threshold-y)/(sqrt(2)*sensor["sigma"]))/2 for y in readings)
+                    estimated.append(p)
+                for value, saved in zip(estimated, plant["clock_probabilities"][index], strict=True):
+                    check(isclose(value, saved, rel_tol=0, abs_tol=1e-12), True, "native clock proposal probability")
+                clocks = [(1-p, p) for p in estimated]
+                matched = [a*b for a, b in zip(*clocks, strict=True)]
+                overlap = sum(map(min, *clocks))
+                law = plant["clock_laws"][index]
+                for actual, archived in ((sum(matched), law["matched_probability"]), (overlap, law["overlap_limit"])):
+                    check(isclose(actual, archived, rel_tol=0, abs_tol=1e-12), True, "cross-product and support overlap")
+                for profiles in plant["profiles"].values():
+                    row = profiles[state]
+                    check(row["trials"], trials, "matched capture trials")
+                    check(sum(sum(x) for x in row["capture_counts_by_order"]), trials*row["simulated_rounds"],
+                          "all capture-clock draws")
+                    for a, actual in enumerate(row["capture_counts_by_order"]):
+                        for j, count in enumerate(actual):
+                            retained = row["retained_counts_by_order"][a][j]
+                            check(0 <= retained <= count, True, "retained capture subset")
+                            check(isclose(retained/sum(actual), matched[j], rel_tol=0, abs_tol=0.005), True,
+                                  "observed cross-product balance")
+                    for result in row["first_crossing"].values():
+                        trajectory = [result[str(t)] for t in plan["deadlines_in_native_ticks"]]
+                        check(trajectory, sorted(trajectory), "physical first crossing counts")
+                        check(all(0 <= n <= trials for n in trajectory), True, "first crossing count range")
+                        total += len(trajectory)
+    return total
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3698,3 +3760,4 @@ if __name__ == "__main__":
     print("Adaptive reference and confirmation cases", audit_adaptive_reference_range())
     print("Drift tracking constants and certification cases", audit_drift_tracking_certification())
     print("Private-order physical-clock certificates and controls", audit_private_order_action_clock())
+    print("Matched capture timing laws and deadline cases", audit_matched_capture_clocks())

@@ -50,4 +50,4 @@ $$
 | 对内剧烈反转，顺序固定，时钟 1,024 时误报 | 2,048 / 2,048 | 2,048 / 2,048 |
 | 对内剧烈反转，随机顺序泄露，时钟 1,024 时误报 | 2,048 / 2,048 | 2,048 / 2,048 |
 
-两种模型均通过六项事前门槛。私有压力对照的恢复态检出仅约 1%，列明了误报有效与按期检出之间的界限。两个模型的最大预测差小于 0.49 个百分点。标准库复算 120 项期限结果和校准常数，标量轨迹独立核对向量运行。原生响应独立重置，固定捕获时刻和私有分配由模拟接口提供。硬件中的时序泄露与响应间残余影响仍待检验。[完整留出](../results/external-private-order-action-clock.json) · [冻结校准](../results/external-private-order-action-clock-calibration.json) · [复现指南](REVIEW_GUIDE.md)
+两种模型均通过六项事前门槛。私有压力对照的恢复态检出仅约 1%，列明了误报有效与按期检出之间的界限。两个模型的最大预测差小于 0.49 个百分点。标准库复算 120 项期限结果和校准常数，标量轨迹独立核对向量运行。原生响应独立重置，固定捕获时刻和私有分配由模拟接口提供。后续留出检验了离散、动作相关采样的独立反向时钟方案。硬件中的时序泄露与响应间残余影响仍待检验。[真实采样时刻匹配](EXTERNAL_MATCHED_CAPTURE_CLOCKS.md) [完整留出](../results/external-private-order-action-clock.json) · [冻结校准](../results/external-private-order-action-clock-calibration.json) · [复现指南](REVIEW_GUIDE.md)
