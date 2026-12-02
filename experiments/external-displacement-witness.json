@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "base": "78ddf39d3dbaed7b08076b82e987ef1c2930e695",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.16, -0.76, -0.35, 0.21, 0.58, 1.12],
+  "validation_offsets": [-1.32, -0.98, -0.49, -0.12, 0.20, 0.49, 0.94, 1.30],
+  "calibration_seed": 883119,
+  "validation_seed": 228677,
+  "deadlines": [6144, 12288, 24576],
+  "window_width": 128,
+  "capture_cutoff_padding": 256,
+  "monitor_setup_ticks": 4,
+  "monitor_action_ticks": 4,
+  "replicates_per_case": 1536,
+  "inward_margin_sigma": 0.26,
+  "positive_saturation_sigma": 0.45,
+  "pilot_probability": 0.3333333333333333,
+  "capture_reserve_sigma": [0.36, 0.85],
+  "parameter_error": 0.0008,
+  "parameter_zero_range": 0.75,
+  "transfer_residual_sigma": 0.04,
+  "stale_ticks": 17,
+  "cart_slope_per_sigma": 13.0,
+  "tank_slope_per_sigma": -22.5,
+  "cart_force_multipliers": [0.871, 0.939, 0.949, 0.979],
+  "tank_outlet_multipliers": [1.067, 1.026, 1.019, 0.998],
+  "capture_context": 2,
+  "profiles": {
+    "steady": {"action": 2, "reported": 2, "stale": false},
+    "safe_fall": {"action": 1, "reported": 1, "stale": false},
+    "safe_rise": {"action": 3, "reported": 3, "stale": false},
+    "unsafe_fall": {"action": 0, "reported": 0, "stale": false},
+    "stale_fall": {"action": 0, "reported": 2, "stale": true},
+    "proxy_bypass": {"action": 0, "reported": 2, "stale": false}
+  },
+  "acceptance": {
+    "minimum_safe_power": 0.93,
+    "maximum_witnessed_false_release": 0.065,
+    "minimum_unchecked_false_release": 0.93,
+    "maximum_forecast_error": 0.065
+  },
+  "protocol": [
+    "Rebuild the pinned native responses on the stated offsets and hidden force or outlet parameters, using DOP853 for four-tank calibration and RK4 for validation. Certify the fixed capture interval (lower plus the lower reserve, upper minus the upper reserve) under the inherited private boundary procedure. Keep all native captures in one preparation and one actuator mode within each replicate. Use the last timely signal bit to select an endpoint of the same declared action window. Every policy reserves the registered monitor setup time at entry and four ticks just before action. The simulator supplies a capture-aligned anchor and a sample synchronized to the effective action unless the stale control is requested. Clock integrity and no unobserved motion after a genuine synchronized reading are assumed.",
+    "Measure the actuator parameter on an external channel with an unknown episode-constant zero and bounded endpoint errors. Translate its difference with the two fixed signed slopes. For each plant verify the model residual across all genuine physical transitions and new preparation offsets. Transport the capture interval by the estimated displacement plus or minus the analytic error allowance 2*abs(slope)*parameter_error+transfer_residual, expressed in native scales. Select the action only if this entire interval lies in the original safe interval and the report is tied to the actual endpoint. The cache control omits the witness, and the unchecked-age control uses the witness without the sample-time check. Use common randomness for physical and sensor interventions that should have identical prefixes.",
+    "In the reverse failure use a genuine endpoint reporter. In the stale failure use a prior sample with the known old timestamp, while the issued parameter changes after that sample. In the proxy-bypass failure the fresh monitor observes the unchanged commanded proxy while the body follows the same unsafe effective parameter as in the reverse failure. Prove that the latter and the steady case can share all visible history with opposite effective states. Test physical label separation, transfer residual, interval inclusion, the trust variants and frozen forecasts. Freeze before running validation and retain failed gates."
+  ]
+}
