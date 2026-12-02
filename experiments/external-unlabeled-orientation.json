@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "base": "c793d90d63de2e825c81f28965f7c2e2c3659a7d",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.16, -0.69, -0.26, 0.25, 0.71, 1.14],
+  "validation_offsets": [-1.37, -0.96, -0.53, -0.11, 0.16, 0.49, 0.93, 1.33],
+  "calibration_seed": 631849,
+  "validation_seed": 701263,
+  "replicates_per_case": 1536,
+  "deadlines": [3072, 6144, 24576],
+  "mixture_rates": [0.2, 0.8],
+  "native_gap_floor": 0.65,
+  "receipt_randomization": 0.24,
+  "monitor_gain": 2.0,
+  "scenarios": {
+    "stable": {"bias": 0.0, "reverse_preparation": false},
+    "bounded": {"bias": 0.13, "reverse_preparation": false},
+    "alias": {"bias": 0.24, "reverse_preparation": false},
+    "reversed_preparation": {"bias": 0.0, "reverse_preparation": true}
+  },
+  "acceptance": {
+    "minimum_correct": 0.95,
+    "maximum_wrong": 0.065,
+    "maximum_alias_any": 0.10,
+    "minimum_reversed_wrong": 0.95,
+    "maximum_forecast_error": 0.065
+  },
+  "protocol": [
+    "Rebuild both native plants and their response brackets using new preparation offsets. Use lower and higher native response modes as the hidden physical bit. Draw a fair calibration arm and then draw the actual hidden mode at its registered rate. The analysis sees each arm and its one-bit receipts, without per-block physical outcome labels. In the reversed control only the actual mixture assignment is reversed. Convert native values relative to the inherited bracket midpoint with a logistic comparator and fair-bit substitutions. Test positive orientation and its reversal. Use DOP853 for four-tank calibration and RK4 in fresh validation.",
+    "At each arm, calculate the undisturbed marginal receipt probability, then use a route-dependent bit-flip channel to pull it toward the midpoint mixture by at most the registered bias. This flip does not read the current hidden class. Use the mixture of stakes from the prior physical certification study on the signed contrast, and report the first of two orientation declarations. Charge every comparison the same native time plus one tick for a high receipt. Rates are evaluated before any later confirmations.",
+    "Prove the exact robust orientation threshold (mixture spread times the minimum physical monitor gap exceeds twice the allowable direct distortion), the least-favorable indistinguishability at equality, and the matching order of the uniform sample cost below threshold. Check the two-orientation native gap, conditional full binary record equivalence in the alias case, agreement with the frozen rate forecasts, and reversed-anchor failure under full disclosure of the original command label. Freeze predictions before holdout."
+  ]
+}
