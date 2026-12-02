@@ -3761,6 +3761,68 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_late_sham_switch():
+    stem = "external-late-sham-switch"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    polarity = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "switch registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "switch frozen predictions")
+    mix = source["receipt_randomization"]
+    cdf = NormalDist().cdf
+    n_checks = 0
+
+    # Both worlds yield the same effective input even though the native signs differ.
+    boundary = Fraction(7, 8)
+    sham_offset = Fraction(1, 4)
+    for sign in (-1, 1):
+        effective = []
+        for native_signal in (-boundary, boundary):
+            live_offset = sham_offset - sign*native_signal
+            check(abs(live_offset-sham_offset), boundary, "exact overlapping switch diameter")
+            effective.append((sham_offset, live_offset+sign*native_signal))
+        check(effective[0], effective[1], "exact full-transcript overlap at the switch boundary")
+
+    for packet in (frozen, report):
+        for name, native in packet["plants"].items():
+            sensor = polarity["plants"][name]["sensor"]
+            for profile, spec in plan["profiles"].items():
+                deduction = (1-mix)*(cdf(spec["certified_diameter"]/2)-cdf(-spec["certified_diameter"]/2))
+                for index, state in enumerate(("failed", "restored")):
+                    row = native["profiles"][profile][state]
+                    check(isclose(row["deduction"], deduction, rel_tol=0, abs_tol=2e-12),
+                          True, "one-slot Gaussian deduction")
+                    points = [(v-sensor["centroid"])/sensor["sigma"] for v in native["progress"]["payload"][index]]
+                    for order, sign in enumerate((-1, 1)):
+                        for previous, history in enumerate((-1, 1)):
+                            expectation = 0.
+                            for live, receipt in product((0, 1), repeat=2):
+                                offset = sign*(spec["offset"] + plan["history_bias_sigmas"]*history
+                                               + spec["selector_shift"]*(2*live-1))
+                                p = mix/2 + (1-mix)*mean(cdf(offset+sign*live*x) for x in points)
+                                check(isclose(p, row["probabilities"][order][previous][live],
+                                              rel_tol=0, abs_tol=2e-10), True, "conditional comparator probability")
+                                mass = p if receipt else 1-p
+                                expectation += mass*sign*(2*live-1)*(2*receipt-1)/2
+                            check(isclose(expectation, row["raw_mean_by_sign_and_history"][order][previous],
+                                          rel_tol=0, abs_tol=2e-10), True, "scalar switch score enumeration")
+                            if state == "failed" and profile != "switch_leak":
+                                check(expectation <= deduction, True, "valid conditional null deduction")
+                            if state == "failed" and profile == "switch_leak":
+                                check(expectation > deduction, True, "understated switch effect invalidates evidence")
+                    for values in row["crossing"].values():
+                        path = [values[str(n)] for n in plan["deadlines"]]
+                        check(path, sorted(path), "first crossing by physical clock")
+                        check(all(0 <= count <= row["trials"] for count in path), True, "physical crossing counts")
+                        n_checks += len(path)
+            if "gates" in native:
+                check(native["accepted"], all(native["gates"].values()), "switch acceptance")
+    return n_checks
+
+
 def audit_local_bias_witness():
     from math import erf
 
@@ -3883,3 +3945,4 @@ if __name__ == "__main__":
     print("Matched capture timing laws and deadline cases", audit_matched_capture_clocks())
     print("Continuous capture penalties and deadline cases", audit_continuous_capture_correction())
     print("Synchronized reference bounds and deadline cases", audit_local_bias_witness())
+    print("Late sham switch score laws and deadline cases", audit_late_sham_switch())
