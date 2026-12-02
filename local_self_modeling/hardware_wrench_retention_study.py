@@ -113,7 +113,9 @@ def score_windows(samples, plan, frozen, duration_ms):
         ):
             counts[flag] += int(predicate)
         if both and excursion is not None and len(missed) < 4:
-            missed.append({"first": points[0], "last": points[-1], "excursion": excursion, "cone": cone})
+            missed.append({
+                "first": list(points[0]), "last": list(points[-1]), "excursion": list(excursion), "cone": cone,
+            })
         if not rates_fit and len(refuted) < 4:
             refuted.append({"begin_us": begin, "end_us": end, "samples": len(points)})
     return {"counts": dict(counts), "endpoint_examples": missed, "rate_examples": refuted}

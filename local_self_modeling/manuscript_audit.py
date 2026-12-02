@@ -7,6 +7,7 @@ implementations. It checks recorded simulator counts, not simulator dynamics.
 from base64 import b64decode
 from bisect import bisect_left, bisect_right
 from collections import Counter
+from csv import reader
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction
 import gzip
@@ -24,6 +25,111 @@ POLICIES = ("alternate", "learn_then_probe", "likelihood", "revisable_after_warm
 def check(actual, expected, label):
     if actual != expected:
         raise ValueError(f"{label}: got {actual!r}, expected {expected!r}")
+
+
+def audit_wrench_retention(dataset=None):
+    stem = "hardware-wrench-retention"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = map(json.loads, (protocol, calibration))
+    check(sha256(protocol).hexdigest(), frozen["protocol_sha256"], "wrench preregistration")
+    check(sha256(calibration).hexdigest(), report["calibration_sha256"], "wrench calibration freeze")
+    fall, rise = frozen["candidate_slew_n_per_second"]
+    low, high = frozen["band_n"]
+    e = plan["hypothetical_force_error_n"]
+    gap = plan["maximum_read_gap_ms"]*1000
+
+    # Piecewise-linear rational alternatives to a constant trajectory.
+    for up, down in product((1, 2, 3), repeat=2):
+        t = Fraction(down, up+down)
+        peak = t*up
+        check(peak, (1-t)*down, "same endpoints with a positive interior excursion")
+        check(max(min(up*x, down*(1-x)) for x in (0, t, 1)), peak,
+              "asymmetric endpoint peak attained exactly")
+
+    def raw_samples(profile, digest):
+        filename = plan["files"][profile][0]
+        raw = (Path(dataset) / filename).read_bytes()
+        check(sha256(raw).hexdigest(), digest, f"{profile} exact source")
+        rows = reader(raw.decode("utf-8-sig").splitlines())
+        check(next(rows)[:4], ["t", "fx", "fy", "fz"], "published wrench fields")
+        samples = [(int(t), sqrt(sum(float(z)**2 for z in (x, y, z)))) for t, x, y, z, *_ in rows]
+        origin = samples[0][0]
+        return [(t-origin, f) for t, f in samples]
+
+    def direct_counts(samples, window):
+        width = window*1000
+        buckets = {}
+        for t, f in samples:
+            buckets.setdefault(t//width, []).append((t, f))
+        counts = Counter()
+        for k, points in buckets.items():
+            ta, a = points[0]
+            tb, b = points[-1]
+            gaps = [t1-t0 for (t0, _), (t1, _) in zip(points[:-1], points[1:], strict=True)]
+            if len(points) < plan["minimum_retained_samples"] or max([ta-k*width, (k+1)*width-tb, *gaps]) > gap:
+                counts["ineligible"] += 1
+                continue
+            counts["eligible"] += 1
+            first, last = low+e < a < high-e, low+e < b < high-e
+            missed = any(y <= low-e or y >= high+e for _, y in points[1:-1])
+            elapsed = (tb-ta)/1e6
+            upper = min(elapsed, max(0, (b-a+fall*elapsed)/(rise+fall)))
+            lower = min(elapsed, max(0, (a-b+rise*elapsed)/(rise+fall)))
+            top = min(a+e+rise*upper, b+e+fall*(elapsed-upper))
+            bottom = max(a-e-fall*lower, b-e-rise*(elapsed-lower))
+            invalid = any(y-x > 2*e+rise*(t-s)/1e6+1e-12 or x-y > 2*e+fall*(t-s)/1e6+1e-12
+                          for (s, x), (t, y) in combinations(points, 2))
+            consistent_ends = -fall*elapsed-2*e <= b-a <= rise*elapsed+2*e
+            cone = consistent_ends and bottom > low and top < high
+            for label, value in (
+                ("first_accept", first), ("ends_accept", first and last), ("cone_accept", cone),
+                ("definite_interior_excursion", missed), ("slew_refuted", invalid),
+                ("first_misses_excursion", first and missed), ("ends_miss_excursion", first and last and missed),
+                ("cone_misses_excursion", cone and missed), ("cone_admits_refuted_slew", cone and invalid),
+            ):
+                counts[label] += int(value)
+        return dict(counts)
+
+    if dataset is not None:
+        baseline = raw_samples("baseline", frozen["baseline_sha256"])
+        center = median(y for _, y in baseline)
+        check(isclose(center, frozen["center_n"], abs_tol=1e-12), True, "independent raw baseline median")
+        check(len(baseline), frozen["samples"], "baseline size")
+        deviations = sorted(abs(y-center) for _, y in baseline)
+        position = (len(deviations)-1)*plan["baseline_band_quantile"]
+        i, j = floor(position), ceil(position)
+        quantile = (1-(position-i))*deviations[i]+(position-i)*deviations[j]
+        width = max(quantile+plan["baseline_band_padding_n"], plan["minimum_half_band_n"])
+        for observed, expected in ((low, center-width), (high, center+width)):
+            check(isclose(observed, expected, abs_tol=1e-12), True, "independent baseline force band")
+        slopes = [(y-x)*1e6/(t-s) for (s, x), (t, y) in zip(baseline[:-1], baseline[1:], strict=True)]
+        factor = plan["slew_calibration_multiplier"]
+        for observed, expected in ((fall, factor*max(0., -min(slopes))), (rise, factor*max(0., max(slopes)))):
+            check(isclose(observed, expected, abs_tol=1e-9), True, "independent baseline slew candidate")
+    windows = examples = 0
+    for profile, data in report["records"].items():
+        samples = raw_samples(profile, data["sha256"]) if dataset is not None else None
+        by_tick = dict(samples) if samples is not None else None
+        for duration, row in data["windows"].items():
+            counts = row["counts"]
+            if samples is not None:
+                check(direct_counts(samples, int(duration)), counts, f"{profile}/{duration} raw pair audit")
+            check(0 <= counts["ends_miss_excursion"] <= min(counts["ends_accept"], counts["definite_interior_excursion"]),
+                  True, "endpoint false acceptance count")
+            for record in row["endpoint_examples"]:
+                (a, x), (t, y), (b, z) = (record[k] for k in ("first", "excursion", "last"))
+                check(a < t < b, True, "missed excursion occurs between timestamps")
+                check(all(low+e < target < high-e for target in (x, z)), True, "both accepted endpoints")
+                check(y <= low-e or y >= high+e, True, "recorded load outside even with allowed error")
+                if by_tick is not None:
+                    for tick, value in ((a, x), (t, y), (b, z)):
+                        check(isclose(by_tick[tick], value, abs_tol=1e-12), True, "example reproduced from raw measurement")
+                examples += 1
+            windows += 1
+    check(report["accepted"], all(report["gates"].values()), "retain the failed hardware coverage gate")
+    return windows, examples
 
 
 def log3_increment(probability, reference):
@@ -5542,6 +5648,7 @@ if __name__ == "__main__":
     print("Optional timing probability and admissibility checks", audit_optional_timing())
     print("Action-gap risk predictions", audit_action_gap())
     print("Hardware clock collisions and changed ordering classifications", audit_hardware_action_clock())
+    print("Hardware wrist-load windows and interior excursions", *audit_wrench_retention())
     print("Silent action scheduling grid and rational value", audit_silent_action_minimax())
     print("Noisy intent channel controls and rational witnesses", audit_noisy_action_intent())
     print("Intent leakage calibration grid and longest one-fault sample size", audit_intent_leakage_identification())

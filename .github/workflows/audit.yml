@@ -1105,6 +1105,14 @@ jobs:
         run: |
           python -m local_self_modeling.hardware_action_clock_qualification_study verify \
             --two-tank "$RUNNER_TEMP/two-tank-v2.zip" --three-tank "$RUNNER_TEMP/workneh-tanks.zip"
+      - name: Verify wrist-load retention from pinned independent measurements
+        run: |
+          mkdir -p "$RUNNER_TEMP/kuka-wrist"
+          for file in 1-baseline_wrench.csv 2-vibrations_wrench.csv 3-vibrations-contact_wrench.csv; do
+            curl -fLS --retry 2 "https://zenodo.org/records/11096791/files/$file?download=1" -o "$RUNNER_TEMP/kuka-wrist/$file"
+          done
+          python -m local_self_modeling.hardware_wrench_retention_study verify --dataset "$RUNNER_TEMP/kuka-wrist"
+          python -c 'from local_self_modeling.manuscript_audit import audit_wrench_retention; import sys; print(audit_wrench_retention(sys.argv[1]))' "$RUNNER_TEMP/kuka-wrist"
   hardware-bearing-reference:
     runs-on: ubuntu-latest
     env:
