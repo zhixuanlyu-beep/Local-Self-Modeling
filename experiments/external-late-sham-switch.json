@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "base": "a66713df97c070b3e77918b820eb7974743a4544",
+  "pins": {
+    "external-local-bias-witness": "94bcad17525556537dc87462727ec379f3556f919cddb4db816e2115a70c0691",
+    "external-matched-capture-clocks": "20b0438d83a8eda30f4b10c14263b9bd0abd865d42f5ba5c889279578c67bfec",
+    "external-bias-amplitude-range": "a583332989effd2d1f14a9e64462898de299b1772e9d048d2df07cac24c88651",
+    "external-persistent-bias-certification": "089c850f62eaba8f3295fc3dcd3da94eddb78c8d1273b24a4f8af1d9357d8cb7"
+  },
+  "validation_offsets": [-1.24, -0.91, -0.52, -0.09, 0.09, 0.52, 0.91, 1.24],
+  "capture_ticks": [24, 40],
+  "history_bias_sigmas": 0.1,
+  "profiles": {
+    "mild": {"offset": 0.45, "selector_shift": 0.0, "certified_diameter": 0.0},
+    "orientation_visible": {"offset": 1.6, "selector_shift": 0.0, "certified_diameter": 0.0},
+    "bounded_switch_effect": {"offset": 0.45, "selector_shift": -0.1, "certified_diameter": 0.2},
+    "switch_leak": {"offset": 0.0, "selector_shift": 1.3, "certified_diameter": 0.2},
+    "saturation": {"offset": 5.0, "selector_shift": 0.0, "certified_diameter": 0.0}
+  },
+  "deadlines": [6144, 12288, 24576],
+  "replicates_per_case": 2048,
+  "calibration_seed": 431009,
+  "validation_seed": 752639,
+  "acceptance": {
+    "maximum_valid_false": 0.06,
+    "minimum_mild_power_at_6144": 0.96,
+    "minimum_bounded_power_at_24576": 0.95,
+    "minimum_orientation_naive_false_at_12288": 0.8,
+    "minimum_leaked_switch_false_at_12288": 0.8,
+    "maximum_saturated_power": 0.2,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Use the two prior pinned physical integrators, frozen payload midpoints, support and clock sensors. Generate sign A fairly and choose capture time (24 or 40 ticks) from the existing physical early-capture law for that sign and native state. Before the sensor switch, the nuisance may use the observed sign A and all past bits. Set H=+1 for a previous one or the initial reading and -1 for a previous zero. The potential readout offsets are b(d)=A*(offset+history_bias_sigmas*H+selector_shift*(2d-1)).",
+    "Draw D as a fresh private fair bit after sign and capture proposal. With D=1 feed the native value through the primary Gaussian comparator, multiplying its centered value by A. With D=0 feed the independently known midpoint (zero in normalized units) through that same comparator. The late selector and same nuisance path are supplied simulation resources. Use the prior fair-bit substitution. After reading Y, charge one additional delivery tick if Y=1. Give both methods the same observation and clock record. Use W=A*(2D-1)*(2Y-1) with deduction (1-m)*(2*Phi(certified_diameter/2)-1). Compare with the naive orientation-only score A*(2Y-1) on live receipts and zero on sham receipts, without correction. Use the preceding private-order bet grid, false budget and first crossing rule.",
+    "Check predictable conditional false-risk for selector-blind disturbance without a limit on its history or dependence on A or time. For a bounded switch effect, prove the exact one-slot deduction under the Gaussian law, a guaranteed separation condition for bounded offsets, and a full-transcript indistinguishability construction when the selector can corrupt the original path without a sufficient physical bound. Show that the lower power bound depends on the actual comparator operating range.",
+    "Exercise all five profiles in both native states and both plants with separate calibration and holdout seeds. Freeze complete numerical predictions before generating holdout trajectories. Validate native support, false risk for each of the four valid profiles, mild and bounded-effect power, high orientation-only false risk, high false risk from using the wrong switch-offset diameter in the leak condition, low power under saturation, and frozen prediction error. Retain all negative or missed outcomes. Cross-check scalar chronology and independent conditional score laws. Each profile uses its own seeded input in the listed order, with common random numbers across methods."
+  ]
+}
