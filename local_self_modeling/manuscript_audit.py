@@ -4170,6 +4170,163 @@ def audit_unlabeled_orientation():
     return traces, counts
 
 
+def audit_unknown_mixture_orientation():
+    stem = "external-unknown-mixture-orientation"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    parent = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = map(json.loads, (protocol, calibration))
+    check(plan["inherited_protocol_sha256"], sha256(parent).hexdigest(), "shared reset ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "unknown mixtures preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "unknown mixtures forecast freeze")
+
+    def possible(intervals, gaps, sign):
+        # The overlap tests can switch only at endpoint crossings. Enumerate those
+        # breakpoints and interval midpoints on signed t, leaving t signed throughout.
+        slopes = [gaps[0], [sign*g for g in gaps[1]]]
+        candidates = sorted({-1, 0, 1} | {edge/slope for edges, sides in zip(intervals, slopes, strict=True)
+                                          for edge, slope in product(edges, sides)
+                                          if -1 <= edge/slope <= 1})
+        for t in candidates + [(low+high)/2 for low, high in zip(candidates, candidates[1:])]:
+            bands = [sorted(t*slope for slope in pair) for pair in slopes]
+            if all(max(a, c) <= min(b, d) for (a, b), (c, d) in zip(intervals, bands, strict=True)):
+                return True
+        return False
+
+    gaps = [[Fraction(str(x)) for x in pair] for pair in plan["gap_limits"]]
+    bounds = [2*Fraction(str(x)) for x in plan["marginal_bias_bounds"]]
+    independent_zero = [[Fraction("0.60"), Fraction("0.66")], [Fraction("-0.10"), Fraction("0.38")]]
+    check([possible(independent_zero, gaps, s) for s in (1, -1)], [True, False],
+          "shared mixture can orient a channel whose own interval spans zero")
+    centered_alias = [[Fraction("0.165"), Fraction("0.225")], [-bounds[1], bounds[1]]]
+    check([possible(centered_alias, gaps, s) for s in (1, -1)], [True, True],
+          "both interpretations feasible in the exact alias")
+    check([possible([[-1, 1], [Fraction("0.52"), Fraction("0.52")]], gaps, s) for s in (1, -1)],
+          [True, True], "t endpoints are closed")
+    check([possible([[0, 0], [0, 0]], gaps, s) for s in (1, -1)],
+          [True, True], "t can vanish")
+    # Shifts for two independently reset channels. Reversing one channel's
+    # latent mixture ordering can replace a target orientation reversal exactly.
+    for arm in (-1, 1):
+        t, a, d = map(Fraction, ("0.74", "0.90", "0.50"))
+        true_arm = [Fraction(1, 2)+arm*t*a/2, Fraction(1, 2)+arm*t*d/2]
+        broken_arm = [Fraction(1, 2)+arm*t*a/2, Fraction(1, 2)+arm*(-t)*(-d)/2]
+        for bits in product((0, 1), repeat=2):
+            check(prod(p if b else 1-p for p, b in zip(true_arm, bits, strict=True)),
+                  prod(p if b else 1-p for p, b in zip(broken_arm, bits, strict=True)),
+                  "broken shared mixtures preserve full record and bit-dependent clock")
+
+    traces = looks = counts = 0
+    n, settings = plan["replicates_per_case"], plan["acceptance"]
+    orientations = ("positive", "negative")
+    inverse = dict(zip(orientations, reversed(orientations), strict=True))
+    good = ("shared", "reversed")
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            scenarios = plant["scenarios"]
+            sigma, cost = plant["native_sigma"], plant["native_cost"]
+            center = mean(plant["references"])
+            base = [[[mix/2+(1-mix)/(1+exp(-plan["monitor_gain"]*(x-center)/sigma))
+                      for x in values] for values in plant["native"]] for mix in plan["receipt_randomization"]]
+            domains = [all(low <= b-a <= high for a, b in zip(*pair, strict=True))
+                       for (low, high), pair in zip(gaps, base, strict=True)]
+            errors = []
+            for case, spec in plan["scenarios"].items():
+                for sign, row in scenarios[case].items():
+                    q = [base[0][::-1] if spec["reverse_witness"] else base[0],
+                         base[1][::-1] if sign == "negative" else base[1]]
+                    expected, shifts, means = [], [], []
+                    for rate in spec["rates"]:
+                        arm_means, arm_shifts = [], []
+                        for (q0, q1), eta in zip(q, plan["marginal_bias_bounds"], strict=True):
+                            p = [(1-rate)*a+rate*b for a, b in zip(q0, q1, strict=True)]
+                            delta = [max(-eta, min(eta, (a+b)/2-m)) for a, b, m in zip(q0, q1, p, strict=True)]
+                            arm_means.append(p)
+                            arm_shifts.append(delta)
+                        means.append(arm_means)
+                        shifts.append(arm_shifts)
+                        expected.append([[a+b for a, b in zip(p, d, strict=True)]
+                                         for p, d in zip(arm_means, arm_shifts, strict=True)])
+                    for actual_arm, expected_arm in zip(row["receipt_probabilities"], expected, strict=True):
+                        for actual, expected_values in zip(actual_arm, expected_arm, strict=True):
+                            check(all(isclose(a, b, abs_tol=1e-10) for a, b in zip(actual, expected_values, strict=True)),
+                                  True, "unknown mixture conditional receipt kernel")
+                    clock = 0
+                    for receipt in row["trace"]:
+                        arm = receipt["arm"]
+                        bits, indices, labels, raw_bits = [], [], [], []
+                        for ch, (offset, hidden, sensor, reroute) in enumerate(receipt["draws"]):
+                            j = floor(offset*len(q[ch][0]))
+                            state = int(hidden < spec["rates"][arm])
+                            raw = int(sensor < q[ch][state][j])
+                            d, p = shifts[arm][ch][j], means[arm][ch][j]
+                            bit = raw
+                            if d < 0 and raw:
+                                bit = int(reroute >= -d/p)
+                            if d > 0 and not raw:
+                                bit = int(reroute < d/(1-p))
+                            indices.append(j)
+                            labels.append(state)
+                            raw_bits.append(raw)
+                            bits.append(bit)
+                        check([receipt[key] for key in ("offsets", "states", "raw", "bits")],
+                              [indices, labels, raw_bits, bits], "separate reset and label-blind distortion")
+                        clock += 2*cost+sum(bits)
+                        check(receipt["clock"], clock, "charged time for both receipts")
+                        traces += 1
+                    for j, look in enumerate(row["look_trace"]):
+                        size = plan["looks"][j]
+                        check(look["look"], size, "prespecified look")
+                        check(2*cost*size <= look["clock"] <= (2*cost+2)*size, True, "physical look time")
+                        radius = sqrt(2*log(4*len(plan["looks"])/plan["alpha"])/size)
+                        intervals = [(score/size-radius-b, score/size+radius+b)
+                                     for score, b in zip(look["scores"], bounds, strict=True)]
+                        p, m = (possible(intervals, gaps, s) for s in (1, -1))
+                        separate = prod(int(low > 0)-int(high < 0) for low, high in intervals)
+                        check((look["joint"], look["separate"], look["inconsistent"]),
+                              (int(p)-int(m), separate, not (p or m)), "independent bounded-mixture inference")
+                        looks += 1
+                    for rule, series in row["calls"].items():
+                        check(all(a+b <= n for a, b in zip(*(series[s] for s in orientations), strict=True)),
+                              True, "exclusive first verdicts")
+                        for tag, values in series.items():
+                            check(len(values), len(plan["deadlines"]), "all three deadlines")
+                            check(all(0 <= x <= n for x in values) and values == sorted(values), True,
+                                  "monotone orientation counts on all seeds")
+                            counts += len(values)
+                            if packet is report:
+                                baseline = frozen["plants"][name]["scenarios"][case][sign]["calls"][rule][tag]
+                                errors.extend(abs(a-b)/n for a, b in zip(values, baseline, strict=True))
+            alias = scenarios["alias"]
+            check(alias["positive"]["receipt_probabilities"], alias["negative"]["receipt_probabilities"],
+                  "same pair of independent conditional Bernoulli laws")
+
+            def final(case, sign, rule, outcome):
+                return scenarios[case][sign]["calls"][rule][outcome][-1]/n
+
+            if packet is report:
+                effects = [(case, sign) for case in good for sign in orientations]
+                expected_gates = {
+                    "gap_ranges": all(domains),
+                    "shared_and_reversed": all(final(case, sign, "joint", sign) >= settings["minimum_joint_correct"]
+                                               and final(case, sign, "joint", inverse[sign]) <= settings["maximum_joint_wrong"]
+                                               for case, sign in effects),
+                    "separate_abstains": all(sum(final(case, sign, "separate", s) for s in orientations)
+                                             <= settings["maximum_separate_any"] for case, sign in effects),
+                    "alias_equal": True,
+                    "alias_abstains": all(sum(final("alias", sign, rule, s) for s in orientations)
+                                          <= settings["maximum_alias_any"]
+                                          for rule, sign in product(("joint", "separate"), orientations)),
+                    "invalid_witness": all(final("invalid_witness", sign, "joint", inverse[sign])
+                                           >= settings["minimum_invalid_wrong"] for sign in orientations),
+                    "forecast": max(errors) <= settings["maximum_forecast_error"],
+                }
+                check(plant["gates"], expected_gates, "independently reconstructed acceptance gates")
+                check(plant["accepted"], all(expected_gates.values()), "independently reconstructed acceptance")
+    return traces, looks, counts
+
+
 def audit_action_local_code():
     stem = "external-action-local-code"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -6013,3 +6170,4 @@ if __name__ == "__main__":
     print("Postcommit audit chronology and deadlines", *audit_postcommit_audit())
     print("Action-local code chronology and outcomes", *audit_action_local_code())
     print("Unlabeled orientation chronology and decisions", *audit_unlabeled_orientation())
+    print("Unknown mixture observations, decisions, and counts", *audit_unknown_mixture_orientation())
