@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "base": "65a6242c2a7d95287fabb30ddb0c3f7b13e0fe6f",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.24, -0.78, -0.24, 0.22, 0.74, 1.21],
+  "validation_offsets": [-1.45, -0.94, -0.54, -0.12, 0.19, 0.54, 0.98, 1.39],
+  "calibration_seed": 384607,
+  "validation_seed": 503761,
+  "replicates_per_case": 384,
+  "looks": [1024, 2048, 4096, 8192, 16384, 32768],
+  "deadlines": [62000, 252000, 1000000],
+  "alpha": 0.05,
+  "monitor_gain": 2.0,
+  "receipt_randomization": [0.50, 0.50],
+  "minimum_signed_means": [0.48, 0.48],
+  "matched_noise_allowance": 0.020,
+  "first_if_agreeing": 0.53,
+  "transport_allowance": 0.008,
+  "scenarios": {
+    "positive_score_informative": {"probabilities": [[0.80, 0.80], [0.04, 0.96]], "live_change": "adverse_bounded"},
+    "negative_score_informative": {"probabilities": [[0.96, 0.04], [0.15, 0.15]], "live_change": "adverse_bounded"},
+    "exact_alias": {"probabilities": [[0.80, 0.80], [0.20, 0.80]], "live_change": "cancel_signal"},
+    "live_polarity_reversed": {"probabilities": [[0.80, 0.80], [0.04, 0.96]], "live_change": "swap_endpoints"}
+  },
+  "acceptance": {
+    "minimum_correct": 0.95,
+    "maximum_wrong": 0.05,
+    "minimum_pooled_wrong_adverse": 0.95,
+    "maximum_alias_any": 0.10,
+    "minimum_transport_violation_wrong": 0.95,
+    "maximum_forecast_error": 0.12
+  },
+  "protocol": [
+    "Reuse the registered physical matched-and-unmatched task construction from the previous joint source study, using new native offsets and binary sensor levels. Lock the real target source, then randomize the witness source, so the true match rate is one half. For each episode latch both task receipts before a fresh independent uniform selector chooses the live marker path, the known non-match input, or the known match input. In the latter two modes force only the marker input and keep the original task receipts. Calibrate separate Bernoulli probabilities within each latched task-product sign; account for any live/forced probability difference by the registered transport allowance.",
+    "Derive the exact identified interval for the mass of matched positive scores, including a single informative score and both zero slopes, and the sharp interior centered-ensemble threshold with a complete kernel alias. For finite checks use union Hoeffding intervals for task sign prevalence, six conditional marker probabilities and the two pooled forced means. Project the conditional intervals and the known half-mass of real matches onto the matched-positive score mass. Compare the sign against one quarter, abstain when ambiguous and tally infeasible estimates. The pooled comparator uses the sign of the pooled forced gain times the observed live difference between the signs.",
+    "Use one active informative stratum in each valid scenario with the opposite calibration slope in the second scenario. Apply live-only probability changes adverse to orientation within budget, then construct exact cancellation and a live-only polarity reversal that cannot be seen in the forced paths. Test both target polarities in both plants. Charge two native comparisons, three selector/probe ticks, and one tick per high bit. Use DOP853 for the four-tank calibration and RK4 for validation. Freeze all forecasts before testing the new seeds; no seed may be excluded."
+  ]
+}
