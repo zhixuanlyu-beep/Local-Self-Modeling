@@ -3572,6 +3572,75 @@ def audit_drift_tracking_certification():
     return audited
 
 
+def audit_private_order_action_clock():
+    from math import erfc
+
+    stem = "external-private-order-action-clock"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    amplitude = json.loads((ROOT / "results/external-bias-amplitude-range-calibration.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "private order registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "private order freeze")
+
+    bet = Fraction(1, 2)
+    check(((1 + bet) + (1 - bet))/2, 1, "mean-one full paired observation")
+    check(((1 + bet) + 1)/2, Fraction(5, 4), "failure of wall-clock incomplete-capital mean")
+    fixed_first, early_second, late_second = Fraction(1, 2), Fraction(1, 2), Fraction(3, 4)
+    mean_signed = ((fixed_first - early_second) + (late_second - fixed_first)) / 2
+    check(mean_signed, Fraction(1, 8), "order-dependent capture creates a false contrast")
+
+    mix = source["receipt_randomization"]
+    trials = plan["replicates_per_case"]
+    checked = 0
+
+    def cdf(x):
+        return erfc(-x/sqrt(2)) / 2
+
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                continue
+            sensor = frozen["plants"][name]["clock_sensor"]
+            shift = (sensor["sigma"] / source["relative_sensor_sigma"]
+                     * plan["timing_threshold_shift_relative_gap"])
+            for physical, probability in zip(plant["progress"]["clock"], plant["timing_probabilities"], strict=True):
+                for direction, expected in zip((1, -1), probability, strict=True):
+                    threshold = sensor["centroid"] + direction * shift
+                    mean_probability = mix/2 + (1-mix) * mean(cdf((y-threshold)/sensor["sigma"]) for y in physical)
+                    check(isclose(mean_probability, expected, rel_tol=0, abs_tol=1e-12), True, "native conditional clock probability")
+            proof = plant["proof"]
+            v = 18 * plan["linear_bias_speed_per_tick"]
+            d = 6 * plan["linear_bias_speed_per_tick"]
+            h = plan["reference_step_sigmas"]
+            c = plan["proof_comparator_margin_sigmas"]
+            support = amplitude["plants"][name]["normalized_support"]
+            radius = max(v+h, support["outer"]+c+d)
+            slack = h*(1-mix)*(2*cdf(c)-1)-v
+            gap = (1-mix)*(cdf(radius+d+support["inner"])-cdf(radius+d-support["inner"]))
+            rate = gap*slack/(v+h+slack)
+            for key, computed in (("tracking_radius", radius), ("radial_slack", slack),
+                                  ("signed_gap_inside_radius", gap), ("limiting_evidence_rate_lower", rate)):
+                check(isclose(computed, proof[key], rel_tol=0, abs_tol=1e-12), True, "physical tracking proof")
+            for rows in plant["profiles"].values():
+                for row in rows.values():
+                    check(row["trials"], trials, "private order trial count")
+                    counts = []
+                    for time in plan["deadlines_in_native_ticks"]:
+                        check(proof["guaranteed_completed_pairs"][str(time)], time // 18, "physical deadline deterministic count bound")
+                        count = row["certified"][str(time)]
+                        check(0 <= count <= trials, True, "physical certification event count")
+                        counts.append(count)
+                        checked += 1
+                    check(counts, sorted(counts), "first-crossing physical event is monotone")
+                    timing = row["early_count_by_evidence"]
+                    check(sum(n for _, n in timing), row["simulated_pairs"] * trials, "all sampled duration records")
+                    check(all(0 <= x <= n for x, n in timing), True, "valid early duration counts")
+    return checked
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3628,3 +3697,4 @@ if __name__ == "__main__":
     print("Bias amplitude budgets and fixed-horizon risks", audit_bias_amplitude_range())
     print("Adaptive reference and confirmation cases", audit_adaptive_reference_range())
     print("Drift tracking constants and certification cases", audit_drift_tracking_certification())
+    print("Private-order physical-clock certificates and controls", audit_private_order_action_clock())
