@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "base": "f1f4a610056cb3ee39a3bf0e2704cdffaee92505",
+  "late_switch_calibration_sha256": "d8a47fb5fa9a9533949c2846fc69357eae1dc263c80ba9c117352a5c244516f1",
+  "private_order_sha256": "5b577b8978493774f5ed525ef3e0774ea36f80dbcd379129785905f0cdf23b05",
+  "source_sha256": "24be20a8384246d199d3397b932b02aba253fdb81a75dab02c78334ffceac424",
+  "validation_offsets": [-1.29, -0.92, -0.58, -0.18, 0.18, 0.58, 0.92, 1.29],
+  "guard_error_sigmas": 0.05,
+  "profiles": {
+    "mild": {"switch_profile": "mild", "shifts_by_previous_bit": [0.0, 0.0], "guard_available": true},
+    "bounded": {"switch_profile": "bounded_switch_effect", "shifts_by_previous_bit": [0.0, 0.0], "guard_available": true},
+    "drifting": {"switch_profile": "bounded_switch_effect", "shifts_by_previous_bit": [1.1, 1.35], "guard_available": true},
+    "unavailable": {"switch_profile": "bounded_switch_effect", "shifts_by_previous_bit": [1.1, 1.35], "guard_available": false}
+  },
+  "deadlines": [6144, 12288, 24576],
+  "replicates_per_case": 2048,
+  "calibration_seed": 114897,
+  "validation_seed": 378582,
+  "acceptance": {
+    "maximum_guarded_false": 0.06,
+    "minimum_mild_guarded_power_at_6144": 0.96,
+    "minimum_bounded_guarded_power_at_24576": 0.95,
+    "minimum_bounded_power_gain_at_12288": 0.2,
+    "minimum_stale_false_at_6144": 0.95,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Use both preceding pinned plants, native response and physical clock calibration, same comparator, selector, capture timings, and a one-tick delay after high outcomes. Use each plant's existing inner support a as an independently supplied bound on the pre-displacement native signal in the two states. Add signed displacement J to the signal presented through the live arm. J is indexed by the last outcome bit, with initial bit 1; it does not read the fresh selector. Use a class-blind input witness R=J plus independent bounded uniform error, sampled before the selector, whenever registered available. The witness knows displacement, not the native signal or target class. Simulated margin, guard coverage, sham offset envelope B and selector-effect diameter d are supplied physical conditions.",
+    "Score W=A(2D-1)(2Y-1). Compare three rules with the same raw draws, physical timelines, inherited bet grid and false-risk budget. The generic score deducts (1-m)(2Phi(d/2)-1) and ignores the witness. The guarded score uses r=d-a+R+epsilon as the upper limit on oriented input separation in the failed state, including on the drifting profile. Its deduction is the exact maximum of (1-m)(Phi(u+r)-Phi(u)) over |u|<=B. Use B=abs(offset)+history_bias+abs(selector_shift). Use a unit factor on unavailable reports. The stale rule uses the guard formula at R=0 every time, including when the actual displacement witness is missing. All rules wait for the same delivery clock. Archive full state, scenario and method first crossings, conditional score bounds and guard availability.",
+    "Prove sharpness of the signed Gaussian extremum and an observation-law overlap at a+determined displacement uncertainty. Give the appropriate conditional compensation when provider miscoverage can be bounded before its report but not conditional on its value. Such stochastic guard errors are outside these bounded-error simulations. A missing marker is visible and forces no new increment. Validate both original missed power gates, an improvement under the same bounded switch effect at the intermediate deadline, latest-deadline false risk, late stale-report miscertification, no increments when unavailable, and forecast concordance across all registered cells. Do not require high power under drifting displacement. Freeze numerical forecasts before computing trajectories from the distinct validation offsets and seed."
+  ]
+}
