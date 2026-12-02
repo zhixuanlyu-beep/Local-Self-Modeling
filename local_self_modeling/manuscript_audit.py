@@ -3762,6 +3762,119 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_powered_valve_guard():
+    stem = "external-powered-valve-guard"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    law = json.loads((ROOT / "experiments/external-law-matched-tanks.json").read_bytes())
+    law_fit = json.loads((ROOT / "results/external-law-matched-tanks-calibration.json").read_bytes())
+    passive = json.loads((ROOT / "experiments/external-passive-valve-guard.json").read_bytes())
+    reference = json.loads((ROOT / "experiments/external-single-read-reference.json").read_bytes())
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    sensor = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    center = sensor["plants"]["four_tank"]["sensor"]
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "powered guard registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "powered guard freeze")
+
+    T = law["seconds"]
+    hL, hH = plan["guard_initial_heights"]
+    floor, ceiling = plan["guard_height_interval"]
+    epsilon = plan["gap_measurement_error"]
+    alpha, beta = plan["outlet_factor_interval"]
+    e0 = hH-hL
+    c0 = .002 * law["asset"]["upper_outlet_multipliers"][1] * sqrt(2*9.81)
+    scale = law_fit["anchors"]["initial"]["selected_scale"]
+    inlet_factor = law["asset"]["pump_gain_multipliers"][1]*scale
+    initial_inlet = inlet_factor*(law["reference_rate"]+.002*sqrt(2*9.81*law["reference_height"]))
+    final_inlet = inlet_factor*(law["reference_rate"]+.002*sqrt(2*9.81*(law["reference_height"]+T*law["reference_rate"])))
+    c_max = c0*max(row["outlet_factor"] for row in plan["profiles"].values())
+    lower_height = hL+T*min(0., .65*initial_inlet-c_max*sqrt(ceiling))
+    upper_height = hH+T*final_inlet
+    check(floor < lower_height < upper_height < ceiling, True, "independent powered height envelope")
+    r_min = T*alpha*c0/(2*sqrt(floor))
+    r_max = T*beta*c0/(2*sqrt(ceiling))
+    low, high = e0*exp(-r_max)+epsilon, e0*exp(-r_min)-epsilon
+    datum = (low+high)/2
+    check(high > low, True, "diagnostic interval after bounded gap error")
+    residual = (passive["conditional_prior_native_margin"] -
+                T*sqrt(passive["transport_height_upper"])*c0*max(1-alpha, beta-1))
+    check(residual > 0, True, "positive transported drive margin")
+
+    old_c, increased_c, u = Fraction(1, 8), Fraction(1, 4), Fraction(2, 5)
+    for root_height in (Fraction(1, 3), Fraction(2, 3)):
+        flow = u+(increased_c-old_c)*root_height
+        check(flow-increased_c*root_height, u-old_c*root_height, "exact inlet mismatch alias")
+
+    mix = source["receipt_randomization"]
+    detector = mirror["detector"]
+    cap, slew = reference["reference_limit"], reference["reference_step"]
+    cdf = NormalDist().cdf
+    traces = counts = 0
+    for packet in (frozen["prediction"], report["holdout"]):
+        certificate = packet["certificate"]
+        for actual, expected in zip(certificate["guaranteed_height_envelope"], (lower_height, upper_height), strict=True):
+            check(isclose(actual, expected, rel_tol=0, abs_tol=2e-12), True, "replayed powered height envelope")
+        for actual, expected in zip(certificate["gap_references"], (low, high), strict=True):
+            check(isclose(actual, expected, rel_tol=0, abs_tol=2e-12), True, "reconstructed tightened gap reference")
+        check(isclose(certificate["conditional_task_margin"], residual, abs_tol=2e-12),
+              True, "replayed transported drive gap")
+        profiles = packet["profiles"]
+        if any("failure" in p for p in profiles.values()):
+            continue
+        for state in ("failed", "restored"):
+            check(profiles["stable"][state]["powered_endpoints"],
+                  profiles["preparation_only"][state]["powered_endpoints"], "powered preparation alias")
+            check(profiles["powered_drift"][state]["active"],
+                  profiles["preparation_only"][state]["active"], "same drift in the deployed trials")
+        for profile in profiles.values():
+            for row in profile.values():
+                h_low, h_high = row["powered_endpoints"]
+                gap = h_high-h_low
+                r = log(e0/gap)
+                check(isclose(row["gap"], gap, rel_tol=0, abs_tol=2e-12), True, "driven endpoint gap")
+                check(isclose(row["r"], r, rel_tol=0, abs_tol=2e-10), True, "logarithmic contraction")
+                factor = row["powered_factors"][0]
+                check(row["powered_factors"][1], factor, "same outlet in the two diagnostic runs")
+                inferred = 2*sqrt(floor)*r/T, 2*sqrt(ceiling)*r/T
+                check(inferred[0] <= c0*factor <= inferred[1], True, "coefficient enclosed by contraction")
+                active = [[(p-center["centroid"])/center["sigma"] for p in arm] for arm in row["active"]]
+                refs, tick = [0., 0., 0.], 0
+                for i, (route, index, random, stored, y, actual_time) in enumerate(row["trace"]):
+                    family, slot = i % 3, i % 2
+                    theta = refs[family]
+                    check(isclose(theta, stored, rel_tol=0, abs_tol=2e-12), True, "powered prior threshold")
+                    if family == 0:
+                        raw = active[route][index]
+                    else:
+                        port = ((gap, low), (high, gap))[family-1]
+                        error = epsilon*(-1)**(i//3) if route == family-1 else 0.
+                        raw = (port[route]+error-datum)/plan["gap_sensor_sigma"]
+                    x = detector["gains"][slot]*(raw+reference["constant_offset"]-theta)
+                    prob = cdf(x) if detector["families"][slot] == "normal" else 1/(1+exp(-x))
+                    check(y, int(random < mix/2+(1-mix)*prob), "powered binary receipt replay")
+                    tick += (2*T if family else T)+y
+                    check(actual_time, tick, "two native drive costs charged on both guard arms")
+                    refs[family] = max(-cap, min(cap, theta+slew*(2*y-1)))
+                    traces += 1
+                cross = row["crossing"]
+                for t in map(str, plan["deadlines"]):
+                    check(cross["guard"][t] <= min(cross["above_low"][t], cross["below_high"][t]),
+                          True, "two gap comparisons precede qualification")
+                    check(cross["guarded"][t] <= min(cross["guard"][t], cross["active"][t]),
+                          True, "powered conjunctive publication")
+                for series in cross.values():
+                    values = [series[str(t)] for t in plan["deadlines"]]
+                    check(values, sorted(values), "powered deadline order")
+                    check(all(0 <= v <= row["trials"] for v in values), True, "powered crossing domain")
+                    counts += len(values)
+        if "gates" in packet:
+            check(packet["accepted"], all(packet["gates"].values()), "powered guard acceptance")
+    return traces, counts
+
+
 def audit_passive_valve_guard():
     stem = "external-passive-valve-guard"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -4566,3 +4679,4 @@ if __name__ == "__main__":
     print("Law-matched tank binary receipts and deadlines", *audit_law_matched_tanks())
     print("Single-read threshold chronology and deadlines", *audit_single_read_reference())
     print("Passive valve guard chronology and deadlines", *audit_passive_valve_guard())
+    print("Powered valve guard chronology and deadlines", *audit_powered_valve_guard())
