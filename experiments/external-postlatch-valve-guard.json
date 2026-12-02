@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "base": "3ec5b53fb4b8ea9754d733f5fa1fa83220a3410d",
+  "powered_calibration_sha256": "39a4715349d8b438a8a39805ca5cf5eea8a213a8c2a5de9b36a16d339790752d",
+  "pulse_ticks_per_run": 1,
+  "calibration_offsets": [-0.00229, -0.00119, -0.00043, 0.00043, 0.00119, 0.00229],
+  "validation_offsets": [-0.00260, -0.00164, -0.00088, -0.00024, 0.00024, 0.00088, 0.00164, 0.00260],
+  "calibration_seed": 339481,
+  "validation_seed": 664793,
+  "replicates_per_case": 2048,
+  "deadlines": [4096, 8192, 16384],
+  "profiles": {
+    "stable": {"factor": 1, "initial_trigger": false, "relatch": false},
+    "in_band": {"factor": 1.02, "initial_trigger": false, "relatch": false},
+    "retained_latch": {"factor": 2, "initial_trigger": true, "relatch": false},
+    "relatch": {"factor": 2, "initial_trigger": true, "relatch": true}
+  },
+  "acceptance": {
+    "minimum_valid_guarded_power": 0.95,
+    "maximum_valid_guarded_false": 0.065,
+    "minimum_unguarded_latched_false": 0.95,
+    "maximum_retained_latch_guarded_publication": 0.065,
+    "minimum_relatch_guarded_false": 0.90,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Reuse the pinned four-tank plant, learned task commands and preceding powered contraction certificate. The entry height z is drawn from the same reset support for task and diagnostic trials. Apply the registered preparation-triggered outlet doubling at z, as in the preceding failure control. In both high and low diagnostic runs first prepare z and let the valve setting latch, then apply a supplied independent height pulse to the registered wide guard height from the preceding study. One pulse tick is charged per native guard run. In the retained-latch profile the pulse changes only height. In the relatch control the outlet setting responds to the postpulse height anew. Task trajectories always use z without a pulse.",
+    "Use the same gap uncertainty, references, actual pump-command law, comparator dynamics, conditional gambling factors and two-sided release gate as the powered predecessor. Every gap comparison incurs both pulse and driven-run costs before private route selection. Each high/low powered pair shares one preparation index and the registered common input. Use DOP853 for calibration and RK4 for new holdout trajectories. Freeze task and guard predictions before computing new reset offsets and random draws. Archive the entry and pulse heights, effective outlet assignments, native gaps, receipt timelines and physical deadline crossings.",
+    "Prove the state-preserving order condition for a latch depending on initial preparation and show a relatching observational alias. Distinguish the fixed-epoch guarantee from pooled subtests when different entries have invalid coefficients on opposite sides. Use synthetic preparation and latch resources explicitly. Preserve any failed performance or forecast gates and both kinds of fault evidence."
+  ]
+}
