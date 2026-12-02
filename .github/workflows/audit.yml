@@ -851,6 +851,10 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
         run: python -m local_self_modeling.external_covariance_routing_orientation_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
+      - name: Replay source probes and state-selective routing controls
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.external_source_pilot_orientation_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay both preregistered outcomes and the schedule challenge
         run: python -m local_self_modeling.external_feedback_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay imperfect sham controls on both held-out simulations

@@ -4506,6 +4506,192 @@ def audit_covariance_routing_orientation():
     return traced, looks, counts
 
 
+def audit_source_pilot_orientation():
+    stem = "external-source-pilot-orientation"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    parent = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = map(json.loads, (protocol, calibration))
+    check(plan["inherited_protocol_sha256"], sha256(parent).hexdigest(), "source probe physical ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "source probe preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "source probe forecasts")
+
+    fractions = points = 0
+    zero, one = Fraction(0), Fraction(1)
+    for p, m in product(map(Fraction, ("0.15", "0.4", "0.5", "0.6", "0.85")),
+                        (Fraction(j, 40) for j in range(41))):
+        c, b = p*(1-p), min(p, 1-p)
+        mass = ((1-p)**2, c, c, p**2)
+        weight = (0, p, 1-p, 0)
+        vertices = []
+        for free in range(4):
+            fixed = [j for j in range(4) if j != free]
+            for assignment in product((zero, one), repeat=3):
+                resid = (m-sum(mass[j]*x for j, x in zip(fixed, assignment, strict=True)))/mass[free]
+                if 0 <= resid <= 1:
+                    vertices.append(weight[free]*resid+sum(weight[j]*x for j, x in zip(fixed, assignment, strict=True)))
+        high = lambda x: (1-b)*min(one, x/c)+b*min(one, max(zero, x-c)/c)
+        check((min(vertices), max(vertices)), (1-high(1-m), high(m)), "exact source contrast from slice vertices")
+        fractions += len(vertices)
+        points += 1
+    half, gap = Fraction(1, 2), Fraction(2, 5)
+    for sign, q in product((-1, 1), (zero, Fraction(1, 5), half, Fraction(4, 5), one)):
+        c = -sign*gap**2*q/4
+        for u, h, j in product((0, 1), repeat=3):
+            w = half+gap*(u-half)
+            v = u if j else h
+            y = half+sign*gap*(v-half)
+            check(max(zero, w+y-1) <= w*y+c <= min(w, y), True, "full-law cancellation feasibility")
+        switched = -sign*gap**2*(1-q)/4 + sign*gap**2/8
+        check(sign*gap**2*q/4-sign*gap**2/8, switched, "probe branch reversal preserves task covariance")
+
+    trace_count = look_count = time_counts = 0
+    signs = ("positive", "negative")
+    rules = ("guarded", "marginal", "command")
+    inverse = dict(zip(signs, reversed(signs), strict=True))
+    good = ("regular", "reversed")
+    limits = plan["acceptance"]
+    n = plan["replicates_per_case"]
+    gain = plan["pilot_gain"]
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            cost = 4*(2*plant["native_cost"]+1)+2
+            sigma, native = plant["native_sigma"], plant["native"]
+            center = mean(plant["references"])
+            detector = []
+            for mix in plan["receipt_randomization"]:
+                raw = [[mix/2+(1-mix)/(1+exp(-plan["monitor_gain"]*(x-center)/sigma)) for x in row]
+                       for row in native]
+                offset = .5-mean(raw[0]+raw[1])
+                detector.append([[x+offset for x in row] for row in raw])
+            deltas = [mean(pair[1])-mean(pair[0]) for pair in detector]
+            scenarios = plant["scenarios"]
+            differences = []
+            for case, spec in plan["scenarios"].items():
+                p = spec["prevalence"]
+                offsets = range(len(native[0]))
+                for sign, row in scenarios[case].items():
+                    w, y = detector
+                    if sign == "negative":
+                        y = y[::-1]
+                    covariance = spec["shared_residual"]
+                    if covariance == "cancel_half_signal":
+                        covariance = -(1 if sign == "positive" else -1)*p*(1-p)*prod(deltas)/2
+
+                    def same_probability(r, u, h):
+                        key = "agreeing_selection" if u == h else "disagreeing_selection"
+                        return spec[key][r]
+
+                    def cells(r, u, v, a, b, same):
+                        noise = covariance+r*spec["leakage"]
+                        if same:
+                            noise += mean(w[u])*mean(y[v])-mean(x*z for x, z in zip(w[u], y[v], strict=True))
+                        aw, by = w[u][a], y[v][b]
+                        both = aw*by+noise
+                        return (1-aw-by+both, by-both, aw-both, both)
+
+                    for route in (0, 1):
+                        types = list(product((0, 1), repeat=2))
+                        mass = [(p if u else 1-p)*(p if h else 1-p) for u, h in types]
+                        m = sum(z*same_probability(route, u, h) for z, (u, h) in zip(mass, types, strict=True))
+                        p_plus = .5+gain*(m-.5)
+                        expected_probe = (1-p_plus, p_plus)
+                        expected_task = [0.]*4
+                        for z, (u, h) in zip(mass, types, strict=True):
+                            same_chance = same_probability(route, u, h)
+                            for same, q in ((True, same_chance), (False, 1-same_chance)):
+                                v = u if same else h
+                                support = [(a, a) for a in offsets] if same else list(product(offsets, repeat=2))
+                                for a, b in support:
+                                    table = cells(route, u, v, a, b, same)
+                                    check(min(table) >= 0, True, "independent native two-bit simplex")
+                                    for i, value in enumerate(table):
+                                        expected_task[i] += z*q*value/len(support)
+                        for key, expected in (("probe_kernel", expected_probe), ("task_kernel", expected_task)):
+                            check(all(isclose(a, b, abs_tol=1e-10) for a, b in zip(row[key][route], expected, strict=True)),
+                                  True, "independent exact mixture of conditional observations")
+                    clock = 0
+                    for t in row["trace"]:
+                        clock += cost
+                        for route, draws in enumerate(t["draws"]):
+                            u, h = (int(draws[i] < p) for i in (0, 1))
+                            a, b = (floor(draws[i]*len(offsets)) for i in (2, 3))
+                            same = draws[4] < same_probability(route, u, h)
+                            table = cells(route, u, u if same else h, a, a if same else b, same)
+                            p11, p10 = table[3], table[2]
+                            code = next(code for code, upper in ((3, p11), (2, p11+p10), (1, 1-table[0]), (0, 1))
+                                        if draws[5] < upper)
+                            probe_u, probe_h = (int(draws[i] < p) for i in (6, 7))
+                            probe_same = draws[8] < same_probability(route, probe_u, probe_h)
+                            marker = 1 if draws[9] >= .5 else -1
+                            probe = int(draws[10] < (.5+gain*marker*(probe_same-.5)))
+                            bits = list(divmod(code, 2))
+                            expected = [int(same), bits, int(probe_same), marker, probe]
+                            check([t[k][route] for k in ("task_same", "task_bits", "probe_same", "probe_markers",
+                                                         "probe_bits")], expected, "separate probe and task episode")
+                            clock += sum(bits)+probe
+                        check(t["clock"], clock, "both sources, both probe operations and all high bits are charged")
+                        trace_count += 1
+                    for idx, item in enumerate(row["look_trace"]):
+                        size = plan["looks"][idx]
+                        check(item["look"], size, "registered source probe check")
+                        radius = sqrt(2*log(6*len(plan["looks"])/plan["alpha"])/size)
+                        task = item["task_sum"]/size
+                        threshold = plan["covariance_leakage_bound"]+radius
+                        raw = int(task > threshold)-int(task < -threshold)
+                        m_lo, m_hi = [[(gain+(score/size+d*radius))/(2*gain) for d in (-1, 1)]
+                                      for score in item["probe_sum"]]
+                        low, high = m_hi[0]-m_lo[1], m_hi[1]-m_lo[0]
+                        cutoff = 1-plan["minimum_state_probability"]
+                        check(item["verdicts"], [raw*(int(low > cutoff)-int(high < -cutoff)),
+                                                raw*(int(low > 0)-int(high < 0)), raw],
+                              "source orientation from projected intervals")
+                        check(cost*size <= item["clock"] <= (cost+6)*size, True, "look delivery time")
+                        look_count += 1
+                    for rule in rules:
+                        calls = row["calls"][rule]
+                        check(all(a+b <= n for a, b in zip(calls["positive"], calls["negative"], strict=True)),
+                              True, "at most one verdict by rule")
+                        for tag, values in calls.items():
+                            check(values, sorted(values), "deadline counts")
+                            check(len(values), len(plan["deadlines"]), "each physical deadline")
+                            time_counts += len(values)
+                            if packet is report:
+                                old = frozen["plants"][name]["scenarios"][case][sign]["calls"][rule][tag]
+                                differences.extend(abs(a-b)/n for a, b in zip(old, values, strict=True))
+            if packet is report:
+                def rate(case, sign, rule, verdict):
+                    return scenarios[case][sign]["calls"][rule][verdict][-1]/n
+
+                def issued(case, sign, rule):
+                    return sum(rate(case, sign, rule, v) for v in signs)
+
+                alias = scenarios["selective_alias"]
+                gates = {
+                    "physical_domain": all(a >= b for a, b in zip(deltas, plan["minimum_physical_gaps"], strict=True))
+                                       and all(min(spec["prevalence"], 1-spec["prevalence"])
+                                               >= plan["minimum_state_probability"] for spec in plan["scenarios"].values()),
+                    "safe_correct": all(rate(case, s, "guarded", s) >= limits["minimum_safe_correct"]
+                                        and rate(case, s, "guarded", inverse[s]) <= limits["maximum_safe_wrong"]
+                                        for case, s in product(good, signs)),
+                    "command_reversed": all(rate("reversed", s, "command", inverse[s])
+                                            >= limits["minimum_command_wrong_after_reversal"] for s in signs),
+                    "selective_reversal": all(rate("selective_reversal", s, "marginal", inverse[s])
+                                              >= limits["minimum_naive_wrong_after_selectivity"]
+                                              and issued("selective_reversal", s, "guarded")
+                                              <= limits["maximum_guarded_any_after_selectivity"] for s in signs),
+                    "alias_equal_kernel": all(alias["positive"][key] == alias["negative"][key]
+                                              for key in ("probe_kernel", "task_kernel")),
+                    "alias_abstains": all(issued("selective_alias", s, rule) <= limits["maximum_alias_any"]
+                                          for s, rule in product(signs, rules)),
+                    "forecast": max(differences) <= limits["maximum_forecast_error"],
+                }
+                check(plant["gates"], gates, "independently derived source probe gates")
+                check(plant["accepted"], all(gates.values()), "independently derived source probe acceptance")
+    return points, fractions, trace_count, look_count, time_counts
+
+
 def audit_action_local_code():
     stem = "external-action-local-code"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -6351,3 +6537,4 @@ if __name__ == "__main__":
     print("Unlabeled orientation chronology and decisions", *audit_unlabeled_orientation())
     print("Unknown mixture observations, decisions, and counts", *audit_unknown_mixture_orientation())
     print("Covariance routing observations, decisions, and counts", *audit_covariance_routing_orientation())
+    print("Source pilot bounds, vertices, traces, decisions, and counts", *audit_source_pilot_orientation())
