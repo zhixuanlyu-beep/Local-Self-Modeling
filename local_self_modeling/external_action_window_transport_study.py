@@ -31,7 +31,7 @@ def registered_bounds(lower, upper, sigma, plan):
     }
 
 
-def simulate_capture(plan, private, target, pilot, anchor, context, cost, rng):
+def simulate_capture(plan, private, target, pilot, anchor, context, cost, rng, *, offsets=None):
     n = plan["replicates_per_case"]
     deadlines = np.array(plan["deadlines"])
     cutoffs = deadlines-plan["window_width"]-plan["capture_cutoff_padding"]
@@ -43,7 +43,7 @@ def simulate_capture(plan, private, target, pilot, anchor, context, cost, rng):
     crossing = np.full(shape, np.inf)
     clock = np.zeros(shape, dtype=int)
     last_signal = np.zeros((len(target), len(deadlines), n), dtype=int)
-    offset = rng.integers(target.shape[-1], size=n)
+    offset = rng.integers(target.shape[-1], size=n) if offsets is None else offsets
     records = []
     for step, draws in enumerate(rng.random((rounds, n, 2))):
         phase = step % 2

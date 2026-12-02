@@ -66,7 +66,7 @@ def native_challenges(plan, inherited, setup, split, name):
     return values, np.asarray(monitor), sigma, cost
 
 
-def capture_route(plan, inherited, private, detector, mix, body, modeled, native_cost, rng):
+def capture_route(plan, inherited, private, detector, mix, body, modeled, native_cost, rng, offsets):
     tolerance = plan["tolerance_native_sigma"]
     scale = plan["residual_sigma"]
     slots = {**plan, "deadlines": [t//2 for t in plan["deadlines"]],
@@ -76,7 +76,7 @@ def capture_route(plan, inherited, private, detector, mix, body, modeled, native
     target = np.asarray([p[0] for p in probabilities])
     _, pilot, anchor = probabilities[0]
     paired_cost = 2*native_cost
-    return simulate_capture(slots, private, target, pilot, anchor, 0, paired_cost, rng)
+    return simulate_capture(slots, private, target, pilot, anchor, 0, paired_cost, rng, offsets=offsets)
 
 
 def combine_profiles(plan, prefixes, body, monitor):
@@ -135,9 +135,10 @@ def run(plan, inherited, setup, *, frozen=None):
             plants[name] = {"failure": str(error), "accepted": False, "gates": {"native_domain": False}}
             continue
         body = (values[:, 1]-values[:, 0])/sigma
-        seeds = np.random.SeedSequence(plan[f"{split}_seed"]+i).spawn(len(monitor))
+        prep_seed, *seeds = np.random.SeedSequence(plan[f"{split}_seed"]+i).spawn(len(monitor)+1)
+        offsets = np.random.default_rng(prep_seed).integers(body.shape[1], size=plan["replicates_per_case"])
         prefixes = [capture_route(plan, inherited, private, detector, mix, x, model, cost,
-                                  np.random.default_rng(seed))
+                                  np.random.default_rng(seed), offsets)
                     for x, model, seed in zip(body, monitor, seeds, strict=True)]
         profiles = combine_profiles(plan, prefixes, body, monitor)
         plants[name] = {
