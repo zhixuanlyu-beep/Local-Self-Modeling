@@ -85,8 +85,8 @@ def passive_rows(plant, plan, law, profile, offsets, split):
     suspect, low_ref, high_ref = np.array(endpoints).T
     datum = law["reference_height"]
     return {"initial": prepared, "endpoints": endpoints,
-            "above_low": [list(suspect-datum), list(low_ref-datum)],
-            "below_high": [list(high_ref-datum), list(suspect-datum)]}
+            "above_low": (np.stack((suspect, low_ref))-datum).round(13).tolist(),
+            "below_high": (np.stack((high_ref, suspect))-datum).round(13).tolist()}
 
 
 def active_rows(plant, law, scale, profile, offsets, weak_multiplier, split):
