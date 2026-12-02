@@ -4086,6 +4086,90 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_unlabeled_orientation():
+    stem = "external-unlabeled-orientation"
+    registration = (ROOT / f"experiments/{stem}.json").read_bytes()
+    inherited = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = map(json.loads, (registration, calibration))
+    check(plan["inherited_protocol_sha256"], sha256(inherited).hexdigest(), "unlabeled physical ancestry")
+    check(frozen["protocol_sha256"], sha256(registration).hexdigest(), "unlabeled calibration preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "unlabeled forecast freeze")
+
+    lower, upper, g = map(Fraction, ("1/5", "4/5", "13/20"))
+    eta = (upper-lower)*g/2
+    for p, sign in product((Fraction(k, 20) for k in range(4, 17)), (-1, 1)):
+        q0, q1 = (Fraction(1, 2)-sign*g/2, Fraction(1, 2)+sign*g/2)
+        m = (1-p)*q0+p*q1
+        check(abs(Fraction(1, 2)-m) <= eta, True, "every intermediate mixture aliases at the exact boundary")
+        check(m+(Fraction(1, 2)-m), Fraction(1, 2), "identical full binary and receipt-clock law")
+    for budget in (Fraction(0), Fraction(13, 100), eta):
+        gaps = [(upper-lower)*g+b-a for a, b in product((-budget, budget), repeat=2)]
+        check(min(gaps), (upper-lower)*g-2*budget, "sharp endpoint contrast deduction")
+
+    traces = counts = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "native mixture failure")
+                continue
+            lo, hi = plant["references"]
+            sigma, cost = plant["native_sigma"], plant["cost"]
+            mix = plan["receipt_randomization"]
+            q = [[mix/2+(1-mix)/(1+exp(-plan["monitor_gain"]*(x-(lo+hi)/2)/sigma))
+                  for x in states] for states in plant["native"]]
+            for actual, expected in zip(sum(plant["physical_probabilities"], []), sum(q, []), strict=True):
+                check(isclose(actual, expected, abs_tol=1e-10), True, "unlabeled mode readout from native physics")
+            scenarios = plant["scenarios"]
+            check(scenarios["alias"]["positive"]["marginals"], scenarios["alias"]["negative"]["marginals"],
+                  "opposite meanings have exactly the same recorded marginal kernel")
+            for case, spec in plan["scenarios"].items():
+                rates = plan["mixture_rates"]
+                if spec["reverse_preparation"]:
+                    rates = rates[::-1]
+                e = spec["bias"]
+                for sign, profile in scenarios[case].items():
+                    oriented = q if sign == "positive" else q[::-1]
+                    centers = [mean(row) for row in zip(*oriented, strict=True)]
+                    means = [[(1-p)*a+p*b for a, b in zip(*oriented, strict=True)] for p in rates]
+                    shifts = [[max(-e, min(e, c-m)) for c, m in zip(centers, row, strict=True)] for row in means]
+                    expected = [[m+d for m, d in zip(row, changes, strict=True)]
+                                for row, changes in zip(means, shifts, strict=True)]
+                    for actual, target in zip(sum(profile["marginals"], []), sum(expected, []), strict=True):
+                        check(isclose(actual, target, abs_tol=1e-10), True, "prescribed marginal leakage")
+                    expected_score = mean(b-a for a, b in zip(*expected, strict=True))
+                    check(isclose(expected_score, profile["mean_score"], rel_tol=0, abs_tol=0.008),
+                          True, "signed result matches connected physical mixture")
+                    clock = 0
+                    for row in profile["trace"]:
+                        arm, index = row["arm"], row["offset"]
+                        hidden, sensor, reroute = row["draws"]
+                        mode = int(hidden < rates[arm])
+                        raw = int(sensor < oriented[mode][index])
+                        check(row["mode"], mode, "realized but unobserved physical label")
+                        check(row["raw"], raw, "original sensor bit")
+                        b, p = shifts[arm][index], means[arm][index]
+                        receipt = raw
+                        if not raw and b > 0:
+                            receipt = int(reroute < b/(1-p))
+                        if raw and b < 0:
+                            receipt = int(reroute >= -b/p)
+                        check(row["bit"], receipt, "label-blind, directly distorted receipt")
+                        clock += receipt+cost
+                        check(row["clock"], clock, "receipt-dependent delivery is charged")
+                        traces += 1
+                    called = list(profile["calls"].values())
+                    check(all(sum(at_t) <= plan["replicates_per_case"] for at_t in zip(*called, strict=True)),
+                          True, "each trajectory can make only one call")
+                    for sequence in called:
+                        check(sequence, sorted(sequence), "orientation deadline counts")
+                        counts += len(sequence)
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), f"{name} summary acceptance")
+    return traces, counts
+
+
 def audit_action_local_code():
     stem = "external-action-local-code"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -5928,3 +6012,4 @@ if __name__ == "__main__":
     print("Monitor excitation chronology and deadlines", *audit_monitor_excitation())
     print("Postcommit audit chronology and deadlines", *audit_postcommit_audit())
     print("Action-local code chronology and outcomes", *audit_action_local_code())
+    print("Unlabeled orientation chronology and decisions", *audit_unlabeled_orientation())
