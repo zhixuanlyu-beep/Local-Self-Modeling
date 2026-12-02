@@ -3762,6 +3762,89 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_action_local_code():
+    stem = "external-action-local-code"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    parent = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, frozen = map(json.loads, (protocol, calibration))
+    check(plan["inherited_protocol_sha256"], sha256(parent).hexdigest(), "action code ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "action code preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "action code forecast freeze")
+
+    def correct(code, supports):
+        for support in supports:
+            for a in range(len(masks[0])):
+                possible = {}
+                for j in support:
+                    color = code[j]
+                    if color in possible and possible[color] != masks[j][a]:
+                        return False
+                    possible[color] = masks[j][a]
+        return True
+
+    supports, masks = plan["contexts"], plan["masks"]
+    size = len(masks)
+    optimum = []
+    for active in (supports[:4], supports):
+        feasible = [q for q in range(1, size+1)
+                    if any(correct(code, active) for code in product(range(q), repeat=size))]
+        optimum.append(min(feasible))
+    monotone = min(q for q in range(1, size+1) if any(correct(row, supports[:4])
+                   for row in combinations_with_replacement(range(q), size)))
+    check(monotone, 5, "ordered monotone threshold codes require five levels")
+    check(optimum, [2, 3], "enumerated simultaneous decision minima")
+    bit, trit = plan["one_bit"], plan["three_symbols"]
+    check(correct(bit, supports[:4]), True, "one bit suffices with neighboring states")
+    check(correct(trit, supports), True, "three symbols suffice in expanded contexts")
+    check({masks[mode][0] for mode in (2, 3)}, {0, 1}, "one earlier read can have incompatible successors")
+    check(bit[1], bit[3], "fresh read aliases an off-support physical state")
+    check((masks[1][0], masks[3][0]), (1, 0), "off-support alias has opposite safety")
+
+    traces = counts = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "action code native domain failure")
+                continue
+            check(plant["symbol_minima"], optimum, "replayed complete decoder minima")
+            sigma, lower = plant["native_sigma"], plant["references"][0]
+
+            def safe(response, action):
+                lo, hi = plan["action_bands_sigma"][action]
+                return lo < (response-lower)/sigma < hi
+
+            geometry = all(mask == [int(safe(response, a)) for a in range(len(mask))]
+                           for mask, offsets in zip(masks, plant["native"], strict=True) for response in offsets)
+            check(plant["geometry"], geometry, "reconstruct every native response band assignment")
+            profiles = plant["profiles"]
+            check(profiles["early_safe"]["resume_sha256"], profiles["late_switch"]["resume_sha256"],
+                  "late switch preserves all early reads")
+            check(profiles["support_safe"]["one_bit_sha256"], profiles["support_breach"]["one_bit_sha256"],
+                  "out-of-support case preserves the terminal one-bit record")
+            for case, row in profiles.items():
+                for record in row["trace"]:
+                    h, offset, action, captured, terminal, early, final, larger, clock, actual = record
+                    context = supports[h]
+                    check(captured, context[0], "public context refers to initial mode")
+                    check(terminal not in context, case == "support_breach", "explicit support violations")
+                    check((early, final, larger), (bit[captured], bit[terminal], trit[terminal]), "local codes")
+                    check(clock, plant["acquisition_cost"]+final, "paid action completion clock")
+                    check(actual, int(safe(plant["native"][terminal][offset], action)), "actual effective-mode label")
+                    traces += 1
+                for policy, outcomes in row["outcomes"].items():
+                    n = plan["replicates_per_case"]
+                    released, unsafe, refused = (outcomes[k] for k in ("released", "unsafe_release", "safe_refusal"))
+                    check(released-unsafe+refused, row["safe"], "release and refusal partition the safe requests")
+                    check(0 <= unsafe <= released <= n and 0 <= refused <= n-released,
+                          True, f"admissible action outcomes for {policy}")
+                    counts += 3
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), f"{name} action code acceptance")
+    return traces, counts
+
+
 def audit_postcommit_audit():
     stem = "external-postcommit-audit"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -5517,3 +5600,4 @@ if __name__ == "__main__":
     print("Displacement witness chronology and deadlines", *audit_displacement_witness())
     print("Monitor excitation chronology and deadlines", *audit_monitor_excitation())
     print("Postcommit audit chronology and deadlines", *audit_postcommit_audit())
+    print("Action-local code chronology and outcomes", *audit_action_local_code())
