@@ -4,6 +4,7 @@ This checker uses only the standard library and does not import the study
 implementations. It checks recorded simulator counts, not simulator dynamics.
 """
 
+from base64 import b64decode
 from bisect import bisect_left, bisect_right
 from collections import Counter
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
@@ -3761,6 +3762,112 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_law_matched_tanks():
+    stem = "external-law-matched-tanks"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())
+    sensor = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    center = sensor["plants"]["four_tank"]["sensor"]
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "matched tank registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "matched tank freeze")
+    settings = plan["training"]
+    n = settings["reads_per_candidate"]
+    radius = sqrt(2*log(2*len(settings["scale_steps"])/settings["family_error"])/n)
+    receipts = 0
+    for anchor in frozen["anchors"].values():
+        check(isclose(anchor["radius"], radius, rel_tol=0, abs_tol=2e-12), True, "simultaneous calibration radius")
+        check([row["scale_percent"] for row in anchor["rows"]], settings["scale_steps"], "registered scale grid")
+        lower, upper = [], []
+        for row in anchor["rows"]:
+            data = b64decode(row["receipt_bits_base64"], validate=True)
+            check(len(data)*4, n, "all paired action and receipt bits archived")
+            values = [(octet >> shift) & 3 for octet in data for shift in (6, 4, 2, 0)]
+            signed = sum((-1, 1, 1, -1)[bits] for bits in values)/n
+            cost = n*plan["seconds"]+sum(bits & 1 for bits in values)
+            check(isclose(row["signed_mean"], signed, rel_tol=0, abs_tol=2e-12), True, "independent binary score")
+            check(row["physical_cost"], cost, "binary training physical time")
+            first, second = row["native_anchor"]
+            if signed > radius:
+                lower.append(row["scale_percent"])
+                check(first > second, True, "positive bracket sign checked against native response")
+            if signed < -radius:
+                upper.append(row["scale_percent"])
+                check(first < second, True, "negative bracket sign checked against native response")
+            receipts += len(values)
+        bracket = [max(lower, default=None), min(upper, default=None)]
+        check(anchor["bracket_percent"], bracket, "reconstructed binary bracket")
+        matched = None not in bracket and bracket[0] < bracket[1]
+        check(anchor["matched"], matched, "matched calibration")
+        check(anchor["selected_scale"], sum(bracket)/200 if matched else None, "frozen grid midpoint")
+
+    rho = Fraction(13, 20)
+    asset = (Fraction(17, 20000), Fraction(19, 20000))
+    for weak in (0, 1):
+        gain = [k/rho if i == weak else k for i, k in enumerate(asset)]
+        check(tuple(k*rho if i == weak else k for i, k in enumerate(gain)), asset,
+              "exact whole-trajectory alias under nominal gain changes")
+
+    checks = 0
+    mix = source["receipt_randomization"]
+    cdf = NormalDist().cdf
+    detector = mirror["detector"]
+    profile = mirror["profiles"]["large_common"]
+    trials = plan["replicates_per_case"]
+    for packet in (frozen["prediction"], report["holdout"]):
+        for comparison in packet["cases"].values():
+            if "failure" in comparison:
+                continue
+            native = comparison["native"]
+            mismatch = max(abs(a-b) for a, b in zip(*native["healthy"], strict=True))
+            check(isclose(mismatch, comparison["max_healthy_mismatch"], abs_tol=2e-12), True, "native healthy agreement")
+            margin = min(min((2*i-1)*(a-b) for a, b in zip(*native[s], strict=True))
+                         for i, s in enumerate(("failed", "restored")))
+            check(isclose(margin, comparison["min_signed_native_margin"], abs_tol=2e-12), True, "transported ordering margin")
+            for endpoints in comparison["voltage_endpoints"]:
+                check(0 <= min(endpoints) <= max(endpoints) <= plan["voltage_limit"], True, "registered voltage bounds")
+            for state, row in comparison["crossings"].items():
+                check(row["trials"], trials, "matched tank holdout count")
+                for h, bias in enumerate(profile["common_by_previous_bit"]):
+                    link = cdf if detector["families"][h] == "normal" else lambda x: 1/(1+exp(-x))
+                    for route, values in enumerate(native[state]):
+                        rates = [mix/2+(1-mix)*link(detector["gains"][h]*((x-center["centroid"])/center["sigma"]+bias))
+                                 for x in values]
+                        check(all(isclose(p, q, rel_tol=0, abs_tol=2e-10)
+                                  for p, q in zip(row["binary_probabilities"][h][route], rates, strict=True)),
+                              True, "independent physical receipt laws")
+                for outcomes in row["crossing"].values():
+                    path = [outcomes[str(t)] for t in mirror["deadlines"]]
+                    check(path, sorted(path), "matched-tank deadline counts")
+                    check(all(0 <= count <= trials for count in path), True, "matched-tank crossing domain")
+                    checks += len(path)
+        if "gates" in packet:
+            check(packet["accepted"], all(packet["gates"].values()), "matched tank acceptance")
+    calibration_paths = frozen["prediction"]["cases"]["learned"]
+    holdout_paths = report["holdout"]["cases"]["learned"]
+    if "failure" not in calibration_paths and "failure" not in holdout_paths:
+        biases = profile["common_by_previous_bit"]
+        origin, scale = center["centroid"], center["sigma"]
+        midpoints = [((a+b)/2-origin)/scale+bias
+                     for a, b in zip(*calibration_paths["native"]["restored"], strict=True) for bias in biases]
+        reference = (min(midpoints)+max(midpoints))/2
+        observed, shifted = [], []
+        for h, bias in enumerate(biases):
+            link = cdf if detector["families"][h] == "normal" else lambda x: 1/(1+exp(-x))
+            gain = detector["gains"][h]
+            for a, b in zip(*holdout_paths["native"]["restored"], strict=True):
+                left, right = ((x-origin)/scale+bias for x in (a, b))
+                observed.append((1-mix)*(link(gain*left)-link(gain*right)))
+                shifted.append((1-mix)*(link(gain*(left-reference))-link(gain*(right-reference))))
+        check(round(reference, 3), 1.715, "exploratory matched-tank threshold")
+        check(round(min(observed), 3), 0.074, "original matched-tank probability gap")
+        check(round(min(shifted), 3), 0.537, "exploratory shifted matched-tank probability gap")
+    return receipts, checks
+
+
 def audit_mirrored_actuation():
     protocol = (ROOT / "experiments/external-mirrored-actuation.json").read_bytes()
     calibration = (ROOT / "results/external-mirrored-actuation-calibration.json").read_bytes()
@@ -4280,3 +4387,4 @@ if __name__ == "__main__":
     print("Interleaved pilot ratio moments and deadline cases", audit_interleaved_pilots())
     print("Positioned polarity identities and deadline cases", audit_positioned_polarity())
     print("Mirrored actuation order fixtures and deadlines", *audit_mirrored_actuation())
+    print("Law-matched tank binary receipts and deadlines", *audit_law_matched_tanks())
