@@ -3761,6 +3761,79 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_positioned_polarity():
+    stem = "external-positioned-polarity"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    polarity = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "positioned polarity registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "positioned polarity freeze")
+    mix = source["receipt_randomization"]
+    trials = plan["replicates_per_case"]
+    detector = plan["detector"]
+    cdf = NormalDist().cdf
+
+    def analog(value, offsets, position, sign):
+        return sign*(value+sum(offsets[:position]))+sum(offsets[position:])
+
+    margin = Fraction(7, 8)
+    offsets = (Fraction(2, 3), Fraction(-3, 5), Fraction(1, 7))
+    moved_offsets = (offsets[0], offsets[1]+Fraction(1, 4), offsets[2]-Fraction(1, 4))
+    for position in range(len(offsets)+1):
+        for sign in (-1, 1):
+            original = analog(-margin+margin, offsets, position, sign)
+            check(original, analog(margin-margin, offsets, position, sign), "upstream state and offset overlap")
+            if position != 2:
+                check(original, analog(0, moved_offsets, position, sign), "exact missing-port equivalence")
+    for position, segment in enumerate(offsets, 1):
+        check(analog(margin, offsets, position-1, -1)-analog(margin, offsets, position, -1),
+              2*segment, "adjacent positions isolate the intervening offset")
+
+    checks = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            sensor = polarity["plants"][name]["sensor"]
+            for case, profile in plan["profiles"].items():
+                for index, state in enumerate(("failed", "restored")):
+                    row = plant["profiles"][case][state]
+                    check(row["trials"], trials, "positioned polarity trial count")
+                    points = [(x-sensor["centroid"])/sensor["sigma"]+profile["upstream"]
+                              for x in plant["progress"]["payload"][index]]
+                    for order, direction in enumerate((-1, 1)):
+                        for h, middle in enumerate(profile["middle_by_previous_bit"]):
+                            offset = detector["offsets"][h]+direction*plan["orientation_offset"]
+                            gain = detector["gains"][h]
+                            link = cdf if detector["families"][h] == "normal" else lambda x: 1/(1+exp(-x))
+                            rates = {}
+                            for position, sign_index in product(range(2), repeat=2):
+                                sign = 2*sign_index-1
+                                p = mix/2 + (1-mix)*mean(
+                                    link(gain*(analog(x, (middle,), position, sign)+offset)) for x in points
+                                )
+                                rates[position, sign] = p
+                                recorded = row["aligned_probabilities"][order][h][position][sign_index]
+                                check(isclose(recorded, p, rel_tol=0, abs_tol=2e-10),
+                                      True, "independent positioned response law")
+                            check(rates[0, 1], rates[1, 1], "positive-sign identity")
+                            if state == "failed" and case != "upstream_alias":
+                                check(rates[0, 1] <= rates[0, -1], True, "early state null direction")
+                            if middle > 0:
+                                check(rates[0, -1] >= rates[1, -1], True, "middle fault localization direction")
+                            else:
+                                check(rates[0, -1], rates[1, -1], "negative-sign equality under no middle offset")
+                    for values in row["crossing"].values():
+                        series = [values[str(t)] for t in plan["deadlines"]]
+                        check(series, sorted(series), "positioned deadline order")
+                        check(all(0 <= count <= trials for count in series), True, "positioned crossing counts")
+                        checks += len(series)
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), "positioned polarity acceptance")
+    return checks
+
+
 def audit_interleaved_pilots():
     stem = "external-interleaved-pilots"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -4125,3 +4198,4 @@ if __name__ == "__main__":
     print("Late sham switch score laws and deadline cases", audit_late_sham_switch())
     print("Guarded switch margin score laws and deadline cases", audit_guarded_switch_margin())
     print("Interleaved pilot ratio moments and deadline cases", audit_interleaved_pilots())
+    print("Positioned polarity identities and deadline cases", audit_positioned_polarity())
