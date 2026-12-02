@@ -51,6 +51,8 @@ $$
 
 两种模型均通过七项事前门槛。慢偏差的检出在时钟 12,288 时约为 84%，到最长期限方达到表中水平。所有未能及时检出和不匹配样本都已归档。标准库独立积分三角抖动分布以核对平均扣除，复算 96 个期限结果，并独立计算达到高斯扣除上界的单位置反例。实验用物理动力学生成读出与时钟提案，用声明的连续抖动及速度包络约束捕获时间。实体装置如何建立可信速度包络、对照时钟是否因潜在残留而失去条件独立，仍是开放问题。[完整留出](../results/external-continuous-capture-correction.json) · [冻结校准](../results/external-continuous-capture-correction-calibration.json) · [复现指南](REVIEW_GUIDE.md)
 
+后续证明给出有限点采样确认统一速度界的局限，并检验用同步基准直接测量两时刻偏差的替代条件。[同步基准和留出失败项](EXTERNAL_LOCAL_BIAS_WITNESS.md)
+
 ## 与一手结果的关系
 
 匹配留下的残余偏差和按函数光滑度给出最坏偏差范围，都已有统计文献。这里把两个独立反向时序作对称交换，将一次采样的不完全匹配扣除到证据因子，随后沿完整回执的序号控制物理时限内的误报。高斯扣除对单位置的边界是可达到的。这个组合及其物理适用条件仍待独立审查。[Rosenbaum 与 Rubin，匹配偏差报告](https://www.ets.org/research/policy_research_reports/publications/report/1983/hwfh.html) · [Armstrong 与 Kolesár](https://doi.org/10.3982/QE1199)

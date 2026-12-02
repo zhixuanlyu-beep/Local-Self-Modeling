@@ -3761,6 +3761,68 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_local_bias_witness():
+    from math import erf
+
+    stem = "external-local-bias-witness"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "local witness registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "local witness freeze")
+    mix = source["receipt_randomization"]
+    error = plan["bias_witness_error_bound"]
+    trials = plan["replicates_per_case"]
+
+    def charge(gap):
+        return (1-mix)*erf(gap/(2*sqrt(2)))/2
+
+    spread = 2*error
+    steps = 1000
+    dx = spread/steps
+    stale_average = 0.
+    for i in range(steps):
+        difference = (i+.5)*dx
+        stale_average += 2*charge(difference+spread)*(spread-difference)*dx/spread**2
+    jump = 2*plan["jump_bias_amplitude"]
+    lower, upper = charge(jump), charge(jump+2*spread)
+    n_checks = 0
+    for packet in (frozen, report):
+        for plant in packet["plants"].values():
+            if "failure" in plant:
+                continue
+            for profile, states in plant["profiles"].items():
+                for row in states.values():
+                    check(row["trials"], trials, "local reference trajectory sample")
+                    check(row["local_bound_misses"], 0, "pathwise coverage on admitted observations")
+                    check(0 < row["retained"] <= row["simulated_rounds"]*trials, True, "admitted time matches")
+                    values = row["mean_charge_on_retained"]
+                    check(isclose(values["stale_witness"], stale_average, rel_tol=0, abs_tol=0.001),
+                          True, "independent triangular stale-reference law")
+                    if profile == "jump":
+                        check(lower-1e-12 <= values["local_witness"] <= upper+1e-12, True,
+                              "synchronized charge contains the full latent jump")
+                    for result in row["crossing"].values():
+                        path = [result[str(t)] for t in plan["guarded_deadlines"]]
+                        check(path, sorted(path), "local witness physical crossing counts")
+                        check(all(0 <= c <= trials for c in path), True, "valid local witness counts")
+                        n_checks += len(path)
+            if "gates" in plant:
+                counts = plant["profiles"]["jump"]["failed"]["crossing"]
+                gates = plant["gates"]
+                check(plant["accepted"], all(gates.values()), "overall local witness acceptance")
+                check(plant["accepted"], False, "preserved overall preregistration failure")
+                check(gates["wrong_speed_negative_control"],
+                      counts["speed_bound"]["6144"]/trials >= plan["acceptance"]["minimum_wrong_speed_false_at_6144"],
+                      "retained wrong-speed forecast")
+                check(gates["stale_negative_control"],
+                      counts["stale_witness"]["6144"]/trials >= plan["acceptance"]["minimum_stale_false_at_6144"],
+                      "stale-guard calibration gate")
+    return n_checks
+
+
 if __name__ == "__main__":
     print("Exact deadlines", audit_exact_table())
     print("Simulator thresholds, lower bounds, and prefix counts", audit_simulator_table())
@@ -3820,3 +3882,4 @@ if __name__ == "__main__":
     print("Private-order physical-clock certificates and controls", audit_private_order_action_clock())
     print("Matched capture timing laws and deadline cases", audit_matched_capture_clocks())
     print("Continuous capture penalties and deadline cases", audit_continuous_capture_correction())
+    print("Synchronized reference bounds and deadline cases", audit_local_bias_witness())
