@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "base": "ca5d41f",
+  "source_protocol_sha256": "9f42ee0b88176154bbbb99979a627a7418dadcc3a6882c102a75b887aada62bd",
+  "source_calibration_sha256": "20b0438d83a8eda30f4b10c14263b9bd0abd865d42f5ba5c889279578c67bfec",
+  "validation_offsets": [-1.34, -0.98, -0.63, -0.16, 0.16, 0.63, 0.98, 1.34],
+  "first_capture_native_ticks": 18,
+  "early_second_base_native_ticks": 24,
+  "late_second_base_native_ticks": 40,
+  "jitter_width_ticks": 0.5,
+  "negative_first_extra_ticks": 3.5,
+  "match_tolerance_ticks": 4,
+  "maximum_bias_speed_per_tick": 1,
+  "slow_bias_amplitude": 0.3,
+  "slow_bias_period_ticks": 251,
+  "phase_first_bias": 4,
+  "deadlines_in_native_ticks": [6144, 12288, 24576],
+  "replicates_per_case": 2048,
+  "calibration_seed": 781453,
+  "validation_seed": 851443,
+  "acceptance": {
+    "maximum_corrected_false": 0.06,
+    "minimum_uncorrected_stress_false": 0.8,
+    "minimum_corrected_slow_power": 0.95,
+    "minimum_accepted_fraction": 0.15,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Use the same already frozen native clock sensors, sign-specific early probabilities and Gaussian, fair-bit payload model as the discrete matched-capture study. Independently draw actual and opposite-order proposals under the same physical state. Preserve the declared time cost of both clock proposals and the first capture, then add independent continuous uniform jitter of width 0.5 ticks to each candidate second timestamp. Shift negative-first candidates by 3.5 ticks. Use the actual proposed time, including jitter, for the second capture and wall-clock completion. The candidate supports are disjoint across orders, so exact match is impossible.",
+    "Admit a pair if the second timestamps differ by at most four ticks. Correct its aligned difference by half times the Gaussian upper bound on a probability change across those timestamps, namely (1-m)/2 times [2 Phi(speed*distance/2)-1], using the registered speed bound. Use the same admission rule without the correction as a negative control. Credit neither score when the pair is rejected. Each rule uses the source mixture of linear nonnegative capital factors and the same raw data and timestamps, publishing only at a completed pair.",
+    "Compare slow exogenous sinusoidal bias to a stage-based nuisance that does not observe the order. It equals +4 at the first timestamp, and in either cluster of possible second timestamps it rises at unit speed from -2 at that cluster's base. Between these known windows use continuous linear interpolation, with a bounded-speed connection to the next pair. Prove the entire waveform is 1-Lipschitz across physically possible schedules. Neither observation nor eligibility may use unseen future model events.",
+    "Prove the conditional cross-swap inequality under any symmetric timing admission function and a verified per-slot continuity modulus. Include a sharp single-slot Gaussian null construction and show that closeness without paying the continuity bound can yield positive null evidence. Explain support and power conditions separately, and retain exact-time no-overlap counts.",
+    "Freeze all forecasts on archived calibration responses before computing distinct held-out trajectories. Use the inherited independent trajectory solve paths, sampling seeds and full time accounting. Evaluate all states, both nuisance waveforms and all deadlines, with scalar path checks. Report achieved false risk and power separately, discarded samples, score penalties and failure controls. Bound the claim to matched same-time potential responses and the registered speed envelope."
+  ]
+}
