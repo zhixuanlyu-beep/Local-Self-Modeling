@@ -10,7 +10,7 @@ from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction
 import gzip
 from hashlib import sha256
-from itertools import combinations, product
+from itertools import combinations, combinations_with_replacement, product
 import json
 from math import ceil, comb, exp, floor, isclose, log, prod, sqrt, tanh
 from pathlib import Path
@@ -3761,6 +3761,86 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_mirrored_actuation():
+    protocol = (ROOT / "experiments/external-mirrored-actuation.json").read_bytes()
+    calibration = (ROOT / "results/external-mirrored-actuation-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / "results/external-mirrored-actuation.json").read_bytes())
+    center = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "mirror drive registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "mirror drive freeze")
+
+    rank_groups = [
+        [[i for i, rank in enumerate(ranks) if rank == k] for k in range(1+max(ranks))]
+        for ranks in product(range(3), repeat=3) if set(ranks) == set(range(1+max(ranks)))
+    ]
+
+    def supports_groups(row, diameter, groups):
+        lower = [max(row[i] for i in group) for group in groups]
+        upper = [min(row[i] for i in group)+diameter for group in groups]
+        return all(a <= b for a, b in zip(lower, upper, strict=True)) and all(
+            lower[i] < upper[j] for i, j in combinations(range(len(groups)), 2)
+        )
+
+    vectors = tuple(product(range(3), repeat=3))
+    outcomes = bytes(
+        any(supports_groups(x, d, rank) and supports_groups(y, d, rank) for rank in rank_groups)
+        for x, y in combinations_with_replacement(vectors, 2) for d in (0, 1, 2)
+    )
+    audit = frozen["ordinal"]
+    check(len(outcomes), audit["cases"], "complete enumeration of ordinal cases")
+    check(sum(outcomes), audit["compatible"], "common ordered-partition counts")
+    check(sha256(outcomes).hexdigest(), audit["sha256"], "independent ordered-partition enumeration")
+    check(audit["boundary_ties"], [[0, 1]], "equality at the differential boundary")
+    check(audit["boundary_shifted_values"], [["1", "1"], ["1", "1"]], "exact common tied signal")
+    triple = ((0, 2, 1), (1, 0, 2), (2, 1, 0))
+    check(any(all(supports_groups(row, Fraction(11, 10), rank) for row in triple) for rank in rank_groups),
+          False, "incompatible three-way order without direct reversal")
+    check(all(any(supports_groups(x, Fraction(11, 10), rank) and supports_groups(y, Fraction(11, 10), rank)
+                  for rank in rank_groups) for x, y in combinations(triple, 2)),
+          True, "three-way obstruction with pairwise order overlap")
+
+    n = plan["replicates_per_case"]
+    mix = source["receipt_randomization"]
+    detector = plan["detector"]
+    cdf = NormalDist().cdf
+    checks = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "out-of-domain native trajectory")
+                continue
+            sensor = center["plants"][name]["sensor"]
+            for index, (state, native_rows) in enumerate(zip(("failed", "restored"), plant["progress"], strict=True)):
+                points = [[(x-sensor["centroid"])/sensor["sigma"] for x in row] for row in native_rows]
+                margin = min((2*index-1)*(a-b) for a, b in zip(*points, strict=True))
+                check(isclose(margin, plant["margins"][index], abs_tol=2e-10), True, "paired native margin")
+                for case, profile in plan["profiles"].items():
+                    row = plant["profiles"][case][state]
+                    check(row["trials"], n, "mirrored drive trial count")
+                    for h, common in enumerate(profile["common_by_previous_bit"]):
+                        link = cdf if detector["families"][h] == "normal" else lambda x: 1/(1+exp(-x))
+                        gain = detector["gains"][h]
+                        bias = (common+profile["preferred_extra"], common)
+                        actual = [[mix/2+(1-mix)*link(gain*(value+b)) for value in values]
+                                  for values, b in zip(points, bias, strict=True)]
+                        for observed, verified in zip(row["binary_probabilities"][h], actual, strict=True):
+                            check(all(isclose(p, q, rel_tol=0, abs_tol=2e-10)
+                                      for p, q in zip(observed, verified, strict=True)),
+                                  True, "independent route probabilities")
+                        if state == "failed" and case != "route_alias":
+                            check(all(p <= q for p, q in zip(*actual, strict=True)), True, "conditional contrast null")
+                    for values in row["crossing"].values():
+                        series = [values[str(t)] for t in plan["deadlines"]]
+                        check(series, sorted(series), "mirrored drive deadline order")
+                        check(all(0 <= count <= n for count in series), True, "mirrored drive deadline count")
+                        checks += len(series)
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), "mirror drive acceptance")
+    return len(outcomes), checks
+
+
 def audit_positioned_polarity():
     stem = "external-positioned-polarity"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -4199,3 +4279,4 @@ if __name__ == "__main__":
     print("Guarded switch margin score laws and deadline cases", audit_guarded_switch_margin())
     print("Interleaved pilot ratio moments and deadline cases", audit_interleaved_pilots())
     print("Positioned polarity identities and deadline cases", audit_positioned_polarity())
+    print("Mirrored actuation order fixtures and deadlines", *audit_mirrored_actuation())
