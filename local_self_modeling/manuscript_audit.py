@@ -3762,6 +3762,102 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_displacement_witness():
+    stem = "external-displacement-witness"
+    registration = (ROOT / f"experiments/{stem}.json").read_bytes()
+    ancestry = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    plan, parent, frozen = map(json.loads, (registration, ancestry, calibration))
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())["detector"]
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    check(plan["inherited_protocol_sha256"], sha256(ancestry).hexdigest(), "displacement protocol ancestry")
+    check(frozen["protocol_sha256"], sha256(registration).hexdigest(), "displacement preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "displacement forecast freeze")
+
+    a, b, stored, radius = map(Fraction, ("1/4", "3/2", "3/4", "1/10"))
+    check(a-radius >= 0 and b+radius <= 2, True, "reported range permits action in both worlds")
+    records = []
+    for actual in (stored, stored-1):
+        readings = (Fraction(15, 8), Fraction(15, 8))
+        records.append(((stored, *readings, 12, 12), 0 < actual < 2))
+    check(records[0][0], records[1][0], "matching current proxy record")
+    check((records[0][1], records[1][1]), (True, False), "opposite native action labels")
+    for left, right in product(map(Fraction, ("-1/20", "1/20")), repeat=2):
+        theta_i, theta_t, offset = Fraction(1), Fraction(5, 4), Fraction(-13, 8)
+        sampled = (theta_t+offset+right)-(theta_i+offset+left)
+        check((sampled-(theta_t-theta_i)), right-left, "unknown fixed zero exactly cancels")
+    check(1-(1-Fraction(1, 20))**3 > Fraction(1, 20), True, "marginal coverage fails after selecting a bad report")
+
+    traces = count_checks = 0
+    cdf = NormalDist().cdf
+    mix = source["receipt_randomization"]
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            if "failure" in plant:
+                check(plant["accepted"], False, "monitor native domain failure")
+                continue
+            key = "cart" if name == "cartpole" else "tank"
+            factors = plan["cart_force_multipliers"] if key == "cart" else plan["tank_outlet_multipliers"]
+            slope = plan[f"{key}_slope_per_sigma"]
+            sigma = plant["comparator_sigma"]
+            lower, upper = plant["references"]
+            left, right = plan["capture_reserve_sigma"]
+            context = plan["capture_context"]
+            cost = plant["comparison_cost"]
+            expected_radius = 2*abs(slope)*plan["parameter_error"]+plan["transfer_residual_sigma"]
+            check(isclose(plant["monitor_radius_sigma"], expected_radius, abs_tol=1e-12),
+                  True, "calibrated residual and two endpoint errors charged")
+            cap_lower, cap_upper = plant["capture_interval"]
+            check(isclose(cap_lower, lower+left*sigma, rel_tol=0, abs_tol=2e-12), True, "lower stored reserve")
+            check(isclose(cap_upper, upper-right*sigma, rel_tol=0, abs_tol=2e-12), True, "upper stored reserve")
+            residual = max(
+                abs((v-x)/sigma-slope*(q-factors[context]))
+                for row, q in zip(plant["native"], factors, strict=True)
+                for v, x in zip(row, plant["native"][context], strict=True)
+            )
+            check(isclose(plant["residual"], residual, rel_tol=0, abs_tol=2e-9),
+                  True, "finite native displacement residue independently reconstructed")
+            x = plant["native"][context][plant["trace_offset"]]
+            tick = 0
+            for i, row in enumerate(plant["trace"]):
+                phase = i % 2
+                gap = (x-cap_lower if row["direction"] == 0 else cap_upper-x)/sigma
+                margin = plan["inward_margin_sigma"]
+                physical_input = -margin if row["pilot"] else min(gap-margin, plan["positive_saturation_sigma"])
+                bits = []
+                for signal in (physical_input, 0.):
+                    z = mirror["gains"][phase]*(signal+parent["common_bias"][phase])
+                    p = cdf(z) if mirror["families"][phase] == "normal" else 1/(1+exp(-z))
+                    bits.append(int(row["noise"] < mix/2+(1-mix)*p))
+                check([row["signal"][0], row["reference"]], bits, "stored binary witness reads")
+                tick += 2*cost+sum(bits)
+                check(row["clocks"][0], tick, "clocked prefix used for each action")
+                traces += 1
+            profiles = plant["profiles"]
+            check(profiles["proxy_bypass"], profiles["steady"], "entire archived proxy record matches")
+            for case, row in profiles.items():
+                trace = row["trace"]
+                for i, deadline in enumerate(plan["deadlines"]):
+                    actual = deadline-plan["window_width"]*trace["final_bits"][i]
+                    (sample, report_time) = trace["action_samples"][i], trace["report_times"][i]
+                    center = slope*(sample-trace["anchor_sample"])
+                    check(isclose(center, trace["centers"][i], rel_tol=0, abs_tol=3e-11), True, "signed witness difference")
+                    check(trace["actual_times"][i], actual, "receipt-selected action time")
+                    aged = plan["profiles"][case]["stale"]
+                    check(report_time, actual-plan["stale_ticks"] if aged else actual, "bound report to action time")
+                    keeps = left+center-expected_radius >= 0 and center+expected_radius <= right
+                    check(trace["interval_pass"][i], keeps, "entire transported interval contained")
+                    actions = row["actions"]
+                    trusted, unaged, cached = (actions[k][i] for k in ("fresh", "unchecked_age", "cached"))
+                    check(0 <= trusted <= unaged <= cached <= plan["replicates_per_case"], True, "nested actuation counts")
+                    check(trusted, 0 if aged else unaged, "expire stale report even if its interval passes")
+                    count_checks += 3
+            if "gates" in plant:
+                check(plant["accepted"], all(plant["gates"].values()), "independent displacement holdout acceptance")
+    return traces, count_checks
+
+
 def audit_action_window_transport():
     stem = "external-action-window-transport"
     registration = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -5235,3 +5331,4 @@ if __name__ == "__main__":
     print("Aligned readout chronology and deadlines", *audit_aligned_readout())
     print("Postcapture private guard chronology and deadlines", *audit_postcapture_bound())
     print("Action window chronology and deadlines", *audit_action_window_transport())
+    print("Displacement witness chronology and deadlines", *audit_displacement_witness())

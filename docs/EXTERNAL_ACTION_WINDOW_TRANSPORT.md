@@ -44,3 +44,5 @@ $$
 | 行动推迟至窗口外且已越界，误执行 | 各 1,536 | 各 0 | 各 0 |
 
 最后一个窗口的结束时钟为 24,576。过期控制沿用的证据本来会让方向规则授权全部轨迹，实际执行均被有效期检查阻止。各模型通过十项预登记门槛，所有冻结预测的最大期限误差为 1.95 个百分点。标准库独立枚举紧边界和完整观测等价的有理数例子，并核对 192 个带时钟的取证块与 288 个期限计数。[冻结校准](../results/external-action-window-transport-calibration.json) · [新留出](../results/external-action-window-transport.json) · [复现指引](REVIEW_GUIDE.md)
+
+后续实验在实际选定的执行时刻复核位移，同时检验过期采样以及只跟踪命令的同步代理。[位移报告与代理失效](EXTERNAL_DISPLACEMENT_WITNESS.md)
