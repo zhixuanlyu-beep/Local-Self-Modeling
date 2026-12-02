@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "base": "283efdd",
+  "amplitude_calibration_sha256": "a583332989effd2d1f14a9e64462898de299b1772e9d048d2df07cac24c88651",
+  "validation_offsets": [-1.33, -0.96, -0.58, -0.2, 0.2, 0.58, 0.96, 1.33],
+  "clock_threshold_gap_fraction": 0.8,
+  "clock_proposal_run_ticks": 6,
+  "capture_ticks_from_round_start": {
+    "first": 18,
+    "short_second": 24,
+    "long_second": 36
+  },
+  "deadlines_in_native_ticks": [3072, 6144, 12288],
+  "false_budget": 0.05,
+  "bet_sizes": [0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625, 0.001953125],
+  "nuisance": {
+    "slow_amplitude": 0.5,
+    "slow_period_ticks": 251,
+    "phase_amplitude": 4
+  },
+  "replicates_per_case": 2048,
+  "calibration_seed": 421098,
+  "validation_seed": 902851,
+  "acceptance": {
+    "minimum_separation_of_action_clock_laws": 0.45,
+    "minimum_matching_probability": 0.15,
+    "minimum_matched_power_at_6144": 0.95,
+    "maximum_matched_false_at_12288": 0.06,
+    "minimum_unmatched_false_at_6144": 0.6,
+    "maximum_forecast_error": 0.065
+  },
+  "protocol": [
+    "Use the pinned CartPole and PC-Gym four-tank response trajectories, comparator noise, and already frozen normalized sensor support. At each round, choose a private fair orientation order. Draw the actual capture-clock proposal and an independently reset proposal from the opposite order under the same unknown persistent actuator configuration. Each proposal runs six native ticks and uses the physical response at tick four. Shift the comparator threshold down or up by the declared fraction of the calibrated physical response gap for positive-first or negative-first. Their independent candidate clocks are known before sensing, and both six-tick proposals are charged to every method. The actual first capture is at clock 18 from round start. The second is at 24 or 36 as determined by the actual proposal. Its last six ticks run the native payload experiment. All observations and final tests use the real timestamps. The opposite-order proposal changes neither capture time.",
+    "For the primary rule credit the signed polarity-aligned difference only when the actual and opposite-clock proposals match exactly. For the unmatched control run the identical actual clock and both proposals, but always credit the difference. Each waveform is set by the physical capture time or declared role and does not read the drawn orientation. Under slow bias use an exogenous sinusoid of wall time. In the phase stress apply +4 at the first capture, -4 at the short second and +4 at the long second. Assume that the same physical schedule has the same marginal potential responses under either assignment after conditioning on the operating state and past. Use independent offsets and comparator noise for all native runs.",
+    "Derive conditional equality of the retained timing laws via the product of the two clock kernels. The controller does not use these probabilities or the unknown operating state for matching. Show the overlap limit for rules that balance complete timings by deletion, the collision probability of the actual method, and a no-overlap negative case. Also retain an exact counterexample showing why equality of timing marginals alone cannot repair residual orientation leakage at fixed timestamps. On each completed capture pair update the registered mixture of nonnegative test capital by 1 plus lambda times the credited difference. Record first physical crossing and compare to registered deadlines.",
+    "Freeze comparator, timeline, cases, seeded forecasts and risk checks before using new holdout physical trajectories. Use the published DOP853 and RK4 paths on disjoint offsets for four tanks. Evaluate both policies on the same random draws for a given waveform and state; neither process may use unobserved future draws. Retain all physical deadlines, slow detection results and phase-stress failures. Independently audit representative scalar timelines and the cross-product equality. Require all frozen gates on both plants. A separate independent opposite-order clock sample from the same current state is a supplied experimental resource."
+  ]
+}
