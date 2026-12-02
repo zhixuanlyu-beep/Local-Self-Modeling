@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "base": "3726d586e14626c72b46a757a301cf1480136dfc",
+  "mirror_calibration_sha256": "94029b9186a8a57a87c3230a512529b59767d8fa9e0707c737eb6d43b4f84011",
+  "reference_height": 0.18,
+  "reference_rate": 0.001,
+  "seconds": 6,
+  "rk4_step": 0.05,
+  "voltage_limit": 9,
+  "asset": {"pump_gain_multipliers": [1.12, 0.88], "upper_outlet_multipliers": [1.05, 0.96]},
+  "drift": {"second_upper_outlet_multiplier": 2.0, "preferred_initial_extra": 0.023},
+  "training": {
+    "scale_steps": [94, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136, 138, 140],
+    "reads_per_candidate": 16384,
+    "family_error": 0.02,
+    "common_bias_by_slot": [-0.20, 0.35],
+    "seeds": [875093, 412167]
+  },
+  "calibration_height_offsets": [-0.0021, -0.0012, -0.0004, 0.0004, 0.0012, 0.0021],
+  "validation_height_offsets": [-0.0024, -0.00155, -0.00074, -0.00017, 0.00017, 0.00074, 0.00155, 0.0024],
+  "calibration_seed": 196171,
+  "validation_seed": 830893,
+  "replicates_per_case": 2048,
+  "acceptance": {
+    "maximum_exact_healthy_mismatch": 0.0003,
+    "maximum_learned_healthy_mismatch": 0.002,
+    "minimum_native_deployment_margin": 0.0075,
+    "minimum_large_shared_power": 0.95,
+    "maximum_valid_false": 0.065,
+    "minimum_stale_valve_false": 0.9,
+    "minimum_wrong_reset_false": 0.9,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Use the existing pinned full nonlinear four-tank plant. Compare pump 1 into upper tank 4 against pump 2 into upper tank 3 for six seconds. Set the unused command to zero. Prescribe the previous common nominal reference trajectory h*=0.18+0.001t and compute feedforward voltages by the exact upper tank equation. Test matched commands for the declared physical asset, nominal commands ignoring the declared asset factors, and learned commands. The nominal command model and actual asset differ in both outlet areas and pump gains. Preserve all raw native trajectories outside the registered physical and voltage domains as failures.",
+    "Learning sees only fair randomized route and binary receipt at the known healthy calibration state and prepared reference height. Keep the first nominal command trace fixed. Multiply the second nominal trace by each registered scale (percent units). Use equal independent receipts per candidate with the registered preassignment alternating bias profiles and mixed detector families. For W=route sign times signed receipt, archive the mean and a simultaneous two-sided Hoeffding radius. Use the largest scale with a strictly positive lower confidence endpoint and smallest scale with a strictly negative upper endpoint. If they form an ordered bracket, freeze its midpoint. Otherwise abstain. Separately repeat healthy requalification after the registered outlet drift. Neither read native levels nor use unknown parameters when choosing a scale.",
+    "Deploy each frozen command pair with one pump weakened by the preceding pinned factor and the other labeled healthy relative to its own asset calibration. Use the prior large common bias and binary comparator, same bets, cost and deadlines. Evaluate exact, nominal-only and learned pairs on the same offset design, plus learned under the registered outlet drift and under the preferred-route reset mismatch. The latter stresses transport of the healthy anchor. Train the learned pair before numerical forecasts, then freeze all calibration receipts and predictions before integrating fresh holdout offsets. Use DOP853 for all calibration trajectories and RK4 at 0.05 seconds for holdout. Check independence of the calibration route draw and the preassignment detector state.",
+    "Prove robust transport of a matched endpoint under reset and coefficient uncertainty using contraction, and prove finite binary bracket coverage with a physically monotone scalar command and a quantitative detectability condition. Give a complete-trajectory alias for changing nominal gain versus changing health. Validate healthy endpoint agreement, a native separation margin, power and false risk under the inherited large common bias, the two out-of-condition controls, failed requalification when authorized command scales cannot bracket the target, and frozen prediction error. Retain every observed gate failure. The repair is specific to the four-tank transfer failure; previous CartPole outcomes remain cited."
+  ]
+}
