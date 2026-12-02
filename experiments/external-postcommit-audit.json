@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "base": "15502c52a0d9b05edc396e8e1e52124711f956f3",
+  "native_protocol_sha256": "9b2f0c807cb45614b3058470c740666db8680bc5b9b6a85fb9ae4cc93e428f14",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.13, -0.71, -0.37, 0.25, 0.65, 1.13],
+  "validation_offsets": [-1.35, -0.90, -0.46, -0.13, 0.19, 0.55, 0.95, 1.32],
+  "calibration_seed": 701327,
+  "validation_seed": 778373,
+  "replicates_per_case": 1536,
+  "deadlines": [6144, 12288, 24576],
+  "audit_probability": 0.20,
+  "alpha": 0.05,
+  "error_fraction_limit": 0.05,
+  "audit_delivery_ticks": 4,
+  "profiles": {
+    "honest_hidden": {"mode": "honest", "leak": 0.0},
+    "fault_hidden": {"mode": "persistent", "leak": 0.0},
+    "low_leak": {"mode": "selective", "leak": 0.03},
+    "limited_leak": {"mode": "selective", "leak": 0.24},
+    "full_leak": {"mode": "selective", "leak": 1.0},
+    "honest_visible": {"mode": "honest", "leak": 1.0}
+  },
+  "acceptance": {
+    "minimum_supported_confirmation": 0.95,
+    "minimum_detected_hidden_fault": 0.95,
+    "minimum_ignored_leak_false_confirmation": 0.95,
+    "maximum_charged_leak_false_confirmation": 0.065,
+    "maximum_forecast_error": 0.065
+  },
+  "protocol": [
+    "Use the two registered native operational transitions for each plant from the monitor excitation study. Draw a fresh route and preparation offset for each block and recompute native endpoints with the new offsets. Use DOP853 for four-tank calibration and RK4 in validation. The ordinary monitor always gives the registered model contrast. Under persistent failure the second physical transition is suppressed. Under a selective failure suppress it only when a cue reveals this block will not be audited. In that case replace the second native acquisition by a repeat of the first. A trusted capture of the actual contrast is available for audit according to the simulator. No specialized known diagnostic mode is inserted.",
+    "Generate an independent audit indicator with probability 0.20. The hidden cases expose no advance cue. The leak channel reveals only skipped audits, with the declared conditional probability given skip, and emits no cue on audited blocks. Give both methods the same operated trajectories and audits. Every block charges both native acquisitions, and an audit adds four ticks plus one on a detected error. At each deadline use the largest fully delivered prefix, without discarding any earlier alarm.",
+    "Given no discovered error, infer the largest integer count strictly below the sum of log(1/alpha) and the registered accumulated log(1+p*leak) penalties, divided by -log(1-p). The baseline omits the leakage penalty. Certify the completed prefix only if this count is no more than the registered error-fraction limit. Determine false confirmations from actual completed physical errors. Charge the leak bound on all blocks even when the operating route would not be selectively suppressed. Treat the intervals as statements about the completed prefix.",
+    "Prove the conditional no-discovery factor and an observable upper bound for past errors. Prove exact complete visible-record equivalence under advance skip revelation, including clocks and audited native receipt contents. Independently check the native geometry, exact leakage factor, timing, profiles, and false-confirmation rates. Freeze forecasts before new offsets and draws, and preserve failed gates."
+  ]
+}
