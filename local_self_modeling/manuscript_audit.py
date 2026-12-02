@@ -3762,6 +3762,108 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_postlatch_valve_guard():
+    stem = "external-postlatch-valve-guard"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    powered = json.loads((ROOT / "experiments/external-powered-valve-guard.json").read_bytes())
+    prior = json.loads((ROOT / "results/external-powered-valve-guard-calibration.json").read_bytes())
+    law = json.loads((ROOT / "experiments/external-law-matched-tanks.json").read_bytes())
+    reference = json.loads((ROOT / "experiments/external-single-read-reference.json").read_bytes())
+    mirror = json.loads((ROOT / "experiments/external-mirrored-actuation.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    sensor = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    center = sensor["plants"]["four_tank"]["sensor"]
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "post-latch registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "post-latch freeze")
+
+    p_bad_low, p_low, p_high, p_bad_high = map(Fraction, (".19", ".20", ".80", ".81"))
+    lower = (p_bad_low-p_low, p_bad_high-p_low)
+    upper = (p_high-p_bad_low, p_high-p_bad_high)
+    check((min(lower) < 0, min(upper) < 0), (True, True), "each preparation fails one side of the guard")
+    check((mean(lower), mean(upper)), (Fraction(3, 10), Fraction(3, 10)), "pooled guard false agreement")
+    check(log(1-.25**2)/2+log(1.25/.75)*float(mean(lower))/2 > 0,
+          True, "pooled false agreement produces positive log evidence")
+
+    T = law["seconds"]
+    costs = [T, 2*(T+plan["pulse_ticks_per_run"]), 2*(T+plan["pulse_ticks_per_run"])]
+    cap, slew = reference["reference_limit"], reference["reference_step"]
+    mix = source["receipt_randomization"]
+    detector = mirror["detector"]
+    cdf = NormalDist().cdf
+    epsilon = powered["gap_measurement_error"]
+    sigma = powered["gap_sensor_sigma"]
+    certificate = prior["prediction"]["certificate"]
+    low, high = certificate["gap_references"]
+    datum = (low+high)/2
+    trigger_min, trigger_max = powered["preparation_trigger_interval"]
+    traces = counts = 0
+    for split, packet in (("calibration", frozen["prediction"]), ("validation", report["holdout"])):
+        check(packet["certificate"], certificate, "unchanged contraction certificate for the same diagnostic heights")
+        check(packet["costs"], costs, "extra pulse cost for both diagnostic arms")
+        profiles = packet["profiles"]
+        if any("failure" in profile for profile in profiles.values()):
+            continue
+        for state in ("failed", "restored"):
+            check(profiles["stable"]["states"][state]["powered_endpoints"],
+                  profiles["relatch"]["states"][state]["powered_endpoints"], "relatch reproduces baseline diagnostic paths")
+            check(profiles["retained_latch"]["states"][state]["active"],
+                  profiles["relatch"]["states"][state]["active"], "same task paths under both timing orders")
+        for name, spec in plan["profiles"].items():
+            case = profiles[name]
+            heights = case["prepared_heights"]
+            check(all(isclose(z, law["reference_height"]+offset, rel_tol=0, abs_tol=2e-12)
+                      for z, offset in zip(heights, plan[f"{split}_offsets"], strict=True)), True, "same entry support")
+            probe_heights = case["probe_heights"]
+            check(probe_heights, powered["guard_initial_heights"], "wide diagnostic perturbation retained")
+            for z, active_factor, probe_factors in zip(heights, case["task_factors"], case["diagnostic_factors"], strict=True):
+                expected_initial = spec["factor"] if not spec["initial_trigger"] or trigger_min <= z <= trigger_max else 1.
+                check(active_factor, expected_initial, "task outlet selected at entry")
+                expected_probe = [expected_initial, expected_initial] if not spec["relatch"] else [
+                    spec["factor"] if trigger_min <= h <= trigger_max else 1. for h in probe_heights
+                ]
+                check(probe_factors, expected_probe, "effective valve after two interventions")
+            for row in case["states"].values():
+                gaps = [b-a for a, b in row["powered_endpoints"]]
+                for gap, archived, exponent in zip(gaps, row["gaps"], row["r"], strict=True):
+                    check(isclose(gap, archived, rel_tol=0, abs_tol=2e-12), True, "post-latch endpoint gap")
+                    check(isclose(log(certificate["initial_gap"]/gap), exponent, rel_tol=0, abs_tol=2e-10),
+                          True, "post-latch contraction exponent")
+                normalized = [[(x-center["centroid"])/center["sigma"] for x in arm] for arm in row["active"]]
+                refs, tick = [0., 0., 0.], 0
+                for i, (route, offset, random, stored, y, clock) in enumerate(row["trace"]):
+                    family, slot = i % 3, i % 2
+                    theta = refs[family]
+                    check(isclose(theta, stored, rel_tol=0, abs_tol=2e-12), True, "comparison threshold before assignment")
+                    if family == 0:
+                        value = normalized[route][offset]
+                    else:
+                        port = ((gaps[offset], low), (high, gaps[offset]))[family-1]
+                        error = epsilon*(-1)**(i//3) if route == family-1 else 0.
+                        value = (port[route]+error-datum)/sigma
+                    x = detector["gains"][slot]*(value+reference["constant_offset"]-theta)
+                    p = cdf(x) if detector["families"][slot] == "normal" else 1/(1+exp(-x))
+                    check(y, int(random < mix/2+(1-mix)*p), "independent post-latch receipt")
+                    tick += costs[family]+y
+                    check(clock, tick, "physical clock with post-latch pulse")
+                    refs[family] = max(-cap, min(cap, theta+slew*(2*y-1)))
+                    traces += 1
+                crossings = row["crossing"]
+                for t in map(str, plan["deadlines"]):
+                    check(crossings["guarded"][t] <= min(crossings["guard"][t], crossings["active"][t]),
+                          True, "post-latch guarded publication")
+                for values in crossings.values():
+                    sequence = [values[str(t)] for t in plan["deadlines"]]
+                    check(sequence, sorted(sequence), "post-latch deadline order")
+                    check(all(0 <= n <= row["trials"] for n in sequence), True, "post-latch crossing count")
+                    counts += len(sequence)
+        if "gates" in packet:
+            check(packet["accepted"], all(packet["gates"].values()), "post-latch acceptance")
+    return traces, counts
+
+
 def audit_powered_valve_guard():
     stem = "external-powered-valve-guard"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -4680,3 +4782,4 @@ if __name__ == "__main__":
     print("Single-read threshold chronology and deadlines", *audit_single_read_reference())
     print("Passive valve guard chronology and deadlines", *audit_passive_valve_guard())
     print("Powered valve guard chronology and deadlines", *audit_powered_valve_guard())
+    print("Post-latch qualification chronology and deadlines", *audit_postlatch_valve_guard())
