@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "base": "fc6cbee88e0888d878481d6224d9f6cce78e4089",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.15, -0.68, -0.31, 0.24, 0.62, 1.17],
+  "validation_offsets": [-1.36, -0.95, -0.56, -0.15, 0.18, 0.50, 0.96, 1.31],
+  "calibration_seed": 3051089,
+  "validation_seed": 4016311,
+  "replicates_per_case": 2048,
+  "cart_force_multipliers": [0.866, 0.949, 0.995, 1.068, 1.135],
+  "tank_outlet_multipliers": [1.067, 1.019, 0.991, 0.950, 0.905],
+  "action_bands_sigma": [[0.30, 1.95], [1.20, 2.92]],
+  "masks": [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]],
+  "contexts": [[0, 1], [1, 2], [2, 3], [3, 4], [0, 2]],
+  "one_bit": [0, 1, 0, 1, 0],
+  "three_symbols": [0, 1, 2, 0, 1],
+  "acceptance": {
+    "minimum_conservative_safe_rejection": 0.20,
+    "minimum_stale_unsafe_release": 0.05,
+    "maximum_forecast_error": 0.065
+  },
+  "protocol": [
+    "Rebuild the pinned native response for five actual hidden operating levels and new preparation offsets. Use the inherited six-tick CartPole response and four-tank driven differential response, with DOP853 for calibration and RK4 for validation. The two requests use the same native action primitive and impose two different permissible response bands, standardized relative to the inherited lower reference. Check all prescribed safety masks for every offset.",
+    "In ordinary operation the four public contexts are adjacent reachable pairs. Draw the request, preparation and allowed realized mode; the early read always sees the first mode. Compare (i) snapshot-only and (ii) all-reachable conservative rules, (iii) early one-bit decoding and (iv) one-bit decoding at the actuator. Also evaluate the three-symbol encoding. Evidence about the context is supplied, and the final code is generated from the effective mode held throughout the specified native action. Mode and context sensors are idealized. Charge all policies the same acquisition cost and the registered common bit-dependent delivery tick.",
+    "Under the extra transition add a fifth context with possible modes 0 and 2. Prove by exact enumeration that the required number of action-independent terminal symbols rises from two to three. Test both encodings with conservative refusal when a symbol is ambiguous. Under a pre-action switch inside a healthy context, keep the early code and compare it to the actuator-local code. Under the support breach, keep public context [1,2] and request the first band while actual mode 3 replaces mode 1. Both modes have the same one-bit code. Couple the observable record to the safe twin and check its exact alias. Refuse cells with no candidate or any candidate unsafe.",
+    "Prove that when any read-state under fixed decoder context permits both safe and unsafe continuations of one request, no deterministic encoding of the earlier state suffices for sound and complete decisions. When these continuations agree, prove equivalence to zero-error function coding in the reachability-induced conflict graph. Derive the maximal sound partial rule for a fixed code and include the union risk for incorrect support or final symbol. Freeze numerical forecasts before new offsets and draws."
+  ]
+}
