@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "base": "b0af8016d751dfd7f6d169feb639f8044cb4d85e",
+  "reference_calibration_sha256": "04d341001e082e4c99bd890b5898f55e803dabb9b4319ffa41d70dd055d47d50",
+  "outlet_factor_interval": [0.82, 1.18],
+  "transport_height_upper": 0.30,
+  "conditional_prior_native_margin": 0.008,
+  "calibration_offsets": [-0.00219, -0.00128, -0.00042, 0.00042, 0.00128, 0.00219],
+  "validation_offsets": [-0.00247, -0.00173, -0.00083, -0.00019, 0.00019, 0.00083, 0.00173, 0.00247],
+  "calibration_seed": 408327,
+  "validation_seed": 529041,
+  "replicates_per_case": 2048,
+  "deadlines": [3072, 6144, 12288],
+  "profiles": {
+    "stable": {"passive_outlet_factor": 1, "active_outlet_factor": 1},
+    "in_band": {"passive_outlet_factor": 1.03, "active_outlet_factor": 1.03},
+    "persistent_drift": {"passive_outlet_factor": 2, "active_outlet_factor": 2},
+    "flow_only_drift": {"passive_outlet_factor": 1, "active_outlet_factor": 2}
+  },
+  "acceptance": {
+    "minimum_valid_guarded_power": 0.95,
+    "maximum_valid_guarded_false": 0.065,
+    "minimum_unguarded_stale_false": 0.95,
+    "maximum_persistent_guarded_publication": 0.065,
+    "minimum_flow_only_guarded_false": 0.90,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Reuse the full pinned nonlinear four-tank model, previously learned drive commands, protected one-read comparator feedback, noise, and bets. Alternate one drive read, lower passive comparison, and upper passive comparison. Each family uses its own reference updated only by its past receipts. Draw one route fairly and privately after preparing the family and reference. The three families share the prior constant comparator bias and the two symmetric links alternating by completed reads. Charge six native ticks plus one on a high bit.",
+    "For zero-pump tests, use outlet 4 as a stable reference and outlet 3 as the suspect. At a prepared suspect height h0, use reference initial heights whose terminal levels would equal the suspect endpoints at 0.82 and 1.18 times its calibrated outlet coefficient. Compute these entrance heights from the exact passive square-root law. Both commands are zero, even in the failed drive state. Use the full plant with DOP853 in calibration and RK4 for validation. Independently verify passive endpoints by the exact law. The initial preparations and reference outlet stability are supplied resources.",
+    "Track the first physical crossing of each of the three sequential factors. Guarded release first occurs after all three have crossed within the same fixed-parameter evaluation epoch. The unguarded comparator uses the same active evidence and charges the same interleaved clock. Freeze all numerical predictions before generating holdout trajectories. Test both task states, stable and in-band outlet, persistent outlet drift shared by passive and driven probes, and outlet drift activated only on driven probes. Report all failed gates.",
+    "Give a conditional false-release bound for the conjunction and a transport calculation relating the passive range to driven route separation. Show exact observational overlap if actuation-dependent outlet change can counteract different pump health while preserving all zero-input trajectories. Retain action-dependent faults and stale epochs as scope limits."
+  ]
+}
