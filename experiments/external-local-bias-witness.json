@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "base": "d0cbe70",
+  "source_protocol_sha256": "4cafc4b71edacb8cc0c91b0956ef15d6195301d08abdf116904523049c7aa269",
+  "source_calibration_sha256": "d3dc97fd99099fb7128b8d8e3d9d691d4e475aa59388516f9a3b8ca05dda0bd1",
+  "validation_offsets": [-1.27, -0.95, -0.55, -0.12, 0.12, 0.55, 0.95, 1.27],
+  "negative_first_extra_ticks": 1.25,
+  "match_tolerance_ticks": 1.75,
+  "bias_witness_error_bound": 0.1,
+  "jump_bias_amplitude": 5,
+  "jump_location_within_timing_band": 0.875,
+  "guarded_deadlines": [3072, 6144, 12288],
+  "replicates_per_case": 2048,
+  "calibration_seed": 805162,
+  "validation_seed": 980551,
+  "acceptance": {
+    "maximum_guarded_false_at_12288": 0.06,
+    "minimum_guarded_slow_power_at_6144": 0.95,
+    "minimum_stale_false_at_6144": 0.9,
+    "minimum_wrong_speed_false_at_6144": 0.8,
+    "minimum_admission_fraction": 0.15,
+    "maximum_forecast_error": 0.06
+  },
+  "protocol": [
+    "Use the frozen native comparator and clock sensors and independent opposite-order proposals of the preceding continuous study. On each round choose the actual orientation order privately. Short and long bands start at the preceding physical times; both order laws have the same 0.5-tick continuous jitter scale. Shorten the negative-first time shift to 1.25 and use a 1.75-tick symmetric admission window. Exact match is still impossible. Actual sensing uses its own schedule. Provide a distinct simultaneously available calibrated bias-reference channel at both candidate second capture times, irrespective of actual orientation. Charge all methods the later of the two candidate capture times, even on mismatches and stale-control cases.",
+    "For the direct reference channel, add independent bounded uniform errors on [-0.1,0.1] to the true common bias at each respective time. The upper bound on actual bias difference is absolute observed reference difference plus twice the error bound. Apply the same Gaussian probability modulus and half-slot correction as before, but with this upper bound in bias units instead of a global time speed. Compare against the former time-speed correction at the source speed and against a stale reference that sees the same first-capture bias at both times with the same independent noise. All three methods receive identical actual outcomes, charge the same time, and use the same source evidence-capital mixture and first-crossing rule.",
+    "For the slow condition use the prior exogenous wall-clock sinusoid. In the jump stress set first-capture bias to +5 and, in either candidate second-time band, bias to -5 below the prescribed within-band time cut and +5 above it. The waveform reads elapsed time and never reads orientation. This stress deliberately violates the prior global speed model. Show that the direct reference correction is valid without a speed assumption if its pathwise time-indexed intervals cover both offsets. If intervals can fail with a bounded conditional probability, derive an optional additive deduction per pair. Prove finite calibration without regularity cannot certify a uniform global speed bound using a hidden-spike alternative.",
+    "Freeze every predicted outcome on archived calibration reads before computing distinct held-out trajectories, preserving both physical model pins and their independent integration paths. Evaluate both states, both waveforms, every physical deadline and all failure controls using the registered seeds. Record actual bound coverage, clock costs, admissions, charges, and first crossings. A distinct synchronized channel sensing the actual common nuisance is a supplied simulation resource and must be qualified separately for hardware."
+  ]
+}
