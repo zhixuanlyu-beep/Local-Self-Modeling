@@ -3761,6 +3761,88 @@ def audit_continuous_capture_correction():
     return audited
 
 
+def audit_interleaved_pilots():
+    stem = "external-interleaved-pilots"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = json.loads(protocol), json.loads(calibration)
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    source = json.loads((ROOT / "experiments/external-shared-disturbance-certification.json").read_bytes())
+    polarity = json.loads((ROOT / "results/external-persistent-bias-certification-calibration.json").read_bytes())
+    supports = json.loads((ROOT / "results/external-bias-amplitude-range-calibration.json").read_bytes())
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "pilots registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "pilots freeze")
+    mix = source["receipt_randomization"]
+    trials = plan["replicates_per_case"]
+    bet, tilt = plan["bet"], plan["transfer_tilt"]
+    cdf = NormalDist().cdf
+
+    def moments(high_probability, live_probability, betting_fraction, power):
+        outcome_sets = ((live_probability, -power), (high_probability, power))
+        return (2+sum(p*(1+betting_fraction)**s+(1-p)*(1-betting_fraction)**s for p, s in outcome_sets))/4
+
+    exact = moments(Fraction(0), Fraction(0), Fraction(1, 2), 1)
+    check(exact, Fraction(9, 8), "exact least-favorable pilot to task ratio moment")
+    log_mgf = log(moments(0., 0., bet, tilt))
+    amplitude = Fraction(7, 8)
+    for arm in range(4):
+        failed = (-amplitude, -amplitude, amplitude, -2*amplitude)[arm]
+        restored = (amplitude, -amplitude, amplitude, -2*amplitude)[arm]
+        check(failed+2*amplitude*(arm == 0), restored, "live-only disjoint path overlap")
+
+    checks = 0
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            a = supports["plants"][name]["normalized_support"]["inner"]
+            sensor = polarity["plants"][name]["sensor"]
+            for profile, spec in plan["profiles"].items():
+                for state_index, state in enumerate(("failed", "restored")):
+                    row = plant["profiles"][profile][state]
+                    check(row["trials"], trials, "pilot trial count")
+                    check(row["pilot_amplitude"], a, "pinned pilot amplitude")
+                    check(isclose(row["transfer_log_mgf"], log_mgf, rel_tol=0, abs_tol=2e-12),
+                          True, "pilot transfer moment")
+                    points = [(x-sensor["centroid"])/sensor["sigma"]
+                              for x in plant["progress"]["payload"][state_index]]
+                    inputs = ([x+spec["live_shift"] for x in points], [-a], [a], [-a+plan["off_path_shift"]])
+                    for order, sign in enumerate((-1, 1)):
+                        for h in range(2):
+                            gain = spec["gain_by_previous_bit"][h]
+                            shift = spec["offset_by_previous_bit"][h]+sign*plan["orientation_offset"]
+                            link = cdf if spec["family_by_previous_bit"][h] == "normal" else lambda x: 1/(1+exp(-x))
+                            rates = [mix/2+(1-mix)*mean(link(gain*(x+shift)) for x in arm) for arm in inputs]
+                            for rounded, exact_rate in zip(row["aligned_probabilities"][order][h], rates, strict=True):
+                                check(isclose(rounded, exact_rate, rel_tol=0, abs_tol=2e-10),
+                                      True, "independent aligned pilot response")
+                            p_live, p_low, p_high, _ = rates
+                            check(p_low <= p_high, True, "ordered pilot response")
+                            if profile != "live_path_split":
+                                if state == "failed":
+                                    check(p_live <= p_low, True, "task null factor")
+                                else:
+                                    check(p_high <= p_live, True, "restored monotone transport condition")
+                                    check(log(moments(p_high, p_live, bet, tilt)) <= log_mgf+1e-14,
+                                          True, "conditional log ratio moment bound")
+                    crossing = row["crossing"]
+                    for counts in crossing.values():
+                        path = [counts[str(t)] for t in plan["deadlines"]]
+                        check(path, sorted(path), "pilot deadline order")
+                        check(all(0 <= count <= trials for count in path), True, "pilot deadline counts")
+                        checks += len(path)
+                    for t in map(str, plan["deadlines"]):
+                        check(crossing["readiness_without_task"][t] <= crossing["transfer_breach"][t],
+                              True, "untransferred pilot crossing is a ratio-bound breach")
+            if "gates" in plant:
+                early = str(plan["deadlines"][1])
+                off_path_false = min(plant["profiles"][case]["failed"]["crossing"]["off_path"][early]/trials
+                                     for case in ("shared", "changing_link"))
+                check(plant["gates"]["off_path_false"],
+                      off_path_false >= plan["acceptance"]["minimum_off_path_false_at_12288"],
+                      "retained off-path stress forecast")
+                check(plant["accepted"], all(plant["gates"].values()), "pilot acceptance")
+    return checks
+
+
 def audit_guarded_switch_margin():
     stem = "external-guarded-switch-margin"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -4042,3 +4124,4 @@ if __name__ == "__main__":
     print("Synchronized reference bounds and deadline cases", audit_local_bias_witness())
     print("Late sham switch score laws and deadline cases", audit_late_sham_switch())
     print("Guarded switch margin score laws and deadline cases", audit_guarded_switch_margin())
+    print("Interleaved pilot ratio moments and deadline cases", audit_interleaved_pilots())
