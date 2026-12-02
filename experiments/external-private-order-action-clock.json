@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "base": "51157b6",
+  "amplitude_calibration_sha256": "a583332989effd2d1f14a9e64462898de299b1772e9d048d2df07cac24c88651",
+  "validation_offsets": [-1.31, -0.99, -0.59, -0.14, 0.14, 0.59, 0.99, 1.31],
+  "false_budget": 0.05,
+  "bet_sizes": [0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625, 0.001953125],
+  "reference_step_sigmas": 0.75,
+  "linear_bias_speed_per_tick": 0.007,
+  "direction_half_period": 24,
+  "initial_bias": 0.5,
+  "phase_attack_amplitude_sigmas": 4,
+  "timing_threshold_shift_relative_gap": 0.5,
+  "proof_comparator_margin_sigmas": 0.65,
+  "deadlines_in_native_ticks": [512, 1024, 2048],
+  "replicates_per_case": 2048,
+  "calibration_seed": 616201,
+  "validation_seed": 661403,
+  "acceptance": {
+    "minimum_slow_power_at_1024": 0.98,
+    "maximum_protected_false_at_2048": 0.06,
+    "minimum_exposed_false_at_1024": 0.95,
+    "minimum_timing_probability_difference": 0.15,
+    "maximum_forecast_error": 0.04
+  },
+  "protocol": [
+    "Use the pinned CartPole and four-tank trajectories and inherited midpoint, noise floor, and response support. Generate two raw readings with opposite polarities at fixed capture times six ticks apart, each from a fresh native reset. Start each pair with one private fair bit that assigns which capture has positive polarity. Hide it from the mechanism choosing the offsets at the two captures in protected cases; reveal it only in the registered exposed-order negative control. Use the same reference for both captures and the sum of readings minus one to update it when the pair completes. Score the difference aligned to the polarity rather than time slot.",
+    "After both captures, use a fresh native sentinel with a comparator at the fourth native tick; early crossing returns after four ticks and otherwise after six. Move the threshold downward by half of its calibration physical gap when the aligned difference is positive, upward otherwise. Use the inherited Gaussian noise and fair-bit substitution for this comparator. Pair duration is thus 16 or 18 ticks and is genuinely receipt dependent, while the two capture times stay fixed. Credit the signed difference and update the reference only when its pair completes.",
+    "The slow schedules set an upward speed or reverse the speed every 24 pairs. Apply the speed within a pair at its fixed capture separation, then carry the actual elapsed physical time to the next pair. The protected phase attack always uses offsets +4 and -4 at the first and second captures, independent of the private order. In the fixed-order control use this same phase attack with polarity always positive first. In the exposed-order control allow the phase attack to use +4 times the random order and then its negative. Both preserve the same finite timing and sensing resources.",
+    "At each completed pair, update nonnegative capital by 1 plus lambda times the signed difference, and average over all frozen bet sizes. Record the first time capital reaches 20 and compare it to fixed physical deadlines. Derive the conditional null sign by random order, the false risk via the pair-index maximum, and the bounded-drift power implication at a deterministic minimum completed-pair count. Include an exact example where completed-only conditioning at a wall-clock time makes the current capital fail a mean-one check. Quantify the change in the conditional sign when the two bias schedules differ in total variation across private orders.",
+    "Freeze every simulated prediction, proof constant, sensor and rule before new held-out trajectories. Validate with distinct reset offsets and the prior calibration and holdout integrators. Preserve all registered negative-control and deadline outcomes. Use 2048 trajectory replicas for every plant, state and profile. Cross-check representative scalar timelines and all gates. The construction requires protected within-pair capture timing and order independence of the chosen bias offsets prior to both captures."
+  ]
+}
