@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "base": "800cce3da3173bc96a6588aefa2ac0030ebc9271",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.27, -0.74, -0.19, 0.27, 0.72, 1.16],
+  "validation_offsets": [-1.46, -1.02, -0.55, -0.15, 0.18, 0.56, 0.96, 1.41],
+  "calibration_seed": 384721,
+  "validation_seed": 479615,
+  "replicates_per_case": 512,
+  "looks": [512, 1024, 2048, 4096, 8192, 16384],
+  "deadlines": [36600, 146000, 520000],
+  "alpha": 0.05,
+  "monitor_gain": 2.0,
+  "receipt_randomization": [0.55, 0.55],
+  "minimum_signed_means": [0.43, 0.43],
+  "matched_noise_allowance": 0.020,
+  "pilot_gain": 0.60,
+  "pilot_product_leakage_bound": 0.025,
+  "scenarios": {
+    "clean": {"first_if_agreeing": 0.68, "adverse_pilot_product_leakage": 0.0},
+    "bounded": {"first_if_agreeing": 0.32, "adverse_pilot_product_leakage": 0.025},
+    "boundary_alias": {"first_if_agreeing": 0.68, "adverse_pilot_product_leakage": "cancel_matched_signal"},
+    "invalid_product_leakage": {"first_if_agreeing": 0.32, "adverse_pilot_product_leakage": 0.22}
+  },
+  "acceptance": {
+    "minimum_valid_correct": 0.95,
+    "maximum_valid_wrong": 0.05,
+    "maximum_task_only_any": 0.10,
+    "maximum_alias_any": 0.10,
+    "minimum_invalid_wrong": 0.95,
+    "maximum_forecast_error": 0.080
+  },
+  "protocol": [
+    "Use two independently prepared hidden native modes, each fair in the registered simulation, with independent offset draws. Lock the actual target source according to a state-selective rule, using complementary first-source probabilities on agreeing and disagreeing mode pairs. After the lock, fairly choose which source the single oriented witness physically reads. Use the same native outcome and offset when the witness and target share a source. Put the private marker on the witness source and its opposite on the other source. Receive the marker, witness, and target bits in the same physical block.",
+    "Use signed logistic comparator probabilities from the two native modes, recentered so the two binary probabilities at each registered offset add to one. Reverse target orientation in a distinct stratum. Determine the matched task product from the averaged physical signed means, deducting the signed matched noise allowance. Use a constant offset-adjusted matched correlation and choose the unmatched residual for each witness source so the unmatched mean product is the opposite of the matched one. Generate a conditional binary witness-target pair and then the pilot. Preserve the pilot mean within each actual match class: add a multiple of the centered realized task product to its mean, of magnitude chosen to impose the registered adverse product leakage. Check every conditional probability remains valid.",
+    "Compute signed score (h+M)*A*Y from the witness and target signs A,Y and the corrected pilot sign M, with calibrated gain h. Compare against the task-only product. Use simultaneous bounded-score confidence across both rules and six physical-deadline looks, and deduct the pilot product-leakage bound from the joint evidence. Charge two native candidates, two fixed route and probe operations, and one tick per high receipt. In the equality control verify exact equality of all observable joint triples in both orientations; in the invalid control verify the apparent pilot gain is unchanged despite consistently wrong declarations. Freeze frequency forecasts from separate offsets and seeds. Use DOP853 for four-tank calibration and RK4 for holdout."
+  ]
+}
