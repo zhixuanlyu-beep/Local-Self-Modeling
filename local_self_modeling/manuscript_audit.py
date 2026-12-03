@@ -5413,6 +5413,168 @@ def audit_exchangeable_source_orientation():
     return exact, vertices, traced, checks, counts
 
 
+def audit_full_count_orientation():
+    stem = "external-full-count-orientation"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    inherited = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (protocol, calibration))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(plan["inherited_protocol_sha256"], sha256(inherited).hexdigest(), "whole-count ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "whole-count preregistration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "whole-count forecasts")
+
+    half, mu, g = map(Fraction, ("0.5", "0.2", "0.5"))
+    outer = (1-mu)/2
+    d = (1+mu)*g/2
+    for sign in (-1, 1):
+        u = (1+sign*mu)/2
+        a, b = ((outer, mu, 0), (0, 0, outer)) if sign == -1 else ((outer, 0, 0), (0, mu, outer))
+        check(tuple(x+y for x, y in zip(a,b,strict=True)),(outer,mu,outer),"both full count laws coincide")
+        points = (half-d, half, half+d)
+        p, q = [sum(x*y for x,y in zip(points, weights, strict=True))/mass
+                for weights,mass in ((a,1-u),(b,u))]
+        max_variance = max(sum((x-center)**2*y for x,y in zip(points,weights,strict=True))/mass
+                           for center,weights,mass in ((p,a,1-u),(q,b,u)))
+        check(q-p,g,"both aliases have the positive conditional mean gap")
+        check(max_variance,mu*(1-mu)*g*g/2,"exact full-count alias variance")
+        check(max_variance <= Fraction(1,40),True,"exact alias obeys the short-group contract")
+
+    traces = looks = totals = 0
+    n = plan["replicates_per_case"]
+    limits = plan["acceptance"]
+    signs = ("positive", "negative")
+    inverse = dict(zip(signs, reversed(signs), strict=True))
+    methods = ("count", "triplet")
+    tail = plan["minimum_class_mass"]/2
+    guide = plan["minimum_marker_gap"]
+    train = plan["training_blocks"]
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            center, sigma = mean(plant["references"]), plant["native_sigma"]
+            channels = []
+            for mix in plan["receipt_randomization"]:
+                low, high = [[(1-mix)/(1+exp(-plan["monitor_gain"]*(x-center)/sigma))
+                              for x in band] for band in plant["native"]]
+                d = [b-a for a,b in zip(low,high,strict=True)]
+                channels.append([[-v for v in d],d])
+            scenarios = plant["scenarios"]
+            differences = []
+            domain = True
+            for case, setup in plan["scenarios"].items():
+                size = setup["size"]
+                v = 1/(4*size)
+                e = v/(v+guide**2/16)
+                base = 2*plant["native_cost"]+size+2
+                for orientation, row in scenarios[case].items():
+                    sign = 1 if orientation == "positive" else -1
+                    w, y = channels
+                    if sign == -1:
+                        y = y[::-1]
+                    body = mean(w[1])*mean(y[1])
+                    matched = body-sign*plan["matched_noise_allowance"]
+                    for z, model in enumerate(row["count_laws"]):
+                        u = (1+(2*z-1)*matched)/2
+                        check(isclose(model["match_weight"],u,abs_tol=1e-11),True,"native matched fraction by task sign")
+                        check(min(u,1-u) >= plan["minimum_class_mass"],True,"both hidden classes have mass")
+                        moments = []
+                        mixture = [0.]*(size+1)
+                        for i, law in enumerate(model["laws"]):
+                            check(isclose(sum(m for _,m in law),1,abs_tol=1e-10),True,"count law is normalized")
+                            check(all(0 <= k <= size and m >= 0 for k,m in law),True,"finite physical count support")
+                            mean_count = sum(k*m for k,m in law)/size
+                            var = sum((k/size-mean_count)**2*m for k,m in law)
+                            for k,m in law:
+                                mixture[k] += (u if i else 1-u)*m
+                            moments.append((mean_count,var))
+                            if case == "constrained_group":
+                                check(isclose(var,mean_count*(1-mean_count)/size,abs_tol=1e-10),True,
+                                      "valid long group has exact conditional pair independence")
+                        check(all(isclose(a,b,abs_tol=1e-10)
+                                  for a,b in zip(mixture,row["observable_counts"][z],strict=True)),True,"full visible count kernel")
+                        for actual, expected in zip(row["moments"][z],moments,strict=True):
+                            check(all(isclose(a,b,abs_tol=1e-10) for a,b in zip(actual,expected,strict=True)),True,
+                                  "independent full-count mean and variance")
+                        domain &= moments[1][0]-moments[0][0] >= guide
+                        if case == "persistent_dependence":
+                            check(any(var > v for _,var in moments),True,"persistent dependence violates only the variance bound")
+                        else:
+                            domain &= all(var <= v+1e-11 for _,var in moments)
+                    clock = 0
+                    length = len(w[0])
+                    agreement = plan["first_if_agreeing"]
+                    for rec in row["trace"]:
+                        a,b,route,o0,o1,selector,task_noise,count_noise,*triplet_noise = rec["draws"]
+                        states = (int(a>=.5),int(b>=.5))
+                        j = int(route >= (agreement if states[0]==states[1] else 1-agreement))
+                        k = int(selector>=.5)
+                        offsets = (floor(o0*length),floor(o1*length))
+                        x,z = w[states[k]][offsets[k]],y[states[j]][offsets[j]]
+                        corr = matched if j==k else x*z-matched-body*(2*k-1)*(2*agreement-1)
+                        cuts = ((1+x+z+corr)/4, (1+x)/2, (3+x+z-corr)/4)
+                        task = ((1,1),(1,0),(0,1),(0,0))[sum(task_noise>=c for c in cuts)]
+                        law = row["count_laws"][int(task[0]==task[1])]["laws"][int(j==k)]
+                        atom = sum(count_noise >= sum(weight for _,weight in law[:i]) for i in range(1,len(law)))
+                        count = law[atom][0]
+                        left = count
+                        triple = []
+                        for i,t in enumerate(triplet_noise):
+                            bit = int(t < left/(size-i))
+                            triple.append(bit)
+                            left -= bit
+                        clock += base+sum(task)+sum(triple)
+                        check((rec["source"],rec["witness"],rec["count"],rec["task"],rec["triple"],rec["clock"]),
+                              (j,k,count,list(task),triple,clock),"same group, exact sample without replacement, common nonleaking clock")
+                        traces += 1
+                    sizes = row["first_training_sizes"]
+                    check(sum(sizes),train,"training is disjoint")
+                    calibrated = all(c > 0 and e+sqrt(log(8/plan["alpha"])/(2*c)) < tail for c in sizes)
+                    check(calibrated,row["first_qualification"],"independent DKW qualification")
+                    for z, bounds in enumerate(row["first_training_quantiles"]):
+                        check(bounds == sorted(bounds) and all(row["observable_counts"][z][q] > 0 for q in bounds),
+                              True,"both learned quantiles are supported")
+                    for t, look in zip(plan["looks"],row["look_trace"],strict=True):
+                        check(look["look"],train+t,"fixed held-out look")
+                        radius = e+sqrt(2*log(4*len(plan["looks"])/plan["alpha"])/t)
+                        estimate = look["signed_count_sum"]/t
+                        result = int(calibrated)*(int(estimate>radius)-int(estimate< -radius))
+                        check(look["verdicts"][0],result,"full-count receipt uses independent calibration interval")
+                        check(sum(look["triplet_counts"]),train+t,"three-read baseline gets every available triple")
+                        check(base*(train+t) <= look["clock"] <= (base+5)*(train+t),True,"identical physical deadline")
+                        looks += 1
+                    for method in methods:
+                        calls = row["calls"][method]
+                        check(all(a+b <= n for a,b in zip(calls["positive"],calls["negative"],strict=True)),True,
+                              "one first decision per method")
+                        for outcome, series in calls.items():
+                            check(series,sorted(series),"cumulative time counts")
+                            totals += len(series)
+                            if packet is report:
+                                prev = frozen["plants"][name]["scenarios"][case][orientation]["calls"][method][outcome]
+                                differences.extend(abs(a-b)/n for a,b in zip(prev,series,strict=True))
+            if packet is report:
+                def rate(case,s,method,result):
+                    return scenarios[case][s]["calls"][method][result][-1]/n
+                valid, ambiguous, violation = "constrained_group","full_count_alias","persistent_dependence"
+                alias = scenarios[ambiguous]
+                gates = {
+                    "physical_count_domain": domain,
+                    "full_count_correct": all(rate(valid,s,"count",s) >= limits["minimum_count_correct"]
+                                              and rate(valid,s,"count",inverse[s]) <= limits["maximum_count_wrong"] for s in signs),
+                    "triplet_deadline": all(sum(rate(valid,s,"triplet",k) for k in signs)
+                                            <= limits["maximum_triplet_any_valid"] for s in signs),
+                    "alias_equal": alias["positive"]["observable_counts"] == alias["negative"]["observable_counts"],
+                    "alias_abstains": all(sum(rate(ambiguous,s,"count",k) for k in signs)
+                                           <= limits["maximum_alias_any_count"] for s in signs),
+                    "persistent_wrong": all(rate(violation,s,"count",inverse[s]) >= limits["minimum_invalid_count_wrong"]
+                                            for s in signs),
+                    "forecast": max(differences) <= limits["maximum_forecast_error"],
+                }
+                check(plant["gates"],gates,"independently checked full-count gates")
+                check(plant["accepted"],all(gates.values()),"independently checked full-count acceptance")
+    return traces, looks, totals
+
+
 def audit_action_local_code():
     stem = "external-action-local-code"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -7263,3 +7425,4 @@ if __name__ == "__main__":
     print("Conditional tag observations, decisions, and counts", *audit_conditional_tag_calibration())
     print("Live triplet cells, observations, decisions, and counts", *audit_live_triplet_orientation())
     print("Exchangeable group moment cases, vertices, observations, decisions, and counts", *audit_exchangeable_source_orientation())
+    print("Whole-count observations, decisions, and counts", *audit_full_count_orientation())

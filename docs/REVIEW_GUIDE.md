@@ -51,6 +51,7 @@ OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_joint_source_orien
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_conditional_tag_calibration_study verify --pc-gym-source /tmp/pc-gym-models.py
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_live_triplet_orientation_study verify --pc-gym-source /tmp/pc-gym-models.py
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_exchangeable_source_orientation_study verify --pc-gym-source /tmp/pc-gym-models.py
+OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_full_count_orientation_study verify --pc-gym-source /tmp/pc-gym-models.py
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_event_time_study verify --pc-gym-source /tmp/pc-gym-models.py
 OPENBLAS_NUM_THREADS=1 python -m local_self_modeling.external_event_time_study verify --pc-gym-source /tmp/pc-gym-models.py \
   --protocol experiments/external-event-time-cartpole-followup.json \
@@ -104,4 +105,5 @@ The two exact likelihood tables were registered before the numerical run. At clo
 - For conditional tag calibration, check that the calibration selector acts after both task bits are captured and that calibration error is conditional on the latched score. The audit verifies flat and reversed probe responses, the sharp transport alias, and the projection onto the matched-positive mass. [Late conditional calibration](EXTERNAL_CONDITIONAL_TAG_CALIBRATION.md)
 - For live triplet orientation, distinguish observed mixture covariance from conditional independence given actual physical source. The audit marginalizes all three conditional pairs and reconstructs the full equal-law alias and finite-look decisions. [Three reads and exact higher-order faults](EXTERNAL_LIVE_TRIPLET_ORIENTATION.md)
 - For exchangeable groups, compare the exact count extrema against enumerated rational supports, confirm that a uniform triple is drawn from a physically fixed group, and charge all generated positions. The three-position control uses an incorrect size bound by design. [Finite group limits](EXTERNAL_EXCHANGEABLE_SOURCE_ORIENTATION.md)
+- For whole counts, verify the fixed-cost group clock, the disjoint quantile calibration, and the exact three-point alias even for the full underlying group. [Whole-count conditions and limits](EXTERNAL_FULL_COUNT_ORIENTATION.md)
 - Check whether a prior theorem already implies the same optimal error expansion and lifetime threshold under these assumptions. The controlled-diffusion envelope and the unit-step feedback coding quantile have established precedents. [Primary literature comparison](MANUSCRIPT.md#4-prior-theorems-and-the-proposed-contribution)
