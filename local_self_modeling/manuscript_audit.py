@@ -4869,6 +4869,177 @@ def audit_joint_source_orientation():
     return exact_cells, traces, looks, counts
 
 
+def audit_conditional_tag_calibration():
+    stem = "external-conditional-tag-calibration"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    inherited = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (protocol, calibration))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(plan["inherited_protocol_sha256"], sha256(inherited).hexdigest(), "conditional marker ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "conditional marker registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "conditional marker freeze")
+
+    def region(observed, a, b):
+        edges = {0, 1}
+        for level, left, right in zip(observed, (a[1], a[0]), (b[1], b[0]), strict=True):
+            if left != right:
+                root = (level-left)/(right-left)
+                if 0 <= root <= 1:
+                    edges.add(root)
+        accepted = [u for u in edges if (1-u)*a[0]+u*b[0] <= observed[1]+1e-14
+                    and (1-u)*a[1]+u*b[1] >= observed[0]-1e-14]
+        return (min(accepted), max(accepted)) if accepted else (2, -1)
+
+    half, mu, beta = map(Fraction, ("0.5", "0.2", "0.06"))
+    for sign, z, setting in product((-1, 1), (-1, 1), (0, 1, 2)):
+        a, b = map(Fraction, ("0.2", "0.8") if z == 1 else ("0.8", "0.8"))
+        u = (1+sign*mu*z)/2
+        cap = (a+b)/2
+        drift = -sign*mu*z*(b-a)/2
+        exact = (1-u)*(a+drift)+u*(b+drift)
+        check(exact if setting == 0 else (a, b)[setting-1], cap if setting == 0 else (a, b)[setting-1],
+              "exact full conditional kernel at boundary")
+        check(abs(drift) <= beta, True, "exact transport change at equality")
+        if setting == 0:
+            lo, hi = region((exact, exact), (a-beta, a+beta), (b-beta, b+beta))
+            check(lo <= half <= hi, True, "both directions can retain the no-signal mass")
+    check(region((half, half), (half, half), (half, half)), (0, 1), "two zero slopes are uninformative")
+    check(region((half, half), (0, 0), (0, 0)), (2, -1), "flat line can refute the model")
+    check(region((Fraction(1, 5), Fraction(1, 5)), (1, 1), (0, 0)),
+          (Fraction(4, 5), Fraction(4, 5)), "reversed gain is admissible")
+
+    def interval(hits, n):
+        if n == 0:
+            return 0, 1
+        width = sqrt(log(18*len(plan["looks"])/plan["alpha"])/(2*n))
+        m = hits/n
+        return max(0, m-width), min(1, m+width)
+
+    traced = looks = counts = 0
+    epsilon = plan["transport_allowance"]
+    signs = ("positive", "negative")
+    rules = ("conditional", "pooled")
+    limits = plan["acceptance"]
+    inverse = dict(zip(signs, reversed(signs), strict=True))
+    good = ("positive_score_informative", "negative_score_informative")
+    n = plan["replicates_per_case"]
+    agreement = plan["first_if_agreeing"]
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            errors = []
+            scenarios = plant["scenarios"]
+            cost, size = 2*plant["native_cost"]+3, len(plant["native"][0])
+            center, sigma = mean(plant["references"]), plant["native_sigma"]
+            channels = []
+            for mix in plan["receipt_randomization"]:
+                raw = [[(1-mix)/(1+exp(-plan["monitor_gain"]*(x-center)/sigma))
+                        for x in row] for row in plant["native"]]
+                diffs = [hi-lo for lo, hi in zip(*raw, strict=True)]
+                channels.append([[-x for x in diffs], diffs])
+            for case, spec in plan["scenarios"].items():
+                for direction, row in scenarios[case].items():
+                    s = 1 if direction == "positive" else -1
+                    a, y = channels
+                    if s == -1:
+                        y = y[::-1]
+                    strength = mean(a[1])*mean(y[1])
+                    task = strength-s*plan["matched_noise_allowance"]
+                    forced = spec["probabilities"]
+                    live = []
+                    expected = [[0., 0.], [forced[0][0], forced[1][0]], [forced[0][1], forced[1][1]]]
+                    for z, (p0, p1) in enumerate(forced):
+                        distortion = task*(2*z-1)*(p1-p0)/2
+                        change = spec["live_change"]
+                        if change == "adverse_bounded":
+                            delta = epsilon*(int(distortion < 0)-int(distortion > 0))
+                            live.append([p0+delta, p1+delta])
+                        elif change == "cancel_signal":
+                            live.append([p0-distortion, p1-distortion])
+                        else:
+                            live.append([p1, p0])
+                        u = (1+task*(2*z-1))/2
+                        low, high = live[-1]
+                        expected[0][z] = (1-u)*low+u*high
+                    for seen, target in zip(row["marker_means_given_score"], expected, strict=True):
+                        check(all(isclose(x,y,abs_tol=1e-10) for x,y in zip(seen,target,strict=True)), True,
+                              "forced and live conditional Bernoulli kernels")
+                    clock = 0
+                    for point in row["trace"]:
+                        u, v, route, off0, off1, probe, response, port, marker = point["draws"]
+                        states = (int(u >= .5), int(v >= .5))
+                        j = int(route >= (agreement if states[0] == states[1] else 1-agreement))
+                        k = int(probe >= .5)
+                        offsets = (floor(off0*size), floor(off1*size))
+                        w, g = a[states[k]][offsets[k]], y[states[j]][offsets[j]]
+                        corr = task if j == k else w*g-task-strength*(2*k-1)*(2*agreement-1)
+                        cuts = ((1+w+g+corr)/4, (1+w)/2, (3+w+g-corr)/4)
+                        bits = list(((1,1), (1,0), (0,1), (0,0))[sum(response >= cut for cut in cuts)])
+                        z = int(bits[0] == bits[1])
+                        m = floor(port*3)
+                        probability = live[z][int(j == k)] if m == 0 else forced[z][m-1]
+                        bits.append(int(marker < probability))
+                        clock += cost+sum(bits)
+                        check((point["source"], point["witness"], point["mode"], point["bits"], point["clock"]),
+                              (j,k,m,bits,clock), "task capture, forced port and physical delivery")
+                        traced += 1
+                    for look, item in zip(plan["looks"], row["look_trace"], strict=True):
+                        totals, successes = item["trials"], item["hits"]
+                        check(sum(map(sum,totals)),look,"complete look partition")
+                        r0,r1 = interval(sum(q[1] for q in totals), look)
+                        bands = [[interval(h,t) for h,t in zip(hh,tt,strict=True)]
+                                 for hh,tt in zip(successes,totals,strict=True)]
+                        bins = []
+                        for z in (0,1):
+                            expanded = [(max(0, bands[j][z][0]-epsilon),min(1,bands[j][z][1]+epsilon))
+                                        for j in (1,2)]
+                            bins.append(region(bands[0][z], *expanded))
+                        (l0,h0),(l1,h1) = bins
+                        left, right = max(r0*l1,.5-(1-r0)*h0,r0-.5),min(r1*h1,.5-(1-r1)*l0,r1,.5)
+                        impossible = left > right or any(l > h for l,h in bins)
+                        conditional = 0 if impossible else int(left > .25)-int(right < .25)
+                        pool = [interval(sum(successes[i]),sum(totals[i])) for i in (1,2)]
+                        marker = bands[0]
+                        def direction_of_pair(bounds):
+                            return int(bounds[1][0] > bounds[0][1])-int(bounds[1][1] < bounds[0][0])
+                        check((item["look"], item["verdicts"], item["infeasible"]),
+                              (look, [conditional,direction_of_pair(pool)*direction_of_pair(marker)], impossible),
+                              "independently projected source fractions")
+                        looks += 1
+                    for rule in rules:
+                        calls = row["calls"][rule]
+                        check(all(a+b <= n for a,b in zip(calls["positive"],calls["negative"],strict=True)),
+                              True,"one orientation per seed")
+                        for tag, values in calls.items():
+                            check(values, sorted(values), "physical counts are cumulative")
+                            counts += len(values)
+                            if packet is report:
+                                old = frozen["plants"][name]["scenarios"][case][direction]["calls"][rule][tag]
+                                errors.extend(abs(a-b)/n for a,b in zip(old,values,strict=True))
+            if packet is report:
+                def rate(case, s, method, result):
+                    return scenarios[case][s]["calls"][method][result][-1]/n
+
+                alias = scenarios["exact_alias"]
+                gates = {
+                    "native_margin": all(min(i[1]) >= k for i,k in zip(channels,plan["minimum_signed_means"],strict=True)),
+                    "conditional_correct": all(rate(c,s,"conditional",s) >= limits["minimum_correct"]
+                                               and rate(c,s,"conditional",inverse[s]) <= limits["maximum_wrong"]
+                                               for c,s in product(good,signs)),
+                    "pooled_adverse": all(rate(c,s,"pooled",inverse[s]) >= limits["minimum_pooled_wrong_adverse"]
+                                          for c,s in zip(good,signs,strict=True)),
+                    "alias_equal": alias["positive"]["marker_means_given_score"] == alias["negative"]["marker_means_given_score"],
+                    "alias_abstains": all(sum(rate("exact_alias",s,"conditional",k) for k in signs)
+                                          <= limits["maximum_alias_any"] for s in signs),
+                    "transport_violation": all(rate("live_polarity_reversed",s,"conditional",inverse[s])
+                                               >= limits["minimum_transport_violation_wrong"] for s in signs),
+                    "forecast": max(errors) <= limits["maximum_forecast_error"],
+                }
+                check(plant["gates"], gates, "independently verified conditional calibration gates")
+                check(plant["accepted"], all(gates.values()), "independently verified conditional calibration acceptance")
+    return traced, looks, counts
+
+
 def audit_action_local_code():
     stem = "external-action-local-code"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -6716,3 +6887,4 @@ if __name__ == "__main__":
     print("Covariance routing observations, decisions, and counts", *audit_covariance_routing_orientation())
     print("Source pilot bounds, vertices, traces, decisions, and counts", *audit_source_pilot_orientation())
     print("Joint source exact cells, observations, decisions, and counts", *audit_joint_source_orientation())
+    print("Conditional tag observations, decisions, and counts", *audit_conditional_tag_calibration())
