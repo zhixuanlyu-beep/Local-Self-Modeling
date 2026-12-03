@@ -74,9 +74,9 @@ def decide(totals, sums, n, log_term, allowance):
     return np.where(invalid, 0, (left > .25).astype(int)-(right < .25).astype(int))
 
 
-def simulate(plan, spec, model, cost, rng):
+def simulate(plan, spec, model, cost, rng, *, marker_model=None, operation_ticks=4):
     a, y, agreement, matched, shift, _, _ = model
-    kernel, visible = marker_tables(plan, spec, matched)
+    kernel, visible = marker_tables(plan, spec, matched) if marker_model is None else marker_model
     cumulative = kernel.cumsum(axis=-1)[..., :-1]
     n, offset_count = plan["replicates_per_case"], a.shape[1]
     clock = np.zeros(n, dtype=int)
@@ -84,7 +84,7 @@ def simulate(plan, spec, model, cost, rng):
     sums = np.zeros((n, 2, 3), dtype=int)
     verdicts = np.zeros(n, dtype=int)
     delivery = np.full(n, np.inf)
-    base = 2*cost+4
+    base = 2*cost+operation_ticks
     log_term = log(14*len(plan["looks"])/plan["alpha"])
     trace, look_trace = [], []
     completed = 0
