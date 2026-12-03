@@ -867,6 +867,10 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
         run: python -m local_self_modeling.external_live_triplet_orientation_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
+      - name: Replay finite exchangeable source groups and size claims
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m local_self_modeling.external_exchangeable_source_orientation_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay both preregistered outcomes and the schedule challenge
         run: python -m local_self_modeling.external_feedback_study verify --pc-gym-source "$RUNNER_TEMP/pc-gym-models.py"
       - name: Replay imperfect sham controls on both held-out simulations

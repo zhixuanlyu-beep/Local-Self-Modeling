@@ -5222,6 +5222,197 @@ def audit_live_triplet_orientation():
     return exact_cells, traced, checked, counted
 
 
+def audit_exchangeable_source_orientation():
+    stem = "external-exchangeable-source-orientation"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    inherited = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (protocol, calibration))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(plan["inherited_protocol_sha256"], sha256(inherited).hexdigest(), "exchangeable group ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "exchangeable group protocol")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "exchangeable group forecast freeze")
+
+    def cubic_max(size, m1, m2):
+        tilted = (size*m1-m2)/(size-m1)
+        j = floor(tilted)
+        return size*m2-(size-m1)*((2*j+1)*tilted-j*(j+1))
+
+    exact = vertices = 0
+    for size in range(3, 11):
+        rate_cases = [(size*p, (size*p)**2+size*p*(1-p))
+                      for p in map(Fraction, ("0.1", "0.25", "0.5", "0.75", "0.9"))]
+        rate_cases += [(Fraction(4+2*size, 7), Fraction(4+2*size**2, 7))]
+        for m1, m2 in rate_cases:
+            feasible = []
+            for support in combinations(range(size+1), 3):
+                weights = []
+                for a, b, c in (support, support[1:]+support[:1], support[2:]+support[:2]):
+                    weights.append((m2-(b+c)*m1+b*c)/((a-b)*(a-c)))
+                if min(weights) >= 0:
+                    feasible.append(sum(k**3*w for k, w in zip(support, weights, strict=True)))
+            hi = cubic_max(size, m1, m2)
+            mirror = cubic_max(size, size-m1, size**2-2*size*m1+m2)
+            lo = size**3-3*size**2*m1+3*size*m2-mirror
+            check((min(feasible), max(feasible)), (lo, hi), "sharp third moment via exact support enumeration")
+            exact += 1
+            vertices += len(feasible)
+    for size in range(3, 16, 2):
+        p = Fraction(1, size+1)
+        law = {size: p, (size-1)//2: 1-p}
+        check(sum(w*k*(k-1) for k, w in law.items()), Fraction(size*(size-1), 4),
+              "odd-size extremizer pair independence")
+        third = sum(w*(k-Fraction(size, 2))**3 for k, w in law.items())
+        check(third/(size*(size-1)*(size-2)), Fraction(1, 8*(size-2)), "sharp inverse-size lower bound")
+
+    bits = tuple(product((0, 1), repeat=3))
+    signs = ("positive", "negative")
+    inverse = dict(zip(signs, reversed(signs), strict=True))
+    n = plan["replicates_per_case"]
+    limits = plan["acceptance"]
+    term = log(14*len(plan["looks"])/plan["alpha"])
+    traced = checks = counts = 0
+
+    def infer(item, eta):
+        def group(count, sums):
+            if not count:
+                return (0, 1)
+            radius = sqrt(term/(2*count))
+            bounds = []
+            for x, divisor, cap in zip(sums, (6, 12, 8), (.5, .25, .125), strict=True):
+                est = x/(count*divisor)
+                bounds.append((max(-cap, est-2*cap*radius), min(cap, est+2*cap*radius)))
+            a, b, c = bounds
+            v_min = b[0]-max(x*x for x in a)
+            if v_min <= 0:
+                return (0, 1)
+            v_max = min(.25, b[1]-(0 if a[0] <= 0 <= a[1] else min(x*x for x in a)))
+            if v_max < v_min:
+                return (2, -1)
+            ps = [x*y for x, y in product(a,b)]
+            third = (c[0]-3*max(ps)+2*a[0]**3-eta, c[1]-3*min(ps)+2*a[1]**3+eta)
+            qs = [(1-w/sqrt(w*w+4*v**3))/2 for w, v in product(third, (v_min, v_max))]
+            return min(qs), max(qs)
+
+        lo, hi = [group(count, sums) for count, sums in zip(item["counts"], item["sums"], strict=True)]
+        m = item["counts"][1]/item["look"]
+        half_width = sqrt(term/(2*item["look"]))
+        r0, r1 = max(0, m-half_width), min(1, m+half_width)
+        a = max(r0*hi[0], .5-(1-r0)*lo[1], r0-.5)
+        b = min(r1*hi[1], .5-(1-r1)*lo[0], r1, .5)
+        return 0 if a > b or lo[0] > lo[1] or hi[0] > hi[1] else int(a > .25)-int(b < .25)
+
+    for data in (frozen, report):
+        for name, plant in data["plants"].items():
+            sigma, midpoint = plant["native_sigma"], mean(plant["references"])
+            channels = []
+            for mix in plan["receipt_randomization"]:
+                lo, hi = [[(1-mix)/(1+exp(-plan["monitor_gain"]*(h-midpoint)/sigma))
+                           for h in band] for band in plant["native"]]
+                delta = [b-a for a, b in zip(lo, hi, strict=True)]
+                channels.append([[-x for x in delta], delta])
+            forecasts = []
+            scenarios = plant["scenarios"]
+            for case, setup in plan["scenarios"].items():
+                size, declared = setup["actual_size"], setup["declared_size"]
+                base = 2*plant["native_cost"]+size+1
+                eta = (4*declared/27+.25)/((declared-1)*(declared-2))
+                for s, row in scenarios[case].items():
+                    sign = 1 if s == "positive" else -1
+                    w, y = channels
+                    if sign == -1:
+                        y = y[::-1]
+                    agreement = plan["first_if_agreeing"]
+                    body = mean(w[1])*mean(y[1])
+                    matched = body-sign*plan["matched_noise_allowance"]
+                    gap = plan["live_marker_gap"]
+                    kernels = []
+                    for z, law in enumerate(row["count_laws"]):
+                        u = (1+(2*z-1)*matched)/2
+                        center = plan["marker_center_by_score"][z]
+                        portion = law["extremal_weight"]
+                        group = []
+                        for i, (rate, support) in enumerate(zip(law["case_probabilities"],law["extremal_support"],strict=True)):
+                            check(isclose(rate, center+(i-u)*gap, abs_tol=1e-11), True, "native match mixture")
+                            check(isclose(sum(w for k,w in support),1,abs_tol=1e-11), True, "count probability mass")
+                            check(all(0 <= k <= size and w >= 0 for k,w in support), True, "physical count support")
+                            m1 = sum(k*w for k,w in support)
+                            m2 = sum(k*k*w for k,w in support)
+                            m3 = sum(k**3*w for k,w in support)
+                            check(isclose(m1/size, rate, abs_tol=1e-10), True, "conditional mean")
+                            check(isclose((m2-m1)/(size*(size-1)), rate**2, abs_tol=1e-10), True, "pair independence")
+                            if u > .5:
+                                extreme = cubic_max(size, m1, m2)
+                            else:
+                                extreme = size**3-3*size**2*m1+3*size*m2-cubic_max(size,size-m1,size**2-2*size*m1+m2)
+                            check(isclose(m3/size**3, extreme/size**3, abs_tol=1e-10), True, "sparse count law attains optimum")
+                            table = []
+                            for values in bits:
+                                highs = sum(values)
+                                sparse = sum(w*comb(k,highs)*comb(size-k,3-highs) for k,w in support
+                                             if k >= highs and size-k >= 3-highs)/(comb(size,3)*comb(3,highs))
+                                iid = rate**highs*(1-rate)**(3-highs)
+                                table.append((1-portion)*iid+portion*sparse)
+                            actual = row["conditional_marker_kernel"][z][i]
+                            check(all(isclose(a,b,abs_tol=1e-10) for a,b in zip(table,actual,strict=True)),
+                                  True, "ordered uniform sampling from actual count law")
+                            group.append(table)
+                        visible = [(1-u)*a+u*b for a,b in zip(*group,strict=True)]
+                        check(all(isclose(a,b,abs_tol=1e-10)
+                                  for a,b in zip(visible,row["visible_marker_kernel"][z],strict=True)),
+                              True, "observable full triplet")
+                        kernels.append(group)
+                    cost = 0
+                    for trace in row["trace"]:
+                        l,r,j_raw,off0,off1,k_raw,task_raw,marker_raw = trace["draws"]
+                        states = (int(l>=.5), int(r>=.5))
+                        j = int(j_raw >= (agreement if states[0] == states[1] else 1-agreement))
+                        k = int(k_raw >= .5)
+                        offsets = (floor(off0*len(w[0])),floor(off1*len(w[0])))
+                        x,z = w[states[k]][offsets[k]], y[states[j]][offsets[j]]
+                        corr = matched if j == k else x*z-matched-body*(2*k-1)*(2*agreement-1)
+                        thresholds = ((1+x+z+corr)/4,(1+x)/2,(3+x+z-corr)/4)
+                        pair = ((1,1),(1,0),(0,1),(0,0))[sum(task_raw>=t for t in thresholds)]
+                        table = kernels[int(sum(pair)!=1)][int(j==k)]
+                        marker = bits[sum(marker_raw >= sum(table[:l]) for l in range(1,8))]
+                        cost += base+sum(pair)+sum(marker)
+                        check((trace["source"],trace["witness"],trace["task"],trace["marker"],trace["clock"]),
+                              (j,k,list(pair),list(marker),cost), "actual group clock counts unreleased positions")
+                        traced += 1
+                    for entry in row["look_trace"]:
+                        check(sum(entry["counts"]), entry["look"], "actual complete score groups")
+                        check(infer(entry,eta),entry["verdict"],"independent size-qualified decision")
+                        checks += 1
+                    for tag, sequence in row["calls"].items():
+                        check(sequence,sorted(sequence),"exchangeable group time counts")
+                        counts += len(sequence)
+                        if data is report:
+                            previous = frozen["plants"][name]["scenarios"][case][s]["calls"][tag]
+                            forecasts.extend(abs(a-b)/n for a,b in zip(previous,sequence,strict=True))
+            if data is report:
+                def rate(case,s,result):
+                    return scenarios[case][s]["calls"][result][-1]/n
+
+                alias = scenarios["short_exact_alias"]
+                gates = {
+                    "native_margin": all(min(a[1]) >= b for a,b in zip(channels,plan["minimum_signed_means"],strict=True)),
+                    "extended_correct": all(rate("extended_extremal",s,s) >= limits["minimum_extended_correct"]
+                                            and rate("extended_extremal",s,inverse[s]) <= limits["maximum_extended_wrong"]
+                                            for s in signs),
+                    "pair_equivalence": all(row["positive"]["first_two_kernel"] == row["negative"]["first_two_kernel"]
+                                            for row in scenarios.values()),
+                    "short_same_records": alias["positive"]["visible_marker_kernel"] == alias["negative"]["visible_marker_kernel"],
+                    "short_abstains": all(sum(rate("short_exact_alias",s,k) for k in signs) <= limits["maximum_alias_any"]
+                                          for s in signs),
+                    "overclaimed_wrong": all(rate("overclaimed_size",s,inverse[s]) >= limits["minimum_overclaimed_wrong"]
+                                             for s in signs),
+                    "forecast": max(forecasts) <= limits["maximum_forecast_error"],
+                }
+                check(plant["gates"],gates,"independent finite group gates")
+                check(plant["accepted"],all(gates.values()),"independent finite group acceptance")
+    return exact, vertices, traced, checks, counts
+
+
 def audit_action_local_code():
     stem = "external-action-local-code"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -7071,3 +7262,4 @@ if __name__ == "__main__":
     print("Joint source exact cells, observations, decisions, and counts", *audit_joint_source_orientation())
     print("Conditional tag observations, decisions, and counts", *audit_conditional_tag_calibration())
     print("Live triplet cells, observations, decisions, and counts", *audit_live_triplet_orientation())
+    print("Exchangeable group moment cases, vertices, observations, decisions, and counts", *audit_exchangeable_source_orientation())
