@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "base": "23b58ebf1aa10003fb132276e314af3f38d6e6b9",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.29, -0.77, -0.21, 0.24, 0.72, 1.19],
+  "validation_offsets": [-1.47, -1.01, -0.54, -0.16, 0.18, 0.59, 0.99, 1.39],
+  "calibration_seed": 239174,
+  "validation_seed": 803261,
+  "replicates_per_case": 256,
+  "training_blocks": 1024,
+  "looks": [256, 512, 1024, 2048, 4096],
+  "deadlines": [710000, 1800000, 3000000],
+  "alpha": 0.05,
+  "monitor_gain": 2.0,
+  "receipt_randomization": [0.50, 0.50],
+  "minimum_signed_means": [0.48, 0.48],
+  "matched_noise_allowance": 0.020,
+  "first_if_agreeing": 0.53,
+  "minimum_marker_gap": 0.47,
+  "minimum_class_mass": 0.30,
+  "scenarios": {
+    "constrained_group": {"size": 512, "kind": "extremal", "physical_gap": 0.55},
+    "full_count_alias": {"size": 10, "kind": "ambiguous_midpoint", "support": [2, 5, 8]},
+    "persistent_dependence": {"size": 512, "kind": "reversed_visible_weights", "support": [32, 480], "high_probability_gap": 0.56}
+  },
+  "acceptance": {
+    "minimum_count_correct": 0.95,
+    "maximum_count_wrong": 0.05,
+    "maximum_triplet_any_valid": 0.10,
+    "maximum_alias_any_count": 0.10,
+    "minimum_invalid_count_wrong": 0.95,
+    "maximum_forecast_error": 0.10
+  },
+  "protocol": [
+    "Use the prior locked-source physical task but allow the controller to observe the total number of high markers in the entire still-locked group. A competing three-read controller gets a uniform ordered triple from exactly the same group without observing its count. Use the same fixed group clock for both, without revealing the full count through time. In the valid long group use exact pair-independent count laws that maximize the adverse tail of each marker class, with hidden unequal means and unknown offsets. Assume only the registered lower bounds on marker mean gap and each latent class mass in each task sign, and the count variance upper bound one quarter divided by group size.",
+    "Within each task sign, estimate lower and upper mixture quantiles on the first 1024 blocks. Use the known mass floor and the conditional DKW radius to qualify those bounds. Freeze the midpoint of each quantile bracket. On subsequent blocks score the task sign times the prediction of a real match. Use half the error budget for calibration and half for the five fixed bounded-score checks. The competing rule uses the prior triplet score with the size-based third-order allowance, on all accumulated blocks. Charge every generated position at a fixed rate, two physical candidates, one selector and one accumulator tick, and one tick per high bit in the task and the shared sampled triple. Forecast both rules at all deadlines before opening the holdout.",
+    "Construct a short-group alias with low and high exclusive counts and a midpoint whose latent membership changes with the physical orientation. Require the entire count laws to agree across opposite directions while satisfying the variance upper bound. Include a separate long-group persistent-dependence violation with a positive true mean gap but visible weights in the wrong orientation. Check both receipt signs, all seeds, conditional means and variances, equal two-design clocks, and full-count alias equality in prospective CartPole and nonlinear four-tank holdouts. Switch from DOP853 to RK4 for the four-tank validation."
+  ]
+}
