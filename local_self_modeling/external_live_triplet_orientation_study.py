@@ -74,11 +74,30 @@ def decide(totals, sums, n, log_term, allowance):
     return np.where(invalid, 0, (left > .25).astype(int)-(right < .25).astype(int))
 
 
-def simulate(plan, spec, model, cost, rng, *, marker_model=None, operation_ticks=4):
+def sample_native_task(model, draws):
     a, y, agreement, matched, shift, _, _ = model
+    offset_count = a.shape[1]
+    states = (draws[..., :2] >= .5).astype(int)
+    j = (draws[..., 2] >= np.where(states[..., 0] == states[..., 1], agreement, 1-agreement)).astype(int)
+    offsets = (draws[..., 3:5]*offset_count).astype(int)
+    k = (draws[..., 5] >= .5).astype(int)
+    same = (j == k).astype(int)
+    u, v = [np.take_along_axis(states, sel[..., None], axis=2)[..., 0] for sel in (k, j)]
+    off_u, off_v = [np.take_along_axis(offsets, sel[..., None], axis=2)[..., 0] for sel in (k, j)]
+    w, g = a[u, off_u], y[v, off_v]
+    corr = np.where(same, matched, w*g+shift[k])
+    p_w, p_y, both = (1+w)/2, (1+g)/2, (1+w+g+corr)/4
+    response = draws[..., 6]
+    wa = response < p_w
+    yb = (response < both) | ((response >= p_w) & (response < p_w+p_y-both))
+    return wa, yb, j, k, same
+
+
+def simulate(plan, spec, model, cost, rng, *, marker_model=None, operation_ticks=4):
+    matched = model[3]
     kernel, visible = marker_tables(plan, spec, matched) if marker_model is None else marker_model
     cumulative = kernel.cumsum(axis=-1)[..., :-1]
-    n, offset_count = plan["replicates_per_case"], a.shape[1]
+    n = plan["replicates_per_case"]
     clock = np.zeros(n, dtype=int)
     totals = np.zeros((n, 2), dtype=int)
     sums = np.zeros((n, 2, 3), dtype=int)
@@ -94,19 +113,7 @@ def simulate(plan, spec, model, cost, rng, *, marker_model=None, operation_ticks
         while completed < look:
             batch = min(look-completed, 128)
             draws = rng.random((n, batch, 8))
-            states = (draws[..., :2] >= .5).astype(int)
-            j = (draws[..., 2] >= np.where(states[..., 0] == states[..., 1], agreement, 1-agreement)).astype(int)
-            offsets = (draws[..., 3:5]*offset_count).astype(int)
-            k = (draws[..., 5] >= .5).astype(int)
-            same = (j == k).astype(int)
-            u, v = [np.take_along_axis(states, sel[..., None], axis=2)[..., 0] for sel in (k, j)]
-            off_u, off_v = [np.take_along_axis(offsets, sel[..., None], axis=2)[..., 0] for sel in (k, j)]
-            w, g = a[u, off_u], y[v, off_v]
-            corr = np.where(same, matched, w*g+shift[k])
-            p_w, p_y, both = (1+w)/2, (1+g)/2, (1+w+g+corr)/4
-            response = draws[..., 6]
-            wa = response < p_w
-            yb = (response < both) | ((response >= p_w) & (response < p_w+p_y-both))
+            wa, yb, j, k, same = sample_native_task(model, draws)
             score = (wa == yb).astype(int)
             code = (draws[..., 7, None] >= cumulative[score, same]).sum(axis=-1)
             features = FEATURES[code]
