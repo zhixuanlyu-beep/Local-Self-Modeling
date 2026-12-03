@@ -5040,6 +5040,188 @@ def audit_conditional_tag_calibration():
     return traced, looks, counts
 
 
+def audit_live_triplet_orientation():
+    stem = "external-live-triplet-orientation"
+    protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
+    inherited = (ROOT / "experiments/external-common-context-guard.json").read_bytes()
+    calibration = (ROOT / f"results/{stem}-calibration.json").read_bytes()
+    plan, frozen = map(json.loads, (protocol, calibration))
+    report = json.loads((ROOT / f"results/{stem}.json").read_bytes())
+    check(plan["inherited_protocol_sha256"], sha256(inherited).hexdigest(), "live triplet ancestry")
+    check(frozen["protocol_sha256"], sha256(protocol).hexdigest(), "live triplet registration")
+    check(report["calibration_sha256"], sha256(calibration).hexdigest(), "live triplet freeze")
+
+    cells = tuple(product((0, 1), repeat=3))
+
+    def conditional(p, delta):
+        return [p**sum(bits)*(1-p)**(3-sum(bits))+delta*(-1)**(3-sum(bits)) for bits in cells]
+
+    def exact_pairs(table, axis1, axis2):
+        return [sum(weight for bits, weight in zip(cells, table, strict=True)
+                    if (bits[axis1], bits[axis2]) == pair) for pair in product((0, 1), repeat=2)]
+
+    exact_cells = 0
+    half, gap, amplitude = map(Fraction, ("0.5", "0.4", "0.2"))
+    for z in (-1, 1):
+        aliases = []
+        for sign in (-1, 1):
+            u = (1+sign*z*amplitude)/2
+            rates = [half-u*gap, half+(1-u)*gap]
+            third = u*(1-u)*(1-2*u)*gap**3
+            tables = [conditional(q, -third) for q in rates]
+            for table, q in zip(tables, rates, strict=True):
+                check(min(table) >= 0, True, "exact parity joint kernel is feasible")
+                for i, j in combinations(range(3), 2):
+                    check(exact_pairs(table, i, j), [(1-q)**2, q*(1-q), q*(1-q), q**2],
+                          "every exact conditional pair is independent")
+            visible = [(1-u)*a+u*b for a, b in zip(*tables, strict=True)]
+            check(sum(prob*prod(v-half for v in bits) for bits, prob in zip(cells, visible, strict=True)), 0,
+                  "conditioned centered third moment disappears")
+            aliases.append(visible)
+            exact_cells += len(visible)
+        check(aliases[0], aliases[1], "opposite physical directions share the exact observable kernel")
+
+    def box(total, sums, width_term):
+        if total == 0:
+            return [(-.5, .5), (-.25, .25), (-.125, .125)]
+        width = sqrt(width_term/(2*total))
+        result = []
+        for count, divisor, maximum in zip(sums, (6, 12, 8), (.5, .25, .125), strict=True):
+            value, error = count/(total*divisor), 2*maximum*width
+            result.append((max(-maximum, value-error), min(maximum, value+error)))
+        return result
+
+    def project(bands, eta):
+        x, y, z = bands
+        terms = [a*b for a, b in product(x, y)]
+        squares = [t*t for t in x]
+        min_square = 0 if x[0] <= 0 <= x[1] else min(squares)
+        vlo = y[0]-max(squares)
+        vhi = min(.25, max(0, y[1]-min_square))
+        if vlo <= 0:
+            return (0, 1)
+        if vhi < vlo:
+            return (2, -1)
+        third = (z[0]-3*max(terms)+2*x[0]**3-eta, z[1]-3*min(terms)+2*x[1]**3+eta)
+        fractions = [.5-.5*w/sqrt(w*w+4*v**3) for w, v in product(third, (vlo, vhi))]
+        return min(fractions), max(fractions)
+
+    traced = checked = counted = 0
+    n = plan["replicates_per_case"]
+    signs = ("positive", "negative")
+    inverse = dict(zip(signs, reversed(signs), strict=True))
+    good = ("independent", "bounded")
+    limits = plan["acceptance"]
+    gap = plan["live_marker_gap"]
+    agree = plan["first_if_agreeing"]
+    term = log(14*len(plan["looks"])/plan["alpha"])
+    for packet in (frozen, report):
+        for name, plant in packet["plants"].items():
+            cost = 2*plant["native_cost"]+4
+            center, sigma = mean(plant["references"]), plant["native_sigma"]
+            channels = []
+            for mix in plan["receipt_randomization"]:
+                lo, hi = [[(1-mix)/(1+exp(-plan["monitor_gain"]*(x-center)/sigma))
+                           for x in row] for row in plant["native"]]
+                d = [b-a for a, b in zip(lo, hi, strict=True)]
+                channels.append([[-x for x in d], d])
+            discrepancies = []
+            scenarios = plant["scenarios"]
+            for case, spec in plan["scenarios"].items():
+                for s, row in scenarios[case].items():
+                    sign = 1 if s == "positive" else -1
+                    a, y = channels
+                    if sign == -1:
+                        y = y[::-1]
+                    body = mean(a[1])*mean(y[1])
+                    matched = body-sign*plan["matched_noise_allowance"]
+                    tables = []
+                    for z, m in enumerate(plan["marker_center_by_score"]):
+                        u = (1+(2*z-1)*matched)/2
+                        ideal = u*(1-u)*(1-2*u)*gap**3
+                        value = spec["adverse_parity"]
+                        delta = -ideal if value == "cancel_third_moment" else value*(int(ideal < 0)-int(ideal > 0))
+                        probs = [m-u*gap, m+(1-u)*gap]
+                        mode_kernels = [conditional(q, delta) for q in probs]
+                        tables.append(mode_kernels)
+                        for i, (table, q) in enumerate(zip(mode_kernels, probs, strict=True)):
+                            check(min(table) >= 0, True, "native kernel remains nonnegative")
+                            check(all(isclose(x, y, abs_tol=1e-11) for x, y in
+                                      zip(table, row["conditional_marker_kernel"][z][i], strict=True)),
+                                  True, "native live triplet reconstruction")
+                            for w, v in combinations(range(3), 2):
+                                p = exact_pairs(table, w, v)
+                                check(all(isclose(a, b, abs_tol=1e-12)
+                                          for a, b in zip(p, ((1-q)**2, q*(1-q), q*(1-q), q**2), strict=True)),
+                                      True, "higher-order fault leaves every conditional pair independent")
+                        mix = [(1-u)*a+u*b for a, b in zip(*mode_kernels, strict=True)]
+                        check(all(isclose(x, y, abs_tol=1e-11) for x, y in
+                                  zip(mix, row["visible_marker_kernel"][z], strict=True)), True, "visible triple kernel")
+                        check(all(isclose(x, y, abs_tol=1e-11) for x, y in
+                                  zip(exact_pairs(mix, 0, 1), row["first_two_kernel"][z], strict=True)),
+                              True, "visible two-read kernel")
+                    clock, offset_count = 0, len(plant["native"][0])
+                    for point in row["trace"]:
+                        u, v, source, off0, off1, witness, draw, receipt = point["draws"]
+                        body_states = (int(u >= .5), int(v >= .5))
+                        j = int(source >= (agree if body_states[0] == body_states[1] else 1-agree))
+                        k = int(witness >= .5)
+                        off = (floor(off0*offset_count), floor(off1*offset_count))
+                        w, x = a[body_states[k]][off[k]], y[body_states[j]][off[j]]
+                        corr = matched if j == k else w*x-matched-body*(2*k-1)*(2*agree-1)
+                        cuts = [(1+w+x+corr)/4, (1+w)/2, (3+w+x-corr)/4]
+                        task = [(1, 1), (1, 0), (0, 1), (0, 0)][sum(draw >= boundary for boundary in cuts)]
+                        table = tables[int(task[0] == task[1])][int(j == k)]
+                        marker = cells[sum(receipt >= sum(table[:k]) for k in range(1, 8))]
+                        clock += cost+sum(task)+sum(marker)
+                        check((point["source"], point["witness"], point["task"], point["marker"], point["clock"]),
+                              (j, k, list(task), list(marker), clock), "native task, observed three reads and duration")
+                        traced += 1
+                    for look, entry in zip(plan["looks"], row["look_trace"], strict=True):
+                        bins = [project(box(n, sums, term), plan["third_order_allowance"])
+                                for n, sums in zip(entry["counts"], entry["sums"], strict=True)]
+                        check(sum(entry["counts"]), look, "all score groups")
+                        proportion = entry["counts"][1]/look
+                        r = sqrt(term/(2*look))
+                        a0, a1 = max(0, proportion-r), min(1, proportion+r)
+                        (l0, h0), (l1, h1) = bins
+                        lo, hi = max(a0*l1, .5-(1-a0)*h0, a0-.5), min(a1*h1, .5-(1-a1)*l0, a1, .5)
+                        answer = 0 if lo > hi or l0 > h0 or l1 > h1 else int(lo > .25)-int(hi < .25)
+                        check((entry["look"], entry["verdict"]), (look, answer), "independent live triplet decision")
+                        checked += 1
+                    values = row["calls"]
+                    check(all(a+b <= n for a, b in zip(values["positive"], values["negative"], strict=True)),
+                          True, "exclusive declarations")
+                    for direction, times in values.items():
+                        check(times, sorted(times), "chronological live triplet counts")
+                        counted += len(times)
+                        if packet is report:
+                            old = frozen["plants"][name]["scenarios"][case][s]["calls"][direction]
+                            discrepancies.extend(abs(a-b)/n for a, b in zip(old, times, strict=True))
+            if packet is report:
+                def rate(case, s, decision):
+                    return scenarios[case][s]["calls"][decision][-1]/n
+
+                alias = scenarios["boundary_alias"]
+                gates = {
+                    "native_margin": all(min(ch[1]) >= k for ch, k in zip(channels, plan["minimum_signed_means"], strict=True)),
+                    "triplet_correct": all(rate(c, s, s) >= limits["minimum_correct"]
+                                           and rate(c, s, inverse[s]) <= limits["maximum_wrong"]
+                                           for c, s in product(good, signs)),
+                    "identical_pairs": all(row["positive"]["first_two_kernel"] == row["negative"]["first_two_kernel"]
+                                           for row in scenarios.values()),
+                    "alias_equal": alias["positive"]["visible_marker_kernel"] == alias["negative"]["visible_marker_kernel"],
+                    "alias_abstains": all(sum(rate("boundary_alias", s, k) for k in signs) <= limits["maximum_alias_any"]
+                                          for s in signs),
+                    "parity_reversal": all(rate("hidden_parity_reversal", s, inverse[s])
+                                           >= limits["minimum_parity_reversal_wrong"] for s in signs),
+                    "forecast": max(discrepancies) <= limits["maximum_forecast_error"],
+                }
+                check(plant["gates"], gates, "independent live triplet gates")
+                check(plant["accepted"], all(gates.values()), "independent live triplet acceptance")
+    return exact_cells, traced, checked, counted
+
+
 def audit_action_local_code():
     stem = "external-action-local-code"
     protocol = (ROOT / f"experiments/{stem}.json").read_bytes()
@@ -6888,3 +7070,4 @@ if __name__ == "__main__":
     print("Source pilot bounds, vertices, traces, decisions, and counts", *audit_source_pilot_orientation())
     print("Joint source exact cells, observations, decisions, and counts", *audit_joint_source_orientation())
     print("Conditional tag observations, decisions, and counts", *audit_conditional_tag_calibration())
+    print("Live triplet cells, observations, decisions, and counts", *audit_live_triplet_orientation())
