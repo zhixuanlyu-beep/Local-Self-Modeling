@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "base": "391ca3c09f0e4891668f082a533942ef9ce679a0",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.25, -0.74, -0.20, 0.20, 0.77, 1.22],
+  "validation_offsets": [-1.43, -1.05, -0.52, -0.14, 0.14, 0.60, 1.00, 1.44],
+  "calibration_seed": 152709,
+  "validation_seed": 392905,
+  "replicates_per_case": 192,
+  "looks": [2048, 4096, 8192, 16384, 32768, 65536],
+  "deadlines": [400000, 4500000, 19000000],
+  "alpha": 0.05,
+  "monitor_gain": 2.0,
+  "receipt_randomization": [0.50, 0.50],
+  "minimum_signed_means": [0.48, 0.48],
+  "matched_noise_allowance": 0.020,
+  "first_if_agreeing": 0.53,
+  "live_marker_gap": 0.55,
+  "marker_center_by_score": [0.495, 0.505],
+  "scenarios": {
+    "extended_extremal": {"actual_size": 256, "declared_size": 256, "dependence": "extremize"},
+    "short_exact_alias": {"actual_size": 8, "declared_size": 8, "dependence": "cancel"},
+    "overclaimed_size": {"actual_size": 3, "declared_size": 256, "dependence": "extremize"}
+  },
+  "acceptance": {
+    "minimum_extended_correct": 0.95,
+    "maximum_extended_wrong": 0.05,
+    "maximum_alias_any": 0.10,
+    "minimum_overclaimed_wrong": 0.95,
+    "maximum_forecast_error": 0.10
+  },
+  "protocol": [
+    "Use the established locked target source and later random witness choice with a latched native task score. In each score and actual source-match class, generate an exchangeable binary group with common Bernoulli mean and zero covariance between every distinct pair. Construct adversarial count laws attaining the extremal third centered moment under the exact count mean and variance. Use the marginal resulting from an ordered uniform sample of three distinct positions drawn after assignment, with no release of the remaining values or latent source. For cancellation, mix the extremal count law with the independent binomial count law at the registered signal-erasing mixture fraction.",
+    "Derive the sharp adjacent-support extremal count distributions and a uniform size-dependent bound from the count variance. Show sharp order when pairwise covariances vanish, and exhibit the persistent covariance obstruction when they are merely bounded. In the finite replay, use the preceding triplet estimator with its third-order allowance set from the declared group size, with no known marker means or separation. Expose the full sparse count laws separately for independent auditing.",
+    "Test the 256-read extremal group, equality of accessible three-read records in an eight-read group across opposite orientations, and an out-of-contract declaration of 256 from a real three-read group. Confirm conditional first and second moments in the exact audit, equivalence of visible two-read kernels, and the forecast gates. Charge two native candidates, every position generated in the actual group, one fixed selector tick, and high ticks for the two task bits and three released marker bits. Use fresh offsets and random seeds, with four-tank DOP853 calibration and RK4 holdout. Freeze all frequencies before running holdout."
+  ]
+}
