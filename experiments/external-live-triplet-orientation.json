@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "base": "0a61ead64ecdea1a2cf9eb74c2967c62a8d89a71",
+  "inherited_protocol_sha256": "79acf5f36bb163d0bf1562b16f5184fc2f16ce4349b9cbf47f7b821b2a5eab3a",
+  "calibration_offsets": [-1.26, -0.72, -0.22, 0.23, 0.69, 1.18],
+  "validation_offsets": [-1.42, -0.97, -0.56, -0.17, 0.12, 0.57, 0.99, 1.42],
+  "calibration_seed": 805261,
+  "validation_seed": 128603,
+  "replicates_per_case": 192,
+  "looks": [2048, 4096, 8192, 16384, 32768, 65536],
+  "deadlines": [200000, 700000, 2220000],
+  "alpha": 0.05,
+  "monitor_gain": 2.0,
+  "receipt_randomization": [0.50, 0.50],
+  "minimum_signed_means": [0.48, 0.48],
+  "matched_noise_allowance": 0.020,
+  "first_if_agreeing": 0.53,
+  "live_marker_gap": 0.55,
+  "marker_center_by_score": [0.495, 0.505],
+  "third_order_allowance": 0.0008,
+  "scenarios": {
+    "independent": {"adverse_parity": 0.0},
+    "bounded": {"adverse_parity": 0.0008},
+    "boundary_alias": {"adverse_parity": "cancel_third_moment"},
+    "hidden_parity_reversal": {"adverse_parity": 0.020}
+  },
+  "acceptance": {
+    "minimum_correct": 0.95,
+    "maximum_wrong": 0.05,
+    "maximum_alias_any": 0.10,
+    "minimum_parity_reversal_wrong": 0.95,
+    "maximum_forecast_error": 0.10
+  },
+  "protocol": [
+    "Use independently reset hidden native candidates, state-dependent locked target choice, and later random witness placement as in the conditional marker study. Form the native task score before any marker read. Without switching to a forced input, read the same still-locked match state three times. The analysis sees score and three bits but no state, true match, response probabilities, gap size, or marker center. It assumes an increasing live marker probability, equal response curves across repeats, conditional pairwise independence and the registered conditional third-order bound.",
+    "Given score and actual match state, use binary curves with constant separation but offset by the population matched score fraction so the observable marker mean is fixed at the registered score-specific center. Add signed parity mass to the independent triplet kernel, preserving its conditional first and second marginals. Test conditional independence, bounded parity, equality with complete observable equivalence, and adverse parity large enough to reverse orientation despite every pair having a product kernel. Check full two-read observable equivalence across orientations in every scenario. Binary task marks and the live probe channel are engineered, and native physics and offsets are recomputed.",
+    "Use centered bit moments of orders one, two and three within each task score to infer a range for its real match fraction, applying conditional Hoeffding intervals and the registered third-order allowance. Combine with the observed score prevalence and the one-half match rate from fair witness placement. Decide only when the range for matched-positive mass excludes one quarter. Use six fixed looks with a physical clock charging both native candidates, four operations and one tick per high receipt. Forecast every deadline before holdout. Four-tank calibration uses DOP853 and validation uses RK4. Retain all seeds. Establish the exact two-vs-three boundary, the least-favorable parity equality and matching local sample order."
+  ]
+}
