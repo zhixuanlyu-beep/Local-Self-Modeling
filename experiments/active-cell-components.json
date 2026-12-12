@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Do any archived near-perfect homogeneous programs belong to a closed component disjoint from all winners under full protection?",
+  "extension": "Test full local edit neighborhoods including output rewiring, with no length bound on paths inside a completed component. Do not infer closure from elapsed time.",
+  "access": "Use the active-cell-receipts pre-goal timing and one Boolean deployment receipt per task. The update gate only protects every incumbent success. All traversal, component accounting and witness selection are offline.",
+  "scope": "Five-cell terminal programs scoring 14 in active-cell-receipts, veto then prefix, in seed order. For each start search the subgraph preserving its 14 successes. Stop a search immediately on a perfect neighbor or on discovery of more than 65536 vertices. Count capped searches as unknown. Stop the series after the first certified closed component or exhaustion of the list.",
+  "certificate": "For each attempted start record source, initial mask and outcome with deterministic FIFO order and ascending active-cells edit ordinal. For closure hash sorted component programs in the active-cell-receipts endpoint byte encoding and check every edit independently. Test whether the component can be reached under full protection from blank by constructing explicit paths if possible. An empty set of closed components or unresolved reachability must be retained.",
+  "refutation": "A single path to perfection disproves closure for its source. A closed component refutes the all-start guarantee for five cells and, by the cumulative protection criterion, random cumulative formation from blank. No extrapolation to eight cells."
+}
