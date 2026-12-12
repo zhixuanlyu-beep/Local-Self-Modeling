@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "source": "native-autonomous-choice version 1",
+  "question": "Can a preinstalled native graph generate its own proposals and form, deploy, and withdraw without runtime module attachment?",
+  "design": "Prewire four blocks at the standard first winner with its low action bit flipped. Run the native four-bit search clock. Three blocks in the stable body first evaluate, then attain the perfect structure by the internally generated edit, then redeploy. Invert the command effect in the fourth block to withdraw without any externally supplied proposal or survey opcode.",
+  "budgets": "Record every pre-goal signal, command, receipt, retained score and native clock checkpoint in FIFO and LIFO reductions. Clear audit ports and check the persistent native graph.",
+  "boundary": "This finite prewired gamma/epsilon fragment permits no unbounded autonomous sequence in a single fixed net: native reduction strictly decreases its finite weighted cell measure, and the finite external graph openings cannot supply infinitely many inputs. This limitation does not apply to broader IC fragments without a decreasing finite measure."
+}
