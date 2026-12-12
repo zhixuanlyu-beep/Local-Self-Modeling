@@ -23,3 +23,28 @@ class DetourTests(unittest.TestCase):
             damaged["routes"][0][key] = []
             with self.assertRaises(EvidenceError):
                 verify(damaged)
+
+    def test_directed_exits_and_reset(self):
+        from local_self_modeling import active_cell_overwrite, active_cell_overwrite_reference
+        from local_self_modeling import active_cell_reset, active_cell_reset_reference
+        exits = read_validation(ROOT / "results/active-cell-overwrite.json.gz")
+        self.assertEqual(exits, active_cell_overwrite.evidence())
+        self.assertEqual(active_cell_overwrite_reference.verify(exits), 98)
+        self.assertEqual(sum(len(x["edits"]) == 1 for x in exits["searches"]), 88)
+        self.assertTrue(all(x["outcome"] == "retreat" for x in exits["searches"]))
+        resets = read_validation(ROOT / "results/active-cell-reset.json.gz")
+        self.assertEqual(resets, active_cell_reset.evidence())
+        self.assertEqual(active_cell_reset_reference.verify(resets), 98)
+        for row in resets["routes"]:
+            self.assertEqual(row["outcome"], "reset")
+            self.assertLess(row["silent"], row["reset"])
+            self.assertEqual(row["confirmation"]-row["reset"], 23)
+        for report, field, verifier in ((resets, "routes", active_cell_reset_reference),
+                                        (exits, "searches", active_cell_overwrite_reference)):
+            damaged = deepcopy(report)
+            damaged[field].pop()
+            with self.assertRaises(EvidenceError):
+                verifier.verify(damaged)
+        resets["routes"][0]["edits"][-1] = 116
+        with self.assertRaises(EvidenceError):
+            active_cell_reset_reference.verify(resets)
