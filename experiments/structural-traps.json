@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "source": "structural-recovery version 1",
+  "question": "Can retaining a formerly perfect structure instead of resetting create a barrier under improvement-only search or a stale success under incomplete validation?",
+  "domain": "Exhaust the same 4096 structures under all five registered body laws. For all ordered pairs of distinct laws retest every previously perfect structure. Compare each to reset at zero under strict and neutral acceptance using their exact shortest and universal ranks.",
+  "controls": "For old structures that are not currently perfect, record all validation prefix lengths at which all observed receipts still pass, and the first failing actual action. Preserve all cases where reuse helps, hurts or has no effect.",
+  "witnesses": "For every old structure and rule include a local shortest success path if one exists, and an avoiding path to a dead end or repeated state whenever success is not universal. Independently recompute the physical outcomes and verify each per-site rank recurrence."
+}
