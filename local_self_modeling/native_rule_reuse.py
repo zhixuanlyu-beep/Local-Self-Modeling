@@ -77,7 +77,8 @@ def activate(net, macros, task, noise, recipe, drift):
         expose(net, macros, opened[name], name)
 
 
-def execute(Net, primitive, macros, order, seed, length, baseline=None, *, recipe=PLAIN, start=0, inversion=()):
+def execute(Net, primitive, macros, order, seed, length, baseline=None, *,
+            recipe=PLAIN, start=0, inversion=(), noise_stream=None):
     net = compile_once(Net, macros, recipe)
     retained = 3 * len(recipe.state)
     digest, size = package_shape(net)
@@ -85,7 +86,9 @@ def execute(Net, primitive, macros, order, seed, length, baseline=None, *, recip
     for i, name in enumerate(recipe.state):
         expose(net, macros, packet(net, macros, (start >> i) & 1), name)
     rng = Random(seed)
-    stream = [rng.randrange(recipe.width) for _ in range(length)]
+    stream = [rng.randrange(recipe.width) for _ in range(length)] if noise_stream is None else list(noise_stream)
+    if len(stream) != length or any(type(bit) is not int or not 0 <= bit < recipe.width for bit in stream):
+        raise ValueError("invalid exogenous noise schedule")
     rows = []
     word = start
     for t, noise in enumerate(stream):
