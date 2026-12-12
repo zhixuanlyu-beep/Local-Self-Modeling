@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "source": "native-reusable-controller version 1",
+  "question": "Does explicit completion of native copying before program activation give a composable finite-resource controller for full 18-bit local search?",
+  "scope": "Use the same dynamically supplied block interface and principal-tree package, with a four-bit closure control and a full 18-bit controller starting from zero. Run the first eight full-domain blocks and the five formation/withdrawal control blocks in both orders.",
+  "proof": "A dormant package with n gamma/epsilon cells and m auxiliary-auxiliary pairs copies using n+m local interactions. After normalization it has two copies of n cells. Unpack the work copy, supply physical data, and run only gamma/epsilon reductions. On each goal arrival the deployment fragment has finite descending weight. The retained package and state are graph-isomorphic to the interface for the following external request. Induct on the number of requests.",
+  "checks": "Copy step and cell bounds, independently expected entire persistent state graph, unchanged dormant package fingerprint, all late goals and action receipts, and native counter snapshots. No proof of spontaneous provision of external task or clock inputs."
+}
