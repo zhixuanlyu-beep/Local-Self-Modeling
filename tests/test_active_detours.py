@@ -48,3 +48,19 @@ class DetourTests(unittest.TestCase):
         resets["routes"][0]["edits"][-1] = 116
         with self.assertRaises(EvidenceError):
             active_cell_reset_reference.verify(resets)
+
+    def test_socket_replica(self):
+        from local_self_modeling import active_cell_shadow, active_cell_shadow_reference
+        archive = read_validation(ROOT / "results/active-cell-shadow.json.gz")
+        self.assertEqual(archive, active_cell_shadow.evidence())
+        self.assertEqual(active_cell_shadow_reference.verify(archive), 512)
+        self.assertEqual(len(archive["signatures"]), 48)
+        for r in archive["witnesses"]:
+            self.assertLess(r["switch"], r["blank"])
+            self.assertEqual(len(r["edits"])-r["blank"], 23)
+            self.assertLessEqual(len(r["edits"]), 6*r["size"]+38)
+        for key in ("switch", "blank", "sha256"):
+            damaged = deepcopy(archive)
+            damaged["witnesses"][0][key] = None
+            with self.assertRaises(EvidenceError):
+                active_cell_shadow_reference.verify(damaged)
