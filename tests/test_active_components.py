@@ -18,3 +18,13 @@ class ComponentTests(unittest.TestCase):
         archive["searches"].clear()
         with self.assertRaises(EvidenceError):
             verify(archive)
+
+    def test_prefix_and_endogenous_latches(self):
+        from local_self_modeling import active_cell_locks, active_cell_locks_reference
+        archive = read_validation(ROOT / "results/active-cell-locks.json.gz")
+        self.assertEqual(archive, active_cell_locks.evidence())
+        self.assertEqual(active_cell_locks_reference.verify(archive), 825340)
+        self.assertEqual([r["available"] for r in archive["selections"]], [65523, 65523])
+        archive["prefix"][0]["from_blank"].pop()
+        with self.assertRaises(EvidenceError):
+            active_cell_locks_reference.verify(archive)
