@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "question": "Which finite local memory and scheduling contracts turn possibility into progress?",
+  "reduced_domain": "Vary the four action bits and encoder bit zero around the wiring of each profile's lexicographically first winner. Use wiring zero in the blocked profile. Enumerate every augmented state reachable from the 32 empty-history starts.",
+  "policies": ["memoryless", "no_backtrack", "recent_three", "best_restore", "visited_dfs"],
+  "transition": "Propose uniformly among eligible local neighbors. No-backtrack excludes the previous structure. Recent-three excludes the last three departed structures. Exhausted eligibility fails. Best-restore adds one optional restoration operation to the earliest best record, without counting restoration as a local edge. Strictly better receipts replace the best.",
+  "dfs": "Enumerate each position's proposals in registered order using a cursor, mark a new structure on entry, and backtrack along the stack. Freeze on score 16. Exhaustion is an observable failure. No path information is supplied.",
+  "accounting": "Measure structure and history capacity, one score block of 16 actions per visited/tested structure, evaluated candidates, maximum transitions for universal starts, and exact possible, universal and probability-one regions.",
+  "full_domain": "Prove complete coverage for memoryless positive-support choice and visited DFS. Prove no-backtrack can route around an excluded first edge using another coordinate. Make no extrapolation for recent-three or best-restore without a full certificate.",
+  "refutations": "Retain cycling and exhaustion, observational aliases, and absence of a deterministic time bound for probability-one search."
+}
