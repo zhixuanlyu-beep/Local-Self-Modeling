@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can an upstream IC actually acquire probe, encoding, release and action rules from 18 zero bits, without score comparison or host-controlled retention?",
+  "extension": "Use the new rule-formation 18-bit program and deadline mutation gate, distinct from the historical 18-bit joint encoder. Supply one exogenous uniform noise position per task even on successes. No runtime readout influences noise or any next input.",
+  "selection": "Run a disclosed scalar screening of Python Random seeds 0..255 for 1024 tasks each in lexical repeated body, actuator, goal order. Archive final words and first stable entry or null. Replay the earliest stable entry (lowest seed breaks ties) plus 32 tasks, or seed 0 for 1024 if none. Also replay the lowest censored seed for 32 tasks if present. Screening chooses demonstrations only and is not a native frequency estimate.",
+  "host": "Install fixed finite gamma/epsilon task logic on persistent upstream program bits. Supply physical body data, then late task inputs, and the fixed random stream. Native gates select probes, compute physical replies, write slots, decide release and toggle the noise bit only on failure or timeout. An inactive second pulse and unreleased deployment have no physical effect; mask their audit values. Record release, slots and issued probes before revealing the late task.",
+  "checks": "Replay FIFO and LIFO, verify every event against independent table arithmetic, require no detached live cells and exact final program port graph. Keep all failures. Demonstrated acquisition requires an actual all-zero-to-stable native execution with 32 unchanged succeeding tasks."
+}
