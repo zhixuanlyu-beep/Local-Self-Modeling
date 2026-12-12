@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "source": "local-exploration version 1",
+  "question": "Can full-domain progress be certified for best-restore and recent-three by the structure graph alone?",
+  "best_restore": "Every original local edge remains available from every valid best-record state. A path to a winner exists in the augmented graph whenever a winner exists in the connected base graph.",
+  "recent_three": "If all decreasing-Hamming-distance moves are forbidden, the remaining distance is at most three. Choose a fresh binary coordinate that was untouched during the last three transitions and agrees with the target. Step into its other layer, follow the short path to the target's projection, flush history with a six-cycle in three further fresh coordinates, and step to the target. A success met earlier already stops the path.",
+  "scope": "Full 12 binary coordinates and three four-way coordinates. The detour needs at most three target-disagreeing binary positions, three positions touched by history, one layer bit and three cycle bits, all supported by 12 binary coordinates. With uniform eligible choice and finite memory, reachability from every augmented state implies probability one. The argument supplies no all-path or deterministic deadline guarantee for these random policies."
+}
