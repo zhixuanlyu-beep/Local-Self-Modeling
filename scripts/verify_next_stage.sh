@@ -8,6 +8,6 @@ for study in joint-emergence formation-barriers local-exploration undifferentiat
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"
 done
 for study in native-joint-emergence native-local-search native-autonomous-choice \
-    native-reusable-router native-reusable-controller native-cyclic-scan native-rule-formation native-wide-formation native-rule-reuse; do
+    native-reusable-router native-reusable-controller native-cyclic-scan native-rule-formation native-wide-formation native-rule-reuse native-retention-budget; do
     python -m local_self_modeling verify --study "$study" --upstream "$upstream" "results/$study.json.gz"
 done

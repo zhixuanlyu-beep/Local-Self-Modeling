@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     framework_trace.add_argument("--seed", type=int, required=True)
     framework_trace.add_argument("--output", type=Path, required=True)
     autonomous_studies = ("native-autonomous-choice", "native-reusable-router", "native-reusable-controller",
-                          "native-cyclic-scan", "native-rule-formation", "native-wide-formation", "native-rule-reuse")
+                          "native-cyclic-scan", "native-rule-formation", "native-wide-formation", "native-rule-reuse", "native-retention-budget")
     native_studies = ("native-cycle", "native-cycle-closure", "native-overlap", "native-bounded",
                       "native-credits", "native-goal-relation", "native-free-transfer",
                       "native-joint-emergence", "native-local-search", *autonomous_studies)
@@ -193,7 +193,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
             return 0
         if args.study in autonomous_studies:
-            if args.study == "native-rule-reuse":
+            if args.study == "native-retention-budget":
+                from . import native_retention_budget as autonomous_study
+            elif args.study == "native-rule-reuse":
                 from . import native_rule_reuse as autonomous_study
             elif args.study == "native-wide-formation":
                 from . import native_wide_formation as autonomous_study

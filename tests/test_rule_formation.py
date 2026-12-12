@@ -106,5 +106,17 @@ class RuleFormationTests(unittest.TestCase):
         self.assertEqual(sum(all(epoch["entry"] is not None for epoch in r["epochs"])
                              for r in report["runs"]), 1)
 
+    def test_native_gate_changes_and_depletion(self):
+        runs = archived("native-retention-budget")["runs"]
+        for order in ("fifo", "lifo"):
+            blank, silent, drift = [run["orders"][order]["rows"] for run in runs]
+            self.assertEqual([i for i, row in enumerate(blank) if row[0] >= 18 and row[2][3]],
+                             [10, 17, 20, 33])
+            self.assertEqual([i for i, row in enumerate(silent) if row[2][2]], [15])
+            self.assertEqual([i for i, row in enumerate(drift) if row[2][2]], [31])
+            self.assertTrue(all(row[2][1] for row in drift[:16]))
+            self.assertTrue(all(row[2][1] == 0 for row in drift[16:32]))
+            self.assertEqual({row[-1] for row in blank + silent + drift}, {2718})
+
     def test_register_algebra(self):
         self.assertTrue(all(advance(seed) == stride(seed) for seed in range(65536)))

@@ -35,7 +35,7 @@ def screen():
     return result
 
 
-def construct(net, macros):
+def construct(net, macros, *, retention=None):
     c = Circuit()
     slots = [0, 0]
     socket = ok = released = 0
@@ -56,14 +56,19 @@ def construct(net, macros):
     selected = c.mux("actuator", *slots)
     route = c.lookup(STATE[14:], ("goal", selected))
     physical = c.mux("actuator", "body0", "body1")
+    if retention is not None:
+        physical = c.xor(physical, "inversion")
     success = c.both(released, c.invert(c.xor(c.xor(route, physical), "goal")))
     outputs = dict(zip(EARLY, (*taps, *slots, released)))
     outputs.update(route=c.both(released, route), success=success)
-    failed = c.invert(success)
-    for i, (old, new) in enumerate(zip(STATE, NEW)):
-        outputs[new] = c.xor(old, c.both(failed, f"noise{i}"))
-    c.lower(net, macros, outputs)
-    move(net, macros, NEW, STATE)
+    if retention is not None:
+        retention(net, macros, c, outputs, released, success)
+    else:
+        failed = c.invert(success)
+        for i, (old, new) in enumerate(zip(STATE, NEW)):
+            outputs[new] = c.xor(old, c.both(failed, f"noise{i}"))
+        c.lower(net, macros, outputs)
+        move(net, macros, NEW, STATE)
 
 
 def expected(word, task, noise):

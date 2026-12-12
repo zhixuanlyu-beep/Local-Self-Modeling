@@ -1,6 +1,8 @@
 """Run the evolving acquisition rules from a single delta-replicated template."""
 
+from dataclasses import dataclass
 from hashlib import sha256
+from typing import Callable
 from random import Random
 
 from .evidence import check_replay
@@ -21,48 +23,71 @@ from .receipt_retention import TASKS
 from .validation import read_validation
 
 STUDY = "native-rule-reuse"
-BODY = ("body0", "body1", *(f"noise{i}" for i in range(18)))
 TASK = ("actuator", "goal")
-INPUTS = tuple("in." + name for name in STATE)
-PORTS = (*INPUTS, *STATE, *BODY, *TASK, *EARLY, *LATE)
 
 
-def compile_once(Net, macros):
+@dataclass(frozen=True)
+class Recipe:
+    state: tuple
+    late: tuple
+    width: int
+    build: Callable
+    oracle: Callable
+    drift: tuple = ()
+
+    @property
+    def inputs(self):
+        return tuple("in." + name for name in self.state)
+
+    @property
+    def body(self):
+        return ("body0", "body1", *(f"noise{i}" for i in range(self.width)), *self.drift)
+
+    @property
+    def ports(self):
+        return (*self.inputs, *self.state, *self.body, *TASK, *EARLY, *self.late)
+
+
+PLAIN = Recipe(STATE, LATE, 18, construct, lambda word, task, noise, drift: expected(word, task, noise))
+
+
+def compile_once(Net, macros, recipe):
     net = Net()
-    for name, label in zip(STATE, INPUTS):
+    for name, label in zip(recipe.state, recipe.inputs):
         net.link(net.boundary(name), net.boundary(label))
-    construct(net, macros)
+    recipe.build(net, macros)
     reduce(net, "fifo")
-    check_replay(sorted(name for _, name in net.free), sorted(PORTS), "rule template ports")
-    root = pack(net, macros, (("F", name) for name in PORTS))
+    check_replay(sorted(name for _, name in net.free), sorted(recipe.ports), "rule template ports")
+    root = pack(net, macros, (("F", name) for name in recipe.ports))
     expose(net, macros, root, TEMPLATE)
     net.check()
     inspect_principal_tree(net)
     return net
 
 
-def activate(net, macros, task, noise):
-    opened = dict(zip(PORTS, unpack(net, macros, ("F", WORK), len(PORTS))))
-    for name, label in zip(STATE, INPUTS):
+def activate(net, macros, task, noise, recipe, drift):
+    opened = dict(zip(recipe.ports, unpack(net, macros, ("F", WORK), len(recipe.ports))))
+    for name, label in zip(recipe.state, recipe.inputs):
         macros.macro_connect(net, ("F", name), opened[label])
         expose(net, macros, opened[name], name)
-    digits = (*task[:2], *(int(i == noise) for i in range(18)))
-    for name, digit in zip(BODY, digits):
+    digits = (*task[:2], *(int(i == noise) for i in range(recipe.width)), *drift)
+    for name, digit in zip(recipe.body, digits):
         macros.macro_connect(net, opened[name], packet(net, macros, digit))
-    for name in (*TASK, *EARLY, *LATE):
+    for name in (*TASK, *EARLY, *recipe.late):
         expose(net, macros, opened[name], name)
 
 
-def execute(Net, primitive, macros, order, seed, length, baseline):
-    net = compile_once(Net, macros)
+def execute(Net, primitive, macros, order, seed, length, baseline=None, *, recipe=PLAIN, start=0, inversion=()):
+    net = compile_once(Net, macros, recipe)
+    retained = 3 * len(recipe.state)
     digest, size = package_shape(net)
     pairs = pairing_count(net)
-    for name in STATE:
-        expose(net, macros, packet(net, macros, 0), name)
+    for i, name in enumerate(recipe.state):
+        expose(net, macros, packet(net, macros, (start >> i) & 1), name)
     rng = Random(seed)
-    stream = [rng.randrange(18) for _ in range(length)]
+    stream = [rng.randrange(recipe.width) for _ in range(length)]
     rows = []
-    word = 0
+    word = start
     for t, noise in enumerate(stream):
         task = TASKS[t % 16]
         copying_request(net, macros)
@@ -73,25 +98,27 @@ def execute(Net, primitive, macros, order, seed, length, baseline):
             peak = max(peak, len(net.nodes))
         net.check()
         check_replay(bool(net.active()), False, "finished delta request")
-        check_replay(len(net.nodes), 2 * size + 54, "two complete recipes")
-        activate(net, macros, task, noise)
+        check_replay(len(net.nodes), 2 * size + retained, "two complete recipes")
+        drift = (inversion[t],) if inversion else ()
+        activate(net, macros, task, noise, recipe, drift)
         a, first = reduce(net, order)
         early = [observed(net, name) for name in EARLY]
         for name, digit in zip(TASK, task[2:]):
             supply(net, macros, name, digit)
         b, second = reduce(net, order)
-        late = [observed(net, name) for name in LATE]
-        for name in (*EARLY, *LATE):
+        late = [observed(net, name) for name in recipe.late]
+        for name in (*EARLY, *recipe.late):
             erase(net, macros, name)
         c, third = reduce(net, order)
-        before, after, word = expected(word, task, noise)
-        actual = [noise, early, late, read_word(net, STATE)]
+        before, after, word = recipe.oracle(word, task, noise, drift)
+        actual = [noise, early, late, read_word(net, recipe.state)]
         check_replay(actual, [noise, before, after, word], "replicated rule tables")
-        check_replay(actual, baseline[t][:4], "agreement with reinstalled controller")
+        if baseline is not None:
+            check_replay(actual, baseline[t][:4], "agreement with reinstalled controller")
         check_replay(package_shape(net), (digest, size), "retained recipe")
-        check_replay([net.cycles, len(net.nodes)], [0, size + 54], "no detached rule cells")
+        check_replay([net.cycles, len(net.nodes)], [0, size + retained], "no detached rule cells")
         target = primitive()
-        for i, name in enumerate(STATE):
+        for i, name in enumerate(recipe.state):
             add_reference_ordinal(target, name, (word >> i) & 1, 2)
             check_replay(rooted(net, net.adj["F", name][0])[0], rooted(target, target.adj["F", name][0])[0],
                          "persistent rule packet")
