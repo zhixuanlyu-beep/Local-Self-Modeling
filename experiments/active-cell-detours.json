@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Can overwriting self-selected latches solve the two five-cell trap entries? Can spare homogeneous cells permit repair without losing a single success?",
+  "scope": "Use both five-cell entry programs of active-cell-locks, with their original 14 successes. Test overwriting at size five. Append one, two and three zero cells with unchanged original wiring and test full veto. Enumerate every first edit for each condition. Seek one finite witness per condition. The maximum witness length is 256 edits.",
+  "extension": "Require confirmation on all 16 lexical tasks, verify every intermediate pulse mask and pre-goal signal, intervene on the final frozen representation, and distinguish masking from repair. Compare append-zero starts with original certified failure components.",
+  "access": "Active-cell-receipts tasks and mutations. Overwrite protects exactly the last retained successes with high pre-goal socket signal. Full veto protects every retained success. One proposal is an input rewire, a LUT bit flip or an output rewire. The gate never reads a total, a winner, or a graph. Witness discovery is offline and may use the transition graph and known winners. Witnesses establish existence only.",
+  "budget": "Proof search, not sampled inference. Enumerate all immediate alternatives. For unsolved cases allow up to 10000000 offline proposal evaluations per entry, preserving unresolved cases. No claim of optimal length or path probability estimates.",
+  "refutation": "An invalid edge, early goal, timeout counted as success or any loss of a protected task invalidates a witness. Failure to find a path does not certify impossibility. An escape on either entry cannot establish full-domain progress."
+}
