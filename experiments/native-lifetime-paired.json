@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Do both successful paired screen trajectories from native-lifetime reproduce in the merged IC without switching exogenous noise streams?",
+  "selection": "Follow-up after observing exactly two paired scalar successes among 16384 seeds. Replay all paired successes, with no ranking or early stopping. This is a selected witness replication, not independent discovery. All failures remain in the parent screen.",
+  "budget": "Each selected seed uses one Python Random(seed) with 512 consecutive randrange(21) draws. Run 256 standard tasks then 256 tasks with deployed command effects inverted. Continue the same graph, generator, task order, program, gate and reserve without intervention. Run both FIFO and LIFO per seed.",
+  "host": "Same sealed recipe, generic requests and physical inputs as native-lifetime. No runtime access to screen guidance or reads deciding future inputs.",
+  "criterion": "Check every native event and terminal graph, both full epoch states and stable entry times against the scalar screen. Report number of complete consecutive successes after final mutation in each epoch, even when less than one cycle. Keep contradictions, delayed recovery, failures and any absence of live transitions."
+}
