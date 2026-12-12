@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "question": "Does any sampled endpoint admit an immediate improving edit, or a perfect neighbor?",
+  "extension": "The original active-cells trajectories exhausted a finite sampling budget without success. Audit all 768 endpoints offline, preserving all scores for all local changes.",
+  "source": "active-cells, sizes 3,4,8 and seeds 0..255. In each case use the same edit numbering, sixteen deployments, release and timeout rule.",
+  "criterion": "Record every neighboring score and count endpoints with strict improvements, ties, no improvement and perfect successors. This is a one-step test only, with no path or probability inference and no feedback into formation."
+}

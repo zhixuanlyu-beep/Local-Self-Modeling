@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Can any active-cells circuit with at most four cells achieve perfect deployment on all sixteen tasks?",
+  "extension": "Replace the failed small samples by structural bounds and complete enumeration of every remaining candidate modulo labels and input swaps. Keep the active-cells timing and selectors.",
+  "reduction": "The last output D uses goal XOR or XNOR a cell M. M must combine two distinct body-carrying cell values from the preceding query step. At least one input J must combine query and an old cell. D,M,J are distinct. A further cell H must read a receipt. For four cells label D,M,J,H in order. Test both output parities, every ordered distinct pair of inputs to M (one J), every M table, every J old-state input and table, and every H second input and table. Fix the first J and H inputs as query and receipt respectively by table transposition.",
+  "access": "No online exploration. All four socket, command and release selector choices are allowed, including equality. Output is normalized to D. Only trial receipts feed cells. The verifier reconstructs the possible two-probe histories independently.",
+  "criterion": "Count all normalized perfect circuits, archive at least one witness if nonempty, preserve the full zero result if empty. This bound concerns exactly two probe opportunities, two query ticks and one late-goal tick. Do not extrapolate to other timings or larger circuits."
+}
