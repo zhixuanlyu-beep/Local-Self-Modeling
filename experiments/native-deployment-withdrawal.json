@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "source": "native-joint-emergence version 1 and native-local-search version 1",
+  "question": "Can a frozen deployment withdraw after a failing receipt block without an external reassessment opcode?",
+  "amendment": "Every block that begins frozen executes the deployed structure even if a proposal is supplied. Its newly accumulated receipt score replaces the retained score, allowing the next proposal when the score is below 16. Survey remains available to initialize or explicitly reassess an open structure.",
+  "control": "In the standard complete trace replace the post-inversion survey with an ordinary action-table proposal. The frozen graph suppresses the requested edit, withdraws based on its actual outcomes, and repairs with the four later local edits."
+}
