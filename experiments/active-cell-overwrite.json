@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Can the overwriting internal selector also produce a certified closed failure region from blank, or does it always admit a local retreat on archived 14-success programs?",
+  "scope": "Use all five-cell 14-success endpoints from active-cell-receipts veto then prefix in ascending seed order. For each, search FIFO through the directed graph induced by permitted moves among 14-success states (masks may change). Examine all 116 moves in increasing order. Stop at first permitted non-14 outcome, first discovery beyond 65536 states, or closure. Stop series on first closure.",
+  "access": "The same active-cell-protection pre-goal socket signal selects current successes. Only losing a selected success prevents retention. All graph operations are offline. Readout sees two query ticks followed by the goal. Each task gets at most two probes and one deployment.",
+  "extension": "Record an explicit path to each first exit, a SHA-256 of sorted program bytes and size for a complete closure, or unknown. For closure seek a path from all zero with no success until entry. Use an independent interpreter to rebuild paths and check all boundary moves of a closed set.",
+  "refutations": "A retreat is not a solution. No closure among the tested sources does not prove progress. Without a legal blank path, closure only refutes the all-start guarantee."
+}
