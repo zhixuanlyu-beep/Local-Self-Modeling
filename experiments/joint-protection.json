@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Does forbidding the loss of individual successes obstruct formation even when nondecreasing total score permits success everywhere?",
+  "scope": "Use joint-emergence numbering, lexical task order, one selected action per context, delayed goal, 21 uniform independent local proposals, and every start 0..262143 under standard, repaired and blocked. No transient or final score guides proposals.",
+  "rules": "Full veto protects each success of the current program. Prefix protects consecutive successes starting with task zero. Evaluate the starting program to initialize. Reject a proposal if it loses any protected task, leaving the incumbent unchanged. Accepted proposals replace the protection mask. Freeze when all tasks succeed. The host only provides tasks, observations, receipts and edits. Offline analysis can inspect the graph.",
+  "extension": "Test the full-domain condition for cumulative selective protection. Compare existence of a path and probability-one success, preserving regions where these disagree. Provide a concrete zero-start success path and a path from zero to impossibility when they exist.",
+  "certificates": "Store the per-program receipt mask and shortest directed edit distances to perfection and to the no-success-path region under each rule. Minus one denotes unreachable. Independent port evaluation, neighbor generation and pointwise distance recurrences are required.",
+  "refutations": "Allow no obstruction, no wins, and zero-start failures. Report any difference with the prior nondecreasing total guarantee. Do not generalize to homogeneous cells."
+}
