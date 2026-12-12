@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "source": "native-autonomous-choice and native-reusable-router version 1",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can native IC copy and activate an entire outcome-driven search block from a retained dormant graph?",
+  "design": "Compile a four-bit search-clock block including proposal, all sixteen dynamically fed acquisitions and actions, receipt count, freeze and retention. Before exposing body inputs, reduce the open gamma/epsilon graph and close its ordered ports with a gamma tree. Attempt to certify a dormant package with no active pairs and no cells outside its principal forest. At each body request use native delta to regenerate one copy and preserve the other. The host opens the generic interface and supplies exogenous sensor, actuator, physical and late goal packets.",
+  "fixtures": "Five blocks starting at the first standard winner with one action bit flipped. Body inversion stream is 0,0,0,1,1. Test FIFO and LIFO schedules. Require independent per-case receipts and checkpoints for formation, frozen deployment, withdrawal, and the next internally generated edit.",
+  "resource_claim": "After cleanup check an isomorphic dormant program plus the fixed retained-state packets. This gives composable externally clocked reuse if the closed interface is invariant. Preserve a non-copyable package or resource overflow as an explicit counterexample. A primitive request and fresh body data remain exogenous."
+}
