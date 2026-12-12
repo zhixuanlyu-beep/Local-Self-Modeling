@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Does the minimal expressive size also yield empirical formation from blank within the original budget?",
+  "extension": "Apply exactly the active-cells protocol to five cells following the independent lower and upper bound. The upper-bound wiring and its roles are unavailable to the search.",
+  "access": "All wiring, table entries and selectors initially zero. Only the actual deployment successes or timeout failures over the sixteen tasks determine tie or improvement acceptance. Use the original edit order and timing.",
+  "budget": "Python Random seeds 0..255 with 4096 proposals per seed, stopping at first full score. Save every move and score and all failed endpoints.",
+  "criterion": "Freeze at 16, replay all interventions on perfect results. Absence of success within budget remains a finite null result."
+}
