@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Can an old publication pass a partial deployment check and still be wrong? Does any of the four actual policies confirm an invalid publication?",
+  "extension": "Withdrawal mismatches in structural-recovery and model-reuse do not measure false confirmations. Preserve both archives. Replay policy decisions independently before evaluating each epoch.",
+  "budget": "All schedules and policies from both studies. Independently check all 16 tasks for each incoming and newly confirmed structure, and all positive prefix lengths 1 through 16 for the incoming structure.",
+  "access": "Policies use only original binary receipts, published records and registered local traversal. Offline counterfactual tasks must not affect search or online costs.",
+  "criterion": "A false confirmation is a newly published structure failing any task in the current stable epoch. A hypothetical prefix false confirmation occurs when the incoming structure passes the prefix but fails later. Missing incoming structure and no publication are distinct from a validated structure.",
+  "refutation": "Keep invalid publications, the first failed task, all misleading prefix lengths and null outcomes. Do not presume a recall benefit or treat a stale diagnostic failure as a false publication."
+}

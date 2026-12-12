@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "question": "Which fixed subsets of anonymous probes suffice to identify a component or effect? Is probing every channel necessary?",
+  "extension": "The original self-boundary study only compares five specified menus. Preserve it and test minimality within the same deterministic worlds.",
+  "domain": "Use the component_intervention and shared_change worlds. Each of the eight probes selects no toggle or a single temporary toggle of component 0,1,2, then command 0 or 1 in that order. Each probe starts in the same world.",
+  "access": "The experimenter supplies a fixed subset of probes. Only replies and probe identities are observable. Hidden assignments are used offline for scoring only.",
+  "budget": "Enumerate all 256 subsets in each world family. No adaptive scheduling or repeated trials.",
+  "criterion": "Identify each of action component, physical gain, accessible gain, background component, observation component and joint action component plus accessible gain exactly when every equal-history pair agrees. Save the first disagreeing world-index pair in lexicographic order for every failure.",
+  "refutation": "Report all inclusion-minimal sufficient masks, minimum total probes and minimum number of toggled probes separately. Empty families and null costs mean impossibility even with the full menu."
+}
