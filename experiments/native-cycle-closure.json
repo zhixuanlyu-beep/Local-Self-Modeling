@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Does a round close over exactly three records under every maximal reduction order? A noncommuting peak, nondecreasing rule, residual link, premature command or wrong physical row defeats composition.",
+  "inputs": "records unknown, zero, one crossed with body, offset, availability, action-path inversion and late goal bits. Body and offset stable within each round.",
+  "cuts": "attach to a canonical state packet, normalize, supply goal, normalize. Only state may feed the next round. Compare the entire terminal graph with independent packets.",
+  "replay": "first active pair for generation and last for verification. Check all local diamonds, rule weights and both cut lengths.",
+  "recovery": "constant body, no inversion, at most K consecutive unavailable rounds. Worst time to a correct end record from each record and missing-round budget.",
+  "budgets": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+  "controls": "permanent missing evidence, alternating body, matched inversion masking a stale estimate"
+}

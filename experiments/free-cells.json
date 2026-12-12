@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "question": "Does perfect action force a dedicated predictor? A distributed code refutes this. Late multi-query success should force joint recoverability and frozen parity transfer.",
+  "cells": "two identical zero latches each with two mutable selectors (zero, probe X, probe Y, early goal) and four mutable truth bits. Commit both before query. Late goal replaces input 3 by zero and reaches router only.",
+  "selection": "from all zero, uniform one edit, retain ties or better by action successes only. First perfect freezes. Keep failures.",
+  "seeds": 32,
+  "limit": 512,
+  "tasks": "all body pairs and goals, query X alone or X and Y, both routes calibrated by majority (ties zero), unseen entries zero",
+  "audit": "minimal subsets for X and Y without goal, single and paired latch flips, cut probe X, held-out XOR of both zero-goal responses"
+}

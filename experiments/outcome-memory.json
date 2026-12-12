@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "question": "Can revisable local action tables form reusable body codes from success bits alone? An unreachable body under duplicate exclusion refutes probability-one recovery. Compare keeping duplicate records and no learning.",
+  "interface": "Four initially blank words addressed by two bits. Freeze selected word before each late query and goal. Body fixed during four real attempts in order (0,0),(1,0),(0,1),(1,1). No probe, truth label, change notice, restart or candidate traversal.",
+  "rules": "On an imperfect block flip the first failed command in a writable word, or flip one uniformly chosen address bit in a locked word. On perfect success lock the word. In unique mode match an identical locked word instead of spending a duplicate slot. No-learning disables writes and locks.",
+  "arms": ["unique","duplicates","static"],
+  "seeds": 32,
+  "bodies": [0,1,0,2,3,1,0,3],
+  "blocks_per_body": 24,
+  "external_audit": "Enumerate all partial injective dictionaries and fixed bodies, all selected addresses and writable tables. Report reachability, universal and probability-one regions, exact longest finite rank, cycle and duplicate trap. Audit full dictionaries by frozen predictions, bit interventions and untrained parity. Missing-query alias and within-block drift are boundary controls."
+}

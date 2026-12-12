@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can local model readiness replace both global normalization barriers? A stuck finite window, early physical command, changed receipt or different terminal graph refutes composition.",
+  "contract": "Attach in order up to W outstanding rounds, release goals in order on complete model packets, retire a FIFO prefix with all four audit packets. No quiescence checks until final drain. Independent frozen fixtures per round.",
+  "windows": [
+    2,
+    3
+  ],
+  "orders": [
+    "first",
+    "last"
+  ],
+  "events": [
+    [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      1
+    ]
+  ],
+  "intervention_round": 1,
+  "negative": "Replay the failed private-work construction. Record pure append starvation and a missing first goal with the whole window attached.",
+  "audit": "Preserve the original before-retirement test as a separate measurement. Check actual cross-round interaction while first-round cleanup remains, live goal release, serial physics, total length and terminal packets.",
+  "previous": "native-overlap-v1.json"
+}

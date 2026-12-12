@@ -25,7 +25,12 @@ def main(argv: list[str] | None = None) -> int:
     framework_trace.add_argument("--profile", required=True)
     framework_trace.add_argument("--seed", type=int, required=True)
     framework_trace.add_argument("--output", type=Path, required=True)
-    studies = ("baseline", "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
+    native_studies = ("native-cycle", "native-cycle-closure", "native-overlap", "native-bounded",
+                      "native-credits", "native-goal-relation", "native-free-transfer")
+    finite_studies = ("local-emergence", "free-cells", "outcome-memory", "active-outcomes",
+                      "goal-relation", "late-capacity", "physical-evidence-audit")
+    studies = ("baseline", *native_studies, *finite_studies,
+               "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
                "framework-local-progress", "framework-fair-admission", "framework-native-admission",
                "framework-native-control", "framework-native-noise", "framework-native-queue-control",
@@ -178,6 +183,60 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study in native_studies:
+            if args.study == "native-cycle":
+                from . import native_cycle as native_study
+            elif args.study == "native-cycle-closure":
+                from . import native_cycle_closure as native_study
+            elif args.study == "native-overlap":
+                from . import native_overlap as native_study
+            elif args.study == "native-bounded":
+                from . import native_bounded as native_study
+            elif args.study == "native-credits":
+                from . import native_credits as native_study
+            elif args.study == "native-goal-relation":
+                from . import native_goal_relation as native_study
+            else:
+                from . import native_free_transfer as native_study
+            from .validation import read_validation, write_validation
+
+            if args.upstream is None:
+                parser.error(f"--study {args.study} requires --upstream")
+            if args.command == "run":
+                write_validation(args.output, native_study.evidence(args.upstream))
+                print(f"Wrote {args.study} evidence to {args.output}")
+            else:
+                count = native_study.verify(read_validation(args.report), args.upstream)
+                print(f"Verified {count} {args.study} cases")
+            return 0
+        if args.study in finite_studies:
+            from .validation import read_validation, write_validation
+
+            if args.study == "local-emergence":
+                from .local_emergence import evidence
+                from .local_emergence_reference import verify as audit_study
+            elif args.study == "goal-relation":
+                from .goal_relation import evidence
+                from .goal_relation_reference import verify as audit_study
+            elif args.study == "active-outcomes":
+                from .active_outcomes import evidence
+                from .active_outcomes_reference import verify as audit_study
+            elif args.study == "outcome-memory":
+                from .outcome_memory import evidence
+                from .outcome_memory_reference import verify as audit_study
+            elif args.study == "physical-evidence-audit":
+                from .physical_evidence_audit import evidence, verify as audit_study
+            elif args.study == "late-capacity":
+                from .late_capacity import evidence, verify as audit_study
+            else:
+                from .free_cells import evidence, verify as audit_study
+            if args.command == "run":
+                write_validation(args.output, evidence())
+                print(f"Wrote {args.study} evidence to {args.output}")
+            else:
+                count = audit_study(read_validation(args.report))
+                print(f"Verified {count} {args.study} cases")
             return 0
         if args.study == "imperfect-attribution":
             from .imperfect_attribution_study import evidence, verify_imperfect_attribution
