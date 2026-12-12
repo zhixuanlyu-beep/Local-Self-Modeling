@@ -119,3 +119,46 @@ class NextStageControlsTests(unittest.TestCase):
             self.assertEqual([r["retained_score"] for r in rows], [16, 16, 0, 4, 8, 12, 16, 16])
             self.assertEqual([r["accepted"] for r in rows], [0, 0, 0, 1, 1, 1, 1, 0])
             self.assertEqual({r["terminal_cells"] for r in rows}, {69})
+
+
+    def test_timed_cells_from_blank_and_frozen_interventions(self):
+        report = self.read("undifferentiated-cells-formation")
+        self.assertEqual([r["seed"] for r in report["general"]["runs"] if r["score"] == 16],
+                         [92, 140, 221, 239])
+        winners = report["general"]["winners"]
+        self.assertEqual(len(winners), 4)
+        self.assertTrue(any([0, 1] in row["minimal_roles"]["memory"] for row in winners))
+        for row in winners:
+            self.assertEqual((row["forced_command_prediction"], row["late_actuator_swap"], row["late_parity"]),
+                             ([16, 16], 8, 8))
+            self.assertEqual(row["history_exchange_score"], 0)
+
+    def test_internal_native_search_and_prewired_withdrawal(self):
+        report = self.read("native-autonomous-choice")
+        self.assertEqual(report["coverage"]["positions"], SIZE)
+        blocked = report["runs"][1]["orders"]["fifo"]
+        self.assertEqual([row["clock"] for row in blocked], list(range(16)))
+        self.assertEqual({row["retained_score"] for row in blocked}, {8})
+        for order in report["prewired"]["orders"].values():
+            self.assertEqual([row["retained_score"] for row in order["rows"]], [12, 16, 16, 0])
+            self.assertEqual(order["terminal_cells"], 84)
+
+    def test_model_reuse_partial_validation_has_false_confirmations(self):
+        report = self.read("structural-traps")
+        self.assertEqual(report["summary"]["existence_change"],
+                         {"neutral": {"0": 32}, "strict": {"0": 8, "1": 24}})
+        self.assertEqual(report["summary"]["false_success_prefixes"]["6"], 4)
+
+
+    def test_native_modules_are_reclaimed_and_reusable(self):
+        router = self.read("native-reusable-router")["runs"][-1]
+        for rows in router["orders"].values():
+            self.assertEqual(len(rows), 256)
+            self.assertEqual({row[-1] for row in rows}, {15})
+        controller = self.read("native-reusable-controller")
+        for order in controller["orders"].values():
+            self.assertEqual([row["retained_score"] for row in order["rows"]], [12, 16, 16, 0, 4])
+            self.assertEqual({row["terminal_cells"] for row in order["rows"]}, {order["code_cells"] + 84})
+        full = controller["closure"]["runs"][1]
+        self.assertEqual(full["control"]["width"], 18)
+        self.assertEqual([row["structure"] for row in full["orders"]["fifo"]["rows"]], [0, 1, 3, 2, 6, 7, 5, 4])

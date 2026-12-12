@@ -139,10 +139,15 @@ def fixture(profile, first, second):
              1 - effect if profile == "repaired" else 0) for phase, effect in enumerate((first, second))]
 
 
-def trial(net, macros, profile, context, invert, prefix=""):
+def trial(net, macros, profile, context, invert, prefix="", *, physical_ports=None):
     first, second, actuator, _ = context
+    if physical_ports is None:
+        pulses = fixture(profile, first, second)
+        private_effect = context[actuator] ^ invert
+    else:
+        pulses, actuator, private_effect = physical_ports
     circuit = Circuit()
-    selected = [circuit.lookup(pulse, CANDIDATE[16:18]) for pulse in fixture(profile, first, second)]
+    selected = [circuit.lookup(pulse, CANDIDATE[16:18]) for pulse in pulses]
     memory = (0, 0)
     for sample in selected:
         data = (0, sample, *memory)
@@ -150,7 +155,6 @@ def trial(net, macros, profile, context, invert, prefix=""):
     signal = circuit.lookup(CANDIDATE[4:12], (actuator, memory[1], memory[0]))
     goal = prefix + "goal"
     route = circuit.lookup(CANDIDATE[:4], (goal, signal))
-    private_effect = context[actuator] ^ invert
     receipt = circuit.invert(circuit.xor(circuit.xor(route, private_effect), goal))
     outputs = dict(zip(("new." + label for label in COUNT), circuit.add(COUNT, receipt)))
     outputs.update(zip((prefix + tap for tap in TAPS), (signal, route, receipt)))
@@ -160,11 +164,11 @@ def trial(net, macros, profile, context, invert, prefix=""):
     move(net, macros, tuple("new." + label for label in COUNT), COUNT)
 
 
-def finish(net, macros, ties, prefix=""):
+def finish(net, macros, ties, prefix="", *, admit_all=False):
     circuit = Circuit()
     assessed_retained = circuit.either(VALUE[-1], SURVEY)
     opened = circuit.invert(assessed_retained)
-    passes = circuit.compare(COUNT, VALUE, int(ties))
+    passes = 1 if admit_all else circuit.compare(COUNT, VALUE, int(ties))
     accept = circuit.both(opened, passes)
     after = {f"new.{label}": circuit.mux(accept, label, child)
              for label, child in zip(STATE, CANDIDATE)}
@@ -211,7 +215,7 @@ def read_word(net, names):
     return sum(bit << index for index, bit in enumerate(result))
 
 
-def run_block(net, macros, profile, scenario, rule, order):
+def run_block(net, macros, profile, scenario, rule, order, *, starter=begin):
     proposal, invert = scenario
     steps, peak = 0, 0
 
@@ -221,7 +225,7 @@ def run_block(net, macros, profile, scenario, rule, order):
         steps += count
         peak = max(peak, size)
 
-    begin(net, macros, proposal)
+    starter(net, macros, proposal)
     settle()
     trials = []
     for context in CONTEXTS:
@@ -239,7 +243,7 @@ def run_block(net, macros, profile, scenario, rule, order):
         for name in TAPS:
             erase(net, macros, name)
         settle()
-    finish(net, macros, rule == "neutral")
+    finish(net, macros, rule == "neutral", admit_all=rule == "scan")
     settle()
     tested = read_word(net, tuple("tested." + name for name in COUNT))
     accepted = observed(net, "accepted")
@@ -266,23 +270,23 @@ def execute(Net, macros, start, rule, stream, order):
     return rows, net
 
 
-def copy_state(net, macros, prefix):
-    names = (*STATE, *VALUE)
+def copy_state(net, macros, prefix, extra=()):
+    names = (*STATE, *VALUE, *extra)
     outputs = {prefix + name: name for name in names}
     outputs.update(("carry." + name, name) for name in names)
     Circuit().lower(net, macros, outputs)
     move(net, macros, tuple("carry." + name for name in names), names)
 
 
-def prewired(Net, macros, spec, order):
+def prewired(Net, macros, spec, order, *, starter=begin, initial=make_net, extra=()):
     """Construct the entire control before reducing or supplying a goal."""
-    net = make_net(Net, macros, spec["start"])
+    net = initial(Net, macros, spec["start"])
     for block, (proposal, invert) in enumerate(spec["stream"]):
-        begin(net, macros, proposal)
+        starter(net, macros, proposal)
         for case, context in enumerate(CONTEXTS):
             trial(net, macros, "standard", context, invert, f"{block}.{case}.")
-        finish(net, macros, spec["rule"] == "neutral", f"{block}.")
-        copy_state(net, macros, f"{block}.")
+        finish(net, macros, spec["rule"] == "neutral", f"{block}.", admit_all=spec["rule"] == "scan")
+        copy_state(net, macros, f"{block}.", extra)
     initial_cells = len(net.nodes)
     rows = []
     steps = reduce(net, order)[0]
@@ -305,7 +309,9 @@ def prewired(Net, macros, spec, order):
         accepted = prefix + "accepted"
         rows.append({"trials": trials, "structure": read_word(net, state), "retained_score": read_word(net, score),
                      "tested_score": read_word(net, tested), "accepted": observed(net, accepted)})
-        for label in (*tested, *state, *score, accepted):
+        if extra:
+            rows[-1]["clock"] = read_word(net, tuple(prefix + name for name in extra))
+        for label in (*tested, *state, *score, accepted, *(prefix + name for name in extra)):
             erase(net, macros, label)
     steps += reduce(net, order)[0]
     return {"rows": rows, "steps": steps, "initial_cells": initial_cells, "terminal_cells": len(net.nodes)}, net
