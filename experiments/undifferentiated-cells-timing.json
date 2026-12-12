@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "source": "undifferentiated-cells version 1",
+  "question": "Does removing the two-tick representation bottleneck permit functional differentiation without specialized cell types?",
+  "change": "Add one public phase bit for the upcoming observation. Warm up for one tick, run the original two observation pulses, then run two blank ticks before the goal and original action tick. Keep the same input arity, synchronous update, mutable output, and late goal.",
+  "scope": "Register a hand-constructed four-cell positive control and a zero circuit negative control. Independently replay all contexts, interventions and profile failures. The controls provide expressivity evidence, with no claim of discovery from zero."
+}

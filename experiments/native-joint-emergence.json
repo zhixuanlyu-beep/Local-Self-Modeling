@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can native interaction combinators mutate, assess, retain, freeze and reopen joint structures without a host decision?",
+  "interface": "A persistent IC graph stores 18 current bits and a five-bit score. Exogenous proposal ordinals select one of the 21 registered local XOR edit masks. The graph suppresses edits while frozen, dispatches one command per case, accumulates receipt bits, and compares and chooses between the structures. Reassessment presents the deployed structure with a complete new body block and overwrites its stale receipt score. Both strict and neutral comparisons are tested.",
+  "host": "Attach fixed stage circuits and supply profile observation pulses, actuator, goal and physical effect at the declared physical port. The host script is fixed before reduction and observes audit copies. It never uses a readout to choose an edit, accept, revoke or write the retained structure.",
+  "reduced_domain": "On the lexicographically first standard winner's base, vary the low encoder bit and low action bit and exhaust all four states and both edits under both retention rules.",
+  "full_replay": "Replay the standard all-zero neutral success path, a strict dead end, a neutral two-cycle, and a post-freeze deployment and physical command inversion with reassessment and repair. Use fresh initialization only at the beginning of each trace.",
+  "checks": "Record signal before goal, command, receipt, final score and structure, normal-form size, peak nodes and reduction work. For each trace use FIFO and last-enabled primitive orders. Verify every trial against independent port arithmetic and the terminal port graph after temporary evidence is erased.",
+  "bounds": "Native reduction terminates within each finite stage. The finite input trace ends after its declared proposals. Search success is a separate observed property; no unmeasured schedulability or uniform-random claim."
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "question": "Does a fixed externally supplied proposal stream replay the three outcomes of local search inside a native graph?",
+  "source": "native-joint-emergence version 1",
+  "scope": "Reuse the native transition runner and its independent port oracle. Audit standard full-domain strict rejection, neutral cycling, neutral formation, frozen deployment and successful reopening after outcome inversion. The external proposal stream is replay evidence rather than an internally chosen uniformly random source.",
+  "failure": "No further proposal is inferred after the finite stream. A two-cycle is a counterexample to universal progress. Deployed and repaired structures are evaluated by physical IC receipt bits."
+}
