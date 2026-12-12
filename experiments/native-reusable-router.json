@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "source": "native-autonomous-choice version 1",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can a gamma/epsilon action module be regenerated in native IC through delta while its original program persists?",
+  "scope": "Initialize each of the sixteen Boolean action menus in a fixed graph once. Each external request supplies a signal and later goal. A delta agent copies the opaque original menu; route one copy through native selection and retain the other. Run all four inputs in FIFO and reverse worklist order. Run one 256-request stream without reinstalling the action menu.",
+  "checks": "Compare every action against arithmetic readout, observe missing command before goal, compare reachable normal forms after clearing receipts with the independently initialized original module, and count primitive steps and live cells.",
+  "limits": "The external request attaches the same small primitive request shell. The stage does not regenerate the entire mutation, acquisition and scoring controller."
+}
