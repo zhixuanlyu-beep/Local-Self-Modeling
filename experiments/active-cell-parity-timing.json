@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "After the rejected universal dual-branch conjecture, can any parity-free decomposition operate with only five cells?",
+  "extension": "The previous single-sensitive census found 16 solutions. The dual-sensitive census found 192 solutions including 64 counterexamples to the original dual-branch claim. Preserve those results. Check the restricted claim only for solutions without a parity or complement source.",
+  "scope": "D and M have fixed output and combination roles forced by timing. With two sensitive branches J,K and five cells total only H can receive a reply. For each parity-free solution enumerate the source cells of J,K among D,M,J,K,H. A column depending on the second effect must be sourced from H. A first-effect column must be sourced from a frozen node varying with the first effect. Before the second probe only H can vary. After it D and M are constant, and J or K can vary only by reading H under query zero with a nonconstant slice. Retain even impossible assignments unless excluded by these necessary conditions.",
+  "budget": "Classify all previously registered solutions and test 25 source assignments per parity-free dual solution. Save every survivor. Verify by separate enumeration of allowed first-event states and arbitrary H second-event columns. A surviving assignment makes this exclusion test inconclusive.",
+  "limits": "Only active-cells timing with simultaneous old values and fixed input connections. No claim for other timings."
+}
