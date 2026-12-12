@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Does retaining previously selected protections restore formation with the same endogenous pre-goal port, and does internal choice improve upon a random bit?",
+  "difference": "Replace the overwriting internal arm of active-cell-protection by the union of old protections and newly selected successful tasks after each acceptance. No bypass. Initial protection empty. Keep the exact same proposal sequence, timing, five-byte trial format, archive fields and confirmation. Record every failed endpoint. A rejected trial never writes a latch.",
+  "arms": "Internal uses the probe socket signal after the second query tick. Complement uses its inverse. Random uses the low eight bits of one separate SplitMix64 draw per trial, from initial state seed xor 0xd1b54a32d192ed03. Bit i controls both goals of body-query pair i in lexical order. The trace always commits the actual pre-goal socket signal restricted to successes before intervention.",
+  "access": "The selector cannot read the late goal or deployment success. External latches see the selected bit and actual success per task. Comparisons, rollback, reset and timing are supplied. No score or body is supplied. Recompute all paths independently. Report matched gains and losses against full protection and random selection, partial protection and same-history clamp effects on winning paths.",
+  "budget": "All-zero active cells, sizes 5 and 8, seeds 0..255 for each arm. SplitMix64 local proposals per active-cell-receipts. Stop on a perfect cycle or 262144 complete cycles of 16 tasks.",
+  "refutations": "Zero hits, no intervention effect and losing to random selection are valid results. Report frequencies only. Separately determine the relation between permanent partial protections and the unresolved full-veto progress condition."
+}
