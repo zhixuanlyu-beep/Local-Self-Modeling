@@ -2,7 +2,7 @@
 # Replay the next-stage computational studies from the repository root.
 set -eu
 upstream=${1:?provide path to local-native-computing}
-for study in joint-emergence formation-barriers local-exploration undifferentiated-cells \
+for study in joint-emergence joint-protection formation-barriers local-exploration undifferentiated-cells \
     undifferentiated-cells-timing undifferentiated-cells-formation cell-ablation \
     structural-recovery model-reuse structural-traps recovery-confirmations self-boundary boundary-minima model-of-model \
     rule-formation receipt-retention mutable-retention rule-transfer retention-budget \

@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
                       "native-joint-emergence", "native-local-search", *autonomous_studies)
     finite_studies = ("local-emergence", "free-cells", "outcome-memory", "active-outcomes",
                       "goal-relation", "late-capacity", "physical-evidence-audit",
-                      "joint-emergence", "formation-barriers", "local-exploration", "undifferentiated-cells",
+                      "joint-emergence", "joint-protection", "formation-barriers", "local-exploration", "undifferentiated-cells",
                       "undifferentiated-cells-timing", "undifferentiated-cells-formation", "structural-recovery", "model-reuse",
                       "self-boundary", "model-of-model", "structural-traps",
                       "boundary-minima", "recovery-confirmations", "cell-ablation", "rule-formation",
@@ -281,7 +281,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.study in finite_studies:
             from .validation import read_validation, write_validation
 
-            if args.study == "joint-emergence":
+            if args.study == "joint-protection":
+                from .joint_protection import evidence
+                from .joint_protection_reference import verify as audit_study
+            elif args.study == "joint-emergence":
                 from .joint_emergence import evidence
                 from .joint_emergence_reference import verify as audit_study
             elif args.study == "formation-barriers":
