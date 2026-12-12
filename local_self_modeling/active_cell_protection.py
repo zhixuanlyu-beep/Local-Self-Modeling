@@ -29,12 +29,14 @@ def run_seed(job):
                 analysis=annotate(cells, outputs) if score == 16 else None)
 
 
-def evidence():
+def evidence(sticky=False):
+    rules = ("internal", "inverse", "random") if sticky else RULES
+    study = "active-cell-latches" if sticky else "active-cell-protection"
     groups = []
     with TemporaryDirectory() as folder, ProcessPoolExecutor(max_workers=4) as pool:
         binary = compile_walk(folder, "active_protection.cpp")
         for n in (5, 8):
-            for mode, name in enumerate(RULES):
+            for mode, name in enumerate(rules, 5 if sticky else 0):
                 jobs = [(binary, n, mode, seed, 262144) for seed in range(256)]
                 groups.append(dict(size=n, rule=name, runs=list(pool.map(run_seed, jobs))))
-    return dict(protocol("active-cell-protection"), groups=groups)
+    return dict(protocol(study), groups=groups)

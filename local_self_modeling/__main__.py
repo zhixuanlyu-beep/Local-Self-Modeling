@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
                       "receipt-retention", "mutable-retention", "rule-transfer", "retention-budget", "active-cells",
                       "active-cell-bound", "active-cell-neighbors", "active-cell-five", "active-cell-five-search",
                       "active-cell-persistence", "active-cell-organization", "active-cell-parity",
-                      "active-cell-parity-timing", "active-cell-receipts", "active-cell-protection")
+                      "active-cell-parity-timing", "active-cell-receipts", "active-cell-protection", "active-cell-latches")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
@@ -299,9 +299,13 @@ def main(argv: list[str] | None = None) -> int:
                 from .undifferentiated_cells_formation import evidence, verify as audit_study
             elif args.study == "structural-traps":
                 from .structural_traps import evidence, verify as audit_study
-            elif args.study == "active-cell-protection":
+            elif args.study in ("active-cell-protection", "active-cell-latches"):
                 from .active_cell_protection import evidence
                 from .active_cell_protection_reference import verify as audit_study
+                if args.study == "active-cell-latches":
+                    from functools import partial
+                    evidence = partial(evidence, sticky=True)
+                    audit_study = partial(audit_study, sticky=True)
             elif args.study == "active-cell-receipts":
                 from .active_cell_receipts import evidence
                 from .active_cell_receipts_reference import verify as audit_study

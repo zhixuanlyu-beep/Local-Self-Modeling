@@ -29,16 +29,20 @@ def replay(job):
                 cells=cells, outputs=ports, score=score, analysis=scalar(cells, ports) if score==16 else None)
 
 
-def verify(report):
+def verify(report, sticky=False):
+    study = "active-cell-latches" if sticky else "active-cell-protection"
+    arms = ("internal", "inverse", "random") if sticky else (
+        "internal", "low", "internal-bypass", "high-bypass", "total")
     groups = report["groups"]
-    check_replay(report, dict(protocol("active-cell-protection"), groups=groups), "protection protocol")
-    check_replay(len(groups), 10, "all controls")
+    check_replay(report, dict(protocol(study), groups=groups), "protection protocol")
+    check_replay(len(groups), 2*len(arms), "all controls")
     with TemporaryDirectory() as folder, ProcessPoolExecutor(max_workers=4) as pool:
         binary = compile_walk(folder, "active_protection_reference.cpp")
         for i, group in enumerate(groups):
-            n, mode = (5 if i < 5 else 8), i % 5
-            name = ("internal", "low", "internal-bypass", "high-bypass", "total")[mode]
+            n, index = (5 if i < len(arms) else 8), i % len(arms)
+            name = arms[index]
+            mode = index + (5 if sticky else 0)
             jobs = [(binary, n, mode, seed, 1 << 18) for seed in range(256)]
             expected = dict(size=n, rule=name, runs=list(pool.map(replay, jobs)))
             check_replay(group, expected, f"protection arm {i}")
-    return 2560
+    return 256 * len(groups)

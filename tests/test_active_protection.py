@@ -46,3 +46,18 @@ class ActiveProtectionTests(unittest.TestCase):
                     check_replay(dict(row, **{key: None}), row, "trial")
         with self.assertRaises(EvidenceError):
             verify(dict(self.report, groups=self.report["groups"][:-1]))
+
+    def test_cumulative_latches(self):
+        report = read_validation(ROOT / "results/active-cell-latches.json.gz")
+        with self.assertRaises(EvidenceError):
+            verify(report)
+        with TemporaryDirectory() as a, TemporaryDirectory() as b:
+            one = compile_walk(a, "active_protection.cpp")
+            two = compile_walk(b, "active_protection_reference.cpp")
+            for i, group in enumerate(report["groups"]):
+                winners = [r for r in group["runs"] if r["score"] == 16]
+                self.assertEqual(len(winners), (6, 6, 10, 61, 58, 96)[i])
+                witness = next(r for r in winners if all(r[k] for k in ("partial", "low_effect", "high_effect")))
+                args = (group["size"], 5+i%3, witness["seed"], 262144)
+                self.assertEqual(run_seed((one, *args)), witness)
+                self.assertEqual(replay((two, *args)), witness)

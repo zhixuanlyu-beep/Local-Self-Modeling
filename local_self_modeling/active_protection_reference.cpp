@@ -6,7 +6,7 @@
 int main(int argc, char** argv) {
     if (argc!=5) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), budget=atoi(argv[4]);
-    if ((n!=5 && n!=8) || policy<0 || policy>4 || budget<1 || budget>262144) return 2;
+    if ((n!=5 && n!=8) || policy<0 || policy>7 || budget<1 || budget>262144) return 2;
     Sequence rng{strtoull(argv[3], nullptr, 10)};
     Sequence coin{rng.seed ^ 15111065706836454659ULL};
     Edit menu[256];
@@ -44,12 +44,19 @@ int main(int argc, char** argv) {
             if (keep && all_decline && !free) ++to_high;
             if (!keep) ++to_low;
         }
+        int random_bits = policy==7 ? coin.next(256) : 0;
         if (keep) {
             ++commits;
             for (int i=0; i<16; ++i) {
                 previous[i]=(success >> i)&1;
                 bool enabled=policy==3 || ((policy==0 || policy==2) && (signal & (1<<i)));
-                protected_task[i]=enabled && previous[i];
+                if (policy<5) protected_task[i]=enabled && previous[i];
+                else if (previous[i]) {
+                    bool hot=(signal >> i)&1;
+                    if (policy==6) hot=!hot;
+                    if (policy==7) hot=(random_bits >> (i/2))&1;
+                    if (hot) protected_task[i]=true;
+                }
             }
         } else m=old;
         putchar(choice);
