@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Can a mutable gate be kept from locking in silence by a finite resource law that does not write or select the correct gate?",
+  "extension": "Use all 21 mutable bits and the task cycle of mutable-retention. Add a reservoir of capacity 16. Each attempted task costs one even on silence. Before testing depletion, a successful delivery returns r units, capped at 16. A non-retention decision or zero reserve triggers one uniformly chosen bit flip and resets the reserve. No other writes. This is an external success-dependent physical assumption.",
+  "budget": "For r=0,1,2 enumerate all 2097152 program/gate words starting with a full reservoir, testing whether the word can remain unchanged forever in the repeated task cycle. Count correct and incorrect stable words for each gate. Save stability masks and first counterexample per gate. Analyze the one-unit return case for any initial positive reserve and phase.",
+  "traces": "For r=1 run Python Random seeds 0..31, 32768 tasks from the zero word then 32768 more with deployed command effects inverted while probe effects stay unchanged. No reset at drift. Record each flip or retained event and reason including depletion. Draw only on mutation. Report first entry to stable correctness per epoch offline, including censoring and no recovery.",
+  "refutation": "Preserve stable incorrect programs and lack of stable programs. Distinguish a guaranteed successful system from acquisition of a uniquely reliable gate. No claim that the success-dependent resource law itself forms."
+}
