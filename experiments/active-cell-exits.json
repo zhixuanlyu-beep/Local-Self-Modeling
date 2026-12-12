@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Does allowing a change of successful tasks at equal total score open an escape from either five-cell failure component?",
+  "scope": "Use the two exact entry programs of active-cell-locks in order prefix then veto. FIFO through programs scoring at least 14 on active-cell-receipts, all 116 edits in ascending order. Stop at the first winner or after discovering more than 65536 states, otherwise certify closure by sorted program SHA-256. No other limit. Check each completed component with a second interpreter.",
+  "extension": "If the total score rule closes, determine whether overwriting internal protection can leave the score plateau by checking for a legal lower-score neighbor from this plateau. Also test the first such edge from the specific entry if any. A lower-score edge alone implies neither eventual success nor failure.",
+  "access": "The nondecreasing control sees only success counts. The overwriting gate sees only the pre-goal socket bit and each individual success. Traversal and scoring for comparison are offline.",
+  "refutations": "A path to a perfect program refutes closure, an incomplete traversal leaves the total question open. A completed nonperfect component entered through zero-score intermediates refutes probability-one success from blank. Do not transfer a proof across different cell counts."
+}
