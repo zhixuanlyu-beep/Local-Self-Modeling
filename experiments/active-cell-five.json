@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Is the lower bound of five cells tight in the active-cells interface?",
+  "extension": "Search a restricted family of five identical cells for an expressivity witness. This is an offline construction search. No formation path or statistical claim.",
+  "domain": "Use D=(goal,M,XOR or XNOR), M=(J,H,XOR or XNOR), J=(query,H,any essential two-input table), H=(receipt,M,any table distinguishing receipt at M zero), and a fifth cell X with arbitrary two input positions and arbitrary table. Probe socket, command and release selectors vary independently across all five cells. Output D. Order inputs zero, receipt, query, goal, D,M,J,H,X. Same synchronous timing, all sixteen tasks.",
+  "budget": "Exhaust the entire restricted family. Archive normalized perfect counts, first witness in nested D,M,J,H,X-left,X-right,X-table,socket,command,release order and its full probe and frozen-intervention trace. Replay by scalar transitions.",
+  "criterion": "One winner proves tightness together with the active-cell-bound proof. No winner only rules out this family. Retain a zero outcome and preserve limits on what search found."
+}
