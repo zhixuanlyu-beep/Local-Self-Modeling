@@ -26,9 +26,13 @@ def main(argv: list[str] | None = None) -> int:
     framework_trace.add_argument("--seed", type=int, required=True)
     framework_trace.add_argument("--output", type=Path, required=True)
     native_studies = ("native-cycle", "native-cycle-closure", "native-overlap", "native-bounded",
-                      "native-credits", "native-goal-relation", "native-free-transfer")
+                      "native-credits", "native-goal-relation", "native-free-transfer",
+                      "native-joint-emergence", "native-local-search")
     finite_studies = ("local-emergence", "free-cells", "outcome-memory", "active-outcomes",
-                      "goal-relation", "late-capacity", "physical-evidence-audit")
+                      "goal-relation", "late-capacity", "physical-evidence-audit",
+                      "joint-emergence", "formation-barriers", "local-exploration", "undifferentiated-cells",
+                      "undifferentiated-cells-timing", "structural-recovery", "model-reuse",
+                      "self-boundary", "model-of-model")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
@@ -184,6 +188,19 @@ def main(argv: list[str] | None = None) -> int:
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
             return 0
+        if args.study in ("native-joint-emergence", "native-local-search"):
+            from . import native_joint_emergence
+            from .validation import read_validation, write_validation
+
+            if args.upstream is None:
+                parser.error(f"--study {args.study} requires --upstream")
+            if args.command == "run":
+                write_validation(args.output, native_joint_emergence.evidence(args.upstream, args.study))
+                print(f"Wrote {args.study} evidence to {args.output}")
+            else:
+                count = native_joint_emergence.verify(read_validation(args.report), args.upstream, args.study)
+                print(f"Verified {count} {args.study} candidate blocks")
+            return 0
         if args.study in native_studies:
             if args.study == "native-cycle":
                 from . import native_cycle as native_study
@@ -210,10 +227,39 @@ def main(argv: list[str] | None = None) -> int:
                 count = native_study.verify(read_validation(args.report), args.upstream)
                 print(f"Verified {count} {args.study} cases")
             return 0
+        if args.study in ("structural-recovery", "model-reuse"):
+            from . import structural_recovery
+            from .validation import read_validation, write_validation
+
+            if args.command == "run":
+                write_validation(args.output, structural_recovery.evidence(args.study))
+                print(f"Wrote {args.study} evidence to {args.output}")
+            else:
+                count = structural_recovery.verify(read_validation(args.report), args.study)
+                print(f"Verified {count} {args.study} adaptation epochs")
+            return 0
         if args.study in finite_studies:
             from .validation import read_validation, write_validation
 
-            if args.study == "local-emergence":
+            if args.study == "joint-emergence":
+                from .joint_emergence import evidence
+                from .joint_emergence_reference import verify as audit_study
+            elif args.study == "formation-barriers":
+                from .formation_barriers import evidence
+                from .formation_barriers_reference import verify as audit_study
+            elif args.study == "local-exploration":
+                from .local_exploration import evidence
+                from .local_exploration_reference import verify as audit_study
+            elif args.study == "undifferentiated-cells":
+                from .undifferentiated_cells import evidence
+                from .undifferentiated_cells_reference import verify as audit_study
+            elif args.study == "undifferentiated-cells-timing":
+                from .undifferentiated_cells_timing import evidence, verify as audit_study
+            elif args.study == "self-boundary":
+                from .self_boundary import evidence, verify as audit_study
+            elif args.study == "model-of-model":
+                from .model_of_model import evidence, verify as audit_study
+            elif args.study == "local-emergence":
                 from .local_emergence import evidence
                 from .local_emergence_reference import verify as audit_study
             elif args.study == "goal-relation":
