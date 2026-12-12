@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Does a longer unmodified walk let homogeneous cells acquire probing, release, memory and action rules from blank?",
+  "extension": "Retain the unresolved 5- and 8-cell searches of active-cells and active-cell-five-search. Change only the cap to 262144 proposals. Compare each 4096-proposal prefix to its original archived trajectory.",
+  "interface": "Same cells, tasks, activation timing, uniform local edit numbering and physical deployment receipts as active-cells. No roles, structural family, solution or other reward supplied. All-zero start, accept ties and improvements, freeze at first perfect proposal.",
+  "budget": "Both sizes, Python Random seeds 0..255, randrange(degree) each proposal, no restart. Preserve every success and censored endpoint. Use deterministic seed and proposal count as replay code, a SHA-256 commitment to each 4096-pair segment of the complete move/score history including any partial final segment, and the full explicit history for winners. Recompute every segment with separate interpreter and mutation code. Clock and throughput do not enter selection.",
+  "criterion": "Report first attainment times, final structures, score distribution and complete frozen flip and blocked-receipt controls for perfect programs. Separately replay every winning path using the original scalar-indexed Python edit and evaluation functions. No hit is admissible. No extrapolation from sampled seeds to inevitability."
+}
