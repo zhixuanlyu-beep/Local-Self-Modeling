@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can a native search recover after exhaustion in a temporarily disconnected environment without a host restart?",
+  "extension": "The previous saturating counter never escapes a failed final position. Compare that original controller with a cyclic reflected counter. Keep deployment freeze and automatic withdrawal. Supply only fixed templates and exogenous profile, command polarity and late task inputs.",
+  "domain": "On the first perfect standard wiring with initial command table zero, use width 4 and drive 16 blocked blocks, 17 standard, then 17 with inverted command effects. Also start the full 18-bit structure at zero with unstarted clock 262142 to exercise wrap within four blocked blocks. No injected intermediate state. The latter is a carry test only.",
+  "budget": "Both controllers and both FIFO and LIFO on all fixed blocks. Compare every probe, score, structure, retained size and clock with separate finite arithmetic and the terminal port graph. Check the cyclic edge including rollover mathematically over all 262144 positions.",
+  "refutation": "Retain failure, non-recovery and all discarded candidates. The cyclic controller should recover within one complete stable scan if a winner exists. No full-width deployment claim follows from the carry test."
+}
