@@ -38,7 +38,9 @@ def main(argv: list[str] | None = None) -> int:
                       "self-boundary", "model-of-model", "structural-traps",
                       "boundary-minima", "recovery-confirmations", "cell-ablation", "rule-formation",
                       "receipt-retention", "mutable-retention", "rule-transfer", "retention-budget", "active-cells",
-                      "active-cell-bound", "active-cell-neighbors", "active-cell-five", "active-cell-five-search")
+                      "active-cell-bound", "active-cell-neighbors", "active-cell-five", "active-cell-five-search",
+                      "active-cell-persistence", "active-cell-organization", "active-cell-parity",
+                      "active-cell-parity-timing")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
@@ -297,6 +299,17 @@ def main(argv: list[str] | None = None) -> int:
                 from .undifferentiated_cells_formation import evidence, verify as audit_study
             elif args.study == "structural-traps":
                 from .structural_traps import evidence, verify as audit_study
+            elif args.study == "active-cell-parity-timing":
+                from .active_cell_parity_timing import evidence, verify as audit_study
+            elif args.study == "active-cell-parity":
+                from .active_cell_parity import evidence
+                from .active_cell_parity_reference import verify as audit_study
+            elif args.study == "active-cell-organization":
+                from .active_cell_organization import evidence
+                from .active_cell_organization_reference import verify as audit_study
+            elif args.study == "active-cell-persistence":
+                from .active_cell_persistence import evidence
+                from .active_cell_persistence_reference import verify as audit_study
             elif args.study == "active-cell-five-search":
                 from .active_cell_five_search import evidence, verify as audit_study
             elif args.study == "active-cell-five":

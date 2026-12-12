@@ -1,6 +1,6 @@
 # Local Self-Modeling · 局部规则下的自我模型
 
-[规则自主形成、原生全宽恢复与持续目标清单](docs/RULE_ORIGIN.md) · [连续恢复与五单元界](docs/ACTIVE_LIFETIME.md)
+[规则自主形成、原生全宽恢复与持续目标清单](docs/RULE_ORIGIN.md) · [连续恢复与五单元界](docs/ACTIVE_LIFETIME.md) · [从空白形成与奇偶编码](docs/ACTIVE_PERSISTENCE.md)
 
 一个系统如何从自身运行中形成关于自身的模型？在什么条件下，局部运行必然产生这种能力？
 
