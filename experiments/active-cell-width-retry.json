@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Are the unresolved directed breadth-first searches compatible with reaching timeout and rebuilding at the original width?",
+  "scope": "All six censored sources of active-cell-width-residual in order. Attempt up to 64 paths of 256 proposals per source. Python Random(256*index+trial), zero-based, uniform ordinal per proposal. Stop at first universal timeout or perfect program. Reuse the residual clearing and assembly rule.",
+  "access": "Unchanged active-cell-protection internal gate. Only a loss of selected successes vetoes an edit. The host restarts independent proof attempts, checks timeout and constructs a suffix offline. Never concatenate prefixes from separate attempts.",
+  "extension": "Seek existence despite the previous cutoff. Record per-attempt counts and SHA-256 of unsigned byte ordinals and the complete accepted witness with pulse digest. Preserve every censored source and retain the earlier experiment unchanged. Verify independently.",
+  "refutation": "Failure to find a route remains inconclusive. No probability-one or autonomous reset claim follows from finding a path."
+}
