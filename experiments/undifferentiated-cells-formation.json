@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "source": "undifferentiated-cells-timing version 1",
+  "question": "Does a longer acquisition schedule let identical cells acquire predictive and control roles from an all-zero starting program?",
+  "general": "Four identical cells on the registered longer standard-observation schedule. Allow any of nine input ports, all four Boolean entries per cell, and any output cell. All inputs, table entries and output index start at zero. Run seeds 0 through 255 with 4096 sampled local proposals each, accepting ties and improvements. Freeze on score 16. Archive every proposal and its actual receipt count.",
+  "topology_control": "Use only the four pairs of connections from the registered timed positive control. Start every truth table and the output index at zero. Scan the finite 18-bit space in reflected Gray order so every proposal changes exactly one table bit or replaces the output by changing one index bit. Archive all scores and the first perfect result. This control provides a supplied topology and deterministic exhaustive exploration.",
+  "analysis": "For every retained circuit record minimal pre-goal prediction and sample-free memory subsets, causal control by matched state flips, zeroed node paths, frozen transfer to a late actuator swap and parity task, and exact one-edit restoration for each possible single edit of the retained topology-control circuit.",
+  "limits": "Keep timeouts, cases where damaged structures remain sufficient, and failed transfer. Do not extrapolate the general seeded sample to all possible formation paths."
+}
