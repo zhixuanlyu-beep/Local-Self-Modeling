@@ -42,7 +42,7 @@ template<int N> struct Program {
         return next;
     }
 
-    Word receipts(int& probes, int& timeouts) const {
+    Word receipts(int& probes, int& timeouts, int* gate = nullptr) const {
         const auto* ports = code.data()+3*N;
         State state{};
         Word published = 0;
@@ -59,6 +59,7 @@ template<int N> struct Program {
         timeouts += 16 - __builtin_popcount(published);
         if (!published) return 0;
         state = tick(tick(state, 0, query), 0, query);
+        if (gate) *gate = state[4+ports[0]];
         state[3] = goal;
         int out = 3*ports[3];
         Word route = table(code[out+2], state[code[out]], state[code[out+1]]);

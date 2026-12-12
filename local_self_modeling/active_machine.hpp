@@ -28,7 +28,7 @@ struct Machine {
         return (word | word << 1) & 0x5555;
     }
 
-    int response(int n, int& early, int& published) const {
+    int response(int n, int& early, int& published, int* gate = nullptr) const {
         State cold{};
         cold[1] = 0x0f; // probe 0 with command 0
         State first = step(n, cold);
@@ -48,6 +48,7 @@ struct Machine {
         State next = step(n, frozen);
         next[2] = 0xaa;
         State last = step(n, next);
+        if (gate) *gate = 3*spread(last[selectors[0]+4]);
         int effect = (0x55 & 0xf0) | (0xaa & 0xcc);
         auto output = nodes[selectors[3]];
         int zero = output.read(last);
