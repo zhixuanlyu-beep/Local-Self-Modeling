@@ -1,6 +1,7 @@
 #include "active_program.hpp"
 #include <algorithm>
 #include <cstdio>
+#include <string>
 #include <unordered_set>
 #include <vector>
 
@@ -19,8 +20,10 @@ int mask(const Node& node) {
     return node.receipts(probes,missed);
 }
 
-int main(int argc, char**) {
-    bool total = argc == 2;
+int main(int argc, char** argv) {
+    std::string mode = argc==1 ? "veto" : argv[1];
+    bool total = mode=="total", overwrite = mode=="overwrite";
+    if (!total && !overwrite && mode!="veto") return 4;
     Node start;
     if (fread(start.code.data(),1,19,stdin)!=19) return 2;
     int required=mask(start);
@@ -31,13 +34,18 @@ int main(int argc, char**) {
     std::vector<Node> queue{start};
     std::vector<std::pair<int,int>> back{{-1,-1}};
     for (int i=0; i<int(queue.size()); ++i) {
+        if (overwrite) {
+            int probes=0, missed=0, gate=0;
+            int successes=queue[i].receipts(probes,missed,&gate);
+            required=successes & gate;
+        }
         for (int edit=0; edit<116; ++edit) {
             Node v=queue[i];
             v.edit(edit);
             int bits=mask(v);
             if (total ? __builtin_popcount(bits)<14 : (bits & required)!=required) continue;
-            if (bits==65535) {
-                putchar('W');
+            if (bits==65535 || (overwrite && __builtin_popcount(bits)!=14)) {
+                putchar(bits==65535 ? 'W' : 'L');
                 std::vector<int> route{edit};
                 for (int j=i; j; j=back[j].first) route.push_back(back[j].second);
                 for (auto it=route.rbegin(); it!=route.rend(); ++it) putchar(*it);

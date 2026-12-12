@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
                       "active-cell-bound", "active-cell-neighbors", "active-cell-five", "active-cell-five-search",
                       "active-cell-persistence", "active-cell-organization", "active-cell-parity",
                       "active-cell-parity-timing", "active-cell-receipts", "active-cell-components", "active-cell-locks",
-                      "active-cell-exits", "active-cell-detours", "active-cell-protection", "active-cell-latches")
+                      "active-cell-exits", "active-cell-detours", "active-cell-overwrite", "active-cell-protection", "active-cell-latches")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
@@ -310,6 +310,9 @@ def main(argv: list[str] | None = None) -> int:
                     from functools import partial
                     evidence = partial(evidence, sticky=True)
                     audit_study = partial(audit_study, sticky=True)
+            elif args.study == "active-cell-overwrite":
+                from .active_cell_overwrite import evidence
+                from .active_cell_overwrite_reference import verify as audit_study
             elif args.study == "active-cell-detours":
                 from .active_cell_detours import evidence
                 from .active_cell_detours_reference import verify as audit_study
