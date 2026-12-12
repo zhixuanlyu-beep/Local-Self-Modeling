@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Can unrestricted single-edit overwrite search at sufficiently large fixed width form almost surely from every program without any external reset, reserved cells, or bypass?",
+  "extension": "Prove or refute the bound n>=21 using the five-update causal cone, merging uses of equal first-tick signatures and the two-cell shadow construction. Attempt the same sufficient test on archived size 5 and 8 overwrite endpoints. Preserve inconclusive cases.",
+  "access": "Exactly active-cell-protection internal replacement: select successes with the pre-goal socket signal. No total, route, graph, body or designated clock reaches the controller. Every local ordinal independently uniform for the theorem. The proof builder and verifier can see programs and histories offline.",
+  "scope": "Mathematical claim over all finite n>=21. Computational audit at n=21: seeds 0..255 of random programs, and 256 depth-saturating programs. Use Python Random(seed), input selectors uniformly among n+4, table among 16, outputs among n. Saturating variant overwrites node 0..14 inputs with binary heap children 2i+1 and 2i+2 (indices >15 map to 16+(child-16)%5), node 15 reads 19 and 20, outputs [16,17,15,0]. Retain original LUTs. Also all 512 archived internal endpoints of active-cell-protection.",
+  "certificates": "For each source preserve core size, spare count after signature sharing, edit path when possible, gate switch, blank and first full confirmation, and SHA-256 of the active-cell-shadow pulse stream. Replay all steps and probe histories through the switch independently. Require a uniform finite length bound. No minimal width claim.",
+  "refutation": "Missing required path at n>=21, pre-switch behavior change, or a rejected move defeats this construction. A failed sufficient test at smaller n gives no impossibility statement. Finite seeded starts do not establish an almost sure result."
+}
