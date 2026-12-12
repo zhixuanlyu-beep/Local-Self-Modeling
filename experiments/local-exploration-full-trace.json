@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "source": "local-exploration version 1",
+  "question": "Can a deterministic online search form from the all-zero state using the actual physical receipt interface?",
+  "scope": "One complete traversal from zero in the standard full joint structure domain. Use the registered edit order, local proposal cursor, stack and visited structure identifiers. Execute all sixteen physical cases on entry to each new structure and stop only after its actual score is 16 or on exhaustive failure.",
+  "checks": "The internal search receives no rank, census, shortest path, prediction or truth data. Archive its complete movement trace, every new structure's measured score, storage and action accounting. Independently reconstruct the local traversal from arithmetic port replay."
+}
