@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Which training subsets force success on all held-out tasks for a variable probe and release program?",
+  "extension": "The original three-body training menu admits both generalizing and non-generalizing programs. Find all minimal teaching sets in the same 18-bit material, and test a contrasting fixed two-socket coverage requirement.",
+  "budget": "For each of 65536 subsets of the sixteen tasks and each of two classes (all programs; programs that issue exactly two probes at different sockets on each of the four bodies before release), count all compatible programs. Record the lexicographically first compatible imperfect program for every insufficient mask, or null. Task bit order is the ordinary two effects, late actuator, late goal, lexical zero first.",
+  "access": "Only the training successes determine compatibility. The coverage class is a separate externally imposed restriction and uses no deployment labels. Full-task checks and counterexamples are offline.",
+  "criterion": "A nonempty compatible family that contains only fully successful programs certifies transfer. Record all inclusion-minimal sufficient subsets, minimum task count and minimum distinct training bodies. Preserve absence of transfer, including for complete-body holdouts."
+}
