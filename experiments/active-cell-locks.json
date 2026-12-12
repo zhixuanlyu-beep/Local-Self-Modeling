@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Can endogenous permanent latches or prefix protection enter a five-cell failure component from blank?",
+  "extension": "Evaluate the pre-goal socket bit and its complement on the entire first active-cell-components closure. For each polarity find an explicit walk from its entry accumulating all 14 protections if possible. Separately search the archived five-cell prefix endpoints with mask 16383 in seed order for the first closed component.",
+  "access": "Unchanged active-cell-latches timing, goal and command restrictions. The pre-goal port selects successes. Prefix protects the initial continuous successes without reading any totals. Component searches, path construction and interventions are offline only.",
+  "scope": "For internal and inverse cumulative protection, start with the registered blank construction. Traverse only equal-mask edges. Record union of all selectable successes, and walks to full protection when that union covers all successes. For prefix use the same 65536-vertex FIFO cutoff and ordinal order as active-cell-components. Verify prefix reachability by a concrete blank path or by replaying the source trajectory. On complete closures check all 116 moves at every vertex independently.",
+  "refutations": "An incomplete union leaves other routes open. No closure before a cutoff is inconclusive. Failure paths refute probability-one formation under independent uniform proposals only if they reach a verified closed region with the required protection."
+}
