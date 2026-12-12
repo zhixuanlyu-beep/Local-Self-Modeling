@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "If the update gate is mutable too, which contracts ensure reliable formation and can a blank system evolve the correct gate without a utility comparator?",
+  "extension": "Take receipt-retention programs and append three independent retention bits (success, explicit failure, silence at the task deadline) in positions 18..20. A one suppresses mutation on that outcome; a zero permits it. No numerical evaluation, best record, external freeze test or correction of the gate.",
+  "domain": "All 2097152 program/gate words. For each fixed gate classify all stable programs from per-task response masks. Reliable means every full-success program is stable and every other program has a mutation-triggering task. For the mutable graph, at each trigger flip a uniformly selected bit among all 21, including the gate. The same 16 tasks recur, and no-trigger phases stutter. Ignore stutters when computing shortest mutation distances.",
+  "proof": "Compute shortest mutation distance from every word to a stable full-success word, to a stable imperfect word and to a stable full-success word with a reliable gate. Provide paths from zero when possible, preserving empirical and logical failure. An all-one gate always absorbs; prove or refute almost-sure absorption in some stable program separately from success.",
+  "host": "Offline use the registered success and silence masks of receipt-retention, not accessible within the controller. Enumerate exact graph, no sampled frequencies or guidance of online edits by certificates. Keep the externally defined deadline, three signal types, bit locations and random source explicit.",
+  "refutations": "Impossible good stability, possible permanent failure from blank, multiple indistinguishable good gates and inability to identify the reliable gate from stable success are permitted. A possible trajectory cannot establish autonomous reliable optimization."
+}
