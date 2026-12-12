@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can a fixed cell pool preserve late predictions, withdrawal and recovery for arbitrarily many rounds? Overflow, blocked input at rest, premature action, changed audit or residual garbage falsifies the contract.",
+  "contract": "Two reusable ticket slots. Charge 609 module cells, 3 pending goal cells and 4 pending erasers at admission. Reserve two additional physical identifiers during primitive replacement. Erase only complete isolated audit packets after external observation.",
+  "capacities": [621, 1237],
+  "orders": ["first", "last"],
+  "events": [[0,0,1,0,0],[0,1,1,0,1],[1,0,1,0,0],[1,1,0,0,1],[1,1,1,0,0],[1,0,1,0,1]],
+  "repeats": 2,
+  "intervention_round": 1,
+  "controls": "Retain all four packets, attach erasers without scheduling them, and try a budget one below the admission threshold. Compare isolated erasure for all packet values.",
+  "audit": "Verify the pinned closure, replay all outputs against serial physics, include cleanup in step counts, and compare the final graph to a single canonical state packet. External logs and fixture stream are outside the native cell bound."
+}

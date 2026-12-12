@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can a local receipt alone trigger withdrawal and renewed paired exploration? Acting on missing evidence or retaining a disproved prediction falsifies recovery.",
+  "inputs": "all binary initial bodies, offsets, first goals and matched inversion controls. Goals alternate. Body silently flips from round 2. Offset stable within each pair. Probes unavailable in round 3.",
+  "rounds": 6,
+  "intervention": "invert model supplied to action only at round 1; same past and body",
+  "orders": ["first", "last"],
+  "audit": "normalize before each goal and after it, check model, paired receipt, command, outcome and persistent state against independent trace"
+}

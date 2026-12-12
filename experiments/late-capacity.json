@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Can any partition with fewer than 2^n records support all late queries? A perfect compressed partition refutes the bound. Vary n and the number of queried lanes to isolate task demand from physical size.",
+  "lanes": [1, 2, 3],
+  "queries": "first alone or all, both late goals, all inputs",
+  "materials": ["latches", "prefix_xor"],
+  "audit": "enumerate unlabeled partitions, first collision for each insufficient capacity, deploy and flip the lowest stored bit with fixed inputs, independent partition count by Stirling recurrence"
+}

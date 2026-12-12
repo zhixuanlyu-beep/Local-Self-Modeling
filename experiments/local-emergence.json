@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "baseline": "4a6596fe963d4064b3c049313870d7bbaf3ca8b4",
+  "question": "Does outcome selection without a covering ring force formation? A failing maximal path refutes inevitability. Separate information loss from lack of progress.",
+  "profiles": ["standard", "repaired", "blocked"],
+  "encoding": "framework.json, 16384 candidates, two pulses from zero memory, actuator then frozen bit then late goal",
+  "moves": "replace one of three base-four selectors by any other value or flip one of eight table entries",
+  "score": "try both routes in each of 16 contexts, sum maximum successful counts per (bit,goal), ties choose route zero",
+  "rules": ["strict", "neutral", "random"],
+  "accept": "greater, greater or equal, unconditional respectively. Uniform over enabled neighbors for probability claims. No rejection steps.",
+  "stop": "16 freezes immediately. Dead ends below 16 and infinite avoidance fail. Ring control stops after at most 16384 attempts.",
+  "audit": "all starts, shortest success, worst universal time, distance to no-success region, local maxima, cycle, ring attempts, all winners predict effect via goal-zero route before reveal, both goals and inverted bit, blocked alias"
+}

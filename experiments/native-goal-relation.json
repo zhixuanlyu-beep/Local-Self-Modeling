@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can primitive IC learn and retract a goal relation from its own success bit, then answer an unused cross-lane query inside the net? Wrong predictions, residual state links, a host-dependent update, or an answer before both publications falsify equivalence.",
+  "interface": "The two command requirements of each lane are fixture-only. The net chooses its next goal and command. Only a Boolean receipt returns. Five live bits per lane: next goal, acquired, published, last required command, relation.",
+  "domain": "All 13 abstract lane records and both initial goals when empty, crossed with four goal-dependent interfaces. Work in the pinned gamma/epsilon fragment. Compare full labeled terminal graphs to the two-command reference. Replay opposite orders.",
+  "transfer": "After two probes per lane from blank, compare the two learned relations inside IC for all 16 bodies. Flip only the first relation after freezing, test the same next action and comparison. Withhold one lane's second probe to require abstention.",
+  "trace": "Use the goal-relation trajectory and its two starting goal choices without reset. Replay the mixed-history false publication.",
+  "limits": "Serial probe boundaries, stable fixture per probe. Host appends fixed modules and erases delivered audit packets. No claims about independent hardware."
+}

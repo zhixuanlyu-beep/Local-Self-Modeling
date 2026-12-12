@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "question": "Without scheduled blocks or direct body readings, can a controller certify and maintain a reusable command table? A reachable nonrecovering loop refutes all-path recovery. Compare the evidence required with and without known goal complementarity.",
+  "tasks": "q = lane + 2 * goal; a single command is attempted and only its success bit is returned. Body may change silently between any attempts.",
+  "memory": "One writable table from zero, coverage mask and publication bit. Success marks the selected entry. Full coverage publishes and restarts monitoring. Failure flips only that entry, clears evidence and withdraws. Keep monitoring after publication.",
+  "models": ["independent", "complementary"],
+  "policies": ["active", "random", "passive"],
+  "choice": "Active chooses any uncovered entry, random chooses any task, passive accepts a nonempty external task menu. Uniform over permitted tasks only for probability statements. The complementary model shares an entry across opposite goals.",
+  "census": "All stable bodies, command words, proper evidence masks and publication bits, including stale starts. All 15 passive menus. First hit of a correct published table that remains correct while stable. Report shortest, worst and distance to unreachable states.",
+  "seeds": 16,
+  "passive_menu": 5,
+  "segments": [[0,13],[1,11],[3,17],[2,9],[0,21]],
+  "audit": "Frozen late deployment, single-entry intervention, untrained parity, all smallest probe covers, missed-lane alias, mixed-history false publication and monitoring ablation. Keep failed segments. No address search or oracle scoring inside the controller."
+}

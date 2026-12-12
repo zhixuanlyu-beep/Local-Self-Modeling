@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can local release receipts replace live-size admission checks without losing bounded recovery? A premature grant, deadlock with reliable returns, changed output or pool overflow refutes the construction.",
+  "interface": "One or two initially open ticket banks. Every work gamma-gamma or epsilon-epsilon annihilation closes one pending leaf in FIFO issue order. Delivery of all four audit packets closes the ticket's own last leaf. Gate reductions never earn work credits. The host observes only grant wires to admit.",
+  "inputs": "308 release leaves plus one delivery leaf per bank, two independent through wires. Consume by replacing the entire spent bank. No host inference of a grant from counts.",
+  "banks": [1, 2],
+  "orders": ["first", "last"],
+  "events": [[0,0,1,0,0],[0,1,1,0,1],[1,0,1,0,0],[1,1,0,0,1],[1,1,1,0,0],[1,0,1,0,1]],
+  "intervention_round": 1,
+  "controls": "Withhold each input individually, restore it, and substitute a false release for a missing one. Hold back a real final release and replay before resuming.",
+  "audit": "Replay native closure and all command rows. Bound the controller separately from the work pool. Check conservation externally after every work reduction, never as an admission predicate."
+}

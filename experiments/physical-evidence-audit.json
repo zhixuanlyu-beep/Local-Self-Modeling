@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "scope": "Retrospective audit of published frozen outputs. No new device trial. Original aggregate scores known.",
+  "plan_sha256": "90c90ab6c3f7c16e09a665367fd325dc242e308332bd87046ed0c2ae70642777",
+  "predictions_sha256": "c13571f4580e47b2ea6de44432dfac2c3512509dec68751045a6937f0d3a7914",
+  "claim": "The frozen local mask beats every memoryless decoding of the two frozen global flags on the same physical trace.",
+  "refutation": "Any of the 256 mappings ties or beats the unchanged local mask.",
+  "increment": "Distinguish lost information at an archived interface from a poor choice of decoder. Report the same ceiling and paired errors for the trial clock and local flags. Give conflicting seconds for each ambiguous code.",
+  "intervention": "Replace only the downstream decoder in offline replay, with flags and meter history fixed. No physical intervention or online learning inferred.",
+  "methods": ["local", "global_residual", "trial_clock"]
+}

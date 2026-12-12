@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "question": "Can a system infer whether two goals require opposite commands, use that relation, withdraw it and rebuild it after silent change? A stable unreachable state or a surviving wrong relation refutes recovery.",
+  "fixture": "One action, success bit only. q=lane+2*goal. Each of 16 context-dependent bodies specifies a unique correct action per q. The original four goal-independent XOR bodies are a subset.",
+  "controller": "Two lanes, each empty, one observation (goal, required action), or a published anchor, relation and last goal. Acquire either goal first, then choose the opposite of the last one. On mismatch to a published command retain just the new observation. No change signal.",
+  "schedule": "After every two probes each lane must have been queried exactly once in that pair. Both orders allowed independently. Enumerate stale starts at pair boundaries.",
+  "audit": "All-path time to a correct published table for every body and pair of lane records. Inspect each command before observing success. Freeze, invert one relation with anchor fixed, test relation transfer and locked-complement counterexample. Retain mixed-history false positives.",
+  "trajectory": [12, 0, 12, 9, 6, 15, 3],
+  "pairs_per_body": 4
+}

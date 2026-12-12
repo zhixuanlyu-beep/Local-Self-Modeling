@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Do the selected free-cell states support actual frozen control of a new joint operation? A late dual-task winner failing any body or goal falsifies sufficiency. Single-task winners control for missing information or decoder training.",
+  "source": "results/free-cells.json.gz",
+  "selection": "All late single-task and late dual-task winners. Freeze both cells and their selected router. No new training or target-dependent encoder input.",
+  "transfer": "New physical output X XOR Y XOR route. Execute both learned goal-zero queries on the same internal packets. A fixed IC XOR adapter combines their answers with the late goal. Only the physical fixture can access the body after encoding.",
+  "interventions": "At the frozen cut, invert neither, low, high or both cell outputs with the body unchanged. Compare every state, prediction, command and physical result to independent replay.",
+  "orders": "First active pair on generation, last on verification. Match complete graphs at each cut."
+}
