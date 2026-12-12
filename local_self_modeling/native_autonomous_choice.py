@@ -32,11 +32,11 @@ def conjunction(circuit, values):
     return result
 
 
-def begin_scan(net, macros, _proposal, *, width):
+def begin_scan(net, macros, _proposal, *, width, cyclic=False):
     clock = registers(width)
     circuit = Circuit()
     frozen = VALUE[-1]
-    exhausted = conjunction(circuit, clock)
+    exhausted = 0 if cyclic else conjunction(circuit, clock)
     advance = conjunction(circuit, (STARTED, circuit.invert(frozen), circuit.invert(exhausted)))
     following = circuit.add(clock, advance)
     gray_before = [circuit.xor(a, b) for a, b in zip(clock, (*clock[1:], 0))]
@@ -105,10 +105,10 @@ def audit_run(spec, rows):
     return site, value, position
 
 
-def initialize(Net, macros, start, width):
+def initialize(Net, macros, start, width, cursor=0):
     net = make_net(Net, macros, start)
-    for label in (*registers(width), STARTED):
-        expose(net, macros, packet(net, macros, 0), label)
+    for index, label in enumerate((*registers(width), STARTED)):
+        expose(net, macros, packet(net, macros, cursor >> index & 1), label)
     return net
 
 

@@ -1,5 +1,7 @@
 # 证据分类
 
+[规则自主形成、原生全宽恢复与持续目标清单](RULE_ORIGIN.md)
+
 - [下一阶段的联合形成证据](NEXT_STAGE.md)汇集全部联合结构、形成代价、统一单元失败、原生变化、结构复用和认识边界。
 - [核心论文](SELF_MODEL.md)对应[局部形成](../results/local-emergence.json.gz)、[自由节点](../results/free-cells.json.gz)、[原生连续运行](../results/native-cycle.json.gz)与[容量下界](../results/late-capacity.json.gz)四份归档。
 - [只看行动成败的连续学习](OUTCOME_MEMORY.md)比较去重、允许重复和静态表，给出全配置判据与 24 种冻结编码。
