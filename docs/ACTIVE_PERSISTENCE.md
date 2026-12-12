@@ -74,3 +74,5 @@ for study in active-cell-persistence active-cell-organization active-cell-parity
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"
 done
 ```
+
+[撤掉总分比较的对照与概率证明](ACTIVE_RECEIPTS.md)中，保护连续成功前缀的五、八单元组分别命中 18/256 和 156/256。逐次遇错就改的两组均未命中，但独立均匀编辑下最终以概率一形成。
