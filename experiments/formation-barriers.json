@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "source": "joint-emergence version 1",
+  "question": "How much temporary performance loss is necessary for formation?",
+  "scope": "All 262144 joint structures in each of the three observation profiles. The original 21 local proposals are available, and score 16 freezes.",
+  "single_step": "Over successful paths minimize the largest positive drop across one edge.",
+  "drawdown": "Over successful paths minimize the largest deficit relative to the running maximum score, initialized to the starting score.",
+  "certificates": "For every start encode both minimum integer tolerances, with 255 for no successful path. Record threshold counts and explicit successful paths with the registered minimal losses. Report failure cycles under positive single-step tolerances whenever present.",
+  "refutations": "Lack of a positive barrier, no threshold-one gain, and equality between the two measures are retained. Pointwise zero barrier must agree with the neutral existential region."
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "baseline": "14b7cd3ef1c36f464f0f18bea7911bb33e30dbd9",
+  "baseline_archive_sha256": "dab417548e7da5a11534d5aea4b4871b65ce82db0d2b7fd170a19a83be86e7ed",
+  "question": "Which formation guarantees survive when the encoder and action table change under the same outcome pressure?",
+  "profiles": ["standard", "repaired", "blocked"],
+  "structure": "16 * framework wiring identifier + four-bit action table. Bit address 2 * committed signal + late goal. 262144 structures per profile.",
+  "edits": "Replace exactly one of three four-way selectors, flip one of eight encoder bits, or flip one of four action bits. 21 distinct proposals.",
+  "training_interface": "Reset for each of the 16 framework contexts. Read the actuator and two observation pulses through the selected ports, commit a signal, then receive the goal. Issue exactly one selected command. The search can use only the returned success bits and local proposals. The host enumerates contexts, supplies the ports and records evidence.",
+  "rules": ["strict", "neutral", "random"],
+  "acceptance": "Accept a greater score, a greater or equal score, or any score, respectively. Choose uniformly among enabled edits for probability claims. No rejection self-loop.",
+  "stop": "A score of 16 freezes immediately. Every finite maximal path ending below 16 and every infinite path avoiding 16 fails.",
+  "certificates": "Per start: shortest successful length, worst successful length if all paths succeed, and shortest distance to a region with no successful path. Record all dead ends, canonical two-cycles, and zero start witnesses. Negative one denotes no finite certificate.",
+  "controls": "Use the pinned local-emergence archive, comparing every wiring's maximum over 16 action tables. Lift each old region to all 16 initial tables per wiring. Distinguish new strict dead ends from dead ends also present with autotuning. Retain blocked observational aliases.",
+  "interactions": "Search independent pairs of edits for a combined benefit when neither edit improves on its own. Also search for a benefit greater than the sum of the individual benefits when both edits improve. Record the first witness or a null result.",
+  "interventions": "For each frozen winner, read the goal-zero command as a prediction before reveal. For each context independently execute the chosen command and an intervention with the frozen signal inverted after the same acquisition history.",
+  "refutations": "Retain failure to form from zero, empty winning regions, lack of an intervention effect, and missing interaction witnesses. A score mismatch or invalid certificate invalidates the archive."
+}
