@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "source": "native-local-search version 1",
+  "question": "Can a bounded native search and deployment run without the host attaching stages during the trace?",
+  "control": "Prewire an unrolled three-block graph that calibrates a one-edit predecessor of the first standard winner, accepts that edit under strict improvement, then receives a proposal while frozen and redeploys the retained structure. Install every acquisition, action, receipt accumulator, mutation and retention stage before reduction.",
+  "inputs": "Supply the fixed proposal literals during construction and the 48 goals in the registered case order after verifying that each pre-goal signal is ready. Audit ports may be read and erased; no host code changes the remaining graph.",
+  "checks": "Compare first-in and last-in active-pair schedules, all 48 receipt traces, every persistent-state checkpoint and the final stripped port graph."
+}
