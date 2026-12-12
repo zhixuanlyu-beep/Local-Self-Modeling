@@ -7,7 +7,7 @@ for study in joint-emergence joint-protection formation-barriers local-explorati
     structural-recovery model-reuse structural-traps recovery-confirmations self-boundary boundary-minima model-of-model \
     rule-formation receipt-retention mutable-retention rule-transfer retention-budget \
     active-cells active-cell-bound active-cell-neighbors active-cell-five active-cell-five-search \
-    active-cell-persistence active-cell-organization active-cell-parity active-cell-parity-timing active-cell-receipts active-cell-protection active-cell-latches active-cell-components active-cell-locks; do
+    active-cell-persistence active-cell-organization active-cell-parity active-cell-parity-timing active-cell-receipts active-cell-protection active-cell-latches active-cell-components active-cell-locks active-cell-exits; do
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"
 done
 for study in native-joint-emergence native-local-search native-autonomous-choice \

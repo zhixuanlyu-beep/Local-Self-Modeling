@@ -28,3 +28,14 @@ class ComponentTests(unittest.TestCase):
         archive["prefix"][0]["from_blank"].pop()
         with self.assertRaises(EvidenceError):
             active_cell_locks_reference.verify(archive)
+
+    def test_equal_score_escapes(self):
+        from local_self_modeling import active_cell_exits, active_cell_exits_reference
+        archive = read_validation(ROOT / "results/active-cell-exits.json.gz")
+        self.assertEqual(archive, active_cell_exits.evidence())
+        self.assertEqual(archive["prefix"]["size"], 648)
+        self.assertEqual(len(archive["veto"]["edits"]), 6)
+        self.assertEqual(active_cell_exits_reference.verify(archive), 2)
+        archive["prefix"]["size"] -= 1
+        with self.assertRaises(EvidenceError):
+            active_cell_exits_reference.verify(archive)

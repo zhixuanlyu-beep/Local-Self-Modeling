@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 from .active_cell_components import build_from_blank, compile_walk, search, sources
 from .active_cells import acquire, deploy, variant
+from .evidence import EvidenceError
 from .joint_emergence import protocol
 from .undifferentiated_cells import ACTUATOR, update
 
@@ -27,7 +28,8 @@ def gate(state):
 def coverage(binary, row):
     code = bytes(sum(row["cells"], []) + row["outputs"])
     raw = check_output([binary], input=code)
-    assert raw[2] == ord("C")
+    if raw[2:3] != b"C":
+        raise EvidenceError("expected closed source component")
     domain = {(tuple(tuple(raw[j:j+3]) for j in range(i, i+15, 3)), tuple(raw[i+15:i+19]))
               for i in range(3, len(raw), 19)}
     start = tuple(map(tuple, row["cells"])), tuple(row["outputs"])
@@ -76,10 +78,6 @@ def evidence():
             result = search(binary, rule, row)
             prefix.append(result)
             if result["outcome"] == "closed":
-                # Select the release unit while blank and connect it last.
-                path = build_from_blank(row)
-                path.remove(109)
-                path.remove(44)
-                result["from_blank"] = [109, *path, 44]
+                result["from_blank"] = build_from_blank(row)
                 break
     return dict(protocol("active-cell-locks"), entry=build_from_blank(first), selections=selections, prefix=prefix)

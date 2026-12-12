@@ -40,7 +40,8 @@ def main(argv: list[str] | None = None) -> int:
                       "receipt-retention", "mutable-retention", "rule-transfer", "retention-budget", "active-cells",
                       "active-cell-bound", "active-cell-neighbors", "active-cell-five", "active-cell-five-search",
                       "active-cell-persistence", "active-cell-organization", "active-cell-parity",
-                      "active-cell-parity-timing", "active-cell-receipts", "active-cell-components", "active-cell-locks", "active-cell-protection", "active-cell-latches")
+                      "active-cell-parity-timing", "active-cell-receipts", "active-cell-components", "active-cell-locks",
+                      "active-cell-exits", "active-cell-protection", "active-cell-latches")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
@@ -309,6 +310,9 @@ def main(argv: list[str] | None = None) -> int:
                     from functools import partial
                     evidence = partial(evidence, sticky=True)
                     audit_study = partial(audit_study, sticky=True)
+            elif args.study == "active-cell-exits":
+                from .active_cell_exits import evidence
+                from .active_cell_exits_reference import verify as audit_study
             elif args.study == "active-cell-locks":
                 from .active_cell_locks import evidence
                 from .active_cell_locks_reference import verify as audit_study

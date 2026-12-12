@@ -2,6 +2,7 @@
 
 [规则自主形成、原生全宽恢复与持续目标清单](RULE_ORIGIN.md) · [连续恢复与五单元界](ACTIVE_LIFETIME.md) · [从空白形成与奇偶编码](ACTIVE_PERSISTENCE.md)
 
+- [五单元永久失败反例](ACTIVE_COMPONENTS.md)核验从空白到封闭分量的路径、目标前选择和逐项干预。
 - [联合保护](JOINT_PROTECTION.md)逐点判定全保护和前缀保护的概率一成功区域，给出永久失败的结构判据。
 - [撤掉总分](ACTIVE_RECEIPTS.md)、[内部选择保护](ACTIVE_PROTECTION.md)与[持续锁存](ACTIVE_LATCHES.md)比较同质材料的有限预算表现、同历史干预和最终形成条件。
 - [下一阶段的联合形成证据](NEXT_STAGE.md)汇集全部联合结构、形成代价、统一单元失败、原生变化、结构复用和认识边界。

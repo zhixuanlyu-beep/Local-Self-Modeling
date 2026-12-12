@@ -47,13 +47,18 @@ def evidence():
 
 
 def build_from_blank(row):
-    # Leave cell zero's first input disconnected until the final edit.
-    path = []
+    # Select the release unit first. Leave its first input disconnected
+    # until the end so the XOR release table stays silent during assembly.
+    release = row["outputs"][2]
+    path = [108 + release - 1] if release else []
     for i, (left, right, table) in enumerate(row["cells"]):
-        if left and i:
+        if left and i and i != release:
             path.append(20*i + left-1)
         if right:
             path.append(20*i + 8 + right-1)
         path.extend(20*i + 16 + j for j in range(4) if table >> j & 1)
-    path.extend(100 + 4*i + v-1 for i, v in enumerate(row["outputs"]) if v)
-    return path + [row["cells"][0][0]-1]
+    path.extend(100 + 4*i + v-1 for i, v in enumerate(row["outputs"]) if v and i != 2)
+    # Preserve the original witness order, finishing cell zero just before release.
+    if release and row["cells"][0][0]:
+        path.append(row["cells"][0][0]-1)
+    return path + [20*release + row["cells"][release][0]-1]

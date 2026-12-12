@@ -19,7 +19,8 @@ int mask(const Node& node) {
     return node.receipts(probes,missed);
 }
 
-int main() {
+int main(int argc, char**) {
+    bool total = argc == 2;
     Node start;
     if (fread(start.code.data(),1,19,stdin)!=19) return 2;
     int required=mask(start);
@@ -34,7 +35,7 @@ int main() {
             Node v=queue[i];
             v.edit(edit);
             int bits=mask(v);
-            if ((bits & required)!=required) continue;
+            if (total ? __builtin_popcount(bits)<14 : (bits & required)!=required) continue;
             if (bits==65535) {
                 putchar('W');
                 std::vector<int> route{edit};
