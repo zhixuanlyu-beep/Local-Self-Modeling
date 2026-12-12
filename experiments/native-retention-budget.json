@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can one sealed IC recipe drive the active rule program, its mutable retention gate and finite resource counter without host intervention?",
+  "extension": "Use native-rule-reuse with all 21 bits mutable, plus four bits of consumed reserve (0 to 15), cost one, successful return one. The deadline and resource law are fixed in the recipe. The environment supplies independent time-indexed noise positions even on retained tasks.",
+  "budget": "Run seed 0 from all zero for 48 ordinary tasks. Challenge a zero program initialized with gate 7 for 17 tasks of seed 1. Finally start from previously archived successful program 150833 and gate 7, test 16 ordinary tasks followed by 17 with deployed effect inverted and unchanged probes, using seed 2. No writes or resets within a stream. Include both FIFO and LIFO, copy then activate.",
+  "host": "One initial graph installation, then a generic request and fixed physical data, noise position, delayed query and goal. No score read to decide a write or schedule.",
+  "criteria": "Check every pregoal observation, release, action, result, depletion, mutation, final retained graph and resource cleanup against a scalar finite-state model. Preserve all failures. This is an integration and depletion trial; formation or recovery within these short windows is not assumed."
+}
