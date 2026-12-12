@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "question": "Can a finite system identify the limits of its current predictions using only its own receipt history?",
+  "domain": "Four independent binary task answers, all 16 true words, all 16 starting prediction words, and all 16 patterns of available task checks.",
+  "rule": "Issue the currently predicted binary command at every available task check. A receipt states whether that command was physically correct. Retain the compatible finite hypotheses. Report each task's remaining answers, whether the current prediction is supported, whether a probe is necessary for a guaranteed action, and which queries remain blocked.",
+  "controls": "Compare sound answers, false confirmation from treating absent checks as agreement, and permanent refusal if the task remains unavailable. For self-reference issue a binary prediction of a subsequent action chosen to oppose the disclosed prediction and enumerate all fixed points.",
+  "success": "A verbal or exact prediction is certified only when all hypotheses compatible with received evidence agree. Second-order answers are statements about this finite model class."
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "question": "Can reactivating old frozen models reduce recovery action cost when body laws recur?",
+  "source": "structural-recovery version 1, with the same four policies and local domain",
+  "schedules": [["standard", "actuator0_inverted", "observation_inverted", "standard", "actuator0_inverted", "observation_inverted"], ["standard", "swapped", "blocked", "swapped", "standard"]],
+  "comparison": "Match every recall epoch to its retain-only counterpart. Preserve improvements, losses, and nonidentification when no policy can form."
+}

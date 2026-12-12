@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "When does a prior joint structure help or obstruct forming again after changes in the body?",
+  "domain": "Keep the standard winner's sensor and two latch selectors. Vary the eight encoder bits and four action bits, with exactly one flipped bit per proposal. Exhaust all 4096 structures if no score reaches 16.",
+  "schedules": [["standard", "actuator0_inverted", "swapped", "observation_inverted", "blocked", "standard"], ["standard", "swapped", "blocked", "observation_inverted", "actuator0_inverted", "swapped"]],
+  "policies": ["reset", "retain", "retain_history", "recall"],
+  "policy_details": "Test the last deployed structure for up to sixteen contexts to observe the first failure. Reset searches from zero, retain from the last publication, retain_history prioritizes edit positions that improved the last successful DFS path, and recall tries up to three distinct previous publications newest first. Revalidate recalled structures under the current body. If no valid record is found run local depth-first traversal with a cursor and visited set.",
+  "host": "Supply observations, late goals and physical outcomes. Search consumes only binary receipts. Count deployment, cached-model checks and recovery actions separately, record failed epochs and keep their trajectories."
+}

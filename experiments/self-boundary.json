@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Which anonymous component is identifiable as an action coupler, and which physical effects are indistinguishable from context?",
+  "domain": "Three anonymous binary components across all six assignments to action gain, background disturbance and observation bias, and all eight component bit vectors. A shared disturbance modifier may follow the current command.",
+  "receipt": "For command c and optional forced toggle of an anonymous component, return (action gain AND c) XOR background XOR observation bias XOR (shared modifier AND c). No identity labels are supplied to the analysis of observed histories.",
+  "contracts": ["passive", "active", "repeat", "component_intervention", "shared_change"],
+  "protocol": "Passive sends only zero. Active sends zero and one. Repeat sends each twice under a fixed condition. Component intervention also probes both commands with each single component toggled. Shared change repeats this intervention census allowing the shared modifier to vary between worlds.",
+  "checks": "Group complete transcripts, report all compatible physical gain values and compatible component roles, and give example equivalent worlds. Compare the effect under the declared action and intervention contract to the hidden physical action effect."
+}
