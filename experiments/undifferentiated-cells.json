@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "question": "Can identical finite Boolean cells acquire memory, predictive and control roles through action receipts?",
+  "profiles": ["standard", "repaired", "blocked"],
+  "cell": "Two ordered input selectors and a four-entry truth table. All cells can read zero, the selected profile's sample, actuator, late goal or any previous cell state including their own. All states reset to zero for each task. Output selector can read any cell.",
+  "schedule": "Two synchronous old-value updates using consecutive observations. The goal wire is held at zero until after the pre-goal snapshot. Then remove the sample, deliver the goal and update once. Read the selected cell as the command.",
+  "formation": "Only actual action receipts score a structure over all sixteen framework contexts. Freeze once all succeed. Enumerate all structures with two cells in all profiles. For three and four cells use the standard profile, all-zero starts, RNG seeds 0 through 255 and at most 4096 uniformly chosen edits per seed, accepting score ties and improvements. Record every proposal and receipt including failures.",
+  "functional_analysis": "Use independent replay of minimal cell subsets that predict the queried effect before the goal, retain the prediction under one additional sample-free tick, and affect the late action on matched flips. Also test zeroing subsets, blocking each outgoing cell signal, exchanging pre-goal histories at fixed actuator, and swapping the actuator after freezing.",
+  "measurements": "Report exact counts for the two-cell space, sampled frequencies for larger spaces, evidence of distributed or redundant predictive sets, observed role overlap and frozen transfer. No preassigned cell role or extra control information.",
+  "refutations": "Retain zero successes, unsuccessful seeds, absence of functional separation and failed transfer. Do not infer large-system absence from sampling."
+}
