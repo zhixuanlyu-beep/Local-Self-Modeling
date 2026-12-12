@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Is a parity node necessary at the five-cell minimum? Can unused query sequences address parity through the original deployment port?",
+  "extension": "All five-cell winners in active-cell-organization exhibited parity and all tested transfer scores were 4/8. Test structural necessity after seeing these observations; this is explanatory follow-up.",
+  "scope": "The exact timing and signals of active-cells, with no additional direct query channel at the goal tick. Analyze the two input branches feeding the final binary combination M. A query-sensitive branch is a two-essential-input table on query and one frozen binary body function; a query-independent branch may provide an arbitrary body function. M must recover the queried effect (absorb the final polarity into M).",
+  "budget": "Enumerate all 16 possible four-body columns for each source, all 16 tables for a sensitive branch, all 16 combining tables. Consider one sensitive branch with an arbitrary second column, and two sensitive branches. Archive every solution plus category counts. Independently check each against all eight body/query inputs.",
+  "criteria": "Test whether in every single-sensitive solution its source equals parity or its complement, and in every dual-sensitive solution one branch reads the first effect and varies at query zero, while the other reads the second and is then constant. Couple this to the separate five-cell timing proof. A counterexample prevents that inference.",
+  "upper_control": "Test six cells [[1,1,3],[4,0,12],[5,2,11],[4,2,7],[6,7,7],[8,3,6]] with selectors [3,5,5,5] in the original task. Check all four frozen columns for parity and both 01 and 10 transfer scores. This supplied circuit tests expressivity only."
+}
