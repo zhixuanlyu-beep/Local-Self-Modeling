@@ -91,5 +91,20 @@ class RuleFormationTests(unittest.TestCase):
             self.assertEqual({row["terminal_cells"] for row in rows}, {120})
             self.assertTrue(all(row["retained_score"] < 16 for row in failure["orders"][order]))
 
+    def test_reused_template_and_retained_program(self):
+        for run in archived("native-rule-reuse")["runs"]:
+            for order in run["orders"].values():
+                self.assertEqual((order["cells"], order["pairs"]), (2031, 585))
+                self.assertEqual({row[-1] for row in order["rows"]}, {2085})
+                if run["seed"] == 9:
+                    self.assertEqual({row[3] for row in order["rows"][12:]}, {150833})
+
+    def test_resource_stability_and_drift(self):
+        report = archived("retention-budget")
+        self.assertEqual([(sum(g["good"] for g in b["gates"]), sum(g["bad"] for g in b["gates"]))
+                          for b in report["budgets"]], [(0, 0), (160, 0), (160, 166768)])
+        self.assertEqual(sum(all(epoch["entry"] is not None for epoch in r["epochs"])
+                             for r in report["runs"]), 1)
+
     def test_register_algebra(self):
         self.assertTrue(all(advance(seed) == stride(seed) for seed in range(65536)))

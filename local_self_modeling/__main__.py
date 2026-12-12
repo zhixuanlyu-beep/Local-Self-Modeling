@@ -25,16 +25,18 @@ def main(argv: list[str] | None = None) -> int:
     framework_trace.add_argument("--profile", required=True)
     framework_trace.add_argument("--seed", type=int, required=True)
     framework_trace.add_argument("--output", type=Path, required=True)
+    autonomous_studies = ("native-autonomous-choice", "native-reusable-router", "native-reusable-controller",
+                          "native-cyclic-scan", "native-rule-formation", "native-wide-formation", "native-rule-reuse")
     native_studies = ("native-cycle", "native-cycle-closure", "native-overlap", "native-bounded",
                       "native-credits", "native-goal-relation", "native-free-transfer",
-                      "native-joint-emergence", "native-local-search", "native-autonomous-choice",
-                      "native-reusable-router", "native-reusable-controller", "native-cyclic-scan", "native-rule-formation", "native-wide-formation")
+                      "native-joint-emergence", "native-local-search", *autonomous_studies)
     finite_studies = ("local-emergence", "free-cells", "outcome-memory", "active-outcomes",
                       "goal-relation", "late-capacity", "physical-evidence-audit",
                       "joint-emergence", "formation-barriers", "local-exploration", "undifferentiated-cells",
                       "undifferentiated-cells-timing", "undifferentiated-cells-formation", "structural-recovery", "model-reuse",
                       "self-boundary", "model-of-model", "structural-traps",
-                      "boundary-minima", "recovery-confirmations", "cell-ablation", "rule-formation", "receipt-retention", "mutable-retention", "rule-transfer")
+                      "boundary-minima", "recovery-confirmations", "cell-ablation", "rule-formation",
+                      "receipt-retention", "mutable-retention", "rule-transfer", "retention-budget")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
@@ -190,8 +192,10 @@ def main(argv: list[str] | None = None) -> int:
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
             return 0
-        if args.study in ("native-autonomous-choice", "native-reusable-router", "native-reusable-controller", "native-cyclic-scan", "native-rule-formation", "native-wide-formation"):
-            if args.study == "native-wide-formation":
+        if args.study in autonomous_studies:
+            if args.study == "native-rule-reuse":
+                from . import native_rule_reuse as autonomous_study
+            elif args.study == "native-wide-formation":
                 from . import native_wide_formation as autonomous_study
             elif args.study == "native-rule-formation":
                 from . import native_rule_formation as autonomous_study
@@ -285,6 +289,9 @@ def main(argv: list[str] | None = None) -> int:
                 from .undifferentiated_cells_formation import evidence, verify as audit_study
             elif args.study == "structural-traps":
                 from .structural_traps import evidence, verify as audit_study
+            elif args.study == "retention-budget":
+                from .retention_budget import evidence
+                from .retention_budget_reference import verify as audit_study
             elif args.study == "rule-transfer":
                 from .rule_transfer import evidence
                 from .rule_transfer_reference import verify as audit_study

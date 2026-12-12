@@ -4,10 +4,10 @@ set -eu
 upstream=${1:?provide path to local-native-computing}
 for study in joint-emergence formation-barriers local-exploration undifferentiated-cells \
     undifferentiated-cells-timing undifferentiated-cells-formation cell-ablation \
-    structural-recovery model-reuse structural-traps recovery-confirmations self-boundary boundary-minima model-of-model rule-formation receipt-retention mutable-retention rule-transfer; do
+    structural-recovery model-reuse structural-traps recovery-confirmations self-boundary boundary-minima model-of-model rule-formation receipt-retention mutable-retention rule-transfer retention-budget; do
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"
 done
 for study in native-joint-emergence native-local-search native-autonomous-choice \
-    native-reusable-router native-reusable-controller native-cyclic-scan native-rule-formation native-wide-formation; do
+    native-reusable-router native-reusable-controller native-cyclic-scan native-rule-formation native-wide-formation native-rule-reuse; do
     python -m local_self_modeling verify --study "$study" --upstream "$upstream" "results/$study.json.gz"
 done
