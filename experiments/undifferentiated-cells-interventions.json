@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "source": "undifferentiated-cells-formation version 1",
+  "scope": "Analyse every general seeded winner and every perfect structure in the registered topology-control census.",
+  "causal_tests": "Block a node's outgoing state at every tick by replacing its fanout edges by zero. Exchange frozen history with the matched history in which only the selected actuator effect differed. Match goals and available inputs. Preserve the intervention outcomes.",
+  "holdout": "From the frozen history read the circuit's goal-zero command in a dry run with no physical actuation. Use it to predict the outcome of either actuator command. Also preserve late actuator-swap and parity performance. The forced-command readout uses the registered XOR semantics as an explicit interpretation contract.",
+  "damage": "For every single local change from each winner, evaluate the damaged structure and all single local repairs in registered order. Record the first successful repair's actual action budget and all equally local repairs. Summarize role and recovery differences descriptively for finite samples."
+}
