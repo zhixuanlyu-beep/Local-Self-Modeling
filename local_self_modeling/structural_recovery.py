@@ -3,7 +3,6 @@
 from functools import lru_cache
 
 from . import framework_reference as reference
-from .evidence import check_replay
 from .formation_barriers import source_archive
 from .framework import BITS, CONTEXTS, SLOTS, BodyEpisode, acquire, assemble
 from .joint_emergence import command, protocol
@@ -181,5 +180,5 @@ def evidence(study="structural-recovery"):
 
 
 def verify(report, study="structural-recovery"):
-    check_replay(report, report_for(study, independent, reference_search), study)
-    return sum(len(trace) for run in report["runs"] for trace in run["traces"].values())
+    from .structural_recovery_reference import verify as replay
+    return replay(report, study)

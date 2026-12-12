@@ -33,7 +33,8 @@ def main(argv: list[str] | None = None) -> int:
                       "goal-relation", "late-capacity", "physical-evidence-audit",
                       "joint-emergence", "formation-barriers", "local-exploration", "undifferentiated-cells",
                       "undifferentiated-cells-timing", "undifferentiated-cells-formation", "structural-recovery", "model-reuse",
-                      "self-boundary", "model-of-model", "structural-traps")
+                      "self-boundary", "model-of-model", "structural-traps",
+                      "boundary-minima", "recovery-confirmations", "cell-ablation")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
@@ -278,6 +279,12 @@ def main(argv: list[str] | None = None) -> int:
                 from .undifferentiated_cells_formation import evidence, verify as audit_study
             elif args.study == "structural-traps":
                 from .structural_traps import evidence, verify as audit_study
+            elif args.study == "cell-ablation":
+                from .cell_ablation import evidence, verify as audit_study
+            elif args.study == "boundary-minima":
+                from .boundary_minima import evidence, verify as audit_study
+            elif args.study == "recovery-confirmations":
+                from .recovery_confirmations import evidence, verify as audit_study
             elif args.study == "self-boundary":
                 from .self_boundary import evidence, verify as audit_study
             elif args.study == "model-of-model":

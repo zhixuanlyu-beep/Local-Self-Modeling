@@ -6,7 +6,7 @@
 
 [原问题的回答](docs/ANSWER.md) · [核心论文与证明](docs/SELF_MODEL.md) · [研究路线](docs/RESEARCH_PROGRAM.md) · [分类证据索引](docs/EVIDENCE_INDEX.md)
 
-[五阶段验收与证据边界](docs/MILESTONES.md) · [联合形成、探索与原生重组的新证据](docs/NEXT_STAGE.md)
+[五阶段验收与证据边界](docs/MILESTONES.md) · [联合形成、探索与原生重组的新证据](docs/NEXT_STAGE.md) · [计划复核与补验](docs/NEXT_STAGE.md#对原计划的复核)
 
 ## 主要发现
 

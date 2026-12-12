@@ -85,7 +85,8 @@ def verify_runs(rows, n):
         seed = row["seed"]
         random = Random(seed)
         structure = 0
-        best = 8
+        nodes, output = read_structure(structure, n)
+        best = points(word_trace(nodes, output, "standard")[1])
         encoded = row["history"]
         # Length follows the padded base64 representation, then the replay checks the stop.
         bytes_count = len(encoded) // 4 * 3 - (len(encoded) - len(encoded.rstrip("=")))

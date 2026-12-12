@@ -75,7 +75,7 @@ def score(cells, output, advance):
 def sample(seed, advance, edit):
     generator = Random(seed)
     cells, output = INITIAL, 0
-    best = 8
+    best = score(cells, output, advance)
     trace = bytearray()
     for _ in range(LIMIT):
         if best == 16:
