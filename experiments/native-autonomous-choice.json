@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "source": "native-local-search version 1",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can a native graph cover a finite local structure domain without external proposal ordinals or host acceptance decisions?",
+  "design": "Store a native binary counter and started bit with the retained structure and receipt score. Evaluate the starting structure first. Thereafter generate the next reflected Gray edit from the current and incremented native counter. While open and before exhaustion, admit every new proposal. Freeze on 16; a frozen block retests the deployed structure and resets the clock so failing deployment automatically begins a new scan from the retained structure.",
+  "reduced_domain": "Scan four native action bits at the first standard perfect wiring, starting with action table zero. The standard schedule includes a complete scan budget, repeated deployment, physical command inversion, and a second complete budget. Include a blocked observation control and drive two native reduction orders.",
+  "full_domain": "Exhaustively check the adjacency and coverage theorem for all 262144 Gray positions. Independently replay the first eight native blocks from full structural zero. The native execution budget is fixed before scoring. The host attaches only the fixed stage templates and supplies exogenous bodies and late goals.",
+  "termination": "Each scored block terminates on the finite gamma/epsilon fragment. An open stable scan terminates or exhausts within the declared finite size. Receipt effects and geometry must be stable within a block. Uniform stochastic choice, a host-free clock and complete native reduction over all 262144 blocks are outside this study."
+}
