@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
                       "active-cell-persistence", "active-cell-organization", "active-cell-parity",
                       "active-cell-parity-timing", "active-cell-receipts", "active-cell-components", "active-cell-locks",
                       "active-cell-exits", "active-cell-detours", "active-cell-overwrite",
-                      "active-cell-reset", "active-cell-shadow", "active-cell-width", "active-cell-width-residual",
+                      "active-cell-reset", "active-cell-shadow", "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
@@ -312,6 +312,8 @@ def main(argv: list[str] | None = None) -> int:
                     from functools import partial
                     evidence = partial(evidence, sticky=True)
                     audit_study = partial(audit_study, sticky=True)
+            elif args.study == "active-cell-width-retry":
+                from .active_cell_width_retry import evidence, verify as audit_study
             elif args.study == "active-cell-width-residual":
                 from .active_cell_width_residual import evidence
                 from .active_cell_width_residual_reference import verify as audit_study

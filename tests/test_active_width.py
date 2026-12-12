@@ -36,3 +36,26 @@ class FixedWidthTests(unittest.TestCase):
             damaged[field] = None
             with self.assertRaises(EvidenceError):
                 reference.audit((nodes, ports), damaged, "boundary", 0)
+
+    def test_residual_and_retry(self):
+        from local_self_modeling import active_cell_width_residual_reference as residual
+        from local_self_modeling import active_cell_width_retry as retry
+        archive = read_validation(ROOT / "results/active-cell-width-residual.json.gz")
+        rows = archive["routes"]
+        self.assertEqual(len(rows), 124)
+        self.assertEqual(sum(r["tested"] for r in rows), 1091052)
+        self.assertEqual(sum(r["outcome"] == "reset" for r in rows), 118)
+        self.assertTrue(all(r["tested"] == 65536 for r in rows if r["outcome"] == "unknown"))
+        for record in (rows[0], rows[-1]):
+            groups = read_validation(ROOT / "results/active-cell-protection.json.gz")["groups"]
+            source = groups[0 if record["size"]==5 else 5]["runs"][record["seed"]]
+            residual.audit(source, record)
+            with self.assertRaises(EvidenceError):
+                residual.audit(source, dict(record, tested=0))
+        followup = read_validation(ROOT / "results/active-cell-width-retry.json.gz")
+        self.assertEqual(followup, retry.evidence())
+        self.assertEqual(retry.verify(followup), 6)
+        self.assertTrue(all(r["outcome"] == "reset" for r in followup["routes"]))
+        followup["routes"][0]["tested"][0][1] = ""
+        with self.assertRaises(EvidenceError):
+            retry.verify(followup)

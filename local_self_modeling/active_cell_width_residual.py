@@ -37,10 +37,10 @@ def frontier(state):
     return None, tested
 
 
-def witness(seed, cells, ports, assembly):
+def witness(seed, cells, ports, assembly, search=frontier):
     n = len(cells)
     state = tuple(map(tuple, cells)), tuple(ports)
-    prefix, tested = frontier(state)
+    prefix, tested = search(state)
     result = dict(size=n, seed=seed, tested=tested)
     if prefix is None:
         return dict(result, outcome="unknown")

@@ -54,10 +54,10 @@ def frontier(start):
     return None, tested
 
 
-def audit(row, record):
+def audit(row, record, search=frontier):
     state = row["cells"], row["outputs"]
     n = len(state[0])
-    prefix, count = frontier(state)
+    prefix, count = search(state)
     fields = dict(size=n, seed=row["seed"], tested=count)
     if prefix is None:
         check_replay(record, dict(fields, outcome="unknown"), "censored start")
