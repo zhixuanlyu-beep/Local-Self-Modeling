@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Does any frozen homogeneous circuit tolerate actual deletion of a node or a change in goal timing?",
+  "extension": "Single fanout cuts leave the output in place and forced command XOR decoding reuses the original truth table. Measure deletion, all coalition inversions and delayed deployment directly.",
+  "archive_sha256": "5a2fa2cd81195cabffac68ecbc85ee50df0a6dff395e35821a83409cae9d44c8",
+  "budget": "All four general and ten topology-control winners of undifferentiated-cells-formation, all sixteen contexts. For every mask 0..15 flip the specified frozen nodes immediately before the goal. Separately remove those nodes throughout execution, tying missing inputs to zero. No output rewiring. Removing the output yields no command (null).",
+  "access": "No refitting. The host supplies the registered standard pulses and phase, optionally 0, 1, 2 or 3 additional sample-free zero-phase ticks before the late goal. Causal interventions and body labels are only used by the offline evaluator.",
+  "criterion": "Preserve all receipt masks. Only 16 of 16 successes count as preserved function. Test delays independently of flips and deletions. Loss of every nonempty deletion, or every positive delay, is admissible. A successful delay establishes timing tolerance only."
+}
