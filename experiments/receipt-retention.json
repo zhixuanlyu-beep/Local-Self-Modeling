@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Can a program that chooses its own probes, stores evidence and decides to release emerge without an outer fitness sum, a best score, or a host freeze test?",
+  "source": "Same 18-bit inner material as rule-formation. Start from zero. Never hand the program or mutation gate any body labels or history of scores. Every trial resets only the two slots and previous probe pair.",
+  "pressure": "Environment presents one task from a repeating cycle of 16 (body bits, actuator, goal in lexical order). A successful deployment leaves the program unchanged. On failed delivery a local noise source toggles one uniformly chosen program bit. No best record, cumulative comparison, rollback or explicit freeze signal. The two-pulse delivery deadline and the survival bias are external.",
+  "controls": "Compare the deadline contract with a gate that mutates only on explicit failed commands. Under the latter, two probes without release leave the program unchanged. Archive every per-program 16-bit success and nonrelease mask and all stable programs under each contract, including silent failures.",
+  "budget": "For each contract run seeds 0..31 with Python Random(seed) for exactly 32768 tasks per seed. Draw randrange(18) only when mutating. Save all transitions, including stationary suffixes, as byte codes 0..17 for a flipped bit, 18 for successful delivery and 19 for tolerated silence. Identify the first entry into a stable program offline and retain censored paths.",
+  "claims": "A stable program never mutates under any of the sixteen inputs. Compare its set to complete task success. For the deadline gate give an exact probability-one argument from any starting word and cycle phase under independent uniform draws; distinguish that theorem from finite seed frequencies. Preserve the zero-program counterexample under tolerated silence. No claim of inventing utility from nothing."
+}
