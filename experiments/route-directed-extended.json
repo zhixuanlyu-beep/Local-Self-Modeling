@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "motivation": "Original directed search missed with best rejected prefix 115 at low address and best high score 112/116. Keep both nulls. Seek longer accepted continuations for 0 and deeper local optima for 3.",
+  "scope": "Use the same route-directed activation test and scalar closure checks. For 0 use 64 seeds starting at 32, up to 262144 programs each and 2048 further trials per qualifying program pair. First 116 trial ordinals probe direct children, then restart from the pair and walk accepted local edits. For 3 use 64 seeds starting at 32, each up to 131072 optimization proposals with restarts every 32768, random changes and occasional two-edit jumps. Search scores count neighbors with first failure at a current success. Save best state and progress measures even on failure. Stop on a certified candidate per seed. Offline optimization only. If a path succeeds check its applicability to all prior unresolved frozen restarts with that one missing slot and retain all unclassified cases."
+}
