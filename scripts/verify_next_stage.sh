@@ -20,6 +20,6 @@ for study in joint-emergence joint-protection formation-barriers local-explorati
 done
 for study in native-joint-emergence native-local-search native-autonomous-choice \
     native-reusable-router native-reusable-controller native-cyclic-scan native-rule-formation native-wide-formation \
-    native-rule-reuse native-retention-budget native-lifetime native-lifetime-paired native-compact-forecast native-compact-changes; do
+    native-rule-reuse native-retention-budget native-lifetime native-lifetime-paired native-compact-forecast native-compact-changes native-compact-lowering native-compact-cost; do
     python -m local_self_modeling verify --study "$study" --upstream "$upstream" "results/$study.json.gz"
 done
