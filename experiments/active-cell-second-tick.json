@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "Does the causal cone admit a legal path to a winner at every fixed width n>=18 under independent uniform proposals with overwrite protection?",
+  "extension": "Use a first-only release follower as a clock, allow socket matching only where a second probe is needed, and in a saturated four-level action tree merge two equal second-tick functions or reprogram a first-only leaf to duplicate one. Establish a bound or keep failure witnesses.",
+  "access": "Unmodified active-cell-protection internal arm. All rewiring proofs use offline full program knowledge. The online rule receives only pre-goal selection and task successes, and never uses the proof path.",
+  "scope": "For n=18, test 256 random programs in the active-cell-reuse format. Also 1024 depth-saturating programs: same random inputs then overwrite nodes 0..6 inputs with heap children; nodes 7..14 take [1,20] or [1,21] alternating, release 15 reads [20,21], socket and command are 16 and 17, action 0. Repeat the binary tree with all 16 combinations of two fringe signatures (receipt and zero inputs) and all four choices of socket 0,1,16,17 at each of 16 seeds. Core tables 0..6 use XOR except node 1 XNOR. Release table XOR. Nodes 7..14 retain random tables. Also check the 512 archived size-five and eight internal starts as sufficient tests. Include boundary tests for the proof branches not sampled. Exhaust abstract row coverage for pairs of missing signatures.",
+  "certificates": "Check a uniform finite bound, independent scalar replay, all histories through gate silencing on every constructed path, edit ordinals, pulse stream digest, reset, and first perfect confirmation. Preserve unknowns. Keep active-cell-reuse unchanged.",
+  "refutations": "Any uncovered abstract branch or invalid edge refutes the proposed proof. Sampling cannot imply a universal result. No minimal-width assertion."
+}
