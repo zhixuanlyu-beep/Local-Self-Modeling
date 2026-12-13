@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "question": "Is the learned positive-address pattern alone sufficient at inversion? Are exact positive strengths required?",
+  "selection": "Same 11 pre-inversion stable runs as active-cell-forecast-carry with the cold cap 4096 rule. Unaltered full prefix and RNG, circuit, gate and history. At the reversal only, transform the four strengths. Keep cap 4096 for all subsequent learning.",
+  "interventions": "Compare identity, all zero, preserve positive addresses but replace every positive by 1, by 64, or by 4096, and force old-success-only code 10 at strengths 1, 64, or 4096. Also leave strengths at addresses 1 and 3 intact and set only 0 and 2 to zero. Match identity and zero to the prior carry study. Record all endpoint fields, digests and the first differing keep decision (global pair or null) relative to the original. Verify paired edit, gate, input masks and latch through that decision. No decision disagreement implies identical circuit histories but not necessarily identical strengths.",
+  "limits": "This tests a one-time intervention conditional on previously observed formation, not reduced storage throughout training or an independent population estimate. Some patterns may already be code 10. Report which interventions change the initial predictions and which change only persistence, including null results."
+}
