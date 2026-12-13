@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "question": "Do the small-state recovery witnesses extend to disjoint streams, and do the same seeds succeed as with deterministic large counters?",
+  "scope": "After observing active-cell-compact, freeze three rules for follow-up. Same paired dynamics and 131072 pairs per epoch, widths 5 and 8, new SplitMix64 seeds 256..319. Compare deterministic cap 4096 from active-cell-forecast, bit-sticky and three-fast from active-cell-compact. No resets. Include every parent trace field and all censored outcomes. For each width and each compact rule tally paired joint hits (neither, compact only, large only, both), seed lists and first and second epoch success. Compare within these fixed streams only. No claim of population equivalence. A failed transfer is informative."
+}
