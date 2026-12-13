@@ -45,7 +45,7 @@ def paths():
             3:moves(old["three"])+[13,13],0:zero[:-1]+zero[-2:]}
 
 
-def obstruction(address,moves,audit):
+def obstruction(address,moves,audit,*,veto_free=False,states=None):
     measure,train = (scalar,reference) if audit else (score,feedback)
 
     def edit(p,i):
@@ -74,7 +74,7 @@ def obstruction(address,moves,audit):
             bound.add(j)
         events.append([i,value,j,table,sorted(bound)])
     check_replay([e[2] for e in events if e[2] is not None],
-                 [2,2] if address in (3,0) else [],"entrance writes")
+                 [2,2] if not veto_free and address in (3,0) else [],"entrance writes")
     check_replay(address in bound,False,"missing permission")
 
     # All later contradictions must occur at the missing address. Since
@@ -106,6 +106,8 @@ def obstruction(address,moves,audit):
                     pending.append(child)
             row.append([value,j,ids[child]])
         digest.update(canonical_json([p,t,row]))
+    if states is not None:
+        states.extend(ids)
     return dict(address=address,events=events,states=len(ids),masks=sorted(masks),
                 accepted=accepted,blocked=blocked,sha256=digest.hexdigest())
 

@@ -2,6 +2,8 @@
 
 [预注册](../experiments/mutable-permission.json) · [完整轨迹摘要](../results/mutable-permission.json.gz) · [冻结与干预](../experiments/route-transfer.json) · [转移证书](../results/route-transfer.json.gz) · [补验](../experiments/route-transfer-bypass.json) · [补验结果](../results/route-transfer-bypass.json.gz)
 
+[后续无否决入口与扩宽证明](ROUTE_RESTART_BOUND.md)已判定下文原归档的 150 个未决类，均有永久失败路径。可变接线的编辑条件也已推广到所有宽度 n ≥ 5。以下保留原实验的结果和限制。
+
 **五单元的结论。** 如果需要写入的位置还空着，而当前接线指向已有记录的位置，此时必须允许改接。只在这种情况下允许改接就足够了。以下结论限定在四行可变接线、占用位决定能否改接、独立均匀提案和固定初始部署规律的系统内。保证的目标是从空白以概率一达到永久稳定满分。
 
 ## 结构与可见信息

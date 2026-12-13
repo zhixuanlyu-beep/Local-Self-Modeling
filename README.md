@@ -1,5 +1,7 @@
 # Local Self-Modeling · 局部规则下的自我模型
 
+[冻结接线重启判据](docs/ROUTE_RESTART_BOUND.md)判定五单元全部 4,096 类组合，并把可变接线的编辑条件推广到任意至少五个单元。
+
 [写入接线何时必须允许修改](docs/MUTABLE_PERMISSION.md)给出 16 种局部判据的分类、一次改接的因果干预和冻结后的迁移边界。
 
 [许可如何从空白形成](docs/PERMISSION_ORIGIN.md)比较按反馈、随机与窗口写入，给出两类写入规则的充要条件。
