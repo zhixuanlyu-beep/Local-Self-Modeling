@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "The registered cold and inversion prefixes showed no real table writes. Does the sealed native predictor reproduce every actual table change from the full successful and failed streams?",
+  "scope": "Replay complete paired bit-sticky five-cell seeds 15 and 0 under the compact protocol, 131072 pairs in each epoch. Check every forecast, veto, and successor against the scalar table and the archived action stream including those with no change. Retain exactly all pairs where the four table bits change, with 1-based global indices and inputs. Do not reset state at inversion. Retain every changed pair even for a failed stream, and certify count and digest of omitted unchanged transitions.",
+  "native": "For each seed and order start from zero and run the sealed native-compact-forecast program only on that ordered subsequence, carrying all four bits. Check every pre-trial forecast, veto, successor, template and cleanup. Verify that omitted transitions leave the four bits invariant and that composition matches both epochs. Report empty sequences or no erosion if present. The host selects changes offline. This is not native execution of skipped pairs, generation of trials, or full formation."
+}
