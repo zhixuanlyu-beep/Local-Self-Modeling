@@ -1,6 +1,6 @@
 # Local Self-Modeling · 局部规则下的自我模型
 
-[预测何时可以被撤回](docs/ACTIVE_CELL_EROSION_MAP.md)给出逐地址的形成保证和永久失败反例。
+[五单元预测削弱的精确条件](docs/EROSION_PERMISSION_BOUND.md)给出逐地址的形成保证、四个必要条件和可复验的永久失败区域。
 
 [五单元原生闭环](docs/NATIVE_COMPACT_LOOP.md)分别给出全零起步的实际归约、反转后的否决与恢复，以及 96 条长程输入的组合复验。
 
