@@ -30,6 +30,8 @@
 
 这是存在见证。只在原接口上训练，新增任务由调用者指定查询。读取时间、可变长输入及选择对应串的知识都是新增资源。这里没有总体频率或自发理解新指令的结论。
 
+[后续在线实验](QUERY_ACQUISITION.md)用八个行动成败位寻找可用的查询，并检验跨电路复用。
+
 ## 截断和复验
 
 [首轮预注册](../experiments/query-language.json) · [首轮图与未决边](../results/query-language.json.gz) · [补验预注册](../experiments/query-language-residual.json) · [补验图摘要](../results/query-language-residual.json.gz)
