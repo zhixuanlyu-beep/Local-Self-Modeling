@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "question": "Can premature release during setup be avoided by setting the release selector before the first table?",
+  "scope": "Initial scalar preflight for native-eight-loop used node-order setup, selectors then release LUT. Node 0 initially controlled release and its early activation blocked setup (incumbent mask 149 after 37 pairs). Keep the entire failed preflight including four attempted repairs and two idle inputs. Before running native IC, move the same edit 224 to the front to select the silent release node. Keep remaining edits and preregistered retry and idle protocol unchanged. Preserve both protocols. Only the corrected stream is run natively."
+}
