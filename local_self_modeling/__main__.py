@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
                       "boundary-minima", "recovery-confirmations", "cell-ablation", "rule-formation",
                       "receipt-retention", "mutable-retention", "rule-transfer", "retention-budget", "active-cells",
                       "active-cell-bound", "active-cell-neighbors", "active-cell-five", "active-cell-five-search",
-                      "active-cell-persistence", "active-cell-organization", "active-cell-parity", "query-language", "query-language-residual", "query-acquisition", "query-ring",
+                      "active-cell-persistence", "active-cell-organization", "active-cell-parity", "query-language", "query-language-residual", "query-acquisition", "query-ring", "local-rotors",
                       "active-cell-parity-timing", "active-cell-receipts", "active-cell-components", "active-cell-locks",
                       "active-cell-exits", "active-cell-detours", "active-cell-overwrite",
                       "active-cell-reset", "active-cell-shadow", "active-cell-reuse", "active-cell-second-tick",
@@ -469,6 +469,8 @@ def main(argv: list[str] | None = None) -> int:
             elif args.study == "active-cell-receipts":
                 from .active_cell_receipts import evidence
                 from .active_cell_receipts_reference import verify as audit_study
+            elif args.study == "local-rotors":
+                from .local_rotors import evidence, verify as audit_study
             elif args.study == "query-ring":
                 from .query_ring import evidence, verify as audit_study
             elif args.study == "query-acquisition":
