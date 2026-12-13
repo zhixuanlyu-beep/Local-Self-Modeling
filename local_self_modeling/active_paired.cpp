@@ -9,7 +9,7 @@ void emit(int n, int bytes=1) {
     for (int i=0;i<bytes;++i) putchar((n>>(8*i))&255);
 }
 
-template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp) {
+template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, int scale) {
     constexpr uint64_t d = N*(2*N+10)+4*(N-1);
     constexpr uint64_t k = d+8;
     Program<N> p;
@@ -24,6 +24,15 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp) {
             if (reset&18) h=0;
             if (reset&34) history=0;
             if (reset&64) learner=Forecast{};
+            if (scale) {
+                const int levels[]={0,1,64,4096,1,64,4096};
+                for (int j=0;j<4;++j) {
+                    auto& v=learner.strength[j];
+                    if (scale==7) { if (j%2==0) v=0; }
+                    else if (scale>=4) v=j%2 ? levels[scale] : 0;
+                    else if (v) v=levels[scale];
+                }
+            }
         }
         learner.counts.fill(0);
         int probes=0, timeouts=0, successes=0, proposals=0, veto=0, bypass=0, last=0;
@@ -89,14 +98,16 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp) {
 }
 
 int main(int argc,char** argv) {
-    if (argc<5 || argc>7) return 2;
-    int clamp=argc==7 ? atoi(argv[6]) : 0;
+    if (argc<5 || argc>8) return 2;
+    int scale=argc==8 ? atoi(argv[7]) : 0;
+    if (scale<0 || scale>7) return 2;
+    int clamp=argc>=7 ? atoi(argv[6]) : 0;
     int reset=argc>=6 ? atoi(argv[5]) : 0;
     if (reset<0 || reset>127) return 2;
     int n=atoi(argv[1]), arm=atoi(argv[2]), pairs=atoi(argv[4]);
     Noise rng{strtoull(argv[3],nullptr,10)};
     if (arm<0 || arm>10 || pairs<1 || pairs>131072) return 2;
-    if (n==5) run<5>(arm,rng,pairs,reset,clamp);
-    else if (n==8) run<8>(arm,rng,pairs,reset,clamp);
+    if (n==5) run<5>(arm,rng,pairs,reset,clamp,scale);
+    else if (n==8) run<8>(arm,rng,pairs,reset,clamp,scale);
     else return 2;
 }

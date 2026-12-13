@@ -42,7 +42,12 @@ def main(argv: list[str] | None = None) -> int:
                       "active-cell-persistence", "active-cell-organization", "active-cell-parity",
                       "active-cell-parity-timing", "active-cell-receipts", "active-cell-components", "active-cell-locks",
                       "active-cell-exits", "active-cell-detours", "active-cell-overwrite",
-                      "active-cell-reset", "active-cell-shadow", "active-cell-reuse", "active-cell-second-tick", "active-cell-continuation", "continuing-gate", "hold-competition", "hold-recurrence", "hold-schedule", "active-cell-hold", "active-cell-paired", "active-cell-release", "active-cell-carry", "active-cell-factors", "active-cell-forecast", "active-cell-forecast-control", "active-cell-forecast-carry", "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
+                      "active-cell-reset", "active-cell-shadow", "active-cell-reuse", "active-cell-second-tick",
+                      "active-cell-continuation", "continuing-gate", "hold-competition", "hold-recurrence",
+                      "hold-schedule", "active-cell-hold", "active-cell-paired", "active-cell-release",
+                      "active-cell-carry", "active-cell-factors", "active-cell-forecast",
+                      "active-cell-forecast-control", "active-cell-forecast-carry", "active-cell-forecast-scale",
+                      "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
@@ -317,6 +322,8 @@ def main(argv: list[str] | None = None) -> int:
             elif args.study == "active-cell-width-residual":
                 from .active_cell_width_residual import evidence
                 from .active_cell_width_residual_reference import verify as audit_study
+            elif args.study == "active-cell-forecast-scale":
+                from .active_cell_forecast_scale import evidence, verify as audit_study
             elif args.study == "active-cell-forecast-carry":
                 from .active_cell_forecast_carry import evidence, verify as audit_study
             elif args.study == "active-cell-forecast-control":

@@ -5,8 +5,10 @@
 #include <cstdlib>
 
 int main(int argc,char** argv) {
-    if (argc<5 || argc>7) return 2;
-    int intervention=argc==7 ? atoi(argv[6]) : 0;
+    if (argc<5 || argc>8) return 2;
+    int remap=argc==8 ? atoi(argv[7]) : 0;
+    if (remap<0 || remap>7) return 2;
+    int intervention=argc>=7 ? atoi(argv[6]) : 0;
     int wipe=argc>=6 ? atoi(argv[5]) : 0;
     if (wipe<0 || wipe>127) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
@@ -28,6 +30,13 @@ int main(int argc,char** argv) {
         if (inv && wipe%2) system=Machine{};
         if (inv) {
             if (wipe>=64) evaluator.levels.fill(0);
+            auto& weights=evaluator.levels;
+            if (remap==7) weights[0]=weights[2]=0;
+            else if (remap) {
+                int magnitude=1<<(6*((remap-1)%3));
+                if (remap>3) weights={0,magnitude,0,magnitude};
+                else for (int& x:weights) if (x!=0) x=magnitude;
+            }
             int fields=(wipe/2)%2 ? 15 : wipe/4;
             for (int i=0;i<8;++i)
                 if (fields>>(i/4)&1) bits[i]=false;

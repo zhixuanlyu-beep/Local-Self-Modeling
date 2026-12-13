@@ -93,3 +93,26 @@ class ForecastCarryTests(TestCase):
                     self.assertEqual(row["epochs"][0],parent["epochs"][0])
                 else:
                     self.assertIsNone(row["epochs"][0]["idle"])
+
+
+class ForecastScaleTests(TestCase):
+    def test_decision_alignment_and_hits(self):
+        from local_self_modeling.active_cell_forecast_scale import first_split, verify
+        report = read_validation(ROOT/"results/active-cell-forecast-scale.json.gz")
+        arms = list(zip(*(r["conditions"] for r in report["rows"]), strict=True))
+        self.assertEqual([sum(bool(c["epoch"]["idle"]) for c in arm) for arm in arms],
+                         [7,0,5,3,8,2,1,3,3])
+        self.assertEqual([sum(c["split"] is not None for c in arm) for arm in arms],
+                         [0,11,7,11,11,11,11,11,11])
+        baseline = bytearray(36)
+        other = baseline.copy()
+        other[8] = 1
+        self.assertIsNone(first_split(baseline,other))
+        other[23] = 1
+        self.assertEqual(first_split(baseline,other),2)
+        other[24] = 1
+        with self.assertRaises(EvidenceError):
+            first_split(baseline,other)
+        report["rows"].pop()
+        with self.assertRaises(EvidenceError):
+            verify(report)
