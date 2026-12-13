@@ -17,7 +17,7 @@ def replay(job, *, stream=None):
     data = BytesIO(check_output([binary, str(n), str(arm), str(seed), str(limit), *map(str,reset)]))
     epochs = []
     for drift in (0,1):
-        events = data.read((19 if arm>=25 else 18 if arm>=5 else 8)*limit)
+        events = data.read((20 if arm>=32 else 19 if arm>=25 else 18 if arm>=5 else 8)*limit)
         if stream is not None:
             stream.extend(events)
         digest = sha256(events).hexdigest()

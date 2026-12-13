@@ -25,13 +25,15 @@ int main(int argc,char** argv) {
     int wipe=argc>=6 ? atoi(argv[5]) : 0;
     if (wipe<0 || wipe>127) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
-    if ((n!=5 && n!=8) || policy<0 || policy>31 || rounds<1 || rounds>131072) return 2;
+    if ((n!=5 && n!=8) || policy<0 || policy>37 || rounds<1 || rounds>131072) return 2;
     Sequence stream{strtoull(argv[3],nullptr,10)};
     Edit options[256];
     int d=alternatives(n,options);
     Machine system{};
     Evaluator evaluator;
     int registered[4]{};
+    int route[4]{};
+    if (policy==37) for (int i=0;i<4;++i) route[i]=i;
     if (policy==9 || policy==10) evaluator.levels={0,4096,0,4096};
     bool bits[8]{};
     int latch=0, age[2]={1,18};
@@ -70,7 +72,7 @@ int main(int argc,char** argv) {
             return ok;
         };
         for (int r=0;r<rounds;++r) {
-            int choice=stream.next(d+8);
+            int choice=stream.next(d+(policy>=32 ? 16 : 8));
             int sample=stream.next(16384);
             bool exempt=!sample;
             int before=execute();
@@ -88,18 +90,26 @@ int main(int argc,char** argv) {
                 }
             }
             Machine saved=system;
+            bool allowed_edit=true;
             if (request) {
                 ++edits;
                 quiet=0;
                 if (choice<d) options[choice].apply(system);
-                else bits[choice-d]=!bits[choice-d];
+                else if (choice<d+8) bits[choice-d]=!bits[choice-d];
+                else {
+                    int row=(choice-d-8)/2;
+                    bool empty=!registered[row], occupied=registered[route[row]]!=0;
+                    allowed_edit=policy==32 || (policy==33 && empty) ||
+                                 (policy==34 && !occupied) || (policy==35 && empty && occupied);
+                    if (allowed_edit) route[row]^=1<<((choice-d-8)%2);
+                }
             } else ++quiet;
             int after=execute();
             Machine proposed=system;
             bool lost=false;
             for (int t=0;t<16 && (before>>t&1);++t)
                 if (!(after>>t&1)) lost=true;
-            bool keep=request;
+            bool keep=request && allowed_edit;
             int prediction=0, write=255;
             if (policy>=5) {
                 if (request && choice<d) {
@@ -120,6 +130,7 @@ int main(int argc,char** argv) {
                                     if (policy==29) slot=bits[4]+2*bits[5];
                                     if (policy==30) slot=bits[6]+2*bits[7];
                                     if (policy==31) slot=0;
+                                    if (policy>=32) slot=route[address];
                                     if (empty && policy!=28 && !registered[slot]) {
                                         registered[slot]=1<<w;
                                         write=(slot<<4)|w;
@@ -172,6 +183,7 @@ int main(int argc,char** argv) {
                 for (int level:evaluator.levels) { putchar(level%256); putchar(level/256); }
                 putchar(prediction%256); putchar(prediction/256);
                 if (policy>=25) putchar(write);
+                if (policy>=32) putchar(route[0]+4*route[1]+16*route[2]+64*route[3]);
             }
         }
         for (int i=0;i<n;++i) {

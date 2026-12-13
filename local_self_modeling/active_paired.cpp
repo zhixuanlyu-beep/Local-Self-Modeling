@@ -11,7 +11,9 @@ void emit(int n, int bytes=1) {
 
 template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, int scale) {
     constexpr uint64_t d = N*(2*N+10)+4*(N-1);
-    constexpr uint64_t k = d+8;
+    const uint64_t k = d+(arm>=32 ? 16 : 8);
+    int routes=arm==37 ? 228 : 0;
+    constexpr int editable[]={15,3,5,2,0,0};
     Program<N> p;
     Forecast learner;
     int bound[4]={-1,-1,-1,-1};
@@ -64,13 +66,19 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
                 }
             }
             auto trial=p;
-            if (move<d) trial.edit(move);
+            bool blocked=false;
+            if (move!=255 && move>=d+8) {
+                int bit=move-d-8, row=bit/2, dest=(routes>>(2*row))&3;
+                int condition=2*(bound[row]>=0)+(bound[dest]>=0);
+                blocked=!(editable[arm-32]&(1<<condition));
+                if (!blocked) routes^=1<<bit;
+            } else if (move<d) trial.edit(move);
             else if (move!=255) code ^= 1<<(move-d);
             Word b=trial.receipts(probes,timeouts,nullptr,drift);
             // Reset forces the same first probe on each trial.
             history=((history&1)<<16)|0xff00;
             successes+=__builtin_popcount(a)+__builtin_popcount(b);
-            bool keep=move!=255;
+            bool keep=move!=255 && !blocked;
             int predicted=0, binding=255;
             if (arm>=5) {
                 if (move<d) {
@@ -85,6 +93,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
                             int j=2*previous+((a>>t)&1);
                             int dest=arm==25 ? j : arm==26 ? draw%4 : (j+1)%4;
                             if (arm>=29) dest=arm==29 ? (code>>4)%4 : arm==30 ? code>>6 : 0;
+                            if (arm>=32) dest=(routes>>(2*j))&3;
                             if (bound[dest]<0) {
                                 bound[dest]=code/16;
                                 binding=16*dest+bound[dest];
@@ -126,6 +135,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
                 for (int x:learner.strength) emit(x,2);
                 emit(predicted,2);
                 if (arm>=25) emit(binding);
+                if (arm>=32) emit(routes);
             }
         }
         for (auto x:p.code) emit(x);
@@ -153,7 +163,7 @@ int main(int argc,char** argv) {
     if (reset<0 || reset>127) return 2;
     int n=atoi(argv[1]), arm=atoi(argv[2]), pairs=atoi(argv[4]);
     Noise rng{strtoull(argv[3],nullptr,10)};
-    if (arm<0 || arm>31 || pairs<1 || pairs>131072) return 2;
+    if (arm<0 || arm>37 || pairs<1 || pairs>131072) return 2;
     if (n==5) run<5>(arm,rng,pairs,reset,clamp,scale);
     else if (n==8) run<8>(arm,rng,pairs,reset,clamp,scale);
     else return 2;

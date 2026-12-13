@@ -7,7 +7,7 @@ struct Node {
     std::vector<int> path;
 };
 int main(int argc,char** argv) {
-    if (argc!=2) return 2;
+    if (argc!=2 && argc!=3) return 2;
     int omit=atoi(argv[1])+1;
     Machine start{};
     for (int i=0;i<5;++i) start.nodes[i]={getchar(),getchar(),getchar()};
@@ -27,6 +27,7 @@ int main(int argc,char** argv) {
                 int score=response(m),bits=from.bits;
                 int fail=predictor.reject(score);
                 if (fail) {
+                    if (argc==3) continue;
                     m=from.m;
                     score=response(m);
                     if (fail!=omit) bits&=~(1<<(fail-1));

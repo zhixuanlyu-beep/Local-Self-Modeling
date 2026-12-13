@@ -17,7 +17,7 @@ def simulate(job, *, stream=None):
     epochs = []
     offset = 0
     for drift in range(2):
-        end = offset+(19 if policy>=25 else 18 if policy>=5 else 8)*pairs
+        end = offset+(20 if policy>=32 else 19 if policy>=25 else 18 if policy>=5 else 8)*pairs
         trace = raw[offset:end]
         if stream is not None:
             stream.extend(trace)
@@ -35,7 +35,8 @@ def simulate(job, *, stream=None):
         if policy>=5:
             stats = unpack("<37I", raw[offset:offset+148])
             offset += 148
-            epochs[-1].update(strengths=list(unpack("<4H",trace[-11:-3] if policy>=25 else trace[-10:-2])),
+            end_levels = len(trace)-2-int(policy>=25)-int(policy>=32)
+            epochs[-1].update(strengths=list(unpack("<4H",trace[end_levels-8:end_levels])),
                               codes=list(stats[:16]), rejected=list(stats[16:32]),
                               accepted_loss=stats[32], false_veto=stats[33], exact=stats[34],
                               prefix=stats[35], clears=stats[36])

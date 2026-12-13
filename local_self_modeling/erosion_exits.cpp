@@ -1,6 +1,7 @@
 #include "erosion_low.hpp"
 #include <array>
 
+bool require_accept=false;
 int path[3],hits[3],example[3][3];
 void expand(Circuit p,int model,int omit,int depth) {
     int old=mask(p);
@@ -11,6 +12,7 @@ void expand(Circuit p,int model,int omit,int depth) {
         int bits=model;
         int j=update(old,mask(next),bits);
         if (j>=0) {
+            if (require_accept) continue;
             next=p;
             if (j!=omit) bits^=1<<j;
         }
@@ -20,7 +22,8 @@ void expand(Circuit p,int model,int omit,int depth) {
     }
 }
 int main(int argc,char** argv) {
-    if (argc!=2) return 2;
+    if (argc!=2 && argc!=3) return 2;
+    require_accept=argc==3;
     Circuit p;
     for (auto& c:p.code) c=getchar();
     expand(p,5,atoi(argv[1]),0);

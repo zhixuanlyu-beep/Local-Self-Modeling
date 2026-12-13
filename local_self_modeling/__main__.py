@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
                       "active-cell-compact", "active-cell-compact-check", "active-cell-erosion", "active-cell-erosion-map",
                       "active-cell-erosion-sparse", "erosion-address-trap", "erosion-address-depth", "erosion-prefix-trap",
                       "erosion-low-search", "erosion-perfect-exits", "erosion-one-frontier", "erosion-one-component",
-                      "erosion-permission-bound", "permission-origin", "permission-routing", "permission-window",
+                      "erosion-permission-bound", "permission-origin", "permission-routing", "permission-window", "mutable-permission", "route-transfer-bypass", "route-transfer",
                       "compact-forecast-equivalence", "compact-drift-neighbors",
                       "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
@@ -345,6 +345,12 @@ def main(argv: list[str] | None = None) -> int:
                 from .compact_drift_neighbors import evidence, verify as audit_study
             elif args.study == "compact-forecast-equivalence":
                 from .compact_forecast_equivalence import evidence, verify as audit_study
+            elif args.study == "route-transfer":
+                from .route_transfer import evidence, verify as audit_study
+            elif args.study == "route-transfer-bypass":
+                from .route_transfer_bypass import evidence, verify as audit_study
+            elif args.study == "mutable-permission":
+                from .mutable_permission import evidence, verify as audit_study
             elif args.study == "permission-window":
                 from .permission_window import evidence, verify as audit_study
             elif args.study == "permission-routing":
