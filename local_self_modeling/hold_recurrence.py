@@ -15,7 +15,7 @@ def reply(word, phase):
 
 
 def match(history, bit, width, lag):
-    agreement = history if bit else FULL ^ history
+    agreement = history if bit else ~history
     return int(bool(agreement & (1<<(width-1) if lag else (1<<width)-1)))
 
 
