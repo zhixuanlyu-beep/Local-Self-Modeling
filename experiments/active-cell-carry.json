@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "question": "Did the old circuit or gate aid the observed recoveries under identical future edit draws?",
+  "selection": "Post hoc matched intervention on every first-epoch idle endpoint from active-cell-paired and active-cell-release. Include unsuccessful recoveries. The first epoch must be regenerated in full. Restrict inference to these observed successful starts and these continuation streams.",
+  "arms": "At the deployment reversal, independently retain or zero the whole task circuit including its selectors, and retain or zero the gate table, width, latch and first-reply history as one block. Use reset flags 0,1 (circuit),2 (gate block),3 (both). Never reset the random stream or change rule, clock or task sequence. Reuse the parent paired protocol and full 131072 pairs in each epoch. No new recovery tuning.",
+  "evidence": "Retain all second-epoch endpoint fields, action counts and event digests. Verify original first epochs and unchanged continuations against parents and independently replay the interventions. Compare idle entry or censoring, successes and timeouts pairwise. A loss of a previous hit shows conditional dependence under this stream, a gain is a counterexample to uniform benefit. Do not attribute reuse of semantics or population probabilities."
+}
