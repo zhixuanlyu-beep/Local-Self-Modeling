@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "motivation": "Random routing filled all four permission slots in both widths, even on fixed direct-arm histories. Can a mutable existing window supply the destination without an extra random draw or the contradicted address?",
+  "scope": "Same write-once paired experiment. During an eligible veto read permission at the actual first contradiction before writing the current window W once into slot R(W). R is fixed but W changes by ordinary parameter edits. Arm 29 takes W mod 4, arm 30 takes floor(W/4), arm 31 always takes 0. Skip the same draw for stream alignment. No extra state. Existing permission comparison and competition are imposed.",
+  "theory": "For all deterministic R from 16 window parameters to four slots, prove or refute that surjectivity is necessary and sufficient for probability-one stabilization from blank at width five under the previous law. Check counts by image subset dynamic programming and inclusion-exclusion. Reuse only reverified traps. Check how many frozen maps are reachable from each R if one has enough eligible vetoes; separate symbolic mode counts from behavioral reachability and do not assume externally supplied contradictions.",
+  "budget": "For each arm at width five and eight, seeds 0..31 and 256..319, two 131072-pair epochs with deployment inversion, retained failures, independent replay and first-write audit. Compare coverage and two-stage hits against permission-origin. Record any incomplete-but-stable and full-but-failed outcomes. No rate inference."
+}
