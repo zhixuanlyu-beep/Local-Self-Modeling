@@ -17,7 +17,7 @@ def replay(job):
     data = BytesIO(check_output([binary, str(n), str(arm), str(seed), str(limit), *map(str,reset)]))
     epochs = []
     for drift in (0,1):
-        digest = sha256(data.read(8*limit)).hexdigest()
+        digest = sha256(data.read((18 if arm>=5 else 8)*limit)).hexdigest()
         nodes = [list(data.read(3)) for _ in range(n)]
         wires = list(data.read(4))
         wins, early, issued, updates, veto, exempt, quiet, gate, h = map(int,data.readline().split())
@@ -29,6 +29,11 @@ def replay(job):
                            timeouts=32*limit-issued, proposals=updates, vetoes=veto, bypasses=exempt,
                            idle=limit+1-quiet if quiet else None, gate=gate, latch=h, history=65280,
                            mask=mask, sha256=digest))
+        if arm>=5:
+            counts = list(map(int,data.readline().split()))
+            epochs[-1].update(codes=counts[:16], rejected=counts[16:32],
+                              accepted_loss=counts[32], false_veto=counts[33], exact=counts[34],
+                              prefix=counts[35], clears=counts[36], strengths=counts[37:])
     check_replay(data.read(), b"", "trailer")
     return dict(seed=seed, epochs=epochs)
 

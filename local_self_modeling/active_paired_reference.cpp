@@ -1,5 +1,6 @@
 // Split target response, explicit prefix walk and distances to last replies.
 #include "active_machine.hpp"
+#include "active_forecast_reference.hpp"
 #include "active_noise_reference.hpp"
 #include <cstdlib>
 
@@ -8,11 +9,12 @@ int main(int argc,char** argv) {
     int wipe=argc==6 ? atoi(argv[5]) : 0;
     if (wipe<0 || wipe>63) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
-    if ((n!=5 && n!=8) || policy<0 || policy>4 || rounds<1 || rounds>131072) return 2;
+    if ((n!=5 && n!=8) || policy<0 || policy>8 || rounds<1 || rounds>131072) return 2;
     Sequence stream{strtoull(argv[3],nullptr,10)};
     Edit options[256];
     int d=alternatives(n,options);
     Machine system{};
+    Evaluator evaluator;
     bool bits[8]{};
     int latch=0, age[2]={1,18};
     auto number=[&]() {
@@ -29,6 +31,7 @@ int main(int argc,char** argv) {
             if (fields&4) latch=0;
             if (fields&8) { age[0]=1; age[1]=18; }
         }
+        for (auto& x:evaluator.tally) x=0;
         int delivered=0, early=0, total=0, edits=0, rejected=0, overrides=0, quiet=0;
         auto execute=[&]() {
             int short_path,valid;
@@ -68,7 +71,13 @@ int main(int argc,char** argv) {
             for (int t=0;t<16 && (before>>t&1);++t)
                 if (!(after>>t&1)) lost=true;
             bool keep=request;
-            if (policy && lost) {
+            int prediction=0;
+            if (policy>=5) {
+                if (request && choice<d) {
+                    prediction=evaluator.evaluate(before,after,policy,keep);
+                    if (!keep) { ++rejected; system=saved; }
+                }
+            } else if (policy && lost) {
                 bool release=exempt && policy==2;
                 if (policy>=3) {
                     release=true;
@@ -86,6 +95,10 @@ int main(int argc,char** argv) {
             }
             for (int x:{before%256,before/256,after%256,after/256,
                         request ? choice : 255,int(keep),number(),latch}) putchar(x);
+            if (policy>=5) {
+                for (int level:evaluator.levels) { putchar(level%256); putchar(level/256); }
+                putchar(prediction%256); putchar(prediction/256);
+            }
         }
         for (int i=0;i<n;++i) {
             putchar(system.nodes[i].left);
@@ -95,5 +108,10 @@ int main(int argc,char** argv) {
         for (auto x:system.selectors) putchar(x);
         printf("%d %d %d %d %d %d %d %d %d\n",total,early,delivered,edits,rejected,
                overrides,quiet,number(),latch);
+        if (policy>=5) {
+            for (int v:evaluator.tally) printf("%d ",v);
+            for (int v:evaluator.levels) printf("%d ",v);
+            putchar(10);
+        }
     }
 }

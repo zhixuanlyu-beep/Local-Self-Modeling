@@ -17,7 +17,7 @@ def simulate(job):
     epochs = []
     offset = 0
     for drift in range(2):
-        end = offset+8*pairs
+        end = offset+(18 if policy>=5 else 8)*pairs
         trace = raw[offset:end]
         nodes = [list(raw[i:i+3]) for i in range(end, end+3*n, 3)]
         ports = list(raw[end+3*n:end+3*n+4])
@@ -30,6 +30,13 @@ def simulate(job):
                            timeouts=silent, proposals=changes, vetoes=veto, bypasses=bypass,
                            idle=last+1 if last<pairs else None, gate=code, latch=latch,
                            history=memory, mask=mask, sha256=sha256(trace).hexdigest()))
+        if policy>=5:
+            stats = unpack("<37I", raw[offset:offset+148])
+            offset += 148
+            epochs[-1].update(strengths=list(unpack("<4H",trace[-10:-2])),
+                              codes=list(stats[:16]), rejected=list(stats[16:32]),
+                              accepted_loss=stats[32], false_veto=stats[33], exact=stats[34],
+                              prefix=stats[35], clears=stats[36])
     return dict(seed=seed, epochs=epochs)
 
 

@@ -1,5 +1,6 @@
 // One proposal at most, after the first release in an incumbent pass.
 #include "active_program.hpp"
+#include "active_forecast.hpp"
 #include "active_noise.hpp"
 #include <cstdio>
 #include <cstdlib>
@@ -12,6 +13,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset) {
     constexpr uint64_t d = N*(2*N+10)+4*(N-1);
     constexpr uint64_t k = d+8;
     Program<N> p;
+    Forecast learner;
     int code=0, h=0, history=0;
     for (int drift=0; drift<2; ++drift) {
         if (drift && (reset&1)) p=Program<N>{};
@@ -21,6 +23,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset) {
             if (reset&18) h=0;
             if (reset&34) history=0;
         }
+        learner.counts.fill(0);
         int probes=0, timeouts=0, successes=0, proposals=0, veto=0, bypass=0, last=0;
         for (int i=1; i<=pairs; ++i) {
             uint64_t u;
@@ -53,7 +56,13 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset) {
             history=((history&1)<<16)|0xff00;
             successes+=__builtin_popcount(a)+__builtin_popcount(b);
             bool keep=move!=255;
-            if (arm && (a & ~(a+1) & ~b)) {
+            int predicted=0;
+            if (arm>=5) {
+                if (move<d) {
+                    predicted=learner.predict(a,b,arm,keep);
+                    veto+=!keep;
+                }
+            } else if (arm && (a & ~(a+1) & ~b)) {
                 bool empty=(code&15)==0;
                 if ((arm==2 && permit) || (arm==3 && empty) || (arm==4 && code==240))
                     ++bypass;
@@ -61,10 +70,15 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset) {
             }
             if (keep) p=trial;
             emit(a,2); emit(b,2); emit(move); emit(keep); emit(code); emit(h);
+            if (arm>=5) {
+                for (int x:learner.strength) emit(x,2);
+                emit(predicted,2);
+            }
         }
         for (auto x:p.code) emit(x);
         for (int x:{successes,probes,timeouts,proposals,veto,bypass,last,code,h,history})
             emit(x,4);
+        if (arm>=5) for (int x:learner.counts) emit(x,4);
     }
 }
 
@@ -74,7 +88,7 @@ int main(int argc,char** argv) {
     if (reset<0 || reset>63) return 2;
     int n=atoi(argv[1]), arm=atoi(argv[2]), pairs=atoi(argv[4]);
     Noise rng{strtoull(argv[3],nullptr,10)};
-    if (arm<0 || arm>4 || pairs<1 || pairs>131072) return 2;
+    if (arm<0 || arm>8 || pairs<1 || pairs>131072) return 2;
     if (n==5) run<5>(arm,rng,pairs,reset);
     else if (n==8) run<8>(arm,rng,pairs,reset);
     else return 2;
