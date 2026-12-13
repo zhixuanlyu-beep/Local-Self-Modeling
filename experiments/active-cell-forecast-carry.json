@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "question": "Which of the learned circuit, competition state and task protection strengths are needed for observed recoveries? Does the first veto difference itself matter?",
+  "selection": "Post hoc cohort includes every first-epoch stable cold cap-4096 run in active-cell-forecast. Use matched future draws and full budgets. Replay the whole initial segment and check original event digests. Keep all failures.",
+  "carry": "At deployment inversion independently reset circuit and selectors (bit 0), hold table plus history plus width and latch (bit 1), and all forecast strengths (bit 2). Run all eight combinations and retain full second epoch fields. Distinguish failure by deadline from impossibility.",
+  "decision": "For each cohort member with a logged cold versus fixed first decision split in active-cell-forecast-control, additionally invert just that cold keep decision at its registered global pair, enforcing the fixed decision once. Train forecast strengths normally including that pair, and continue the adaptive policy without resets. Check the original event prefix, trial masks, edit, changed decision, forecasts and post-training values at intervention. If no split record null. Preserve both epochs and attribute only the within-stream total effect. Counts of veto and error diagnostics on the intervened pair are the learner's own before clamping. Do not mix with the carry interventions."
+}
