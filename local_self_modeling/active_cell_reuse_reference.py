@@ -57,7 +57,7 @@ def classify(width, count, inner, outer, f, delayed):
     return "unresolved"
 
 
-def branch(nodes, ports):
+def counts(nodes, ports):
     signatures = []
     for left, right, table in nodes:
         word = 0
@@ -77,18 +77,21 @@ def branch(nodes, ports):
     inner = {signatures[i] for i in core}
     outside = {s for s,t in zip(signatures, ticks) if t==1}-inner
     donor = next((i for i in core if signatures[i]==3), None)
-    return classify(len(nodes), len(core), inner, outside, signatures[ports[0]],
-                    donor is not None and donor!=release)
+    return len(core), inner, outside, signatures[ports[0]], donor is not None and donor!=release, signatures[release]
 
 
-def audit(source, record):
+def branch(nodes, ports):
+    return classify(len(nodes), *counts(nodes, ports)[:5])
+
+
+def audit(source, record, branch=branch, minimum=19, allowance=60):
     kind, seed, nodes, ports = source
     n = len(nodes)
     mode = branch(nodes, ports)
     if measure(nodes, ports)[2]==65535:
         mode = "perfect"
     edits, switch = record["edits"], record["switch"]
-    if not isinstance(edits, list) or len(edits)>8*n+60:
+    if not isinstance(edits, list) or len(edits)>8*n+allowance:
         raise EvidenceError("reuse length")
     if mode in ("unresolved", "perfect"):
         check_replay([edits, switch], [[], None], "unmodified start")
@@ -122,7 +125,7 @@ def audit(source, record):
         if success==65535:
             check_replay(t, len(edits), "first full score")
             confirmation = t
-    if confirmation is None and (n>=19 or mode!="unresolved"):
+    if confirmation is None and (n>=minimum or mode!="unresolved"):
         raise EvidenceError("missing required path")
     check_replay(record, dict(kind=kind, seed=seed, size=n, branch=mode, edits=edits, switch=switch,
                               confirmation=confirmation, blank=blank, sha256=digest.hexdigest()), "reuse")

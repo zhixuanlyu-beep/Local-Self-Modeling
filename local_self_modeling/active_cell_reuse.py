@@ -136,7 +136,7 @@ def prefix(cells, ports, branch):
     yield n, 0, b
 
 
-def witness(source, assembly):
+def witness(source, assembly, choose=choose, prefix=prefix, minimum=19):
     kind, seed, cells, ports = source
     n = len(cells)
     state = tuple(map(tuple, cells)), tuple(ports)
@@ -167,6 +167,10 @@ def witness(source, assembly):
         switch = len(moves)
         if current[1]:
             raise EvidenceError("gate still active")
+        if branch=="mixed-root":
+            # Preserve first-tick release until no other table entry can fire.
+            x, y, t = state[0][ports[2]]
+            apply((ports[2], 2, t & (1 | (1 << (2*(x==1)+(y==1))))))
         apply((ports[2], 2, 0))
         for i in range(n):
             for k in range(3):
@@ -183,7 +187,7 @@ def witness(source, assembly):
                     i, offset = divmod(m, 20)
                     field, choice = divmod(offset, 8)
                     apply((i, field, 1<<choice, True) if field==2 else (i, field, choice+1))
-    if current[2]!=65535 and (n>=19 or branch!="unresolved"):
+    if current[2]!=65535 and (n>=minimum or branch!="unresolved"):
         raise EvidenceError("missing winner")
     return dict(kind=kind, seed=seed, size=n, branch=branch, switch=switch, blank=blank,
                 edits=moves, sha256=digest.hexdigest(), confirmation=len(moves) if current[2]==65535 else None)

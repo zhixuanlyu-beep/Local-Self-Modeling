@@ -1,5 +1,7 @@
 # 首步输出的复用把充分宽度降到 19
 
+后续[第二步复用证明](ACTIVE_SECOND_TICK.md)进一步把上界降到 18。
+
 **定理**　在[固定宽度实验](ACTIVE_WIDTH.md)的任务时序和逐轮替换规则下，固定 n ≥ 19 时，任一程序存在长度不超过 8n + 60 的满分路径。每轮独立均匀提案时，从任意程序出发最终以概率一形成。保护集合以当前程序的完整任务结果初始化。此结论不涵盖累计锁存。
 
 [预注册](../experiments/active-cell-reuse.json) · [完整归档](../results/active-cell-reuse.json.gz) · [构造](../local_self_modeling/active_cell_reuse.py) · [独立标量复验](../local_self_modeling/active_cell_reuse_reference.py) · [分支覆盖测试](../tests/test_active_reuse.py)
