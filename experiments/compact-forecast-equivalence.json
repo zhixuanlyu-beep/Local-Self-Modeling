@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Is the actual Boolean gate DAG of native-compact-forecast equivalent to the scalar predictor transition for every possible input, and do predictions structurally exclude all trial and noise inputs?",
+  "scope": "Compare all 16 forecast bits, veto and four next table bits for 49 independent Boolean variables (four old table entries, enable, 16 incumbent receipts, 16 trial receipts, 12 noise bits). Use reduced ordered decision diagrams with state first, enable, interleaved incumbent/trial, then noise. Compare gate composition against an independent left-to-right finite-state recurrence. Cover even impossible receipt vectors. Check raw fan-in cones separately. This does not certify arbitrary IC lowering or the outer task circuit.",
+  "evidence": "Retain per-output node counts and canonical hashes, input support, gate count, number of assignments and unequal assignments per output. Preserve a concrete mismatch if present. Independently replay via another representation or verify the decision certificate by local Shannon recurrence. Require mutation tests on incorrect erosion, veto and leaked late input."
+}
