@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Does the concrete open native compact forecast graph implement the entire Boolean predictor interface for all packet assignments?",
+  "scope": "Reuse compact-forecast-equivalence after checking its certificate. Independently rebuild the live Boolean DAG as ordered primitive selector and menu cells wired by consumer lists with explicit input and output labels. Compare all cells and connections against the actual pre-normalization lowering. Validate constants, all eight mux rows and both packet values at every fanout arity used, against independent packet normal forms. Verify the pinned gamma/epsilon local diamonds and decreasing weight. Compare open normal forms in opposite schedules. Check that expelling all 70 named ports after a sealed copy restores the normalized open graph, with template and work graphs disjoint and no leaks. Test both actual FIFO and LIFO copy schedules. Report actual arity from the interface if it differs from this count.",
+  "criterion": "Prove correctness by packet substitution in topological order and contextual commutation, including the pre-trial cone, for this concrete template and legal two-stage inputs. Exclude arbitrary delta interleavings, malformed packets and whole search. Any port mismatch, incorrect local normal form or unused cell invalidates the claim."
+}
