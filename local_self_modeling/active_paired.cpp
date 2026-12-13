@@ -41,7 +41,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
             uint64_t u;
             do { u=rng.draw(); } while (u < -k%k);
             int draw=rng.draw()&16383;
-            // Arms 17..19 discard this word to align the proposal streams.
+            // Arms 17..24 discard this word to align the proposal streams.
             bool permit=draw==0;
             Word a=p.receipts(probes,timeouts,nullptr,drift);
             int move=255;
@@ -73,7 +73,21 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
             int predicted=0;
             if (arm>=5) {
                 if (move<d) {
-                    if (arm>=17) {
+                    if (arm>=20) {
+                        int permissions=code>>4;
+                        if (arm==23) {
+                            int missing=permissions^15;
+                            permissions=(missing&(missing-1)) ? 0 : missing;
+                        } else if (arm==24) {
+                            permissions=permissions==14 ? 15 : 0;
+                        } else if (arm==22) {
+                            int reversed=0;
+                            for (int j=0;j<4;++j) reversed|=((permissions>>j)&1)<<(3-j);
+                            permissions=reversed;
+                        }
+                        if ((arm!=20 && (code&15)) || drift*pairs+i==clamp) permissions=0;
+                        predicted=learner.predict(a,b,11,keep,0,permissions);
+                    } else if (arm>=17) {
                         bool erode=(arm==17 && !(code&15)) || (arm==18 && code==240);
                         predicted=learner.predict(a,b,11,keep,erode ? 0 : 1);
                     } else predicted=learner.predict(a,b,arm,keep,draw);
@@ -85,7 +99,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
                     ++bypass;
                 else { keep=false; ++veto; }
             }
-            if (drift*pairs+i==clamp) {
+            if (arm<20 && drift*pairs+i==clamp) {
                 if (move>=d) std::abort();
                 keep=!keep;
             }
@@ -121,7 +135,7 @@ int main(int argc,char** argv) {
     if (reset<0 || reset>127) return 2;
     int n=atoi(argv[1]), arm=atoi(argv[2]), pairs=atoi(argv[4]);
     Noise rng{strtoull(argv[3],nullptr,10)};
-    if (arm<0 || arm>19 || pairs<1 || pairs>131072) return 2;
+    if (arm<0 || arm>24 || pairs<1 || pairs>131072) return 2;
     if (n==5) run<5>(arm,rng,pairs,reset,clamp,scale);
     else if (n==8) run<8>(arm,rng,pairs,reset,clamp,scale);
     else return 2;

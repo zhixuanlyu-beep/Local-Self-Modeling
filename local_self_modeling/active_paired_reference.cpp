@@ -25,7 +25,7 @@ int main(int argc,char** argv) {
     int wipe=argc>=6 ? atoi(argv[5]) : 0;
     if (wipe<0 || wipe>127) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
-    if ((n!=5 && n!=8) || policy<0 || policy>19 || rounds<1 || rounds>131072) return 2;
+    if ((n!=5 && n!=8) || policy<0 || policy>24 || rounds<1 || rounds>131072) return 2;
     Sequence stream{strtoull(argv[3],nullptr,10)};
     Edit options[256];
     int d=alternatives(n,options);
@@ -102,7 +102,23 @@ int main(int argc,char** argv) {
             int prediction=0;
             if (policy>=5) {
                 if (request && choice<d) {
-                    if (policy>=17) {
+                    if (policy>=20) {
+                        bool allowed=policy==20 || number()%16==0;
+                        int state=1;
+                        for (int t=0;t<16;++t) {
+                            int address=2*state+((before>>t)&1);
+                            state=evaluator.levels[address];
+                            if (state && !(after>>t&1)) {
+                                if (policy>=23) {
+                                    int zero=policy==23 ? address : 0;
+                                    for (int j=0;j<4;++j) allowed &= bits[j+4] == (j!=zero);
+                                } else allowed &= bits[policy==22 ? 7-address : 4+address];
+                                break;
+                            }
+                        }
+                        if (intervention==1+inv*rounds+r) allowed=false;
+                        prediction=evaluator.evaluate(before,after,11,keep,!allowed);
+                    } else if (policy>=17) {
                         bool permit=policy!=19;
                         for (int j=0;j<4;++j) {
                             if (bits[j]) permit=false;
@@ -128,7 +144,7 @@ int main(int argc,char** argv) {
                     keep=false;
                 }
             }
-            if (intervention==1+inv*rounds+r) {
+            if (policy<20 && intervention==1+inv*rounds+r) {
                 if (!request || choice>=d) return 3;
                 system=keep ? saved : proposed;
                 keep=!keep;

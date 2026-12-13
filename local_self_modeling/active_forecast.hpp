@@ -7,7 +7,7 @@ struct Forecast {
     int strength[4]{};
     std::array<int,37> counts{};
 
-    int predict(int old, int trial, int policy, bool& keep, int draw) {
+    int predict(int old, int trial, int policy, bool& keep, int draw, int permissions=-1) {
         int code=0;
         for (int j=0;j<4;++j) if (strength[j]) code |= 1<<j;
         ++counts[code];
@@ -29,6 +29,7 @@ struct Forecast {
                 int first=missed & -missed;
                 for (int j=0;j<4;++j)
                     if (visits[j]&first) {
+                        if (permissions>=0) draw=!(permissions & (1<<j));
                         if (policy>=11) compact.step(policy,strength[j],true,draw);
                         else --strength[j];
                         if (!strength[j]) ++counts[36];

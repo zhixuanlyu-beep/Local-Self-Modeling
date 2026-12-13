@@ -1,5 +1,7 @@
 # Local Self-Modeling · 局部规则下的自我模型
 
+[预测何时可以被撤回](docs/ACTIVE_CELL_EROSION_MAP.md)给出逐地址的形成保证和永久失败反例。
+
 [五单元原生闭环](docs/NATIVE_COMPACT_LOOP.md)分别给出全零起步的实际归约、反转后的否决与恢复，以及 96 条长程输入的组合复验。
 
 [规则自主形成、原生全宽恢复与持续目标清单](docs/RULE_ORIGIN.md) · [连续恢复与五单元界](docs/ACTIVE_LIFETIME.md) · [从空白形成与奇偶编码](docs/ACTIVE_PERSISTENCE.md)

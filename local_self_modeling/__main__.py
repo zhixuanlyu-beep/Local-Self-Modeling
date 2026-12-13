@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
                       "active-cell-continuation", "continuing-gate", "hold-competition", "hold-recurrence",
                       "hold-schedule", "active-cell-hold", "active-cell-paired", "active-cell-release",
                       "active-cell-carry", "active-cell-factors", "active-cell-forecast",
-                      "active-cell-forecast-control", "active-cell-forecast-carry", "active-cell-forecast-scale", "active-cell-compact", "active-cell-compact-check", "active-cell-erosion",
+                      "active-cell-forecast-control", "active-cell-forecast-carry", "active-cell-forecast-scale", "active-cell-compact", "active-cell-compact-check", "active-cell-erosion", "active-cell-erosion-map", "active-cell-erosion-sparse", "erosion-address-trap", "erosion-address-depth", "erosion-prefix-trap",
                       "compact-forecast-equivalence", "compact-drift-neighbors",
                       "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
@@ -341,6 +341,16 @@ def main(argv: list[str] | None = None) -> int:
                 from .compact_drift_neighbors import evidence, verify as audit_study
             elif args.study == "compact-forecast-equivalence":
                 from .compact_forecast_equivalence import evidence, verify as audit_study
+            elif args.study == "erosion-prefix-trap":
+                from .erosion_prefix_trap import evidence, verify as audit_study
+            elif args.study == "erosion-address-depth":
+                from .erosion_address_depth import evidence, verify as audit_study
+            elif args.study == "erosion-address-trap":
+                from .erosion_address_trap import evidence, verify as audit_study
+            elif args.study == "active-cell-erosion-sparse":
+                from .active_cell_erosion_sparse import evidence, verify as audit_study
+            elif args.study == "active-cell-erosion-map":
+                from .active_cell_erosion_map import evidence, verify as audit_study
             elif args.study == "active-cell-erosion":
                 from .active_cell_erosion import evidence, verify as audit_study
             elif args.study == "active-cell-compact-check":
