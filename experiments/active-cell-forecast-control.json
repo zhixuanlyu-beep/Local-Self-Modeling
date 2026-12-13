@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Does observing code 10 in adaptive forecasts explain the paired hits by itself? Separate fixed protection from initialization and ongoing learning.",
+  "scope": "Post hoc follow-up using all active-cell-forecast starts, task schedule, stream alignment, evidence fields and budgets. Arm fixed starts with levels [0,4096,0,4096] and never trains. Arm warm starts with those same levels but applies the cap 4096 training rule. No changes to proposal distribution. Compare against cold cap 4096 from the parent archive. Report paired differences without estimating population effects.",
+  "diagnostic": "For each warm/fixed and cold/fixed pair record first divergent keep decision across both epochs (1-based global pair or null), the two forecasts, proposal ID, old and trial masks and keep decisions there. Check common history up to divergence for circuit outcomes, edit IDs, hold table and latch. A forecast difference alone is not a decision difference. Check stable suffixes and counts independently. Explicitly identify whether cold two-epoch successes also occur with fixed protection. Do not claim that an early divergence alone caused a later success."
+}
