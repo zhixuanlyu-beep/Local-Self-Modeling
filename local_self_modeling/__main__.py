@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
                       "active-cell-persistence", "active-cell-organization", "active-cell-parity",
                       "active-cell-parity-timing", "active-cell-receipts", "active-cell-components", "active-cell-locks",
                       "active-cell-exits", "active-cell-detours", "active-cell-overwrite",
-                      "active-cell-reset", "active-cell-shadow", "active-cell-reuse", "active-cell-second-tick", "active-cell-continuation", "continuing-gate", "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
+                      "active-cell-reset", "active-cell-shadow", "active-cell-reuse", "active-cell-second-tick", "active-cell-continuation", "continuing-gate", "hold-competition", "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
@@ -317,6 +317,9 @@ def main(argv: list[str] | None = None) -> int:
             elif args.study == "active-cell-width-residual":
                 from .active_cell_width_residual import evidence
                 from .active_cell_width_residual_reference import verify as audit_study
+            elif args.study == "hold-competition":
+                from .hold_competition import evidence
+                from .hold_competition_reference import verify as audit_study
             elif args.study == "continuing-gate":
                 from .continuing_gate import evidence
                 from .continuing_gate_reference import verify as audit_study
