@@ -13,8 +13,8 @@ from .joint_emergence import protocol
 
 
 def replay(job):
-    binary, n, arm, seed, limit = job
-    data = BytesIO(check_output([binary, str(n), str(arm), str(seed), str(limit)]))
+    binary, n, arm, seed, limit, *reset = job
+    data = BytesIO(check_output([binary, str(n), str(arm), str(seed), str(limit), *map(str,reset)]))
     epochs = []
     for drift in (0,1):
         digest = sha256(data.read(8*limit)).hexdigest()

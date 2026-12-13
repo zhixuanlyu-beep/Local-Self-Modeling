@@ -12,7 +12,7 @@
 
 ## 主要发现
 
-[取消首次满分停机](docs/ACTIVE_CONTINUATION.md)后，逐轮替换保护在宽度至少 18 时以概率一反复经历满分与空白。[四位保持表实验](docs/CONTINUING_GATE.md)表明，一次只观察一个成败位也能形成稳定正确行为，该版本依赖外加的持续失败扰动。[对称竞争](docs/HOLD_COMPETITION.md)撤掉了这项扰动。[可变历史窗口](docs/HOLD_RECURRENCE.md)进一步省去了额外试探，在指定任务顺序下以概率一正确稳定。[同质电路持续实验](docs/ACTIVE_CELL_HOLD.md)将这一保证扩展至五单元及以上，但五、八单元的随机对照在预算内均未稳定满分。[配对比较与状态放行](docs/ACTIVE_CELL_PAIRED.md)在更长预算下获得八单元从空白形成并在反转后恢复的随机见证。
+[取消首次满分停机](docs/ACTIVE_CONTINUATION.md)后，逐轮替换保护在宽度至少 18 时以概率一反复经历满分与空白。[四位保持表实验](docs/CONTINUING_GATE.md)表明，一次只观察一个成败位也能形成稳定正确行为，该版本依赖外加的持续失败扰动。[对称竞争](docs/HOLD_COMPETITION.md)撤掉了这项扰动。[可变历史窗口](docs/HOLD_RECURRENCE.md)进一步省去了额外试探，在指定任务顺序下以概率一正确稳定。[同质电路持续实验](docs/ACTIVE_CELL_HOLD.md)将这一保证扩展至五单元及以上，但五、八单元的随机对照在预算内均未稳定满分。[配对比较与状态放行](docs/ACTIVE_CELL_PAIRED.md)在更长预算下获得八单元从空白形成并在反转后恢复的随机见证。[反转时的配对清空](docs/ACTIVE_CELL_CARRY.md)显示，旧结构在不同轨迹中既能促进也能阻碍恢复。
 
 [固定宽度下的形成保证](docs/ACTIVE_SECOND_TICK.md)证明，在逐轮替换保护并独立均匀提出局部变化时，18 个或更多同质单元从任意程序最终以概率一形成。证明利用任务时序腾出内部位置，不要求预留空白节点。最小充分宽度仍未知。
 

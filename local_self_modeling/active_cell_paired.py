@@ -12,8 +12,8 @@ from .joint_emergence import protocol
 
 
 def simulate(job):
-    binary, n, policy, seed, pairs = job
-    raw = check_output([binary, str(n), str(policy), str(seed), str(pairs)])
+    binary, n, policy, seed, pairs, *reset = job
+    raw = check_output([binary, str(n), str(policy), str(seed), str(pairs), *map(str,reset)])
     epochs = []
     offset = 0
     for drift in range(2):
