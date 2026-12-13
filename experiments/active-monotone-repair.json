@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "motivation": "The registered active-monotone implementation lost a success on 46 of 1412 inputs. It reserved the first-tick representative of the command node even when the selector remained on its original core node. Reuse of the actual probe command could change the second receipt. Keep the failed paths in active-monotone.",
+  "question": "Does protecting the actual command selector until the final switch repair monotone synthesis?",
+  "scope": "Repeat all active-monotone inputs and independent checks, updating only the reservation of the live probe command. Preserve both archives. Verify that all previously successful paths remain monotone and report all failures. Prove the universal statement separately from experiment counts."
+}
