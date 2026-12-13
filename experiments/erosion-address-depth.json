@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "motivation": "No uniform-address trap in any two-edit path. The first nonzero mask on a single edit starts with a failure. Extend by one edit, preserving the earlier null.",
+  "scope": "Same fixed law and test as erosion-address-trap. Exhaust all ordered triples of the 116 circuit edits from blank with no veto along the path. Merge identical legal circuit, output and predictor states with multiplicity after each edit. The hold state stays zero and task history is fixed after every pair. For each address archive counts of accepted prefixes, perfect endpoints and nonperfect uniform-address trap paths, all distinct trapped states with path multiplicities and a representative path, and one full ordered neighborhood per detected address. Independently replay with scalar task scoring and alternate forecast evaluation. No inference of impossibility outside this horizon."
+}
