@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "question": "Can the changing hold state itself determine when a contradicted four-bit prediction is weakened, without an independent erosion draw?",
+  "comparison": "Use active-cell-compact bit-sticky, except that the condition for removing the first contradicted prediction is computed after incumbent competition. Arms 17 empty (competition table zero), 18 empty-wide (table zero and width 17), 19 locked (never weaken). A veto always discards the changed circuit, even when weakening. Retain the earlier bit-sticky archives as paired controls. Use the same proposal stream by skipping the intervening generator word, never exposing it to the new learners.",
+  "budget": "Five and eight cells, seeds 0..31 and 256..319 each, 131072 incumbent/trial pairs per epoch, deployment inversion at the second epoch, no reset. Report each run including failures, timeouts, success counts, vetoes, updates and pair digests. Check all streams with separate generator, edit, receipt and learner implementation.",
+  "boundary": "Fixed gate tests and uniform proposal contract remain designed. Check every 8-bit gate code and both latch states for constructive reachability of an erosion-enabling condition under the repeated fixed task schedule, or give a counterexample. Check whether a lack of weakening permits a locked nonperfect five-cell example. Distinguish probability-one claims under fresh uniform draws from empirical two-epoch hits and from deterministic guarantees. A zero hit rate is retained."
+}
