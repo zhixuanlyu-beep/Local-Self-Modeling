@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Do the eight-cell native interface and reduction costs admit the same packet proof and complete long-run checks as the five-cell construction?",
+  "scope": "Reconstruct the native-eight-loop open graph independently, compare all ports, both isolated copy orders, gate truth tables, actual fanout widths, erasures and gamma/epsilon diamonds. Compare predicted costs with both 45-pair native runs. Require no future inputs reachable at any intermediate audit. Cross-check all 96 eight-cell bit-sticky seeds (0..31 and 256..319) with an independent parent replay. Interpret the full gate list with feedback and no imported traces, two 131072-pair epochs per seed, carrying all 150 bits across deployment inversion. Match every 18-byte event and each full epoch-end state. Retain failed runs, trace hashes and metrics. The long streams test composition, not individual upstream reductions or arbitrary interleaved delta."
+}
