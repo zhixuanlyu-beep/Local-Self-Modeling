@@ -42,7 +42,7 @@ template<int N> struct Program {
         return next;
     }
 
-    Word receipts(int& probes, int& timeouts, int* gate = nullptr) const {
+    Word receipts(int& probes, int& timeouts, int* gate = nullptr, bool inverted = false) const {
         const auto* ports = code.data()+3*N;
         State state{};
         Word published = 0;
@@ -64,7 +64,7 @@ template<int N> struct Program {
         int out = 3*ports[3];
         Word route = table(code[out+2], state[code[out]], state[code[out+1]]);
         Word effect = (query & second) | (~query & first);
-        return published & ~(route ^ effect ^ goal);
+        return published & ~(route ^ effect ^ goal ^ (inverted ? 65535 : 0));
     }
 
     int score() const {

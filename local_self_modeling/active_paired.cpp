@@ -1,0 +1,72 @@
+// One proposal at most, after the first release in an incumbent pass.
+#include "active_program.hpp"
+#include "active_noise.hpp"
+#include <cstdio>
+#include <cstdlib>
+
+void emit(int n, int bytes=1) {
+    for (int i=0;i<bytes;++i) putchar((n>>(8*i))&255);
+}
+
+template<int N> void run(int arm, Noise rng, int pairs) {
+    constexpr uint64_t d = N*(2*N+10)+4*(N-1);
+    constexpr uint64_t k = d+8;
+    Program<N> p;
+    int code=0, h=0, history=0;
+    for (int drift=0; drift<2; ++drift) {
+        int probes=0, timeouts=0, successes=0, proposals=0, veto=0, bypass=0, last=0;
+        for (int i=1; i<=pairs; ++i) {
+            uint64_t u;
+            do { u=rng.draw(); } while (u < -k%k);
+            bool permit=(rng.draw()&16383)==0;
+            Word a=p.receipts(probes,timeouts,nullptr,drift);
+            int move=255;
+            const int window=(1<<(2+(code>>4)))-1;
+            for (int t=0;t<16;++t) {
+                int reply=t<8;
+                int same=!!((reply ? history : ~history)&window);
+                history=((history<<1)|reply)&131071;
+                if (move!=255) continue;
+                for (int x : {int(a>>t&1),same}) {
+                    h=code>>(2*h+x)&1;
+                    if (h) code &= ~(1<<(3-x));
+                    else {
+                        move=u%k;
+                        ++proposals;
+                        last=i;
+                        break;
+                    }
+                }
+            }
+            auto trial=p;
+            if (move<d) trial.edit(move);
+            else if (move!=255) code ^= 1<<(move-d);
+            Word b=trial.receipts(probes,timeouts,nullptr,drift);
+            // Reset forces the same first probe on each trial.
+            history=((history&1)<<16)|0xff00;
+            successes+=__builtin_popcount(a)+__builtin_popcount(b);
+            bool keep=move!=255;
+            if (arm && (a & ~(a+1) & ~b)) {
+                bool empty=(code&15)==0;
+                if ((arm==2 && permit) || (arm==3 && empty) || (arm==4 && code==240))
+                    ++bypass;
+                else { keep=false; ++veto; }
+            }
+            if (keep) p=trial;
+            emit(a,2); emit(b,2); emit(move); emit(keep); emit(code); emit(h);
+        }
+        for (auto x:p.code) emit(x);
+        for (int x:{successes,probes,timeouts,proposals,veto,bypass,last,code,h,history})
+            emit(x,4);
+    }
+}
+
+int main(int argc,char** argv) {
+    if (argc!=5) return 2;
+    int n=atoi(argv[1]), arm=atoi(argv[2]), pairs=atoi(argv[4]);
+    Noise rng{strtoull(argv[3],nullptr,10)};
+    if (arm<0 || arm>4 || pairs<1 || pairs>131072) return 2;
+    if (n==5) run<5>(arm,rng,pairs);
+    else if (n==8) run<8>(arm,rng,pairs);
+    else return 2;
+}

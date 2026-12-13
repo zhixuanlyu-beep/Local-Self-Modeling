@@ -11,7 +11,7 @@ for study in joint-emergence joint-protection formation-barriers local-explorati
     active-cell-receipts active-cell-protection active-cell-latches active-cell-components \
     active-cell-locks active-cell-exits active-cell-detours active-cell-overwrite \
     active-cell-reset active-cell-shadow active-cell-reuse active-cell-second-tick active-cell-continuation \
-    continuing-gate hold-competition hold-recurrence hold-schedule active-cell-hold active-cell-width \
+    continuing-gate hold-competition hold-recurrence hold-schedule active-cell-hold active-cell-paired active-cell-release active-cell-width \
     active-cell-width-residual active-cell-width-retry; do
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"
 done

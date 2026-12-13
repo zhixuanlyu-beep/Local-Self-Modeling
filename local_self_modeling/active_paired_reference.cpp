@@ -1,0 +1,89 @@
+// Split target response, explicit prefix walk and distances to last replies.
+#include "active_machine.hpp"
+#include "active_noise_reference.hpp"
+#include <cstdlib>
+
+int main(int argc,char** argv) {
+    if (argc!=5) return 2;
+    int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
+    if ((n!=5 && n!=8) || policy<0 || policy>4 || rounds<1 || rounds>131072) return 2;
+    Sequence stream{strtoull(argv[3],nullptr,10)};
+    Edit options[256];
+    int d=alternatives(n,options);
+    Machine system{};
+    bool bits[8]{};
+    int latch=0, age[2]={1,18};
+    auto number=[&]() {
+        int value=0;
+        for (int j=7;j>=0;--j) value=value*2+bits[j];
+        return value;
+    };
+    for (int inv : {0,1}) {
+        int delivered=0, early=0, total=0, edits=0, rejected=0, overrides=0, quiet=0;
+        auto execute=[&]() {
+            int short_path,valid;
+            int ok=system.response(n,short_path,valid);
+            early+=__builtin_popcount(short_path);
+            delivered+=__builtin_popcount(valid);
+            if (inv) ok=valid^ok;
+            total+=__builtin_popcount(ok);
+            return ok;
+        };
+        for (int r=0;r<rounds;++r) {
+            int choice=stream.next(d+8);
+            bool exempt=!stream.next(16384);
+            int before=execute();
+            bool request=false;
+            for (int trial=0;trial<32;++trial) {
+                int receipt=(trial%16)/8==0;
+                int match=age[receipt]<=2+number()/16;
+                age[receipt]=1;
+                ++age[1-receipt];
+                if (trial>=16 || request) continue;
+                for (int symbol : {int(bool(before & (1<<trial))), match}) {
+                    latch=bits[latch*2+symbol];
+                    if (!latch) { request=true; break; }
+                    bits[symbol ? 2 : 3]=false;
+                }
+            }
+            Machine saved=system;
+            if (request) {
+                ++edits;
+                quiet=0;
+                if (choice<d) options[choice].apply(system);
+                else bits[choice-d]=!bits[choice-d];
+            } else ++quiet;
+            int after=execute();
+            bool lost=false;
+            for (int t=0;t<16 && (before>>t&1);++t)
+                if (!(after>>t&1)) lost=true;
+            bool keep=request;
+            if (policy && lost) {
+                bool release=exempt && policy==2;
+                if (policy>=3) {
+                    release=true;
+                    for (int j=0;j<4;++j) {
+                        if (bits[j]) release=false;
+                        if (policy==4 && !bits[j+4]) release=false;
+                    }
+                }
+                if (release) ++overrides;
+                else {
+                    ++rejected;
+                    system=saved;
+                    keep=false;
+                }
+            }
+            for (int x:{before%256,before/256,after%256,after/256,
+                        request ? choice : 255,int(keep),number(),latch}) putchar(x);
+        }
+        for (int i=0;i<n;++i) {
+            putchar(system.nodes[i].left);
+            putchar(system.nodes[i].right);
+            putchar(system.nodes[i].code);
+        }
+        for (auto x:system.selectors) putchar(x);
+        printf("%d %d %d %d %d %d %d %d %d\n",total,early,delivered,edits,rejected,
+               overrides,quiet,number(),latch);
+    }
+}
