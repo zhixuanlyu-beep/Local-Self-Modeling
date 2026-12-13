@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Which parts of the retained gate block causally affect recovery with the old circuit present?",
+  "matrix": "For all nine active-cell-carry endpoints with the old circuit retained, run the full 16-way factorial at inversion. Bits 0..3 independently clear the table, width parameter, latch and first-reply history. Rebuild the full parent prefix and use the identical remaining SplitMix64 stream and 131072-pair budget for each arm. Match cases 0 and 15 to carry. Record all second epoch fields and pair digests as in carry. No tuning or changed interventions based on outcomes.",
+  "hypotheses": "Given the first deployment must fail and the stable hold row rejects zero, clearing history alone should not affect the event log even in combination with the other resets. Test entry and digest equality, and prove or refute. Separate clearing the latch from clearing the table. Report every minimal sufficient retained subset for a deadline hit under each fixed stream, including empty sets and cases with no hit. This is a conditional intervention on already observed trajectories."
+}
