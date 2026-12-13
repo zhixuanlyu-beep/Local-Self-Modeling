@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "motivation": "All 32 probes exceeded 512 states. The smallest initial frontier (seed 17) has five outgoing edits, mask 0xaaaa and table 2. Extend this case only, retaining unknown if the cap is exceeded.",
+  "scope": "Use the same larger relation as erosion-one-frontier, both possible responses to contradictions outside address 1. Enumerate all reachable program/table pairs breadth first with ordinals 0..115, up to 2000000 states or first perfect program. Record ordered state digest, complete counts by predictor and mask, edge counts by contradiction address, path to success if reached. Reconstruct independently with two machine implementations. Verify entrance from zero by scalar replay of the original proposal prefix, check its digest and all 116 entry moves. Only complete closure certifies failure. An escape path applies only when all chosen veto outcomes are permitted."
+}
