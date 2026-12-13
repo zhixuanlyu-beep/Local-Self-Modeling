@@ -25,12 +25,13 @@ int main(int argc,char** argv) {
     int wipe=argc>=6 ? atoi(argv[5]) : 0;
     if (wipe<0 || wipe>127) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
-    if ((n!=5 && n!=8) || policy<0 || policy>24 || rounds<1 || rounds>131072) return 2;
+    if ((n!=5 && n!=8) || policy<0 || policy>31 || rounds<1 || rounds>131072) return 2;
     Sequence stream{strtoull(argv[3],nullptr,10)};
     Edit options[256];
     int d=alternatives(n,options);
     Machine system{};
     Evaluator evaluator;
+    int registered[4]{};
     if (policy==9 || policy==10) evaluator.levels={0,4096,0,4096};
     bool bits[8]{};
     int latch=0, age[2]={1,18};
@@ -99,7 +100,7 @@ int main(int argc,char** argv) {
             for (int t=0;t<16 && (before>>t&1);++t)
                 if (!(after>>t&1)) lost=true;
             bool keep=request;
-            int prediction=0;
+            int prediction=0, write=255;
             if (policy>=5) {
                 if (request && choice<d) {
                     if (policy>=20) {
@@ -109,6 +110,22 @@ int main(int argc,char** argv) {
                             int address=2*state+((before>>t)&1);
                             state=evaluator.levels[address];
                             if (state && !(after>>t&1)) {
+                                if (policy>=25) {
+                                    int w=number()/16;
+                                    bool empty=allowed;
+                                    allowed=empty && registered[address]==(1<<w);
+                                    int slot=address;
+                                    if (policy==26) slot=sample&3;
+                                    if (policy==27) slot=address==3 ? 0 : address+1;
+                                    if (policy==29) slot=bits[4]+2*bits[5];
+                                    if (policy==30) slot=bits[6]+2*bits[7];
+                                    if (policy==31) slot=0;
+                                    if (empty && policy!=28 && !registered[slot]) {
+                                        registered[slot]=1<<w;
+                                        write=(slot<<4)|w;
+                                    }
+                                    break;
+                                }
                                 if (policy>=23) {
                                     int zero=policy==23 ? address : 0;
                                     for (int j=0;j<4;++j) allowed &= bits[j+4] == (j!=zero);
@@ -154,6 +171,7 @@ int main(int argc,char** argv) {
             if (policy>=5) {
                 for (int level:evaluator.levels) { putchar(level%256); putchar(level/256); }
                 putchar(prediction%256); putchar(prediction/256);
+                if (policy>=25) putchar(write);
             }
         }
         for (int i=0;i<n;++i) {

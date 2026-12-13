@@ -18,6 +18,7 @@ for study in joint-emergence joint-protection formation-barriers local-explorati
     active-cell-erosion active-cell-erosion-map active-cell-erosion-sparse \
     erosion-address-trap erosion-address-depth erosion-prefix-trap \
     erosion-low-search erosion-perfect-exits erosion-one-frontier erosion-one-component erosion-permission-bound \
+    permission-origin permission-routing permission-window \
     compact-forecast-equivalence compact-drift-neighbors active-cell-width \
     active-cell-width-residual active-cell-width-retry; do
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"

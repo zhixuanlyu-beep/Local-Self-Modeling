@@ -14,6 +14,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
     constexpr uint64_t k = d+8;
     Program<N> p;
     Forecast learner;
+    int bound[4]={-1,-1,-1,-1};
     if (arm==9 || arm==10) learner.strength[1]=learner.strength[3]=4096;
     int code=0, h=0, history=0;
     for (int drift=0; drift<2; ++drift) {
@@ -70,10 +71,26 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
             history=((history&1)<<16)|0xff00;
             successes+=__builtin_popcount(a)+__builtin_popcount(b);
             bool keep=move!=255;
-            int predicted=0;
+            int predicted=0, binding=255;
             if (arm>=5) {
                 if (move<d) {
-                    if (arm>=20) {
+                    if (arm>=25) {
+                        int permissions=0;
+                        if (!(code&15)) for (int j=0;j<4;++j)
+                            if (bound[j]==code/16) permissions|=1<<j;
+                        predicted=learner.predict(a,b,11,keep,0,permissions);
+                        if (!keep && !(code&15) && arm!=28) {
+                            int t=__builtin_ctz(unsigned(predicted & ~b));
+                            int previous=t ? ((predicted>>(t-1))&1) : 1;
+                            int j=2*previous+((a>>t)&1);
+                            int dest=arm==25 ? j : arm==26 ? draw%4 : (j+1)%4;
+                            if (arm>=29) dest=arm==29 ? (code>>4)%4 : arm==30 ? code>>6 : 0;
+                            if (bound[dest]<0) {
+                                bound[dest]=code/16;
+                                binding=16*dest+bound[dest];
+                            }
+                        }
+                    } else if (arm>=20) {
                         int permissions=code>>4;
                         if (arm==23) {
                             int missing=permissions^15;
@@ -108,6 +125,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
             if (arm>=5) {
                 for (int x:learner.strength) emit(x,2);
                 emit(predicted,2);
+                if (arm>=25) emit(binding);
             }
         }
         for (auto x:p.code) emit(x);
@@ -135,7 +153,7 @@ int main(int argc,char** argv) {
     if (reset<0 || reset>127) return 2;
     int n=atoi(argv[1]), arm=atoi(argv[2]), pairs=atoi(argv[4]);
     Noise rng{strtoull(argv[3],nullptr,10)};
-    if (arm<0 || arm>24 || pairs<1 || pairs>131072) return 2;
+    if (arm<0 || arm>31 || pairs<1 || pairs>131072) return 2;
     if (n==5) run<5>(arm,rng,pairs,reset,clamp,scale);
     else if (n==8) run<8>(arm,rng,pairs,reset,clamp,scale);
     else return 2;
