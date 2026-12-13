@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "motivation": "Directed search found veto-free paths for missing addresses 0 and 3, previously obstructed by feedback writes during the entrance. Revisit route-transfer without modifying the older inconclusive archive.",
+  "question": "Is an existing record or a self-route in each row necessary and sufficient for probability-one stabilization on cold restart at five cells? Does the same criterion extend to stochastic row supports with prefilled slots?",
+  "scope": "Fixed first law, 132 independent uniform proposals, eight route edits no-ops, other state reset. For each address use a veto-free circuit-only prefix, audit all transitions in its nonperfect closure, requiring every rejection to target only that address and all accepted updates to remain in the closure. Recheck by scalar implementation. For each missing address and destination other than itself, enumerate all prefilled values of other slots and all 16 window words, including the nonempty gate case. Reclassify all 4096 route/occupancy classes against old labels, count all value assignments by exact combinatorics, and independently count stochastic support patterns across all occupancies. No hardware, variable deployment or nonstationary probability claims."
+}

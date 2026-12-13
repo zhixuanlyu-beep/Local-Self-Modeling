@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "question": "Which five-cell failure certificates survive adding arbitrarily many unused all-zero cells?",
+  "scope": "For the four veto-free direct closures in route-restart-bound test the canonical padded set in which the original five cells and selectors run unchanged and every new cell is zero and unused. Remap ordinals rather than changing the ports selected. At six cells and eight cells compare all edits from every embedded state with the same rejection and closure requirement. Retain all bad-edge counts and a concrete counterexample per failing test. Prove persistence beyond the enumerated widths only when the equivalence of every new edit class is justified; leaving a padded set does not imply eventual success. Use word-parallel and separate task replay, keeping any failed embeddings."
+}
