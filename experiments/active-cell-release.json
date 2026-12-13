@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Can the evolving hold state itself release prefix protection, with no independent bypass coin?",
+  "scope": "Extend active-cell-paired without changing that archive. Same cold starts, trials, gate order, logged fields, SplitMix64 stream, seed set, widths and full budgets. Ignore the second draw in every pair to preserve proposal alignment. For circuit trials evaluate the gate after the first zero latch. Bypass the prefix veto exactly when all four gate table entries are zero (empty-table), or when that holds and the editable window has maximum width 17 (empty-wide). The width condition uses no extra bits. For gate edits the two task outcomes are identical so bypass never counts. Log bypassed vetoes only for actual prefix losses.",
+  "claim": "Test all-start almost sure stability under independent uniform edit draws using accessibility of an unprotected gate, including its persistence under circuit edits. Seek a permanent obstruction if clearing the gate is impossible. Compare both arms with open, hard and leaky using matched seeds on formation and recovery without inferring population probabilities. Report all failures and any effectiveness lost to frequent bypass. A designed dependency on gate emptiness remains, as do comparison, task clock and competition."
+}
