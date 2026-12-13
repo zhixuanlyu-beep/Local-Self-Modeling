@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can all eight active cells form a two-probe decoder and repair a deployment reversal through the native paired forecast-and-retain loop?",
+  "scope": "Use native-compact-loop with eight mutable nodes, 16 four-bit input selectors, 8 four-bit tables, 4 three-bit output selectors, 236 circuit edits and eight gate/window edits. Same host boundary, five audit stages, independent scalar port replay, FIFO and LIFO copy, reduction and cleanup. Also test the Boolean graph on all 244 proposals at noise 0 and 4095 in blank, formed, stable, inverted, restored and returned states. Check goal timing by dependency. No host feedback decisions or intermediate injection.",
+  "witness": "From blank form a receipt register, one-tick delayed receipt, constant one serving as second socket, second-tick release, two query arms, their disjunction and a final XNOR with the goal. Second command is the initially zero delayed receipt. Arm the release node last. Set four window bits then gate bits 3 and 1, two idle pairs. Invert only deployment. Toggle each final action table bit in ascending order to XOR, retrying on veto with zero erosion noise until accepted, at most five trials per bit. Derive this entire external schedule offline before network execution. Finish with two idle pairs. Preserve failures. This tests full use of eight cells and multi-step recovery, not unscripted search or native random generation."
+}
