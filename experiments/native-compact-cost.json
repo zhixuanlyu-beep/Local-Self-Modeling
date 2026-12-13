@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can the measured per-block 21073 reductions be derived for all assignments by composition?",
+  "scope": "Post hoc extension to native-compact-lowering. Check erasure of each binary packet by the pinned reducer. Add the observed schedule-specific delta copy and unpack counts, live selector costs, all nontrivial fanout costs with multiplicities and 17 erased outputs. Require independently replayed lowering plus agreement with every native-compact-forecast and native-compact-changes row. Retain discrepancies. No all-schedule delta or exact peak-memory claim."
+}
