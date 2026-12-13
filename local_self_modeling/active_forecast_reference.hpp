@@ -1,11 +1,12 @@
 #pragma once
-#include <array>
+#include "active_compact_reference.hpp"
 
 struct Evaluator {
+    RateAudit rate;
     std::array<int,4> levels{};
     int tally[37]{};
 
-    int evaluate(int a, int b, int arm, bool& accept) {
+    int evaluate(int a, int b, int arm, bool& accept, int sample) {
         bool previous=true, prefix=true, loss=false, exact=true, leading=true;
         int error=-1, output=0, number=0;
         bool seen[4]{}, failure[4]{};
@@ -34,14 +35,17 @@ struct Evaluator {
             constexpr int maximum[]={1,64,4096,1,4096,4096};
             tally[32]+=loss;
             for (int j=0;j<4;++j)
-                if (arm!=9 && seen[j] && !failure[j])
-                    levels[j]=std::min(levels[j]+1,maximum[arm-5]);
+                if (arm!=9 && seen[j] && !failure[j]) {
+                    if (arm>10) rate.apply(arm,levels[j],1,sample);
+                    else levels[j]=std::min(levels[j]+1,maximum[arm-5]);
+                }
         } else {
             accept=false;
             tally[16+number]++;
             tally[33]+=!loss;
-            if (arm<8 || arm==10) {
-                levels[error]-=1;
+            if (arm<8 || arm>=10) {
+                if (arm>10) rate.apply(arm,levels[error],-1,sample);
+                else levels[error]-=1;
                 tally[36]+=!levels[error];
             }
         }

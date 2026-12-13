@@ -39,6 +39,9 @@ def simulate(job, *, stream=None):
                               codes=list(stats[:16]), rejected=list(stats[16:32]),
                               accepted_loss=stats[32], false_veto=stats[33], exact=stats[34],
                               prefix=stats[35], clears=stats[36])
+        if policy>=11:
+            epochs[-1]["updates"] = list(unpack("<4I",raw[offset:offset+16]))
+            offset += 16
     return dict(seed=seed, epochs=epochs)
 
 

@@ -14,7 +14,7 @@ for study in joint-emergence joint-protection formation-barriers local-explorati
     continuing-gate hold-competition hold-recurrence hold-schedule active-cell-hold \
     active-cell-paired active-cell-release active-cell-carry active-cell-factors \
     active-cell-forecast active-cell-forecast-control active-cell-forecast-carry \
-    active-cell-forecast-scale active-cell-width \
+    active-cell-forecast-scale active-cell-compact active-cell-compact-check active-cell-width \
     active-cell-width-residual active-cell-width-retry; do
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"
 done

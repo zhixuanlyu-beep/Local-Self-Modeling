@@ -36,7 +36,9 @@ def replay(job, *, stream=None):
             counts = list(map(int,data.readline().split()))
             epochs[-1].update(codes=counts[:16], rejected=counts[16:32],
                               accepted_loss=counts[32], false_veto=counts[33], exact=counts[34],
-                              prefix=counts[35], clears=counts[36], strengths=counts[37:])
+                              prefix=counts[35], clears=counts[36], strengths=counts[37:41])
+            if arm>=11:
+                epochs[-1]["updates"] = counts[41:]
     check_replay(data.read(), b"", "trailer")
     return dict(seed=seed, epochs=epochs)
 

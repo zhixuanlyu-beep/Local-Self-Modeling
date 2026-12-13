@@ -5,6 +5,19 @@
 #include <cstdlib>
 
 int main(int argc,char** argv) {
+    if (argc==2 && atoi(argv[1])==11) {
+        for (int p=11;p<17;++p)
+            for (int direction:{1,-1})
+                for (int j=0;RateAudit::interval(p,direction<0,j);++j)
+                    for (int x=0;x<4096;++x) {
+                        int v=j+(direction<0);
+                        int old=v;
+                        RateAudit test;
+                        test.apply(p,v,direction,x);
+                        putchar(v!=old);
+                    }
+        return 0;
+    }
     if (argc<5 || argc>8) return 2;
     int remap=argc==8 ? atoi(argv[7]) : 0;
     if (remap<0 || remap>7) return 2;
@@ -12,7 +25,7 @@ int main(int argc,char** argv) {
     int wipe=argc>=6 ? atoi(argv[5]) : 0;
     if (wipe<0 || wipe>127) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
-    if ((n!=5 && n!=8) || policy<0 || policy>10 || rounds<1 || rounds>131072) return 2;
+    if ((n!=5 && n!=8) || policy<0 || policy>16 || rounds<1 || rounds>131072) return 2;
     Sequence stream{strtoull(argv[3],nullptr,10)};
     Edit options[256];
     int d=alternatives(n,options);
@@ -44,6 +57,7 @@ int main(int argc,char** argv) {
             if (fields&8) { age[0]=1; age[1]=18; }
         }
         for (auto& x:evaluator.tally) x=0;
+        evaluator.rate.totals.fill(0);
         int delivered=0, early=0, total=0, edits=0, rejected=0, overrides=0, quiet=0;
         auto execute=[&]() {
             int short_path,valid;
@@ -56,7 +70,8 @@ int main(int argc,char** argv) {
         };
         for (int r=0;r<rounds;++r) {
             int choice=stream.next(d+8);
-            bool exempt=!stream.next(16384);
+            int sample=stream.next(16384);
+            bool exempt=!sample;
             int before=execute();
             bool request=false;
             for (int trial=0;trial<32;++trial) {
@@ -87,7 +102,7 @@ int main(int argc,char** argv) {
             int prediction=0;
             if (policy>=5) {
                 if (request && choice<d) {
-                    prediction=evaluator.evaluate(before,after,policy,keep);
+                    prediction=evaluator.evaluate(before,after,policy,keep,sample);
                     if (!keep) { ++rejected; system=saved; }
                 }
             } else if (policy && lost) {
@@ -129,6 +144,7 @@ int main(int argc,char** argv) {
         if (policy>=5) {
             for (int v:evaluator.tally) printf("%d ",v);
             for (int v:evaluator.levels) printf("%d ",v);
+            if (policy>=11) for (int v:evaluator.rate.totals) printf("%d ",v);
             putchar(10);
         }
     }

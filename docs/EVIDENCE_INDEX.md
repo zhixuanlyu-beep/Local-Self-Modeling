@@ -1,5 +1,7 @@
 # 证据分类
 
+- [小容量预测保护](ACTIVE_CELL_COMPACT.md)给出更新概率、状态位数、两批种子与确定性等待下界。
+
 [规则自主形成、原生全宽恢复与持续目标清单](RULE_ORIGIN.md) · [连续恢复与五单元界](ACTIVE_LIFETIME.md) · [从空白形成与奇偶编码](ACTIVE_PERSISTENCE.md)
 
 - [不停机回放](ACTIVE_CONTINUATION.md)与[可变保持表](CONTINUING_GATE.md)分别检验首次命中后的持续性、错误吸收与反转恢复。

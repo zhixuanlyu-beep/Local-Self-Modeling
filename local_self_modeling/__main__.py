@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
                       "active-cell-continuation", "continuing-gate", "hold-competition", "hold-recurrence",
                       "hold-schedule", "active-cell-hold", "active-cell-paired", "active-cell-release",
                       "active-cell-carry", "active-cell-factors", "active-cell-forecast",
-                      "active-cell-forecast-control", "active-cell-forecast-carry", "active-cell-forecast-scale",
+                      "active-cell-forecast-control", "active-cell-forecast-carry", "active-cell-forecast-scale", "active-cell-compact", "active-cell-compact-check",
                       "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
     studies = ("baseline", *native_studies, *finite_studies,
@@ -322,6 +322,10 @@ def main(argv: list[str] | None = None) -> int:
             elif args.study == "active-cell-width-residual":
                 from .active_cell_width_residual import evidence
                 from .active_cell_width_residual_reference import verify as audit_study
+            elif args.study == "active-cell-compact-check":
+                from .active_cell_compact_check import evidence, verify as audit_study
+            elif args.study == "active-cell-compact":
+                from .active_cell_compact import evidence, verify as audit_study
             elif args.study == "active-cell-forecast-scale":
                 from .active_cell_forecast_scale import evidence, verify as audit_study
             elif args.study == "active-cell-forecast-carry":

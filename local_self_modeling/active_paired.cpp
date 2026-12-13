@@ -14,7 +14,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
     constexpr uint64_t k = d+8;
     Program<N> p;
     Forecast learner;
-    if (arm>=9) learner.strength[1]=learner.strength[3]=4096;
+    if (arm==9 || arm==10) learner.strength[1]=learner.strength[3]=4096;
     int code=0, h=0, history=0;
     for (int drift=0; drift<2; ++drift) {
         if (drift && (reset&1)) p=Program<N>{};
@@ -35,11 +35,13 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
             }
         }
         learner.counts.fill(0);
+        learner.compact.changes.fill(0);
         int probes=0, timeouts=0, successes=0, proposals=0, veto=0, bypass=0, last=0;
         for (int i=1; i<=pairs; ++i) {
             uint64_t u;
             do { u=rng.draw(); } while (u < -k%k);
-            bool permit=(rng.draw()&16383)==0;
+            int draw=rng.draw()&16383;
+            bool permit=draw==0;
             Word a=p.receipts(probes,timeouts,nullptr,drift);
             int move=255;
             const int window=(1<<(2+(code>>4)))-1;
@@ -70,7 +72,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
             int predicted=0;
             if (arm>=5) {
                 if (move<d) {
-                    predicted=learner.predict(a,b,arm,keep);
+                    predicted=learner.predict(a,b,arm,keep,draw);
                     veto+=!keep;
                 }
             } else if (arm && (a & ~(a+1) & ~b)) {
@@ -94,10 +96,19 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset, int clamp, in
         for (int x:{successes,probes,timeouts,proposals,veto,bypass,last,code,h,history})
             emit(x,4);
         if (arm>=5) for (int x:learner.counts) emit(x,4);
+        if (arm>=11) for (int x:learner.compact.changes) emit(x,4);
     }
 }
 
 int main(int argc,char** argv) {
+    if (argc==2 && atoi(argv[1])==11) {
+        for (int arm=11;arm<=16;++arm)
+            for (bool down:{false,true})
+                for (int i=0;i<Compact::limit(arm);++i)
+                    for (int x=0;x<4096;++x)
+                        putchar(Compact::allowed(arm,i,down,x));
+        return 0;
+    }
     if (argc<5 || argc>8) return 2;
     int scale=argc==8 ? atoi(argv[7]) : 0;
     if (scale<0 || scale>7) return 2;
@@ -106,7 +117,7 @@ int main(int argc,char** argv) {
     if (reset<0 || reset>127) return 2;
     int n=atoi(argv[1]), arm=atoi(argv[2]), pairs=atoi(argv[4]);
     Noise rng{strtoull(argv[3],nullptr,10)};
-    if (arm<0 || arm>10 || pairs<1 || pairs>131072) return 2;
+    if (arm<0 || arm>16 || pairs<1 || pairs>131072) return 2;
     if (n==5) run<5>(arm,rng,pairs,reset,clamp,scale);
     else if (n==8) run<8>(arm,rng,pairs,reset,clamp,scale);
     else return 2;
