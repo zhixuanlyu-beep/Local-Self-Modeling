@@ -3,6 +3,7 @@
 [规则自主形成、原生全宽恢复与持续目标清单](RULE_ORIGIN.md) · [连续恢复与五单元界](ACTIVE_LIFETIME.md) · [从空白形成与奇偶编码](ACTIVE_PERSISTENCE.md)
 
 - [不停机回放](ACTIVE_CONTINUATION.md)与[可变保持表](CONTINUING_GATE.md)分别检验首次命中后的持续性、错误吸收与反转恢复。
+- [对称竞争](HOLD_COMPETITION.md)与[历史窗口](HOLD_RECURRENCE.md)检验解除保持所需的信息，保留反向参考、单一间隔和永久错误锁定路径。
 - [第二步输出的复用](ACTIVE_SECOND_TICK.md)给出 18 单元的充分界、发布时序和边界分支核验。
 - [首步用途的复用](ACTIVE_REUSE.md)覆盖无空闲位置的边界情形，给出 19 单元充分界及 1,664 个核验起点。
 - [固定宽度进展定理](ACTIVE_WIDTH.md)给出逐轮替换下的充分宽度、路径上界和 1,024 个复验起点。
