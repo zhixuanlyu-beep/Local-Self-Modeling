@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "motivation": "Eight-cell seed 138 exceeded the query-language limit. Eight effects including parity were seen, with 23420 unresolved edge targets. Retain the full incomplete record.",
+  "question": "Can every finite word be classified for the final outstanding winner? Are its reachable effect tables constrained by a proper subset of all 16?",
+  "scope": "Keep identical timing. Precompute transitions of the 256 single-body activity vectors by direct bit indexing and independent scalar interpretation. Synchronize on one bit across four bodies. Explore the packed reachable joint graph breadth first from the actual frozen vectors, cap 2 million vertices, and record row digests in blocks, counts, canonical shortest words including and excluding empty, first truncation and all unmatched edge counts. Require equality of the entire prior 100000-vertex prefix including earlier missing targets before claiming extension. A cap remains inconclusive. Check known winners from query-language and report dependence on timing, complements, parity encodings and command effects. No statistical generalization or interpretation as online discovery."
+}
