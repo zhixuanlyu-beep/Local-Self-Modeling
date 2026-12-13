@@ -10,7 +10,7 @@ for study in joint-emergence joint-protection formation-barriers local-explorati
     active-cell-persistence active-cell-organization active-cell-parity active-cell-parity-timing \
     active-cell-receipts active-cell-protection active-cell-latches active-cell-components \
     active-cell-locks active-cell-exits active-cell-detours active-cell-overwrite \
-    active-cell-reset active-cell-shadow active-cell-width \
+    active-cell-reset active-cell-shadow active-cell-reuse active-cell-width \
     active-cell-width-residual active-cell-width-retry; do
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"
 done

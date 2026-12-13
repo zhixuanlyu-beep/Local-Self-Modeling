@@ -1,6 +1,6 @@
 # 固定宽度下的逐轮替换与概率一形成
 
-**定理**　在下述接口与保留规则下，对每个固定的 n ≥ 21，从任意 n 单元程序出发，都存在一条至多 8n + 35 次单项编辑的满分路径。若每轮独立均匀提出一个局部编辑，则最终以概率一达到满分。运行期间不需要增加节点、预留节点、外部重置程序或随机绕过否决。21 是充分上界，最小充分宽度尚未确定。
+**定理**　在下述接口与保留规则下，对每个固定的 n ≥ 21，从任意 n 单元程序出发，都存在一条至多 8n + 35 次单项编辑的满分路径。若每轮独立均匀提出一个局部编辑，则最终以概率一达到满分。运行期间不需要增加节点、预留节点、外部重置程序或随机绕过否决。下文给出原始的充分上界。后续[首步复用证明](ACTIVE_REUSE.md)将上界降至 19。
 
 [预注册](../experiments/active-cell-width.json) · [归档](../results/active-cell-width.json.gz) · [构造](../local_self_modeling/active_cell_width.py) · [独立验证](../local_self_modeling/active_cell_width_reference.py) · [边界用例](../tests/test_active_width.py)
 

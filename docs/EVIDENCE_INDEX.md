@@ -2,6 +2,7 @@
 
 [规则自主形成、原生全宽恢复与持续目标清单](RULE_ORIGIN.md) · [连续恢复与五单元界](ACTIVE_LIFETIME.md) · [从空白形成与奇偶编码](ACTIVE_PERSISTENCE.md)
 
+- [首步用途的复用](ACTIVE_REUSE.md)覆盖无空闲位置的边界情形，给出 19 单元充分界及 1,664 个核验起点。
 - [固定宽度进展定理](ACTIVE_WIDTH.md)给出逐轮替换下的充分宽度、路径上界和 1,024 个复验起点。
 - [逐轮保护的解除条件](ACTIVE_SHADOW.md)给出两个备用单元的构造及 512 条完整路径。
 - [五单元永久失败反例](ACTIVE_COMPONENTS.md)核验从空白到封闭分量的路径、目标前选择和逐项干预。
