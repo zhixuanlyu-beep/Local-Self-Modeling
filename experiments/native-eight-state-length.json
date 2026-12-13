@@ -1,0 +1,4 @@
+{
+  "version": 1,
+  "correction": "The native-eight-composition protocol misadded the state fields. The eight-cell program is 8*12+4*3=108 bits, followed by 8 gate/window, 1 hold, 17 history, 4 forecast, totaling 138. The initial interpreter expected 150 and rejected the shorter endpoint list before simulating a single pair (exit 2). Retain that protocol. Use all 138 actual feedback outputs in the corrected interpreter and verify the endpoint lengths. No native graph, seed, decision or task changes."
+}
