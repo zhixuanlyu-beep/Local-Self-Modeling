@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "question": "Can a small number of learned strength states support paired formation and recovery when the update rate and persistence are separated?",
+  "scope": "Use active-cell-forecast without changing circuit trials, gates, forecast training eligibility, event encoding, seeds 0..31, widths 5 and 8, cold starts, drift or full paired budgets. Each address stores a level starting at zero, predicts success iff positive. At most one adjacent step per eligible address. Across edge i (level i to i+1 or back) update iff the low e_i bits of the pair's already reserved second draw are zero, with independent per-pair uniforms in the theoretical model. All addresses share the same draw. First draw still selects proposal. Upward exponents and downward exponents below are in increasing edge order.",
+  "arms": [
+    {"name":"bit-sticky","up":[0],"down":[12]},
+    {"name":"three-fast","up":[0,0,0],"down":[0,6,12]},
+    {"name":"three-balanced","up":[0,6,12],"down":[0,6,12]},
+    {"name":"three-quick-release","up":[0,6,12],"down":[0,0,0]},
+    {"name":"three-linear","up":[0,0,0],"down":[0,0,0]},
+    {"name":"log","up":[0,0,1,2,3,4,5,6,7,8,9,10,11],"down":[0,0,1,2,3,4,5,6,7,8,9,10,11]}
+  ],
+  "evidence": "Each arm keeps the full parent fields and trace digest. Count actual level increases and decreases, and eligibility for each (exclude saturated edges). Include exact mean and variance of the number of repeated reinforcements to saturation and contradictions to zero for a single address in isolation. Check every edge against all low 12-bit values. Report first, second and joint stable hits, censoring, action counts and paired controls. Check against cap one and 4096 parent results. Count logical persistent strength bits separately from simulator storage, random input and temporary processing. No claim of hardware compression.",
+  "theory": "Prove or refute all-start probability-one progress despite skipped decrements. Distinguish an expected erosion time from a deterministic veto bound and identify exactly when the original deterministic waiting bound is lost. A sticky wrong lock or failures in all small arms are valid outcomes. Matched prior seeds are exploratory."
+}
