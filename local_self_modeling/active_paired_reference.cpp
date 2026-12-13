@@ -6,7 +6,7 @@
 int main(int argc,char** argv) {
     if (argc!=5 && argc!=6) return 2;
     int wipe=argc==6 ? atoi(argv[5]) : 0;
-    if (wipe<0 || wipe>3) return 2;
+    if (wipe<0 || wipe>63) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
     if ((n!=5 && n!=8) || policy<0 || policy>4 || rounds<1 || rounds>131072) return 2;
     Sequence stream{strtoull(argv[3],nullptr,10)};
@@ -22,11 +22,12 @@ int main(int argc,char** argv) {
     };
     for (int inv : {0,1}) {
         if (inv && wipe%2) system=Machine{};
-        if (inv && wipe>=2) {
-            for (bool& bit:bits) bit=false;
-            latch=0;
-            age[0]=1;
-            age[1]=18;
+        if (inv) {
+            int fields=(wipe/2)%2 ? 15 : wipe/4;
+            for (int i=0;i<8;++i)
+                if (fields>>(i/4)&1) bits[i]=false;
+            if (fields&4) latch=0;
+            if (fields&8) { age[0]=1; age[1]=18; }
         }
         int delivered=0, early=0, total=0, edits=0, rejected=0, overrides=0, quiet=0;
         auto execute=[&]() {

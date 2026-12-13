@@ -15,7 +15,12 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset) {
     int code=0, h=0, history=0;
     for (int drift=0; drift<2; ++drift) {
         if (drift && (reset&1)) p=Program<N>{};
-        if (drift && (reset&2)) code=h=history=0;
+        if (drift) {
+            if (reset&6) code &= 240;
+            if (reset&10) code &= 15;
+            if (reset&18) h=0;
+            if (reset&34) history=0;
+        }
         int probes=0, timeouts=0, successes=0, proposals=0, veto=0, bypass=0, last=0;
         for (int i=1; i<=pairs; ++i) {
             uint64_t u;
@@ -66,7 +71,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset) {
 int main(int argc,char** argv) {
     if (argc!=5 && argc!=6) return 2;
     int reset=argc==6 ? atoi(argv[5]) : 0;
-    if (reset<0 || reset>3) return 2;
+    if (reset<0 || reset>63) return 2;
     int n=atoi(argv[1]), arm=atoi(argv[2]), pairs=atoi(argv[4]);
     Noise rng{strtoull(argv[3],nullptr,10)};
     if (arm<0 || arm>4 || pairs<1 || pairs>131072) return 2;
