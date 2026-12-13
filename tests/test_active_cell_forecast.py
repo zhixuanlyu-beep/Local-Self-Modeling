@@ -41,3 +41,25 @@ class ForecastTests(TestCase):
                 self.assertEqual(row, audit.replay((b,*args)))
                 if arm==7:
                     self.assertEqual([x["idle"] for x in row["epochs"]], [112306,66])
+
+
+class ForecastControlTests(TestCase):
+    def test_common_prefix(self):
+        from struct import pack
+        from local_self_modeling.active_cell_forecast_control import divergence, audit_split
+        def record(mask,old=1):
+            return pack("<HHBBBB8xH",old,1,2,int(mask==1),0,0,mask)
+        for split in (divergence,audit_split):
+            self.assertIsNone(split(record(1),record(1)))
+            self.assertEqual(split(record(1)*2,record(1)+record(3))["pair"],2)
+            with self.assertRaises(EvidenceError):
+                split(record(1),record(3,old=2))
+
+    def test_fixed_and_adaptive(self):
+        report = read_validation(ROOT/"results/active-cell-forecast-control.json.gz")
+        for row in report["rows"]:
+            for e in row["fixed"]:
+                self.assertEqual(e["strengths"],[0,4096,0,4096])
+                self.assertEqual(e["accepted_loss"]+e["false_veto"],0)
+                self.assertEqual(e["codes"][10],sum(e["codes"]))
+        self.assertEqual(report["rows"][12]["cold_split"]["kept"], [1,0])

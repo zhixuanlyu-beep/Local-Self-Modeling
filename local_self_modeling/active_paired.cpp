@@ -14,6 +14,7 @@ template<int N> void run(int arm, Noise rng, int pairs, int reset) {
     constexpr uint64_t k = d+8;
     Program<N> p;
     Forecast learner;
+    if (arm>=9) learner.strength[1]=learner.strength[3]=4096;
     int code=0, h=0, history=0;
     for (int drift=0; drift<2; ++drift) {
         if (drift && (reset&1)) p=Program<N>{};
@@ -88,7 +89,7 @@ int main(int argc,char** argv) {
     if (reset<0 || reset>63) return 2;
     int n=atoi(argv[1]), arm=atoi(argv[2]), pairs=atoi(argv[4]);
     Noise rng{strtoull(argv[3],nullptr,10)};
-    if (arm<0 || arm>8 || pairs<1 || pairs>131072) return 2;
+    if (arm<0 || arm>10 || pairs<1 || pairs>131072) return 2;
     if (n==5) run<5>(arm,rng,pairs,reset);
     else if (n==8) run<8>(arm,rng,pairs,reset);
     else return 2;

@@ -12,12 +12,15 @@ from .evidence import EvidenceError, check_replay
 from .joint_emergence import protocol
 
 
-def replay(job):
+def replay(job, *, stream=None):
     binary, n, arm, seed, limit, *reset = job
     data = BytesIO(check_output([binary, str(n), str(arm), str(seed), str(limit), *map(str,reset)]))
     epochs = []
     for drift in (0,1):
-        digest = sha256(data.read((18 if arm>=5 else 8)*limit)).hexdigest()
+        events = data.read((18 if arm>=5 else 8)*limit)
+        if stream is not None:
+            stream.extend(events)
+        digest = sha256(events).hexdigest()
         nodes = [list(data.read(3)) for _ in range(n)]
         wires = list(data.read(4))
         wins, early, issued, updates, veto, exempt, quiet, gate, h = map(int,data.readline().split())

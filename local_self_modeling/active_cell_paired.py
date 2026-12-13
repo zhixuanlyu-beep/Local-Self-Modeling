@@ -11,7 +11,7 @@ from .active_cells import acquire, deploy
 from .joint_emergence import protocol
 
 
-def simulate(job):
+def simulate(job, *, stream=None):
     binary, n, policy, seed, pairs, *reset = job
     raw = check_output([binary, str(n), str(policy), str(seed), str(pairs), *map(str,reset)])
     epochs = []
@@ -19,6 +19,8 @@ def simulate(job):
     for drift in range(2):
         end = offset+(18 if policy>=5 else 8)*pairs
         trace = raw[offset:end]
+        if stream is not None:
+            stream.extend(trace)
         nodes = [list(raw[i:i+3]) for i in range(end, end+3*n, 3)]
         ports = list(raw[end+3*n:end+3*n+4])
         offset = end+3*n+44

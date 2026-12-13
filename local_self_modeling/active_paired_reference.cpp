@@ -9,12 +9,13 @@ int main(int argc,char** argv) {
     int wipe=argc==6 ? atoi(argv[5]) : 0;
     if (wipe<0 || wipe>63) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
-    if ((n!=5 && n!=8) || policy<0 || policy>8 || rounds<1 || rounds>131072) return 2;
+    if ((n!=5 && n!=8) || policy<0 || policy>10 || rounds<1 || rounds>131072) return 2;
     Sequence stream{strtoull(argv[3],nullptr,10)};
     Edit options[256];
     int d=alternatives(n,options);
     Machine system{};
     Evaluator evaluator;
+    if (policy==9 || policy==10) evaluator.levels={0,4096,0,4096};
     bool bits[8]{};
     int latch=0, age[2]={1,18};
     auto number=[&]() {

@@ -24,16 +24,16 @@ struct Forecast {
             keep=false;
             ++counts[16+code];
             counts[33]+=!(old & ~trial);
-            if (policy!=8) {
+            if (policy!=8 && policy!=9) {
                 int first=missed & -missed;
                 for (int j=0;j<4;++j)
                     if ((visits[j]&first) && --strength[j]==0) ++counts[36];
             }
         } else {
             counts[32]+=!!(old & ~trial);
-            int cap=policy==6 ? 64 : policy==7 ? 4096 : 1;
+            int cap=policy==6 ? 64 : (policy==7 || policy>=9) ? 4096 : 1;
             for (int j=0;j<4;++j)
-                if (visits[j] && !(visits[j]&~trial) && strength[j]<cap)
+                if (policy!=9 && visits[j] && !(visits[j]&~trial) && strength[j]<cap)
                     ++strength[j];
         }
         return forecast;

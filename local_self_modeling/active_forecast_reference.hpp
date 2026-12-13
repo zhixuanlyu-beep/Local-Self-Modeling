@@ -31,16 +31,16 @@ struct Evaluator {
         tally[34]+=exact;
         tally[35]+=leading;
         if (error<0) {
-            constexpr int maximum[]={1,64,4096,1};
+            constexpr int maximum[]={1,64,4096,1,4096,4096};
             tally[32]+=loss;
             for (int j=0;j<4;++j)
-                if (seen[j] && !failure[j])
+                if (arm!=9 && seen[j] && !failure[j])
                     levels[j]=std::min(levels[j]+1,maximum[arm-5]);
         } else {
             accept=false;
             tally[16+number]++;
             tally[33]+=!loss;
-            if (arm<8) {
+            if (arm<8 || arm==10) {
                 levels[error]-=1;
                 tally[36]+=!levels[error];
             }
