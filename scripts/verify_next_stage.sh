@@ -14,12 +14,12 @@ for study in joint-emergence joint-protection formation-barriers local-explorati
     continuing-gate hold-competition hold-recurrence hold-schedule active-cell-hold \
     active-cell-paired active-cell-release active-cell-carry active-cell-factors \
     active-cell-forecast active-cell-forecast-control active-cell-forecast-carry \
-    active-cell-forecast-scale active-cell-compact active-cell-compact-check compact-forecast-equivalence compact-drift-neighbors active-cell-width \
+    active-cell-forecast-scale active-cell-compact active-cell-compact-check active-cell-erosion compact-forecast-equivalence compact-drift-neighbors active-cell-width \
     active-cell-width-residual active-cell-width-retry; do
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"
 done
 for study in native-joint-emergence native-local-search native-autonomous-choice \
     native-reusable-router native-reusable-controller native-cyclic-scan native-rule-formation native-wide-formation \
-    native-rule-reuse native-retention-budget native-lifetime native-lifetime-paired native-compact-forecast native-compact-changes native-compact-lowering native-compact-cost; do
+    native-rule-reuse native-retention-budget native-lifetime native-lifetime-paired native-compact-forecast native-compact-changes native-compact-lowering native-compact-cost native-compact-loop native-loop-composition; do
     python -m local_self_modeling verify --study "$study" --upstream "$upstream" "results/$study.json.gz"
 done

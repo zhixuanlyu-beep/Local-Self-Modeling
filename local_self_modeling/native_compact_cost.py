@@ -16,7 +16,7 @@ from .validation import read_validation
 STUDY = "native-compact-cost"
 
 
-def compose(graph, erasures):
+def compose(graph, erasures, audit_count=17):
     check_replay(set(erasures),{4},"four reductions per packet")
     check_replay({r[-1] for r in graph["selectors"]},{6},"uniform selector cost")
     counts = dict(graph["fanouts"])
@@ -25,7 +25,7 @@ def compose(graph, erasures):
     for n,_,steps in graph["copies"]:
         check_replay(steps,6*n if n>1 else 0,"uniform replication cost")
     common = dict(select=6*graph["live"],replicate=6*sum(n*m for n,m in counts.items() if n>1),
-                  erase=17*erasures[0])
+                  erase=audit_count*erasures[0])
     return {name:dict(common,copy=row["copy"],unpack=row["open"],
                       total=sum(common.values())+row["copy"]+row["open"])
             for name,row in graph["orders"].items()}
@@ -38,15 +38,7 @@ def evidence(upstream):
         paths[name] = ROOT/f"results/{name}.json.gz"
     graph = read_validation(paths["native-compact-lowering"])
     lowering(graph,upstream)
-    _,_,_,macros,fast = modules(upstream,report["plan"]["revision"],
-                                extra=("lafont_ic_macro_builder","ic_fast_reducer"))
-    erasures = []
-    for bit in range(2):
-        net = fast.FastNet()
-        expose(net,macros,packet(net,macros,bit),"packet")
-        erase(net,macros,"packet")
-        erasures.append(reduce(net,"fifo")[0])
-        check_replay((len(net.nodes),len(net.free),net.cycles),(0,0,0),"empty packet boundary")
+    erasures = erase_cost(upstream,report["plan"]["revision"])
     costs = compose(graph,erasures)
     observed = Counter()
     discrepancies = []
@@ -69,3 +61,16 @@ def verify(report,upstream):
     check_replay(report["observed"],dict(fifo=237,lifo=237),"all recorded blocks")
     check_replay(report["discrepancies"],[],"observed costs")
     return sum(report["observed"].values())
+
+
+def erase_cost(upstream,revision):
+    _,_,_,macros,fast = modules(upstream,revision,
+                                extra=("lafont_ic_macro_builder","ic_fast_reducer"))
+    erasures = []
+    for bit in range(2):
+        net = fast.FastNet()
+        expose(net,macros,packet(net,macros,bit),"packet")
+        erase(net,macros,"packet")
+        erasures.append(reduce(net,"fifo")[0])
+        check_replay((len(net.nodes),len(net.free),net.cycles),(0,0,0),"empty packet boundary")
+    return erasures

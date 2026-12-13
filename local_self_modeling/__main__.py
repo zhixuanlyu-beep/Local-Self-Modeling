@@ -27,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     framework_trace.add_argument("--output", type=Path, required=True)
     autonomous_studies = ("native-autonomous-choice", "native-reusable-router", "native-reusable-controller",
                           "native-cyclic-scan", "native-rule-formation", "native-wide-formation", "native-rule-reuse", "native-retention-budget",
-                          "native-lifetime", "native-lifetime-paired", "native-compact-forecast", "native-compact-changes", "native-compact-lowering", "native-compact-cost")
+                          "native-lifetime", "native-lifetime-paired", "native-compact-forecast", "native-compact-changes", "native-compact-lowering", "native-compact-cost", "native-compact-loop", "native-loop-composition")
     native_studies = ("native-cycle", "native-cycle-closure", "native-overlap", "native-bounded",
                       "native-credits", "native-goal-relation", "native-free-transfer",
                       "native-joint-emergence", "native-local-search", *autonomous_studies)
@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
                       "active-cell-continuation", "continuing-gate", "hold-competition", "hold-recurrence",
                       "hold-schedule", "active-cell-hold", "active-cell-paired", "active-cell-release",
                       "active-cell-carry", "active-cell-factors", "active-cell-forecast",
-                      "active-cell-forecast-control", "active-cell-forecast-carry", "active-cell-forecast-scale", "active-cell-compact", "active-cell-compact-check",
+                      "active-cell-forecast-control", "active-cell-forecast-carry", "active-cell-forecast-scale", "active-cell-compact", "active-cell-compact-check", "active-cell-erosion",
                       "compact-forecast-equivalence", "compact-drift-neighbors",
                       "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
@@ -206,7 +206,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
             return 0
         if args.study in autonomous_studies:
-            if args.study == "native-compact-cost":
+            if args.study == "native-loop-composition":
+                from . import native_loop_composition as autonomous_study
+            elif args.study == "native-compact-loop":
+                from . import native_compact_loop as autonomous_study
+            elif args.study == "native-compact-cost":
                 from . import native_compact_cost as autonomous_study
             elif args.study == "native-compact-lowering":
                 from . import native_compact_lowering as autonomous_study
@@ -337,6 +341,8 @@ def main(argv: list[str] | None = None) -> int:
                 from .compact_drift_neighbors import evidence, verify as audit_study
             elif args.study == "compact-forecast-equivalence":
                 from .compact_forecast_equivalence import evidence, verify as audit_study
+            elif args.study == "active-cell-erosion":
+                from .active_cell_erosion import evidence, verify as audit_study
             elif args.study == "active-cell-compact-check":
                 from .active_cell_compact_check import evidence, verify as audit_study
             elif args.study == "active-cell-compact":

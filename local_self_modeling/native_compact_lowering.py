@@ -14,7 +14,7 @@ from .framework_native_noise_study import diamonds
 from .framework_native_queue_control import unpack
 from .joint_emergence import ROOT, protocol
 from .native_admission_explore import fingerprint
-from .native_compact_forecast import Predictor, STATE
+from .native_compact_forecast import Predictor, labels
 from .native_joint_emergence import reduce
 from .native_reusable_controller import TEMPLATE, WORK, copying_request, package_shape, pairing_count
 from .native_rule_reuse import compile_once
@@ -34,8 +34,8 @@ def selector(net):
     return (decoder,0),(menu,1),(menu,2),(decoder,1)
 
 
-def rebuild(Net,macros):
-    graph,outputs = Predictor.graph()
+def rebuild(Net,macros,recipe):
+    graph,outputs = recipe.graph()
     net = Net()
     # Trace dependencies from outputs, allocate all consumer ports first.
     pending = list(outputs.values())
@@ -53,8 +53,9 @@ def rebuild(Net,macros):
         uses[a].append(low)
         uses[b].append(high)
         uses[s].append(select)
+    feedback = dict(zip(labels("out",len(recipe.state)),recipe.state))
     for name,ref in outputs.items():
-        label = name.replace("after.","level.")
+        label = feedback.get(name,name.replace("after.","level."))
         uses[ref].append(net.boundary(label))
     widths = Counter()
     for ref,ports in uses.items():
@@ -67,7 +68,7 @@ def rebuild(Net,macros):
         if ref in producers:
             source = producers[ref]
         else:
-            source = net.boundary("in."+ref if ref in STATE else ref)
+            source = net.boundary("in."+ref if ref in recipe.state else ref)
         widths[len(ports)] += 1
         copies = replicate(net,macros,source,len(ports)) if len(ports)>1 else [source]
         for original,consumer in zip(copies,ports,strict=True):
@@ -104,8 +105,8 @@ def check_local(Net,macros,widths):
     return rows,copies
 
 
-def copy_check(Net,macros,order,normal):
-    net = compile_once(Net,macros,Predictor)
+def copy_check(Net,macros,order,normal,recipe):
+    net = compile_once(Net,macros,recipe)
     template,size = package_shape(net)
     length = size+pairing_count(net)
     copying_request(net,macros)
@@ -115,7 +116,7 @@ def copy_check(Net,macros,order,normal):
     net.check()
     check_replay((bool(net.active()),len(net.nodes)),(False,2*size),"complete copy")
     check_replay(package_shape(net),(template,size),"retained program")
-    for name,port in zip(Predictor.ports,unpack(net,macros,("F",WORK),len(Predictor.ports)),strict=True):
+    for name,port in zip(recipe.ports,unpack(net,macros,("F",WORK),len(recipe.ports)),strict=True):
         expose(net,macros,port,name)
     steps,_ = reduce(net,order)
     check_replay(package_shape(net),(template,size),"template after open")
@@ -130,18 +131,22 @@ def evidence(upstream):
     path = ROOT/"results/compact-forecast-equivalence.json.gz"
     report["assignments"] = verify_dag(read_validation(path))
     report["dag_sha256"] = sha256(path.read_bytes()).hexdigest()
+    return certify(report,upstream,Predictor)
+
+
+def certify(report,upstream,recipe):
     primitive,_,_,macros,fast = modules(upstream,report["plan"]["revision"],
                                         extra=("lafont_ic_macro_builder","ic_fast_reducer"))
     report["diamonds"] = diamonds(primitive.Net)
     Net = fast.FastNet
     actual = Net()
-    for label,key in zip(STATE,Predictor.inputs):
+    for label,key in zip(recipe.state,recipe.inputs):
         actual.link(actual.boundary(label),actual.boundary(key))
-    Predictor.build(actual,macros)
+    recipe.build(actual,macros)
     actual.check()
-    other,live,widths = rebuild(Net,macros)
+    other,live,widths = rebuild(Net,macros,recipe)
     check_replay(fingerprint(actual),fingerprint(other),"ordered open wiring")
-    check_replay(sorted(actual.free),sorted(("F",p) for p in Predictor.ports),"all boundaries")
+    check_replay(sorted(actual.free),sorted(("F",p) for p in recipe.ports),"all boundaries")
     report.update(ports=len(actual.free),live=live,fanouts=[list(x) for x in widths],
                   cells=len(actual.nodes),wiring=digest(actual))
     report["selectors"],report["copies"] = check_local(Net,macros,widths)
@@ -149,7 +154,7 @@ def evidence(upstream):
     normal = fingerprint(actual)
     check_replay(fingerprint(other),normal,"open reduction order")
     report.update(normal=digest(actual),remaining=len(actual.nodes))
-    report["orders"] = {o:copy_check(Net,macros,o,normal) for o in ("fifo","lifo")}
+    report["orders"] = {o:copy_check(Net,macros,o,normal,recipe) for o in ("fifo","lifo")}
     return report
 
 

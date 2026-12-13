@@ -1,8 +1,10 @@
 # 证据分类
 
+[五单元原生闭环](NATIVE_COMPACT_LOOP.md)分别给出全零起步的实际归约、反转后的否决与恢复，以及 96 条长程输入的组合复验。
+
 - [原生四位预测保护](NATIVE_COMPACT_FORECAST.md)区分全输入布尔等价、实际归约、状态改写子序列与反转邻域证据。[端口证书](NATIVE_COMPACT_FORECAST.md#从布尔门到原生端口的组合证明)核验宏展开与每块归约成本。
 
-- [小容量预测保护](ACTIVE_CELL_COMPACT.md)给出更新概率、状态位数、两批种子与确定性等待下界。
+- [小容量预测保护](ACTIVE_CELL_COMPACT.md)给出更新概率、状态位数、两批种子与确定性等待下界。[状态触发的削弱](ACTIVE_CELL_EROSION.md)对照 576 条轨迹和永不削弱的封闭失败区域。
 
 [规则自主形成、原生全宽恢复与持续目标清单](RULE_ORIGIN.md) · [连续恢复与五单元界](ACTIVE_LIFETIME.md) · [从空白形成与奇偶编码](ACTIVE_PERSISTENCE.md)
 

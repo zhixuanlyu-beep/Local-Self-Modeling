@@ -25,7 +25,7 @@ int main(int argc,char** argv) {
     int wipe=argc>=6 ? atoi(argv[5]) : 0;
     if (wipe<0 || wipe>127) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
-    if ((n!=5 && n!=8) || policy<0 || policy>16 || rounds<1 || rounds>131072) return 2;
+    if ((n!=5 && n!=8) || policy<0 || policy>19 || rounds<1 || rounds>131072) return 2;
     Sequence stream{strtoull(argv[3],nullptr,10)};
     Edit options[256];
     int d=alternatives(n,options);
@@ -102,7 +102,14 @@ int main(int argc,char** argv) {
             int prediction=0;
             if (policy>=5) {
                 if (request && choice<d) {
-                    prediction=evaluator.evaluate(before,after,policy,keep,sample);
+                    if (policy>=17) {
+                        bool permit=policy!=19;
+                        for (int j=0;j<4;++j) {
+                            if (bits[j]) permit=false;
+                            if (policy==18 && !bits[j+4]) permit=false;
+                        }
+                        prediction=evaluator.evaluate(before,after,11,keep,!permit);
+                    } else prediction=evaluator.evaluate(before,after,policy,keep,sample);
                     if (!keep) { ++rejected; system=saved; }
                 }
             } else if (policy && lost) {
