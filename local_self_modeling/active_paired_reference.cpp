@@ -5,9 +5,10 @@
 #include <cstdlib>
 
 int main(int argc,char** argv) {
-    if (argc!=5 && argc!=6) return 2;
-    int wipe=argc==6 ? atoi(argv[5]) : 0;
-    if (wipe<0 || wipe>63) return 2;
+    if (argc<5 || argc>7) return 2;
+    int intervention=argc==7 ? atoi(argv[6]) : 0;
+    int wipe=argc>=6 ? atoi(argv[5]) : 0;
+    if (wipe<0 || wipe>127) return 2;
     int n=atoi(argv[1]), policy=atoi(argv[2]), rounds=atoi(argv[4]);
     if ((n!=5 && n!=8) || policy<0 || policy>10 || rounds<1 || rounds>131072) return 2;
     Sequence stream{strtoull(argv[3],nullptr,10)};
@@ -26,6 +27,7 @@ int main(int argc,char** argv) {
     for (int inv : {0,1}) {
         if (inv && wipe%2) system=Machine{};
         if (inv) {
+            if (wipe>=64) evaluator.levels.fill(0);
             int fields=(wipe/2)%2 ? 15 : wipe/4;
             for (int i=0;i<8;++i)
                 if (fields>>(i/4)&1) bits[i]=false;
@@ -68,6 +70,7 @@ int main(int argc,char** argv) {
                 else bits[choice-d]=!bits[choice-d];
             } else ++quiet;
             int after=execute();
+            Machine proposed=system;
             bool lost=false;
             for (int t=0;t<16 && (before>>t&1);++t)
                 if (!(after>>t&1)) lost=true;
@@ -93,6 +96,11 @@ int main(int argc,char** argv) {
                     system=saved;
                     keep=false;
                 }
+            }
+            if (intervention==1+inv*rounds+r) {
+                if (!request || choice>=d) return 3;
+                system=keep ? saved : proposed;
+                keep=!keep;
             }
             for (int x:{before%256,before/256,after%256,after/256,
                         request ? choice : 255,int(keep),number(),latch}) putchar(x);

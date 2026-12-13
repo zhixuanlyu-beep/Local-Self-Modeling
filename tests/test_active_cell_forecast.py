@@ -63,3 +63,33 @@ class ForecastControlTests(TestCase):
                 self.assertEqual(e["accepted_loss"]+e["false_veto"],0)
                 self.assertEqual(e["codes"][10],sum(e["codes"]))
         self.assertEqual(report["rows"][12]["cold_split"]["kept"], [1,0])
+
+
+class ForecastCarryTests(TestCase):
+    def test_recovery_factors(self):
+        from local_self_modeling.active_cell_forecast_carry import verify
+        report = read_validation(ROOT/"results/active-cell-forecast-carry.json.gz")
+        rows = report["rows"]
+        self.assertEqual([sum(bool(r["resets"][i]["idle"]) for r in rows) for i in range(8)],
+                         [7,1,7,1,0,0,0,0])
+        self.assertEqual([e["idle"] for e in rows[0]["clamp"]], [None,None])
+        self.assertEqual([r["seed"] for r in rows if r["resets"][0]["idle"]
+                          and not r["clamp"][1]["idle"]], [12,6,7])
+        rows.pop()
+        with self.assertRaises(EvidenceError):
+            verify(report)
+
+    def test_single_decision(self):
+        parent = read_validation(ROOT/"results/active-cell-forecast.json.gz")["groups"][2]["runs"][12]
+        with TemporaryDirectory() as left, TemporaryDirectory() as right:
+            a = engine.compile_walk(left, "active_paired.cpp")
+            b = audit.compile_walk(right, "active_paired_reference.cpp")
+            for intervention in ((64,), (0,74)):
+                args = 5,7,12,131072,*intervention
+                row = engine.simulate((a,*args))
+                self.assertEqual(row, audit.replay((b,*args)))
+                self.assertIsNone(row["epochs"][1]["idle"])
+                if intervention==(64,):
+                    self.assertEqual(row["epochs"][0],parent["epochs"][0])
+                else:
+                    self.assertIsNone(row["epochs"][0]["idle"])
