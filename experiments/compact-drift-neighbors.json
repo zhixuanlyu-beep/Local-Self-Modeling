@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Does recovery of a stable compact circuit require changes to the predictor or passage through an imperfect trial? Exploratory after observing six perfect inverted neighbors at five-cell bit-sticky seed 15.",
+  "scope": "Use every first-epoch idle endpoint of the four-bit bit-sticky rule in active-cell-compact and active-cell-compact-check, including failed recoveries and both widths. Rebuild both parent epochs. Enumerate all distinct circuit edits at the reversal boundary with inverted deployment and unchanged probes. Archive every inverted success mask, the full set of directly perfect edits and the transcript through first accepted circuit edit (or count and digest if absent).",
+  "evidence": "Record the first post-inversion table change, first accepted circuit change, first retained perfect circuit, and stable suffix or censoring. Include 1-based pair numbers, edit IDs, pre/post masks, forecast and before/after table code at those events. Distinguish stable gate confirmation from first perfect trial. Cross-check via independent machine and circuit variants. No assumption of permanent correctness from a perfect trial. Compare feasible direct paths and observed transitions only for this selected cohort."
+}
