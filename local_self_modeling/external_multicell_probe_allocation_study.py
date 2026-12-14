@@ -14,6 +14,7 @@ from scipy.optimize import linprog
 
 from .evidence import check_replay
 from .external_feedback_study import load_plants, round_report
+from .external_float import vote_power
 from .external_hidden_revocation_study import pinned
 from .external_observable_transport_certificate_study import mean_contrast, physical_cells
 from .hardware_bearing_study import write_frozen
@@ -53,7 +54,11 @@ class Game:
                          for t, depth in enumerate(self.depths[:-1])]
         self.end = self.depths[-1]
         p = np.array(outcome_probabilities(strengths), dtype=float)
-        self.likelihood = np.prod(p[None, :, :]**np.array(self.end)[:, None, :], axis=2)
+        # At most six distinct vote probabilities; form the small reference
+        # table once instead of depending on CPU-specific vector powers.
+        levels, index = np.unique(p, return_inverse=True)
+        powers = np.array([[vote_power(x, n) for x in levels] for n in range(horizon + 1)])
+        self.likelihood = np.prod(powers[np.array(self.end)[:, None, :], index.reshape(p.shape)], axis=2)
         tables = defaultdict(list)
         for i, row in enumerate(self.end):
             allocation = tuple(row[2 * k] + row[2 * k + 1] for k in range(3))
