@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Can the two largest action cones be reduced before allocating the decoder, giving the same all-program guarantee at width 21?",
+  "construction": "For a core of size 15 or 16, find a depth-two node and its two depth-three children occurring just once in the depth-three expansion including the release root. Preserve first-tick leaves. Compute the original depth-two result at the first query tick as one function of the probe receipts and delay once. Rewire a single parent input. Require that every prefix edit keeps publication and all published commands exactly, and that the core shrinks. Repeat to size 14. Use flexible first-step reuse at size 14. No offline signals supplied to online learning.",
+  "batch": "Width 21, both fixed polarities. Use 256 uniform seeds 0..255, 640 original and 640 query trees, 512 internal endpoints, four traps as in width 22. Add 128 trees obtained from original seeds 0..127 by setting release cell 15 to [1,0,1 or 4] alternating with seed parity for mixed timing. Check all 16 cases after every edit with scalar replay. Record all paths, including any failure. Bound 320 edits, no minimum claim. A failed allocation, altered prefix behavior, lost success, excess length or incomplete endpoint refutes this method."
+}
