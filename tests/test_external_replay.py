@@ -6,6 +6,7 @@ from pathlib import Path
 import unittest
 
 from local_self_modeling.evidence import EvidenceError
+from local_self_modeling.external_float import fused_dot
 from local_self_modeling.external_replay import check_profile_replay
 from local_self_modeling.validation import canonical_json, read_json
 
@@ -18,6 +19,42 @@ def digest(value):
 
 
 class ReplayProfileTests(unittest.TestCase):
+    def test_small_dot_keeps_the_fused_residual_and_rejects_unequal_lengths(self):
+        epsilon = 2.0**-27
+        self.assertEqual(fused_dot([-1.0, 1 + epsilon, 0, 0], [1.0, 1 - epsilon, 0, 0]), -epsilon**2)
+        with self.assertRaises(ValueError):
+            fused_dot([1.0, 2.0], [1.0])
+
+    def test_equal_signed_zeros_still_need_the_exact_digest(self):
+        original = {"weights": [0.0]}
+        raw = canonical_json(original) + b"\n"
+        changed = {"weights": [-0.0]}
+        with self.assertRaisesRegex(EvidenceError, "exact replay SHA-256"):
+            check_profile_replay(changed, raw, "fit", digest(original), digest(changed), {"weights[]": 1e-13})
+
+    def test_audited_optimizers_are_complete_profiles_not_mix_and_match(self):
+        raw = (RESULTS / "paired-readout-deterministic-composite-calibration.json").read_bytes()
+        settings = (
+            raw, "deterministic composite optimization",
+            "da8ac256e5a1459fab549a85b0e7f5c61ca8a72c4de4ea88b751fb8db6ec1768",
+            (
+                "f40104d35d62c7e979ec4c8204b3d90dbf42bdf38ebe4a445c443c17a3098f04",
+                "d5cd480b71ae4647f544db6794314542bba28bd5609bdd28aa7fbfc974ded67e",
+            ),
+            {"cartpole.joint.multipliers[]": 3.6e-11},
+        )
+        fresh = read_json(raw)
+        check_profile_replay(fresh, *settings)
+        multipliers = fresh["cartpole"]["joint"]["multipliers"]
+        for pair in ((0.7555687956842, 0.260554686051), (0.7555687956758, 0.2605546860909)):
+            multipliers[1:3] = pair
+            with redirect_stdout(StringIO()) as log:
+                check_profile_replay(fresh, *settings)
+            self.assertIn("changed rounded floats=2", log.getvalue())
+        multipliers[1] = 0.7555687956842
+        with self.assertRaisesRegex(EvidenceError, "alternate replay SHA-256"):
+            check_profile_replay(fresh, *settings)
+
     def test_exact_and_recorded_haswell_prefix_profiles(self):
         cases = [
             ("external-shared-disturbance-preassigned", "cartpole", "64", 6,

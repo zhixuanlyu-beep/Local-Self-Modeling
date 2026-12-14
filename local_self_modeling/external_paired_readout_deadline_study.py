@@ -13,6 +13,7 @@ from scipy.optimize import brentq
 from .evidence import check_replay
 from .external_curve_certification_study import summarize
 from .external_feedback_study import load_plants, round_report
+from .external_float import fused_dot
 from .external_hidden_revocation_study import pinned
 from .external_paired_readouts_study import (
     ORDINARY, STRESS, WORDS, joint_laws, moments, pair, physical_laws, sample_records,
@@ -131,7 +132,8 @@ def inspection_lower_bound(joint, settings, plan):
     correlation = np.array([eta, -eta, -eta, eta])
     restored = (1 - weight) * pair(bottom, bottom) + weight * pair(top, top) + correlation
     check_replay(bool(abs(restored[-1] - envelope(mean, settings)) < 1e-12), True, "null reaches the envelope")
-    prefix_kl = float(np.dot(restored, np.log(restored / operating)))
+    # Round once per term: the long horizon magnifies ulps in the four-outcome KL.
+    prefix_kl = fused_dot(restored, np.log(restored / operating))
     beta = plan["mean_error_budget"] + plan["cross_moment_error_budget"]
     rows = {}
     for horizon in plan["oracle_lower_bound_horizons"]:
@@ -139,7 +141,7 @@ def inspection_lower_bound(joint, settings, plan):
         budget = ((first + horizon) / 2 - 1) * prefix_kl
         conditional = [binary_kl_lower(1 - beta / probability, budget) for probability in restored]
         rows[str(horizon)] = {"expected_prefix_kl": budget, "conditional_acceptance_lower": conditional,
-                              "false_at_issuance_lower": float(joint[1] @ conditional)}
+                              "false_at_issuance_lower": fused_dot(joint[1], conditional)}
     return {"null_endpoints": [bottom, top], "upper_endpoint_probability": weight,
             "null_pairs": restored.tolist(), "protected_pairs": operating.tolist(), "kl_per_block": prefix_kl,
             "cross_moment_excess": float(operating[-1] - restored[-1]), "horizons": rows}

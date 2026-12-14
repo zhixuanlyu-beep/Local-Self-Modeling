@@ -1,4 +1,4 @@
-"""Verify a frozen external study against one audited alternate BLAS reduction.
+"""Verify a frozen external study against audited BLAS reduction profiles.
 
 The original archive is always pinned byte-for-byte. An alternate replay must
 match its *entire* pre-audited canonical SHA-256, not merely stay within a
@@ -14,7 +14,7 @@ from .validation import canonical_json, read_json
 
 
 def check_profile_replay(fresh, frozen_raw, label, archive_sha256, replay_sha256, limits):
-    """Check exact replay or one declared profile; [] denotes a list index."""
+    """Check exact replay or a declared profile; [] denotes a list index."""
     check_replay(sha256(frozen_raw).hexdigest(), archive_sha256, f"{label} archive SHA-256")
     frozen = read_json(frozen_raw)
     differences = []
@@ -34,9 +34,12 @@ def check_profile_replay(fresh, frozen_raw, label, archive_sha256, replay_sha256
             check_replay(actual, expected, location)
 
     audit(fresh, frozen, "", label)
-    if not differences:
-        return
     digest = sha256(canonical_json(fresh) + b"\n").hexdigest()
-    check_replay(digest, replay_sha256, f"{label} alternate replay SHA-256")
+    if not differences:
+        # Structural equality alone cannot distinguish -0.0 from +0.0.
+        check_replay(digest, archive_sha256, f"{label} exact replay SHA-256")
+        return
+    permitted = replay_sha256 if isinstance(replay_sha256, tuple) else (replay_sha256,)
+    check_replay(digest in permitted, True, f"{label} alternate replay SHA-256")
     print(f"{label}: verified alternate BLAS profile {digest}; "
           f"changed rounded floats={len(differences)}, max |delta|={max(differences):.4g}")

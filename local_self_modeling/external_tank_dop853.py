@@ -6,27 +6,11 @@ out just the two small contractions, without requiring AVX-512, patching
 NumPy/SciPy globals, or relaxing the exact archive comparison.
 """
 
-from functools import cache
-
 import numpy as np
 import scipy
 from scipy.integrate import DOP853
 
-
-@cache
-def _fma():
-    try:
-        from math import fma
-    except ImportError:  # Pinned CPython 3.12 on Linux, before math.fma.
-        from ctypes import CDLL, c_double
-
-        try:
-            fma = CDLL(None).fma
-        except AttributeError as exc:
-            raise RuntimeError("four-tank calibration requires binary64 libm fma") from exc
-        fma.argtypes = [c_double] * 3
-        fma.restype = c_double
-    return fma
+from .external_float import binary64_fma
 
 
 def _stage_dot(x, y, fma):
@@ -63,10 +47,10 @@ class _Weights(np.ndarray):
             left, right = args
             if right.ndim == 1 and 1 <= right.size <= 15 and left.shape == (4, right.size):
                 vector = right.tolist()
-                return np.array([_stage_dot(row, vector, _fma()) for row in left.tolist()])
+                return np.array([_stage_dot(row, vector, binary64_fma()) for row in left.tolist()])
             if left.shape == (4, 16) and right.shape == (16, 4):
                 cols = right.T.tolist()
-                return np.array([[_dense_dot(row, col, _fma()) for col in cols] for row in left.tolist()])
+                return np.array([[_dense_dot(row, col, binary64_fma()) for col in cols] for row in left.tolist()])
         raise RuntimeError("unsupported four-tank DOP853 contraction")
 
 

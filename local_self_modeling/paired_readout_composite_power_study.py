@@ -14,6 +14,7 @@ from scipy.special import logsumexp
 from .evidence import check_replay
 from .external_feedback_study import round_report
 from .external_hidden_revocation_study import pinned
+from .external_replay import check_profile_replay
 from .hardware_bearing_study import write_frozen
 from .paired_readout_information_frontier_study import compress
 from .validation import read_json
@@ -228,7 +229,22 @@ def main():
     frozen = read_json(raw_calibration)
     check_replay(frozen["protocol_sha256"], digest, "composite-power protocol")
     if args.stage == "verify":
-        check_replay(computed, frozen, "training replay of composite multipliers")
+        # L-BFGS-B and SIMD reductions shift up to eight CartPole weights and one estimate.
+        # Holdout integration always uses the archived fit, not the recomputed weights.
+        check_profile_replay(
+            computed, raw_calibration, "training replay of composite multipliers",
+            "df4593afc735a440cdaccca8be66077067b312233def1909ba8ee5263abe3b12",
+            (
+                "7f5ab7e93dc5b400ed42ec2135ede91cd0423fa256111a8cfd7a1b79606267a3",
+                "0aacef461e6bb97108254087492f12aca1067273656e87c2590c05162db5fa74",
+            ),
+            {
+                "plants.cartpole.multipliers.matched.weights[]": 2.01e-13,
+                "plants.cartpole.multipliers.iid.weights[]": 1.16e-11,
+                "plants.cartpole.multipliers.iid_and_phased.weights[]": 1.46e-10,
+                "plants.cartpole.certificate_values.iid_and_phased.estimate": 1.01e-13,
+            },
+        )
     report = round_report({"calibration_sha256": sha256(raw_calibration).hexdigest(), "plants": split_run(
         plan, "validation", pinned(plan["sources"]["validation"])["plants"], contract, frozen["plants"])})
     if args.stage == "verify":

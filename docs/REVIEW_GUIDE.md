@@ -8,6 +8,8 @@ Use Python 3.12 and run from the repository root. The first command uses only th
 
 Leave CPU selection to OpenBLAS; forcing an AVX-512 kernel can crash on other runners. In the shared-disturbance preassigned holdout and the action-clock calibration and holdout, changing the matrix-product reduction order can shift a prefix reward by one unit at the 13th decimal. These three checks pin the original archive bytes. They also recognize one independently checked alternate SHA-256 per complete regenerated report, with a second check restricting differences to those reward fields (absolute error at most `1.01e-13` to include binary rounding). Gates, bounds, counts and all other fields must still match exactly. The verifier prints the alternate digest and discrepancy count when used; it never rewrites an archive.
 
+For the paired-readout deadline, the four-outcome KL and conditional risk use sequential fused multiply-adds to reproduce the original reduction order. For the two composite studies, the training optimizer can converge at slightly different multipliers on different BLAS/SIMD kernels. Each calibration accepts only its original SHA-256 or one of two audited whole-report digests. The largest observed multiplier changes were `1.4571e-10` (rounded up, sampled study) and `3.56e-11` (deterministic study); one sampled calibration estimate moved by one decimal unit at the 13th place. Both holdouts use the untouched frozen multipliers and match exactly, including negative outcomes.
+
 ~~~bash
 python -m local_self_modeling.manuscript_audit
 python -m pip install numpy==2.3.5 scipy==1.17.0 gymnasium==1.2.1 'jax[cpu]==0.4.38'

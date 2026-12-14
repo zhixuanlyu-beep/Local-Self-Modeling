@@ -14,6 +14,7 @@ from scipy.special import gammaln
 from .evidence import check_replay
 from .external_feedback_study import round_report
 from .external_hidden_revocation_study import pinned
+from .external_replay import check_profile_replay
 from .hardware_bearing_study import write_frozen
 from .paired_readout_composite_power_study import comparators
 from .paired_readout_information_frontier_study import compress
@@ -192,7 +193,16 @@ def main():
     frozen = read_json(raw_frozen)
     check_replay(frozen["protocol_sha256"], digest, "deterministic composite protocol")
     if args.stage == "verify":
-        check_replay(computed, frozen, "deterministic composite optimization")
+        # The audited L-BFGS-B and SIMD profiles shift only two fitted multipliers.
+        check_profile_replay(
+            computed, raw_frozen, "deterministic composite optimization",
+            "da8ac256e5a1459fab549a85b0e7f5c61ca8a72c4de4ea88b751fb8db6ec1768",
+            (
+                "f40104d35d62c7e979ec4c8204b3d90dbf42bdf38ebe4a445c443c17a3098f04",
+                "d5cd480b71ae4647f544db6794314542bba28bd5609bdd28aa7fbfc974ded67e",
+            ),
+            {"cartpole.joint.multipliers[]": 3.6e-11},
+        )
     report = round_report({"calibration_sha256": sha256(raw_frozen).hexdigest(),
                            "cartpole": run_split(plan, parent, "validation", frozen["cartpole"])})
     if args.stage == "verify":
