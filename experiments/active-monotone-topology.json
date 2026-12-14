@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Is the protected parent selection lemma valid on every possible depth-three expansion, including cross-level reuse and feedback loops?",
+  "scope": "All ordered binary action trees of depth three plus release, 13..16 distinct internal nodes, modulo renaming unused node identities. Conflate all external inputs with a single blank and include unused abstract topologies such as permanently early release. Repeated occurrences of a node with visible children must share the same two child identities. Initialize a new two-node branch whose delay reads one internal summary and one external input. Check that the chosen group has at least two exclusive vertices, the core never grows, exactly one blank is created and parent reuse is safe. Repeat to core size 12. Count ties, shared release parents, cross-depth paths and any missing case. Compare first-occurrence enumeration to partition generation by equalities and blanks, and check the actual width-18 branch selector. No Boolean function or sample-program enumeration claim.",
+  "counterexample": "Retain any valid expansion lacking a transition or reducing incorrectly, including its original slot identities. All topology and canonicalization are offline."
+}
