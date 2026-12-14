@@ -45,7 +45,7 @@
 
 **可变接线的推论。** [局部改接实验](MUTABLE_PERMISSION.md)从全零开始，地址 2 的三步入口按宽度重编码后仍然有效。再否决一次写到位置 0，行 2 源空且目的已写。禁止此时修改就永远无法写到位置 2。充分性已覆盖所有 n ≥ 5，所以 16 个占用判据的八对八分类推广到所有这些宽度。这一推论仅用地址 2，冻结接线的四地址必要性仍需另证。
 
-[后续无损形成证明](ACTIVE_MONOTONE.md)、[首步共享](MONOTONE_SHARING.md)、[分支压缩](MONOTONE_FOLD.md)和[原位改写](MONOTONE_INPLACE.md)已判定所有 n ≥ 19 的冻结接线。只需覆盖 0、2，不再要求 1、3。
+[后续无损形成证明](ACTIVE_MONOTONE.md)、[首步共享](MONOTONE_SHARING.md)、[分支压缩](MONOTONE_FOLD.md)、[原位改写](MONOTONE_INPLACE.md)和[六节点切换](MONOTONE_EIGHTEEN.md)已判定所有 n ≥ 18 的冻结接线。只需覆盖 0、2，不再要求 1、3。
 
 ## 复验
 

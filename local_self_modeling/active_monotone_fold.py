@@ -82,6 +82,8 @@ def fold(p,guard=True,compression=None):
 
     early = fs[ports[2]]
     first = 3-early if early else 2
+    if len(cells)==18 and not early and len(core)==16 and 2 not in reps and 1 in reps:
+        first = 1
     if first not in reps:
         reps[first] = free.pop()
         yield from sharing.write(reps[first],1,0,(first&1)+2*(first&2))
@@ -128,7 +130,7 @@ def size(p):
 def witness(case,drift,compression=None):
     kind,seed,cells,ports = case
     p = tuple(map(tuple,cells)),tuple(ports)
-    limit = {19:512,20:384,21:320}[len(cells)]
+    limit = {18:640,19:512,20:384,21:320}[len(cells)]
     moves = []
     masks = [sharing.old.measure(p,drift)]
     sizes = [size(p)]
@@ -144,10 +146,15 @@ def witness(case,drift,compression=None):
                 if masks[-1]==FULL or masks[-2]&~masks[-1] or len(moves)>=limit:
                     return
 
-    while sizes[-1]>len(cells)-7 and masks[-1]!=FULL:
+    if len(cells)==18 and sizes[0]==16 and masks[0]!=FULL:
+        run(compression.prepare(p))
+        if moves:
+            ends.append(len(moves))
+            sizes.append(size(p))
+    while sizes[-1]>max(12,len(cells)-7) and masks[-1]!=FULL:
         if compression is not None:
             empty = expansion(*p).count(None)
-            if sizes[-1]==13 and not empty:
+            if len(cells)==19 and sizes[-1]==13 and not empty:
                 break
         run(fold(p,compression=compression))
         ends.append(len(moves))
@@ -158,7 +165,10 @@ def witness(case,drift,compression=None):
         elif sizes[-1]>=sizes[-2] and not (len(cells)==20 and sizes[-2:]==[14,14] and sizes.count(14)==2):
             raise EvidenceError("failed cone compression")
     if masks[-1]!=FULL:
-        run(sharing.construct(p,drift,folded=True))
+        if len(cells)==18 and size(p)==12:
+            run(compression.finish(p,drift))
+        else:
+            run(sharing.construct(p,drift,folded=True))
     return dict(kind=kind,seed=seed,drift=drift,sizes=sizes,ends=ends,
                 edits=moves,masks=masks,success=masks[-1]==FULL)
 
@@ -197,7 +207,7 @@ def replay(case,row,d):
             cells,ports = change(cells,ports,move)
         if index in row["ends"]:
             sizes.append(count())
-            if sizes[-1]>sizes[-2] or (sizes[-1]==sizes[-2] and n!=19 and
+            if sizes[-1]>sizes[-2] or (sizes[-1]==sizes[-2] and n not in (18,19) and
                     not (n==20 and sizes[-2:]==[14,14] and sizes.count(14)==2)):
                 raise EvidenceError("unchanged core")
         values = [trial(cells,ports,t,d) for t in range(16)]
@@ -210,7 +220,7 @@ def replay(case,row,d):
         masks.append(sum(ok<<t for t,(ok,_) in enumerate(values)))
         if index and masks[-2]&~masks[-1]:
             raise EvidenceError("lost success")
-    if masks[-1]!=FULL or len(masks)>{19:513,20:385,21:321}[n]:
+    if masks[-1]!=FULL or len(masks)>{18:641,19:513,20:385,21:321}[n]:
         raise EvidenceError("incomplete formation")
     check_replay(row,dict(kind=kind,seed=seed,drift=d,sizes=sizes,ends=row["ends"],
                           edits=row["edits"],masks=masks,success=True),"folded path")
