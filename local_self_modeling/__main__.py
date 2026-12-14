@@ -27,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     framework_trace.add_argument("--output", type=Path, required=True)
     autonomous_studies = ("native-autonomous-choice", "native-reusable-router", "native-reusable-controller",
                           "native-cyclic-scan", "native-rule-formation", "native-wide-formation", "native-rule-reuse", "native-retention-budget",
-                          "native-lifetime", "native-lifetime-paired", "native-compact-forecast", "native-compact-changes", "native-compact-lowering", "native-compact-cost", "native-compact-loop", "native-loop-composition")
+                          "native-lifetime", "native-lifetime-paired", "native-compact-forecast", "native-compact-changes", "native-compact-lowering", "native-compact-cost", "native-compact-loop", "native-query-ring", "native-eight-loop", "native-eight-composition", "native-loop-composition")
     native_studies = ("native-cycle", "native-cycle-closure", "native-overlap", "native-bounded",
                       "native-credits", "native-goal-relation", "native-free-transfer",
                       "native-joint-emergence", "native-local-search", *autonomous_studies)
@@ -213,6 +213,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.study in autonomous_studies:
             if args.study == "native-loop-composition":
                 from . import native_loop_composition as autonomous_study
+            elif args.study == "native-eight-composition":
+                from . import native_eight_composition as autonomous_study
+            elif args.study == "native-query-ring":
+                from . import native_query_ring as autonomous_study
+            elif args.study == "native-eight-loop":
+                from . import native_eight_loop as autonomous_study
             elif args.study == "native-compact-loop":
                 from . import native_compact_loop as autonomous_study
             elif args.study == "native-compact-cost":
@@ -252,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Wrote {args.study} evidence to {args.output}")
             else:
                 count = autonomous_study.verify(read_validation(args.report), args.upstream)
-                unit = "input assignments" if args.study=="native-compact-lowering" else "candidate blocks"
+                unit = "input assignments" if args.study in ("native-compact-lowering","native-query-ring") else "candidate blocks"
                 print(f"Verified {count} {args.study} {unit}")
             return 0
         if args.study in ("native-joint-emergence", "native-local-search"):

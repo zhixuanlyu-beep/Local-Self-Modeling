@@ -19,7 +19,7 @@ def run_tasks(nodes,wires,drift):
         return [table>>(x[a]*2+x[b])&1 for a,b,table in nodes]
     for body in ((0,0),(0,1),(1,0),(1,1)):
         first = int(body[0]==0)
-        values = tick([0]*5,first)
+        values = tick([0]*len(nodes),first)
         once = values[wires[2]]
         port = cmd = second = 0
         if not once:
@@ -27,10 +27,10 @@ def run_tasks(nodes,wires,drift):
             second = int(body[port]==cmd)
             values = tick(values,second)
         ready = values[wires[2]]
-        early.extend([first,once,port,cmd,second,ready]+(values if ready else [0]*5))
+        early.extend([first,once,port,cmd,second,ready]+(values if ready else [0]*len(nodes)))
         for query in range(2):
             state = tick(tick(values,q=query),q=query)
-            late.extend(state if ready else [0]*5)
+            late.extend(state if ready else [0]*len(nodes))
             for goal in range(2):
                 action = tick(state,g=goal)[wires[3]]
                 commands.append(action if ready else 0)
@@ -38,13 +38,13 @@ def run_tasks(nodes,wires,drift):
     return early,late,commands,successes
 
 
-def blank():
-    return [[0]*3 for _ in range(5)],[0]*4,[0]*8,0,[0]*17,0
+def blank(n=5):
+    return [[0]*3 for _ in range(n)],[0]*4,[0]*8,0,[0]*17,0
 
 
 def state_word(state):
     nodes,wires,gate,h,history,table = state
-    return pack(encode(sum(nodes,[])+wires,[4]*15+[3]*4)+gate+[h]+history[::-1]+encode([table],[4]))
+    return pack(encode(sum(nodes,[])+wires,[4]*(3*len(nodes))+[3]*4)+gate+[h]+history[::-1]+encode([table],[4]))
 
 
 def step(state, move, noise, inverted):
@@ -66,12 +66,14 @@ def step(state, move, noise, inverted):
                 request = True
                 break
             gate[3-symbol] = 0
-    enabled = request and move<116
+    n = len(nodes)
+    degree = 2*n*n+14*n-4
+    enabled = request and move<degree
     trial = (nodes,wires)
     if enabled:
         trial = change(nodes,wires,move)
     elif request:
-        gate[move-116] ^= 1
+        gate[move-degree] ^= 1
     after,last,output,b = run_tasks(*trial,inverted)
     predicted,veto,level = update(table,enabled,pack(a),pack(b),noise)
     keep = int(request and not veto)

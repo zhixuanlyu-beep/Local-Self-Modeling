@@ -14,6 +14,10 @@
 
 [五单元预测削弱的精确条件](docs/EROSION_PERMISSION_BOUND.md)给出逐地址的形成保证、四个必要条件和可复验的永久失败区域。
 
+[原生查询控制器](docs/NATIVE_QUERY_RING.md)用十位寄存器走遍全部 1,022 个查询串，并在效应反转后依靠行动回执重新取得可用查询。
+
+[八单元原生闭环](docs/NATIVE_EIGHT_LOOP.md)保留了提前发布的失败装配，给出从空白形成、反转后连续否决和四次改写恢复的实际归约。
+
 [五单元原生闭环](docs/NATIVE_COMPACT_LOOP.md)分别给出全零起步的实际归约、反转后的否决与恢复，以及 96 条长程输入的组合复验。
 
 [规则自主形成、原生全宽恢复与持续目标清单](docs/RULE_ORIGIN.md) · [连续恢复与五单元界](docs/ACTIVE_LIFETIME.md) · [从空白形成与奇偶编码](docs/ACTIVE_PERSISTENCE.md)

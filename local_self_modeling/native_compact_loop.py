@@ -33,15 +33,15 @@ class Shared(Circuit):
         return self.cache[key]
 
 
-def fields(word):
+def fields(word,n=5):
     start = 0
-    for width in WIDTHS:
+    for width in (4,)*(3*n)+(3,)*4:
         yield word[start:start+width]
         start += width
 
 
-def evaluate(c, program, queries, goals):
-    data = list(fields(program))
+def evaluate(c, program, queries, goals, n=5):
+    data = list(fields(program,n))
     socket, command, release, deploy = data[-4:]
 
     def read(values, address):
@@ -50,12 +50,12 @@ def evaluate(c, program, queries, goals):
     def tick(state, reply=0, q=0, goal=0):
         sources = [0,reply,q,goal,*state]
         return [c.lookup(data[k+2],(read(sources,data[k+1]),read(sources,data[k])))
-                for k in range(0,15,3)]
+                for k in range(0,3*n,3)]
 
     frozen, pregoal, actions, outcomes, probes = [],[],[],[],[]
     for a,b in zip(BODY[::2],BODY[1::2]):
         receipt = c.invert(a)
-        first = tick([0]*5,receipt)
+        first = tick([0]*n,receipt)
         early = read(first,release)
         port = read(first,socket)
         route = read(first,command)
@@ -78,7 +78,7 @@ def evaluate(c, program, queries, goals):
     return frozen,pregoal,actions,outcomes,probes
 
 
-def decision(c, old, probes):
+def decision(c, old, probes, proposals=PROPOSAL):
     gate = list(GATE[:4])
     h = "held"
     history = list(HISTORY)
@@ -104,27 +104,27 @@ def decision(c, old, probes):
     # Both circuits start at zero and receive the same body schedule.
     for receipt in probes:
         history = [receipt,*history[:-1]]
-    updated = [c.xor(x,c.both(request,y)) for x,y in zip((*gate,*GATE[4:]),PROPOSAL[116:])]
+    updated = [c.xor(x,c.both(request,y)) for x,y in zip((*gate,*GATE[4:]),proposals[-8:])]
     return request,updated,h,history
 
 
-def edit(c,request):
+def edit(c,request,n=5,program=PROGRAM,proposals=PROPOSAL):
     updated = []
     offset = 0
-    for k,word in enumerate(fields(PROGRAM)):
-        if k<15 and k%3==2:
-            updated.extend(c.xor(x,c.both(request,y)) for x,y in zip(word,PROPOSAL[offset:offset+4]))
+    for k,word in enumerate(fields(program,n)):
+        if k<3*n and k%3==2:
+            updated.extend(c.xor(x,c.both(request,y)) for x,y in zip(word,proposals[offset:offset+4]))
             offset += 4
         else:
-            count = 8 if k<15 else 4
-            choices = PROPOSAL[offset:offset+count]
+            count = n+3 if k<3*n else n-1
+            choices = proposals[offset:offset+count]
             offset += count
             chosen = c.both(request,fold(c.either,choices))
             rank = [fold(c.either,(v for i,v in enumerate(choices) if i>>j&1),0)
                     for j in range(len(word))]
             value = c.add(rank,c.compare(rank,word,1))
             updated.extend(c.mux(chosen,x,y) for x,y in zip(word,value))
-    enabled = c.both(request,fold(c.either,PROPOSAL[:116]))
+    enabled = c.both(request,fold(c.either,proposals[:-8]))
     return enabled,updated
 
 
@@ -139,34 +139,37 @@ def forecast(c,enabled,old,trial):
 
 
 class Loop:
+    width = 5
+    program, proposals, initial, audit = PROGRAM, PROPOSAL, INITIAL, AUDIT
     state = MEMORY
     inputs = tuple("in."+x for x in MEMORY)
     ports = (*inputs,*MEMORY,*INITIAL,*chain.from_iterable(LATE),*chain.from_iterable(AUDIT))
 
-    @staticmethod
-    def graph():
+    @classmethod
+    def graph(cls):
+        n,program = cls.width,cls.program
         c = Shared()
-        before,hidden,actions,old,probes = evaluate(c,PROGRAM,*LATE[:2])
-        request,gate,h,history = decision(c,old,probes)
-        enabled,candidate = edit(c,request)
-        after,hidden2,actions2,new,_ = evaluate(c,candidate,*LATE[2:])
+        before,hidden,actions,old,probes = evaluate(c,program,*LATE[:2],n)
+        request,gate,h,history = decision(c,old,probes,cls.proposals)
+        enabled,candidate = edit(c,request,n,program,cls.proposals)
+        after,hidden2,actions2,new,_ = evaluate(c,candidate,*LATE[2:],n)
         result = forecast(c,enabled,old,new)
         veto = result[16]
         keep = c.both(request,c.invert(veto))
-        retained = [c.mux(keep,x,y) for x,y in zip(PROGRAM,candidate)]
+        retained = [c.mux(keep,x,y) for x,y in zip(program,candidate)]
         stages = (before,hidden,(*old,request,enabled,*result[:16],*after,*actions),
                   hidden2,(*new,*actions2,veto,keep))
         outputs = {}
-        for names,values in zip(AUDIT,stages,strict=True):
+        for names,values in zip(cls.audit,stages,strict=True):
             outputs.update(zip(names,values,strict=True))
-        outputs.update(zip(labels("out",len(MEMORY)),(*retained,*gate,h,*history,*result[17:]),strict=True))
+        outputs.update(zip(labels("out",len(cls.state)),(*retained,*gate,h,*history,*result[17:]),strict=True))
         return c,outputs
 
-    @staticmethod
-    def build(net,macros):
-        c,outputs = Loop.graph()
+    @classmethod
+    def build(cls,net,macros):
+        c,outputs = cls.graph()
         c.lower(net,macros,outputs)
-        move(net,macros,labels("out",len(MEMORY)),MEMORY)
+        move(net,macros,labels("out",len(cls.state)),cls.state)
 
 
 def schedule():
@@ -186,14 +189,14 @@ def schedule():
             +[(0,0,1),(88,1,1),(0,1,1),(0,1,1)])
 
 
-def input_bits(edit_id,noise,drift):
+def input_bits(edit_id,noise,drift,count=124):
     from .native_joint_emergence import bits
-    if not (0<=edit_id<124 and 0<=noise<4096 and drift in (0,1)):
+    if not (0<=edit_id<count and 0<=noise<4096 and drift in (0,1)):
         raise ValueError("invalid exogenous input")
-    return (0,0,0,1,1,0,1,1,*bits(1<<edit_id,124),*bits(noise,12),drift)
+    return (0,0,0,1,1,0,1,1,*bits(1<<edit_id,count),*bits(noise,12),drift)
 
 
-def execute(job):
+def execute(job, recipe=Loop):
     from .native_validation import modules
     from .native_rule_reuse import compile_once
     from .framework_native import packet
@@ -207,13 +210,13 @@ def execute(job):
 
     upstream,revision,order,sequence = job
     _,_,_,macros,fast = modules(upstream,revision,extra=("lafont_ic_macro_builder","ic_fast_reducer"))
-    net = compile_once(fast.FastNet,macros,Loop)
+    net = compile_once(fast.FastNet,macros,recipe)
     signature,size = package_shape(net)
     copies = size+pairing_count(net)
-    for name in MEMORY:
+    for name in recipe.state:
         expose(net,macros,packet(net,macros,0),name)
     records = []
-    scalar = blank()
+    scalar = blank(recipe.width)
     for index,event in enumerate(sequence):
         copying_request(net,macros)
         peak = len(net.nodes)
@@ -223,30 +226,30 @@ def execute(job):
             peak = max(peak,len(net.nodes))
         net.check()
         check_replay(bool(net.active()),False,"completed copy")
-        check_replay(len(net.nodes),2*size+3*len(MEMORY),"template and work graphs")
-        opened = dict(zip(Loop.ports,unpack(net,macros,("F",WORK),len(Loop.ports)),strict=True))
-        for name,label in zip(MEMORY,Loop.inputs):
+        check_replay(len(net.nodes),2*size+3*len(recipe.state),"template and work graphs")
+        opened = dict(zip(recipe.ports,unpack(net,macros,("F",WORK),len(recipe.ports)),strict=True))
+        for name,label in zip(recipe.state,recipe.inputs):
             macros.macro_connect(net,("F",name),opened[label])
             expose(net,macros,opened[name],name)
-        for label in chain(INITIAL,*LATE,*AUDIT):
+        for label in chain(recipe.initial,*LATE,*recipe.audit):
             expose(net,macros,opened[label],label)
         observed = []
         costs = []
-        for names,values,read in zip((INITIAL,*LATE),(input_bits(*event),*((0,1),)*4),AUDIT,strict=True):
+        for names,values,read in zip((recipe.initial,*LATE),(input_bits(*event,count=len(recipe.proposals)),*((0,1),)*4),recipe.audit,strict=True):
             for label,bit in zip(names,values,strict=True):
                 supply(net,macros,label,bit)
             count,built = reduce(net,order)
             costs.append(count)
             peak = max(peak,built)
             observed.append(read_word(net,read))
-        for name in chain.from_iterable(AUDIT):
+        for name in chain.from_iterable(recipe.audit):
             erase(net,macros,name)
         count,built = reduce(net,order)
         costs.append(count)
         peak = max(peak,built)
-        observed.append(read_word(net,MEMORY))
+        observed.append(read_word(net,recipe.state))
         net.next_active()  # discard exhausted scheduling entries in either order
-        check_replay((net.cycles,len(net.nodes)),(0,size+3*len(MEMORY)),"cleanup")
+        check_replay((net.cycles,len(net.nodes)),(0,size+3*len(recipe.state)),"cleanup")
         check_replay(package_shape(net),(signature,size),"sealed template")
         scalar,expected = step(scalar,*event)
         check_replay(observed,expected,f"pair {index+1} all ports")
@@ -256,11 +259,7 @@ def execute(job):
 
 def controls():
     """Bit-parallel DAG controls include disabled and previously unseen old wiring."""
-    from hashlib import sha256
-    from .compact_loop_reference import blank,step,state_word,pack
-    from .evidence import check_replay
-    from .native_joint_emergence import bits
-    from .validation import canonical_json
+    from .compact_loop_reference import blank,step
 
     state = blank()
     cases = [("blank",state,0)]
@@ -272,14 +271,24 @@ def controls():
             cases.extend([("stable",state,0),("inverted",state,1)])
         if i==33:
             cases.extend([("restored",state,1),("returned",state,0)])
-    c,outputs = Loop.graph()
-    names = (*MEMORY,*INITIAL,*chain.from_iterable(LATE))
-    fields = (*AUDIT,labels("out",len(MEMORY)))
+    return check_proposals(Loop,cases)
+
+
+def check_proposals(recipe,cases):
+    from hashlib import sha256
+    from .compact_loop_reference import step,state_word,pack
+    from .evidence import check_replay
+    from .native_joint_emergence import bits
+    from .validation import canonical_json
+
+    c,outputs = recipe.graph()
+    names = (*recipe.state,*recipe.initial,*chain.from_iterable(LATE))
+    fields = (*recipe.audit,labels("out",len(recipe.state)))
     rows = []
     for name,source,drift in cases:
-        trials = [(m,r,drift) for m in range(124) for r in (0,4095)]
-        states = bits(state_word(source),len(MEMORY))
-        data = [(*states,*input_bits(*event),0,1,0,1,0,1,0,1) for event in trials]
+        trials = [(m,r,drift) for m in range(len(recipe.proposals)) for r in (0,4095)]
+        states = bits(state_word(source),len(recipe.state))
+        data = [(*states,*input_bits(*event,count=len(recipe.proposals)),0,1,0,1,0,1,0,1) for event in trials]
         values = {label:pack(column) for label,column in zip(names,zip(*data),strict=True)}
         values[0],values[1] = 0,(1<<len(trials))-1
         for key,(s,a,b) in c.gates.items():
