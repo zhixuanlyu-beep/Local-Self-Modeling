@@ -2,16 +2,15 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from hashlib import file_digest, sha256
+from hashlib import sha256
 from pathlib import Path
-from subprocess import run
-from tempfile import NamedTemporaryFile
 
 import numpy as np
 from scipy.io import loadmat
 from scipy.signal import butter, hilbert, resample_poly, sosfiltfilt
 
 from .evidence import check_replay
+from .hardware_mendeley import fetch_file, verify_digest
 from .validation import canonical_json, read_json, read_validation, write_validation
 
 
@@ -26,28 +25,6 @@ def metadata(entry):
 
 def in_schedules(manifest, schedules):
     return [entry for entry in manifest if metadata(entry)[1] in schedules]
-
-
-def verify_digest(path, entry):
-    check_replay(path.stat().st_size, entry["size"], f"{path.name} original file size")
-    with path.open("rb") as stream:
-        check_replay(file_digest(stream, "sha256").hexdigest(), entry["sha256"], f"{path.name} original fingerprint")
-
-
-def fetch_file(directory, entry, dataset_id="v43hmbwxpm"):
-    path = directory / entry["filename"]
-    if path.exists():
-        verify_digest(path, entry)
-        return
-    url = f"https://data.mendeley.com/public-files/datasets/{dataset_id}/files/{entry['id']}/file_downloaded"
-    with NamedTemporaryFile(dir=directory, delete=False) as stream:
-        staging = Path(stream.name)
-    try:
-        run(["curl", "-fLsS", "--retry", "2", "--max-time", "150", "-o", str(staging), url], check=True)
-        verify_digest(staging, entry)
-        staging.replace(path)
-    finally:
-        staging.unlink(missing_ok=True)
 
 
 def read_channels(path, entry, plan):

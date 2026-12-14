@@ -1,30 +1,40 @@
-"""Fetch the named members of the pinned public VibroBox archive."""
+"""Fetch named members of the pinned VibroBox or BLDC archive."""
 
 from concurrent.futures import ThreadPoolExecutor
-from hashlib import sha256
+from hashlib import file_digest, sha256
 from pathlib import Path
-from subprocess import run
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
 from zlib import crc32
 
 from .evidence import check_replay
+from .hardware_mendeley import download, local_source
 
 
 def verify_member(data, entry, name):
     check_replay(len(data), entry["bytes"], f"{name} member length")
     check_replay(crc32(data), entry["crc32"], f"{name} member CRC")
+    if "sha256" in entry:
+        check_replay(sha256(data).hexdigest(), entry["sha256"], f"{name} member fingerprint")
 
 
 def fetch_members(directory, archive, manifest):
     directory.mkdir(parents=True, exist_ok=True)
-    url = (f"https://data.mendeley.com/public-files/datasets/{archive['dataset_id']}"
-           f"/files/{archive['id']}/file_downloaded")
+    source = local_source(archive["dataset_id"], archive["id"] + ".zip")
+    if source is not None:
+        check_replay(source.stat().st_size, archive["bytes"], "source archive length")
+        if "sha256" in archive:
+            with source.open("rb") as stream:
+                check_replay(file_digest(stream, "sha256").hexdigest(), archive["sha256"], "source archive fingerprint")
 
     def fetch_range(lo, hi):
         size = hi - lo
-        result = run(["curl", "-fLsS", "--retry", "2", "--max-time", "150", "--max-filesize", str(size),
-                      "--range", f"{lo}-{hi - 1}", url], check=True, capture_output=True).stdout
+        if source is None:
+            result = download(archive["dataset_id"], archive["id"], size, offset=lo)
+        else:
+            with source.open("rb") as stream:
+                stream.seek(lo)
+                result = stream.read(size)
         check_replay(len(result), size, "archive response length")
         return result
 
@@ -52,8 +62,8 @@ def fetch_members(directory, archive, manifest):
                 info = zipped.getinfo(name)
                 check_replay(info.header_offset, start, "registered member offset")
                 check_replay(info.CRC, entry["crc32"], "registered directory CRC")
-                with zipped.open(info) as source:
-                    data = source.read(entry["bytes"] + 1)
+                with zipped.open(info) as member:
+                    data = member.read(entry["bytes"] + 1)
         verify_member(data, entry, name)
         with NamedTemporaryFile(dir=directory, delete=False) as out:
             pending = Path(out.name)
