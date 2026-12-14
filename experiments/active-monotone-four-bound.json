@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "question": "For at least three query-result pairs, are four cells insufficient even when only one first-step response is required? A negative certificate plus the five-cell upper bound would distinguish two costs of preserving old connections.",
+  "scope": "Use the first-response and timing reduction in active-monotone-five-self, retaining exactly U,L,B,H; U initially supplies either s or 1-s as declared. L must see the query and a state; B must combine L and another previous state. Enumerate L reading U,L,B, B carrying U or itself. With a U carry, U reads U,L,B and receipt. For a B self-loop, also allow U to receive arbitrary constants 0 or 1 on the first-step state input to its second update (including first response of H), a superset. H carry is constant at the relevant time. No constraint on first constants. Record every relaxed label and exclude only labels with three or four pairs, absent also after inversion. Compare the twelve formerly six-cell labels separately. Include independent bit and scalar evaluations, no claim for fewer pairs or different interfaces."
+}
