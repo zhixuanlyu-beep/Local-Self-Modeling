@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "previous": "active-monotone-pairs",
+  "reason": "Before running the study, the two-duplication argument was found to allow the root of one branch to occur as a leaf of another. Restricting the proof to duplicate leaves alone would omit this topology.",
+  "change": "Retain the full budget and batch, additionally test the same 192 cases with each earlier branch root duplicated as a child of its paired branch. In the equal-size case choose a unique root with exactly one duplicated child. Its counterpart becomes isolated whether the other occurrence was a root or a child. All other criteria unchanged."
+}
