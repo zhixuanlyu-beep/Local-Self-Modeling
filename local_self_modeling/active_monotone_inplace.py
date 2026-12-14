@@ -65,7 +65,13 @@ class Compression:
     @staticmethod
     def install(p,free,reps,src,bits,root):
         cells,ports = p
-        fs,core,_,_,_ = layout(cells,ports)
+        fs,core,_,_,vacant = layout(cells,ports)
+        # fold() has already installed a missing first-signal representative.
+        if src in vacant:
+            f = next(k for k,v in reps.items() if v==src)
+            cells = list(cells)
+            cells[src] = (1,0,(f&1)+2*(f&2))
+            fs[src] = f
         if len(free)>=2:
             u,v = free[-2:]
             invert = fs[root]&1
@@ -86,11 +92,8 @@ class Compression:
         yield from base.sharing.write(u,4+src,1,table)
         # An allocated source may itself become the delay. Only its first
         # response is read by the summary node.
-        if fs[v]==f:
-            yield from canonical(v,cells[v])
-        else:
-            check_replay(v,src,"new source")
-            yield from canonical(v,(1,0,(f&1)+2*(f&2)))
+        check_replay(fs[v],f,"delay input signature")
+        yield from canonical(v,cells[v])
         yield from base.sharing.write(v,4+u,1,f+4*(1-(f&1)))
         return v
 
