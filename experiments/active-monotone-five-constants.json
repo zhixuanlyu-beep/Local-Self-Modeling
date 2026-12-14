@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "question": "Are the twelve missing codes caused by demanding opposite first constants at the two query gates? Can a constant already present in the old core or goal gate cover the missing value?",
+  "domain": "Enumerate both equal and opposite first responses on the same four internal cells as active-monotone-five-feedback, total 524288 assignments. Verify the opposite subset count by label. Record multiplicities and first witnesses grouped by D and by constant set supplied at reset. For each target D, all 16 final H, and either preexisting constant, allow exact D or complemented D with H row swap. Count coverage of all four first-response functions when also using H's first bit, as well as unconstrained code coverage. Test the 12 previous failures separately. Preserve absent cases and check final ports under both goal bits. No feedback from H and no arbitrary five-cell lower bound."
+}
