@@ -12,6 +12,7 @@ from .evidence import check_replay
 from .external_event_time_study import cart_progress, first_event_distribution, tank_progress
 from .external_feedback_study import load_plants, round_report
 from .external_hidden_revocation_study import pinned
+from .external_tank_dop853 import TankDOP853
 from .hardware_bearing_study import write_frozen
 from .validation import read_json
 
@@ -39,7 +40,8 @@ def response_model(name, plant, settings, inherited, plan, split):
                      for offset in offsets]
         else:
             pump = dict(settings, pump_gain_multiplier_weak=gain)
-            reads = [tank_progress(plant, pump, clock, mode, offset, False, split) for offset in offsets]
+            reads = [tank_progress(plant, pump, clock, mode, offset, False, split,
+                                   calibration_method=TankDOP853) for offset in offsets]
         early = [sum(first_event_distribution(row, model)[:cutoff]) for row in reads]
         return {"gain": gain, "reads": reads, "early": early, "mean": sum(early) / len(early)}
 

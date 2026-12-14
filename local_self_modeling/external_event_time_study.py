@@ -58,7 +58,7 @@ def tank_initial(settings, mode, offset):
                           + offset * np.array(settings["offset_scales"]))
 
 
-def tank_trajectory(plant, settings, clock, mode, initial, nominal, split):
+def tank_trajectory(plant, settings, clock, mode, initial, nominal, split, *, calibration_method="DOP853"):
     from scipy.integrate import solve_ivp
 
     tank = plant(int_method="numpy")
@@ -78,7 +78,7 @@ def tank_trajectory(plant, settings, clock, mode, initial, nominal, split):
 
     if split == "calibration":
         grid = np.linspace(0, seconds, final_index + 1)
-        run = solve_ivp(lambda _, h: flow(h), (0, seconds), initial, method="DOP853",
+        run = solve_ivp(lambda _, h: flow(h), (0, seconds), initial, method=calibration_method,
                         t_eval=grid, rtol=1e-10, atol=1e-12)
         if not run.success:
             raise ValueError(f"four-tank DOP853 trajectory failed: {run.message}")
@@ -100,8 +100,9 @@ def tank_trajectory(plant, settings, clock, mode, initial, nominal, split):
     return [float(value - initial[channel]) for value in observed], terminal
 
 
-def tank_progress(plant, settings, clock, mode, offset, nominal, split):
-    return tank_trajectory(plant, settings, clock, mode, tank_initial(settings, mode, offset), nominal, split)[0]
+def tank_progress(plant, settings, clock, mode, offset, nominal, split, *, calibration_method="DOP853"):
+    return tank_trajectory(plant, settings, clock, mode, tank_initial(settings, mode, offset), nominal, split,
+                           calibration_method=calibration_method)[0]
 
 
 def trace_reads(name, plant, settings, plan, split):

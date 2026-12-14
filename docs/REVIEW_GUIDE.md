@@ -6,6 +6,8 @@ The manuscript makes two deadline claims. The first-order theorem treats multipl
 
 Use Python 3.12 and run from the repository root. The first command uses only the standard library. It checks the exact finite likelihood tables by separately propagating rational probabilities through the physical clock and recomputes the recorded plant summary statistics from committed counts and probabilities. The line reporting exact second-order controls should end in 512, representing all 256 preassigned sequences on each of two models. The simulator commands build plant trajectories from the pinned model implementations.
 
+Leave CPU selection to OpenBLAS; forcing an AVX-512 kernel can crash on other runners. In the shared-disturbance preassigned holdout and the action-clock calibration and holdout, changing the matrix-product reduction order can shift a prefix reward by one unit at the 13th decimal. These three checks pin the original archive bytes. They also recognize one independently checked alternate SHA-256 per complete regenerated report, with a second check restricting differences to those reward fields (absolute error at most `1.01e-13` to include binary rounding). Gates, bounds, counts and all other fields must still match exactly. The verifier prints the alternate digest and discrepancy count when used; it never rewrites an archive.
+
 ~~~bash
 python -m local_self_modeling.manuscript_audit
 python -m pip install numpy==2.3.5 scipy==1.17.0 gymnasium==1.2.1 'jax[cpu]==0.4.38'

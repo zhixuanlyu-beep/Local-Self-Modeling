@@ -12,6 +12,7 @@ from .evidence import check_replay
 from .external_equal_rate_certification_study import fit_sensor
 from .external_feedback_study import load_plants, round_report
 from .external_random_clock_equal_rate_study import physical_progress
+from .external_replay import check_profile_replay
 from .external_shared_disturbance_certification_study import (
     PLAN as SOURCE_PLAN,
     action_steps, conditional_information, duration_values, joint_laws, kernels,
@@ -307,10 +308,27 @@ def main():
     frozen = read_json(frozen_raw)
     check_replay(frozen["protocol_sha256"], digest, "action-clock freeze")
     if args.stage == "verify":
-        check_replay(calibration, frozen, "action-clock calibration")
+        # GEMM accumulation changes one prefix reward by a single 13-decimal unit.
+        check_profile_replay(
+            calibration, frozen_raw, "action-clock calibration",
+            "e66da26f39d93b685425d76c513b34aa631b9f94da6fa0fb1c05c0d5fb31ac0a",
+            "ff0121e70ebeaa650ebffd9cb6f4f8876590ea4902c9d0036aa73bba4fa5e515",
+            {"plants.four_tank.horizons.48.dual_grid[].prefix_rewards.48[][]": 1.01e-13},
+        )
     result = {"calibration_sha256": sha256(frozen_raw).hexdigest(), "plants": run(plan, source, contract, plants, frozen=frozen)}
     if args.stage == "verify":
-        check_replay(result, read_json(REPORT.read_bytes()), "action-clock holdout")
+        # Five rounded rewards differ, but all bounds, gates and counts are exact.
+        check_profile_replay(
+            result, REPORT.read_bytes(), "action-clock holdout",
+            "47a0807b689a8002d32fab713b280160995e5127a1cc870a36d8c1aeb94624d3",
+            "a42a275294d4b20cd20e0d7d8264bcf3be5654259cc15237d03a17838a537adc",
+            {
+                "plants.cartpole.horizons.24.dual_grid[].prefix_rewards.23[][]": 1.01e-13,
+                "plants.cartpole.horizons.48.dual_grid[].prefix_rewards.48[][]": 1.01e-13,
+                "plants.four_tank.horizons.48.dual_grid[].prefix_rewards.47[][]": 1.01e-13,
+                "plants.four_tank.horizons.48.dual_grid[].prefix_rewards.48[][]": 1.01e-13,
+            },
+        )
     else:
         write_frozen(REPORT, result)
     print({name: row.get("gates", row.get("failure")) for name, row in result["plants"].items()})

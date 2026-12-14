@@ -12,6 +12,7 @@ from scipy.signal import lfilter
 from .evidence import check_replay
 from .external_feedback_study import load_plants, round_report
 from .external_random_clock_equal_rate_study import clock_groups, physical_progress
+from .external_replay import check_profile_replay
 from .external_shared_disturbance_certification_study import (
     CALIBRATION as SOURCE_CALIBRATION,
     PLAN as SOURCE_PLAN,
@@ -249,7 +250,13 @@ def main():
         check_replay(forecast, frozen, "calibration replay")
     result = {"calibration_sha256": sha256(frozen_raw).hexdigest(), "plants": run(plan, prior, bank, contract, plants, calibration=frozen)}
     if args.stage == "verify":
-        check_replay(result, read_json(REPORT.read_bytes()), "preassigned holdout replay")
+        # GEMM accumulation changes one weighted reward by a single 13-decimal unit.
+        check_profile_replay(
+            result, REPORT.read_bytes(), "preassigned holdout replay",
+            "20b1bd09aeb6419687884835a3e4a6e627740e652d09d1258ed5d3fa43d0dd50",
+            "eaa1351a4caf8464d7572631abbe4c10a74e0d4ae6b969bb972a16069955f894",
+            {"plants.cartpole.horizons.64.dual_grid[].weighted_prefix_rewards.64[]": 1.01e-13},
+        )
     else:
         write_frozen(REPORT, result)
     print({name: row.get("gates", row.get("failure")) for name, row in result["plants"].items()})

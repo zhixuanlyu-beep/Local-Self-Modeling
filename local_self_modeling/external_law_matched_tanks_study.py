@@ -18,6 +18,7 @@ from .external_mirrored_actuation_study import CALIBRATION as MIRROR_CALIBRATION
 from .external_mirrored_actuation_study import probabilities, simulate
 from .external_persistent_bias_certification_study import CALIBRATION as CENTER, SOURCE_PLAN
 from .external_private_order_action_clock_study import PLAN as PRIVATE_PLAN
+from .external_tank_dop853 import TankDOP853
 from .hardware_bearing_study import write_frozen
 from .validation import read_json
 
@@ -67,7 +68,7 @@ def upper_response(model, command_model, plan, route, scale, start_offset, split
 
     if split == "calibration":
         run = solve_ivp(flow, (0, span), initial, t_eval=np.linspace(0, span, steps+1),
-                        method="DOP853", rtol=1e-10, atol=1e-12)
+                        method=TankDOP853, rtol=1e-10, atol=1e-12)
         if not run.success:
             raise ValueError(run.message)
         terminal = bounded_levels(run.y)[:, -1]
