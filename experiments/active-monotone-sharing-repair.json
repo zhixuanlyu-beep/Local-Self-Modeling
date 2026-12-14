@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "previous": "active-monotone-sharing",
+  "failure": "The v1 CLI stopped with pop from empty list before a complete archive. Maximal tree 7 has 16 core nodes, two external representatives and needs a new first-bit copy, leaving just three slots for four remaining cells. Reproduce allocation failures in the original batch as a separate v1 archive. No evidence of successful completion in v1.",
+  "change": "Allocate both short-branch delays as first-tick constant representatives too. Copy followed by inversion requires swapping the two rows of the last table. Retain the same 22-cell batch, both polarities, scalar replay and 256-edit bound. Report both archives and any new counterexample."
+}
