@@ -138,6 +138,8 @@ sh scripts/verify_next_stage.sh /path/to/pinned/local-native-computing
 
 例如先在命令零下取得基准，再分别切换前两个组件并发送零。切换行动组件不影响零命令，切换其他组件会翻转回执。若两次都翻转，第三个组件就是行动组件。再补一次无切换的命令一可识别合成效应。背景与观测的对称性在全部探测下保留。最小值限于登记的非自适应菜单。 [协议](../experiments/boundary-minima.json) · [归档](../results/boundary-minima.json.gz)
 
+[学习探索路线](QUERY_POLICY.md)补充了第二阶段的进展判据。要求形成的出口表在冻结后仍可从全部起点解决全部任务。[单次回执](CYCLE_RECEIPTS.md)和[自调记忆时长](CYCLE_INFERENCE.md)进一步区分路线学成与误确认。
+
 ## 原计划验收索引
 
 | 阶段 | 可复验结果 | 适用条件与未闭合问题 |

@@ -39,7 +39,10 @@ def main(argv: list[str] | None = None) -> int:
                       "boundary-minima", "recovery-confirmations", "cell-ablation", "rule-formation",
                       "receipt-retention", "mutable-retention", "rule-transfer", "retention-budget", "active-cells",
                       "active-cell-bound", "active-cell-neighbors", "active-cell-five", "active-cell-five-search",
-                      "active-cell-persistence", "active-cell-organization", "active-cell-parity", "query-language", "query-language-residual", "query-acquisition", "query-ring", "local-rotors",
+                      "active-cell-persistence", "active-cell-organization", "active-cell-parity",
+                      "query-language", "query-language-residual", "query-acquisition", "query-ring",
+                      "local-rotors", "query-policy", "cycle-learning", "cycle-receipts",
+                      "cycle-memory", "cycle-inference", "cycle-holdout", "cycle-components", "cycle-intersection", "cycle-rollback",
                       "active-cell-parity-timing", "active-cell-receipts", "active-cell-components", "active-cell-locks",
                       "active-cell-exits", "active-cell-detours", "active-cell-overwrite",
                       "active-cell-reset", "active-cell-shadow", "active-cell-reuse", "active-cell-second-tick",
@@ -475,6 +478,24 @@ def main(argv: list[str] | None = None) -> int:
             elif args.study == "active-cell-receipts":
                 from .active_cell_receipts import evidence
                 from .active_cell_receipts_reference import verify as audit_study
+            elif args.study == "cycle-rollback":
+                from .cycle_rollback import evidence, verify as audit_study
+            elif args.study == "cycle-intersection":
+                from .cycle_intersection import evidence, verify as audit_study
+            elif args.study == "cycle-components":
+                from .cycle_components import evidence, verify as audit_study
+            elif args.study == "cycle-holdout":
+                from .cycle_holdout import evidence, verify as audit_study
+            elif args.study == "cycle-inference":
+                from .cycle_inference import evidence, verify as audit_study
+            elif args.study == "cycle-memory":
+                from .cycle_memory import evidence, verify as audit_study
+            elif args.study == "cycle-receipts":
+                from .cycle_receipts import evidence, verify as audit_study
+            elif args.study == "cycle-learning":
+                from .cycle_learning import evidence, verify as audit_study
+            elif args.study == "query-policy":
+                from .query_policy import evidence, verify as audit_study
             elif args.study == "local-rotors":
                 from .local_rotors import evidence, verify as audit_study
             elif args.study == "query-ring":

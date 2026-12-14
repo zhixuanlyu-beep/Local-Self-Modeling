@@ -6,6 +6,8 @@
 
 [五单元原生闭环](NATIVE_COMPACT_LOOP.md)分别给出全零起步的实际归约、反转后的否决与恢复，以及 96 条长程输入的组合复验。
 
+- [路线形成与冻结](QUERY_POLICY.md)、[单次成败与标志清除](CYCLE_RECEIPTS.md)、[切换阈值的推断](CYCLE_INFERENCE.md)覆盖一般条件、循环反例与新任务顺序的复验。 [未访问循环](CYCLE_COMPONENTS.md)给出任意初始表的全局判据。 [跨任务证据与回退](CYCLE_INTERSECTION.md)给出稳定性证明与预算内退步。
+
 - [局部端口轮换](LOCAL_ROTORS.md)给出小图全状态、完整联合域和查询图的检验。
 
 - [查询取得和迁移](QUERY_ACQUISITION.md)覆盖 3,424 个任务组合、反转以及跨电路调用。
