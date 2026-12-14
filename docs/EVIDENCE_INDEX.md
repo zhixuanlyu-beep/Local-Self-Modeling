@@ -1,5 +1,7 @@
 # 证据分类
 
+先读[从原问题到反例的研究历程](RESEARCH_JOURNEY.md)。按旧编号查阅时，可直接看[五阶段复验](REPLAY.md)和[旁支实验归档](../archive/README.md)。
+
 - [核心论文](SELF_MODEL.md)对应[局部形成](../results/local-emergence.json.gz)、[自由节点](../results/free-cells.json.gz)、[原生连续运行](../results/native-cycle.json.gz)与[容量下界](../results/late-capacity.json.gz)四份归档。
 - [只看行动成败的连续学习](OUTCOME_MEMORY.md)比较去重、允许重复和静态表，给出全配置判据与 24 种冻结编码。
 - [逐次主动探索](ACTIVE_OUTCOMES.md)比较主动补缺、随机选择与外部任务覆盖，给出先验对证据量和恢复时间的影响。

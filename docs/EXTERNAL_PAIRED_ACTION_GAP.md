@@ -1,6 +1,6 @@
 # 读出后的状态保持决定判断能否安全用于行动
 
-一份关于当前状态的正确判断可能在行动生效前过期。把读出结束和行动生效分成两个时点后，需要另行限制中间看不到的失效。若运行机制同时隐藏行动意图直到动作生效，有界次数的迟发失效能被分散到整个检查窗口。若提前公开不可撤回的行动意图，一次迟发失效就可以精确碰到发出的动作。[预注册](https://github.com/zhixuanlyu-beep/Local-Self-Modeling/commit/a53ffa2) · [上一轮的发布时序定理](PAIRED_READOUT_OPTIONAL_TIMING.md)
+一份关于当前状态的正确判断可能在行动生效前过期。把读出结束和行动生效分成两个时点后，需要另行限制中间看不到的失效。若运行机制同时隐藏行动意图直到动作生效，有界次数的迟发失效能被分散到整个检查窗口。若提前公开不可撤回的行动意图，一次迟发失效就可以精确碰到发出的动作。[预注册](https://github.com/zhixuanlyu-beep/Local-Self-Modeling/commit/a53ffa2) · [上一轮的发布时序定理](../archive/error-bounds/PAIRED_READOUT_OPTIONAL_TIMING.md)
 
 ## 模型与匹配风险界
 

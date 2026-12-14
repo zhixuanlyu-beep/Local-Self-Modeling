@@ -1,76 +1,37 @@
 # Local Self-Modeling · 局部规则下的自我模型
 
-一个系统如何从自身运行中形成关于自身的模型？在什么条件下，局部运行必然产生这种能力？
+**一个系统怎样从自身运行中学会预测自己的行为？在什么条件下，它一定会学会？**
 
-这里用可穷举的小系统检验三个问题。行动结果能否筛选出预测结构，哪些探索规则保证形成，以及身体改变后系统如何发现和修正错误。判断依据包括目标公开前的预测、冻结后能否复用，以及单独改动内部信号是否改变实际行动。
+想象一个开关，旁边有两个按钮。每个按钮的作用固定：要么翻转开关，要么什么都不做。系统起初不知道哪个按钮管用。如果它只按过左键，而且始终没看到变化，那么「只有右键能翻转」和「两个键都无效」仍然无法区分。再按一万次左键也一样。
 
-[原问题的回答](docs/ANSWER.md) · [核心论文与证明](docs/SELF_MODEL.md) · [研究路线](docs/RESEARCH_PROGRAM.md) · [分类证据索引](docs/EVIDENCE_INDEX.md)
+[首版实验](docs/RESEARCH.md)让控制器把两个按钮各试一次，记下前后状态，再冻结记忆。8 个完整案例中，它对没试过的「状态与按钮」组合做了 16 次预测，全部正确。怎样知道控制器真的用了记忆？在只有一个按钮有效的 4 个案例里，保持开关和经历不变，只交换记忆里两个按钮的作用，成功翻转就从 **4 次变成 0 次**。
 
-[五阶段验收与证据边界](docs/MILESTONES.md)
+## 从这个例子往下拆
 
-## 主要发现
+1. **一定要认全自己吗？** 只要还分不开的情况对每个后续问题都有共同的正确行动，就不必认全。换成三路各自可能反转的命令，冻结后才知道要用哪一路，又不准补测，保证全对至少要区分 8 种记录；只问第一路，2 种就够。[任务与记忆](docs/TASK_FORMATION.md) · [容量实验](docs/SELF_MODEL.md#五改变规模和局部编码)
+2. **不直接给候选表，也不能复位呢？** 若被控部分（下文称“身体”）的转移和反馈确定，控制器又知道状态数上限，就能自己列举候选，沿一条轨迹学会预测接下来会怎样。但试探可能让两种身体进入相同处境，过去没选的分支就未必还能辨认。[复位学习](docs/TASK_DISCOVERY.md) · [连续轨迹](docs/TASK_LIVE.md)
+3. **只奖励行动成功，模型就会自己长出来吗？** 在一张有限的局部变化图上，严格要求每步变好，空白起点一步也走不出。允许同分移动后，16,384 个起点都有成功路径，但只有 60 个起点能保证无论怎么走都达到满分。其他起点可能一直绕圈。[路径和反例](docs/SELF_MODEL.md#二局部变化何时产生模型)
+4. **只告诉它成败，而且按钮会变呢？** 身体稳定后，主动补试遗漏项可以恢复；外界若已保证循环覆盖，系统也能被动学会。旧经验与新经验混在一起时，它可能先给出错误判断，再撤回重学。[主动和被动](docs/ACTIVE_OUTCOMES.md) · [误判与撤回](docs/GOAL_RELATION.md)
+5. **学到的东西能换个任务用吗？** 在原生交互组合子网络中，32 个双任务结构都完成了新的联合行动。但其中 26 个同时翻转两个内部节点，联合结果仍全对：两处错误恰好抵消。只看最后的分数会漏掉它们。[冻结迁移与单点干预](docs/NATIVE_LEARNED_MODELS.md)
 
-- **原生网络能从成败修正预测，并用冻结预测控制新行动。** 双任务组的 32 个结构都通过联合行动，单任务组各通过一半。[原生关系学习和迁移](docs/NATIVE_LEARNED_MODELS.md)
-- **目标关系可以从成败中学到，也可能因旧经验而误判。** 在允许目标改变执行条件的 16 种身体中，稳定后最多三轮双路试探能修正过期模型。[关系形成与撤回](docs/GOAL_RELATION.md)
-- **主动探索何时必要，取决于外部任务会遗漏什么。** 只问第一路就无法识别第二路。主动补齐缺项能在有限步内恢复，外部循环覆盖也能做到。[逐次探索与误确认](docs/ACTIVE_OUTCOMES.md)
-- **只看成败也能学会自身效应。** 若每组覆盖四个问题且身体最终稳定，不重复锁定相同命令表可保证以概率一恢复。重复记录却可能耗尽可写位置。[连续学习、超时和永久失败](docs/OUTCOME_MEMORY.md)
-- **局部变化可以产生模型。** 在标准和修复观测下，各有 4 个结构仅凭行动成功取得满分。严格改善从空白起点立即停滞。允许等分移动后，全部 16,384 个起点都存在成功路径，其中 60 个起点的每一条极大路径都成功。
-- **任务决定必须保存的信息。** 两路独立效应都可能在冻结后被查询时，完美行动至少需要四种可区分状态。两个节点可以联合保存一路效应，任何一个单独读出都不够。
-- **模型必须能被撤回。** 原生 IC 实例在身体静默变化后会错一次，随后撤回估计。缺少回执时拒绝行动，重新取得成对回执后恢复。身体稳定且无干预时，连续缺测至多 K 轮，从错误记录恢复最多需要 K + 2 轮。[任意轮数与归约顺序的证明](docs/NATIVE_CYCLE_CLOSURE.md)
-- **连续运行可以取消全网等待。** 有限窗口下，预测包就绪即可公开目标，后续轮次能与前一轮的清理重叠。[进展证明与失败对照](docs/NATIVE_OVERLAP.md)
-- **可以在固定单元池中持续运行。** 交付后擦除独立的审计包，并在接入时预留目标和清理空间，原生网络只需跨轮保留三值模型。[空间上界与增长反例](docs/NATIVE_BOUNDED.md)
-- **接入可以由局部回执控制。** 308 份净释放回执和一次输出交付确认共同开放许可。误报一次释放就可能提前接入。[许可网与反例](docs/NATIVE_CREDITS.md)
+**「想成功就必须记住什么」和「运行下去一定能学到什么」是两道题。** 前者取决于任务，后者还取决于能观察什么、如何探索、记录能否留下。这些小系统给出有条件的答案，不证明任意复杂系统都会产生自我模型。
 
-- **同一记录上的解码能力有上限。** 在独立三水箱留出记录中，任何只看当秒两位汇总标记的固定解码表最多答对 171/208 秒。分箱标记原样答对 193 秒，时钟对照答对 192 秒。[物理证据与限制](docs/PHYSICAL_EVIDENCE_AUDIT.md)
+## 继续拆前提
+
+[研究历程](docs/RESEARCH_JOURNEY.md)逐项说明哪些条件真的撤掉了，哪些只是换了形式。例如，不给候选表，仍可能预先给了状态数上限；不提供直接读数，仍可能规定了反馈含义。检验时先找两种经历：对系统来说一模一样，下一步却要它做出相反的选择。
+
+本轮做了三组对照：[反馈与正确命令](docs/PROTOCOL_ABLATION.md) · [形成、调度与局部改动](docs/FORMATION_ABLATION.md) · [汇总读数与一位记忆](docs/EVIDENCE_ABLATION.md)。[研究历程末节](docs/RESEARCH_JOURNEY.md#8-本轮撤掉了什么)说明每组结论仍依赖什么。
+
+[简短回答](docs/ANSWER.md) · [证明](docs/SELF_MODEL.md) · [研究计划](docs/RESEARCH_PROGRAM.md) · [五阶段验收](docs/MILESTONES.md) · [分类证据](docs/EVIDENCE_INDEX.md) · [旁支实验归档](archive/README.md)
 
 ## 复现
 
-在仓库根目录使用 Python 3.11 或更新版本。以下六项只依赖标准库。已有归档可直接 verify，run 会重写指定文件。
+从仓库根目录执行，Python 3.11+，以下三项只用标准库，依次核对开关、记忆容量和局部变化实验：
 
 ```sh
-python -m local_self_modeling run --study local-emergence --output results/local-emergence.json.gz
-python -m local_self_modeling verify --study local-emergence results/local-emergence.json.gz
-python -m local_self_modeling run --study free-cells --output results/free-cells.json.gz
-python -m local_self_modeling verify --study free-cells results/free-cells.json.gz
-python -m local_self_modeling run --study outcome-memory --output results/outcome-memory.json.gz
-python -m local_self_modeling verify --study outcome-memory results/outcome-memory.json.gz
-python -m local_self_modeling run --study active-outcomes --output results/active-outcomes.json.gz
-python -m local_self_modeling verify --study active-outcomes results/active-outcomes.json.gz
-python -m local_self_modeling run --study goal-relation --output results/goal-relation.json.gz
-python -m local_self_modeling verify --study goal-relation results/goal-relation.json.gz
-python -m local_self_modeling run --study late-capacity --output results/late-capacity.json.gz
+python -m local_self_modeling verify results/v1.json
 python -m local_self_modeling verify --study late-capacity results/late-capacity.json.gz
-PYTHONPATH=tests python -m unittest test_origin test_framework test_task_live test_task_formation test_formation test_local_emergence test_native_cycle_closure test_native_overlap test_native_bounded test_native_credits test_outcome_memory test_active_outcomes test_goal_relation test_native_learned_models
+python -m local_self_modeling verify --study local-emergence results/local-emergence.json.gz
 ```
 
-原生运行需要上游仓库的固定提交和其 `requirements.txt` 所指定的依赖。可用稀疏检出，仅获取根目录的 Python 源码及依赖文件。以下命令从本项目根目录运行。[固定上游版本](https://github.com/zhixuanlyu-beep/local-native-computing/tree/75e2201b4bbbf484ed2bb2260581b9b8ae8368e6)
-
-```sh
-git clone --filter=blob:none --sparse --no-checkout https://github.com/zhixuanlyu-beep/local-native-computing.git ../local-native-computing
-git -C ../local-native-computing sparse-checkout set --no-cone '/*.py' '/requirements.txt'
-git -C ../local-native-computing checkout --detach 75e2201b4bbbf484ed2bb2260581b9b8ae8368e6
-python -m pip install -r ../local-native-computing/requirements.txt
-python -m local_self_modeling run --study native-cycle --upstream ../local-native-computing --output results/native-cycle.json.gz
-python -m local_self_modeling verify --study native-cycle --upstream ../local-native-computing results/native-cycle.json.gz
-python -m local_self_modeling run --study native-cycle-closure --upstream ../local-native-computing --output results/native-cycle-closure.json.gz
-python -m local_self_modeling verify --study native-cycle-closure --upstream ../local-native-computing results/native-cycle-closure.json.gz
-python -m local_self_modeling run --study native-overlap --upstream ../local-native-computing --output results/native-overlap.json.gz
-python -m local_self_modeling verify --study native-overlap --upstream ../local-native-computing results/native-overlap.json.gz
-python -m local_self_modeling run --study native-bounded --upstream ../local-native-computing --output results/native-bounded.json.gz
-python -m local_self_modeling verify --study native-bounded --upstream ../local-native-computing results/native-bounded.json.gz
-python -m local_self_modeling run --study native-credits --upstream ../local-native-computing --output results/native-credits.json.gz
-python -m local_self_modeling verify --study native-credits --upstream ../local-native-computing results/native-credits.json.gz
-python -m local_self_modeling run --study native-goal-relation --upstream ../local-native-computing --output results/native-goal-relation.json.gz
-python -m local_self_modeling verify --study native-goal-relation --upstream ../local-native-computing results/native-goal-relation.json.gz
-python -m local_self_modeling run --study native-free-transfer --upstream ../local-native-computing --output results/native-free-transfer.json.gz
-python -m local_self_modeling verify --study native-free-transfer --upstream ../local-native-computing results/native-free-transfer.json.gz
-```
-
-按[原始数据获取和依赖说明](docs/PHYSICAL_EVIDENCE_AUDIT.md#复验)准备三水箱压缩包后，可一次执行全量单元测试、13 份主线归档复验、三项原始数据回放和解码审核。仅复验有限系统及原生 IC 时可运行第一条。
-
-```sh
-sh scripts/verify_core.sh ../local-native-computing
-sh scripts/verify_milestones.sh ../local-native-computing /tmp/workneh-tanks.zip
-```
-
-[历史复现命令与研究入口](docs/HISTORICAL_LINKS.md) · [原生框架](https://github.com/zhixuanlyu-beep/local-native-computing/tree/75e2201b4bbbf484ed2bb2260581b9b8ae8368e6)
+[完整复现命令、原生依赖与数据要求](docs/REPLAY.md) · [历史命令](docs/HISTORICAL_LINKS.md) · [实测记录能证明什么](docs/PHYSICAL_EVIDENCE_AUDIT.md)

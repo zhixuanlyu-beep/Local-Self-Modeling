@@ -83,4 +83,4 @@ python -m local_self_modeling.paired_readout_reference_study run --output /tmp/p
 cmp results/paired-readout-reference.json.gz /tmp/paired-readout-reference.json.gz
 ~~~
 
-有限漂移和相关性的影响可分别定量，上界与同分布下界一致。[正常率漂移与共享噪声的容差](PAIRED_READOUT_TOLERANCE.md)
+有限漂移和相关性的影响可分别定量，上界与同分布下界一致。[正常率漂移与共享噪声的容差](../archive/error-bounds/PAIRED_READOUT_TOLERANCE.md)
