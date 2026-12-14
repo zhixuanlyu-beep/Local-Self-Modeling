@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Can one reuse a data cell at the first query tick to reduce six-cell label decoding to five while providing all four initial responses? This targets a possible width-17 bottleneck, not a width-17 formation claim.",
+  "domain": "Both branches issue two probes. U,V each read either old U or old V and receipt, with first responses s and 1-s. L reads one old value from U,V,B and query. B reads old L and one of old U,V. L and B must have opposite constant first responses. H reads B and the late goal, never feeds back. Enumerate all 49152 eligible ordered assignments of the first four cells. Record multiplicities and first witnesses for all 256 D(s,r,q) and classify by the number of distinct pairs (D(s,r,0),D(s,r,1)). Include zero multiplicities. Independently replay synchronous old values, check every first witness on all 16 H tables and both goals. No reward, mutation or search feedback is supplied by this offline test.",
+  "failure": "Even one absent code disproves universality in this family. Missing codes do not imply impossibility for other five-cell layouts. Compare against six-cell query-gated decoding; conjecture that all 24 bijective label pairs are expressible in this recurrent family."
+}
