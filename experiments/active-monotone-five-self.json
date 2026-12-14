@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "previous": "active-monotone-five-bound",
+  "failure": "First relaxation covered only U or V on the second merge input. A merger can also read itself and then carry a first-receipt distinction through L at tick 2. The original count alone does not prove a bound for arbitrary connections.",
+  "change": "Add the missing B self-loop. Also explicitly enumerate the H carry with independently chosen constant H at ticks 1 and 2 and arbitrary fixed H(B,g) feedback on tick 3. Keep the same label, timing, complement and reporting rules. Independently verify the additional histories."
+}
