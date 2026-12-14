@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "reason": "Before running release-alias, inspection shows every group root in the selected trees has a zero first response. A copying delay has the same first response. The intended test also needs an unequal first response.",
+  "design": "Repeat the complete release-alias protocol with the first child of the shared release parent changed from XOR to XNOR. Keep the matching-sign control as originally registered. Same polarities, tasks, audit and edit limits."
+}
