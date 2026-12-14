@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Does the same full-protection guarantee hold at width 20, even with only one vacant cell or four overlapping branches?",
+  "method": "As in active-monotone-fold, shrink until core size 13. If an initial 16-cell core leaves only one vacant cell after reserving the first signal, use the external constant-one representative for an inverting delay and invert the summary. At size 14, when no isolated branch exists, the two missing distinct vertices must arise from two disjoint duplications in the deepest layer. Allow one equal-size compression that removes one occurrence of a shared child. Then compress a newly isolated branch. Accept no loss, no change in probe and command history during compression, no more than 384 elementary edits.",
+  "batch": "Use the same sources and both polarities as active-monotone-fold at width 20. Add 192 overlap trees from the first 64 original trees and the three perfect pairings of depth-two branches, duplicating the first child of each paired branch. Retain all paths and verify every task after every edit. Quantify actual use of the one-space and equal-size cases. No claim about minimality or internal access to the proof."
+}
