@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "question": "The first five-cell decoder census missed 22 label tables, six of them bijective. Can feedback from a later gate recover these functions while holding the five-cell count fixed?",
+  "design": "Exhaustively expand each of U,V to read old U,V,L or B. L may read old U,V,L or B. B still reads old L and one of U,V. Same four initial responses. Total 262144 assignments. No dependence on H before the goal. Record the first witness and count for every table, compare to the 49152 original assignments exactly. Also allow complementing the label and swapping H rows offline as a separate comparison. Check all H and late goals per recovered function. Preserve any remaining failure and give no arbitrary-width claim."
+}
