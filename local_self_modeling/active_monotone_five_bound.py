@@ -44,8 +44,33 @@ def masks(audit):
     return seen
 
 
-def build(audit):
+def additional(audit):
+    # B receives L and either its own prior value or the output H.
+    # H may use any fixed unary response to B while goal is zero.
+    for x,l,b in product(range(4),range(16),range(16)):
+        first = (240,15,255*(l&1),255*(b&1),0,255)
+        l2 = combine(first[x],0,l,audit)
+        values = {combine(m,204,t,audit) for m in first
+                  for t in range(2-x,16,4)} if x<2 else {l2}
+        for v1,v2,h in [(first[3],None,None)]+list(product((0,255),(0,255),range(16))):
+            b2 = combine(first[2],v1,b,audit)
+            if h is None:
+                right = combine(l2,b2,b,audit)
+            else:
+                b3 = combine(l2,v2,b,audit)
+                # Its third-tick output can vary, but H at that
+                # tick still sees B at tick two.
+                if b3 not in (0,15,240,255):
+                    raise ValueError("third-tick merger used information other than s")
+                right = combine(b2,0,h,audit)
+            for old in ({b2} if x==3 else values):
+                yield combine(old,170,l,audit),right,b
+
+
+def build(audit,study):
     available = masks(audit)
+    if study!=STUDY:
+        available.update(additional(audit))
     counts = [0]*256
     digest = sha256()
     for x,y,t in sorted(available):
@@ -66,14 +91,14 @@ def build(audit):
         if not realized and not counts[d] and not counts[255-d]:
             check_replay(six[d]["circuit"] is not None,True,"six-node witness")
             missing.append(d)
-    return dict(protocol(STUDY),inputs=len({(x,y) for x,y,t in available}),triples=len(available),
+    return dict(protocol(study),inputs=len({(x,y) for x,y,t in available}),triples=len(available),
                 sha256=digest.hexdigest(),counts=counts,extra=extra,missing=missing)
 
 
-def evidence():
-    return build(False)
+def evidence(study=STUDY):
+    return build(False,study)
 
 
-def verify(report):
-    check_replay(report,build(True),"five-cell causal relaxation")
+def verify(report,study=STUDY):
+    check_replay(report,build(True,study),"five-cell causal relaxation")
     return report["triples"]
