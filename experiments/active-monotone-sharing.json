@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "question": "Can the uniform success-preserving width bound be reduced from 28 to 22 without extra moves, by reusing initial-response representatives and building the clock only after switching outputs?",
+  "method": "Protect the old action cone down to depth three and release. A maximal 16-node core cannot query the actuator, so use one response channel and two delays. Otherwise reuse old first-step functions for the decoder, redirect constant leaves to gates of matching first signature and use two complementary gates. Build release only after the new action output is live. Preserve both early-release branches. Training is unchanged. Paths are offline certificates and never enter the online search.",
+  "domain": "Both fixed deployment polarities at width 22. Repeat the 256 uniform seeds 0..255 with the new width, 640 reuse trees, 512 internal endpoints and four padded traps. Also modify each tree by replacing the left input of cell 3 by query port 2 to stress a 15-node core. Check every elementary change against scalar replay across all 16 tasks, recording any loss or failure and costs. Require full success with at most 256 edits. No minimal width claim.",
+  "counterexample": "An illegal edit, loss of a single success, exhausted space, over-budget path, or non-full endpoint refutes the construction. A finite batch alone cannot establish the general bound."
+}
