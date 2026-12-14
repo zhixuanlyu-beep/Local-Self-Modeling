@@ -33,7 +33,7 @@ def cases(audit,n=21):
             yield "mixed",seed,mixed,wires
 
 
-        if n==20 and kind=="tree" and seed<64:
+        if n in (19,20) and kind=="tree" and seed<64:
             for j,other in enumerate((4,5,6)):
                 x,y = sorted({4,5,6}-{other})
                 for cross in (False,True):
@@ -43,12 +43,17 @@ def cases(audit,n=21):
                     yield "cross" if cross else "paired",3*seed+j,altered,wires
 
 
-def branch(cells,ports,guard=True):
+def expansion(cells,ports):
     # Slots in the binary expansion, including repeated nodes.
     slots = [ports[2],ports[3]]
     for i in range(1,8):
         slots.extend([None,None] if slots[i] is None else
                      [x-4 if x>=4 else None for x in cells[slots[i]][:2]])
+    return slots
+
+
+def branch(cells,ports,guard=True):
+    slots = expansion(cells,ports)
     count = Counter(slots)
     for i in range(4,8):
         group = [slots[i],slots[2*i],slots[2*i+1]]
@@ -62,10 +67,10 @@ def branch(cells,ports,guard=True):
     raise EvidenceError("no compressible branch")
 
 
-def fold(p,guard=True):
+def fold(p,guard=True,compression=None):
     cells,ports = p
     fs,core,inside,outside,free = layout(cells,ports)
-    parent,k,(root,left,right) = branch(cells,ports,guard)
+    parent,k,(root,left,right) = branch(cells,ports,guard) if compression is None else compression.choose(p)
     reps = inside | outside
     for i in sorted(core):
         for j,v in enumerate(cells[i][:2]):
@@ -97,6 +102,10 @@ def fold(p,guard=True):
                 return (fs[i]>>s)&1 if (early>>s)&1 else second(i,s,r)
             value = (cells[root][2]>>(2*read(left)+read(right)))&1
             bits |= value<<(2*((first>>s)&1)+r)
+    if compression is not None:
+        delay = yield from compression.install(p,free,reps,src,bits,root)
+        yield parent,k,4+delay
+        return
     summary = free.pop()
     if free:
         delay = free.pop()
@@ -116,10 +125,10 @@ def size(p):
     return len(layout(*p)[1])
 
 
-def witness(case,drift):
+def witness(case,drift,compression=None):
     kind,seed,cells,ports = case
     p = tuple(map(tuple,cells)),tuple(ports)
-    limit = 384 if len(cells)==20 else 320
+    limit = {19:512,20:384,21:320}[len(cells)]
     moves = []
     masks = [sharing.old.measure(p,drift)]
     sizes = [size(p)]
@@ -136,10 +145,17 @@ def witness(case,drift):
                     return
 
     while sizes[-1]>len(cells)-7 and masks[-1]!=FULL:
-        run(fold(p))
+        if compression is not None:
+            empty = expansion(*p).count(None)
+            if sizes[-1]==13 and not empty:
+                break
+        run(fold(p,compression=compression))
         ends.append(len(moves))
         sizes.append(size(p))
-        if sizes[-1]>=sizes[-2] and not (len(cells)==20 and sizes[-2:]==[14,14] and sizes.count(14)==2):
+        if compression is not None:
+            if expansion(*p).count(None)!=empty+1 or sizes[-1]>sizes[-2]:
+                raise EvidenceError("failed to free a slot")
+        elif sizes[-1]>=sizes[-2] and not (len(cells)==20 and sizes[-2:]==[14,14] and sizes.count(14)==2):
             raise EvidenceError("failed cone compression")
     if masks[-1]!=FULL:
         run(sharing.construct(p,drift,folded=True))
@@ -181,7 +197,8 @@ def replay(case,row,d):
             cells,ports = change(cells,ports,move)
         if index in row["ends"]:
             sizes.append(count())
-            if sizes[-1]>=sizes[-2] and not (len(cells)==20 and sizes[-2:]==[14,14] and sizes.count(14)==2):
+            if sizes[-1]>sizes[-2] or (sizes[-1]==sizes[-2] and n!=19 and
+                    not (n==20 and sizes[-2:]==[14,14] and sizes.count(14)==2)):
                 raise EvidenceError("unchanged core")
         values = [trial(cells,ports,t,d) for t in range(16)]
         if index<=cutoff:
@@ -193,7 +210,7 @@ def replay(case,row,d):
         masks.append(sum(ok<<t for t,(ok,_) in enumerate(values)))
         if index and masks[-2]&~masks[-1]:
             raise EvidenceError("lost success")
-    if masks[-1]!=FULL or len(masks)>(385 if n==20 else 321):
+    if masks[-1]!=FULL or len(masks)>{19:513,20:385,21:321}[n]:
         raise EvidenceError("incomplete formation")
     check_replay(row,dict(kind=kind,seed=seed,drift=d,sizes=sizes,ends=row["ends"],
                           edits=row["edits"],masks=masks,success=True),"folded path")

@@ -61,13 +61,13 @@ def construct(p, drift, version=3, *, folded=False):
     repair = version>=2
     cells,ports = p
     n = len(cells)
-    if n < 22 and not (folded and n in (20,21)):
+    if n < 22 and not (folded and n in (19,20,21)):
         raise ValueError("width at least 22 required")
     fs,core,inside,outside,free = layout(cells,ports)
     socket,command,early = (fs[i] for i in ports[:3])
     labels,final = old.profiles(p)
     first = 0 if early==3 else 2 if not early else 3-early
-    short = len(core)==16
+    short = len(core)==16 or (n==19 and len(core)==13)
     reps = inside | outside
 
     if early==3:
