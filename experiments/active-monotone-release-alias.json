@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "question": "Can folding a branch silently change second-tick publication because its parent is also the release selector? The original samples did not explicitly protect against that alias.",
+  "design": "Preserve both old protocols and archives. Compare first eligible group to skipping both groups under a release parent. Use trees 0..63 at widths 20 and 21. Select depth-one node 1 or 2 as release and set its table to XOR. For each such case use (a) no alias among the two opposite branches, (b) repeat the first child across those two branches and (c) repeat the root of one as a child of the other. Both deployment polarities. Evaluate the first legacy fold where compression is required, retain the first changed probe sequence or action, and audit the complete guarded path. Also check identical guarded paths on the two original batches by re-verifying their archives. The corrected universal claim requires the guard, prefix preservation and the prior length bounds. A null result on legacy examples would not justify dropping the guard."
+}
