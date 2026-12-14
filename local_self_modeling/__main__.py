@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
                       "erosion-low-search", "erosion-perfect-exits", "erosion-one-frontier", "erosion-one-component",
                       "erosion-permission-bound", "permission-origin", "permission-routing", "permission-window", "mutable-permission", "route-transfer-bypass", "route-transfer",
                       "route-directed", "route-directed-extended", "route-restart-bound", "route-padding", "active-monotone", "active-monotone-repair",
+                      "active-monotone-sharing", "active-monotone-sharing-repair", "active-monotone-sharing-flex",
                       "compact-forecast-equivalence", "compact-drift-neighbors",
                       "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
@@ -355,6 +356,11 @@ def main(argv: list[str] | None = None) -> int:
                 from .compact_drift_neighbors import evidence, verify as audit_study
             elif args.study == "compact-forecast-equivalence":
                 from .compact_forecast_equivalence import evidence, verify as audit_study
+            elif args.study in ("active-monotone-sharing", "active-monotone-sharing-repair", "active-monotone-sharing-flex"):
+                from functools import partial
+                from . import active_monotone_sharing as sharing
+                evidence = partial(sharing.evidence,args.study)
+                audit_study = partial(sharing.verify,study=args.study)
             elif args.study in ("active-monotone", "active-monotone-repair"):
                 from functools import partial
                 from . import active_monotone

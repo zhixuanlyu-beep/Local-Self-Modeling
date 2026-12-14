@@ -35,11 +35,11 @@ def write(i,x,y,table):
     yield i,2,table
 
 
-def decoder(n, bank, values, final, short=False, repair=True):
+def decoder(n, bank, values, final, short=False, repair=True, flip=None):
     a,u,left,right = bank[:4]
     def table(q):
         return sum(values[x,r,q] << (2*x+r) for x in range(2) for r in range(2))
-    yield from write(u,4+a,1,table(0))
+    yield from write(u,4+a,1,table(0) ^ (15 if flip==0 else 0))
     if short:
         check_replay(table(0),table(1),"maximal tree cannot read query")
         yield from write(left,4+u,0,12)
@@ -49,15 +49,16 @@ def decoder(n, bank, values, final, short=False, repair=True):
         both,out = right,bank[4]
     else:
         v,both,out = bank[4:]
-        yield from write(v,4+a,1,table(1))
-        yield from write(left,4+u,2,4)
-        yield from write(right,4+v,2,7)
-        yield from write(both,4+left,4+right,13)
+        yield from write(v,4+a,1,table(1) ^ (15 if flip==1 else 0))
+        yield from write(left,4+u,2,14 if flip==0 else 4)
+        yield from write(right,4+v,2,13 if flip==1 else 7)
+        yield from write(both,4+left,4+right,7 if flip==0 else 13)
     yield from write(out,4+both,3,final)
     yield n,3,out
 
 
-def construct(p, drift, repair=True):
+def construct(p, drift, version=3):
+    repair = version>=2
     cells,ports = p
     n = len(cells)
     if n < 22:
@@ -68,6 +69,26 @@ def construct(p, drift, repair=True):
     first = 0 if early==3 else 2 if not early else 3-early
     short = len(core)==16
     reps = inside | outside
+
+    if early==3:
+        command = 0
+    delayed,perfect = {},{}
+    for s in range(2):
+        for r in range(2):
+            b = (command>>s & 1) ^ (1-r)
+            observed = not (early>>s & 1) and (socket>>s & 1)
+            for q in range(2):
+                delayed[s,r,q] = labels.get(4*(1-s)+2*(b if observed else 0)+q,0)
+                perfect[s,r,q] = (1-s,b)[q] ^ drift
+    flex = version==3 and len(core)==15 and early==0
+    dependent = [(s,q) for s in range(2) for q in range(2)
+                 if delayed[s,0,q]!=delayed[s,1,q]]
+    if flex and dependent:
+        first = 2 if dependent[0][0]==0 else 1
+    if early==3:
+        values = {(x,r,q):delayed[r,0,q] for x,r,q in delayed}
+    else:
+        values = {(first>>s & 1,r,q):v for (s,r,q),v in delayed.items()}
 
     def redirect():
         for i in sorted(core):
@@ -96,27 +117,39 @@ def construct(p, drift, repair=True):
                 reps[f] = i
                 free.append(outside[f])
         yield from redirect()
-    bank = [a,free.pop(),left,right]+[free.pop() for _ in range(1 if short else 3)]
+    flip = None
+    direct = flex and not dependent
+    if direct or short:
+        bank = [a,free.pop(),left,right,free.pop()]
+    else:
+        u,v = free.pop(),free.pop()
+        if flex and 3-first in outside:
+            q = dependent[0][1]
+            bits = sum(values[x,r,q] << (2*x+r) for x in range(2) for r in range(2))
+            if (bits & 3) != 3-first:
+                bits ^= 15
+                flip = q
+            reps[3-first] = (u,v)[q]
+            yield from write(reps[3-first],4+a,1,bits)
+            yield from redirect()
+            free.append(outside[3-first])
+        bank = [a,u,left,right,v,free.pop(),free.pop()]
     socket_node,cmd = [i if i in core else reps[fs[i]] for i in ports[:2]]
     if early==3:
         yield n,0,a
         yield n,1,a
         socket_node = cmd = a
-        command = 0
 
-    delayed,perfect = {},{}
-    for s in range(2):
-        for r in range(2):
-            b = (command>>s & 1) ^ (1-r)
-            observed = not (early>>s & 1) and (socket>>s & 1)
-            for q in range(2):
-                delayed[s,r,q] = labels.get(4*(1-s)+2*(b if observed else 0)+q,0)
-                perfect[s,r,q] = (1-s,b)[q] ^ drift
-    if early==3:
-        values = {(x,r,q):delayed[r,0,q] for x,r,q in delayed}
+    if direct:
+        _,copy,_,_,out = bank
+        bits = sum(values[x,0,q] << (2*x+q) for x in range(2) for q in range(2))
+        yield from write(copy,4+a,0,12)
+        yield from write(left,4+copy,2,bits ^ (15 if bits&1 else 0))
+        yield from write(right,4+left,0,3)
+        yield from write(out,4+right,3,final if bits&1 else (final>>2)|((final&3)<<2))
+        yield n,3,out
     else:
-        values = {(first>>s & 1,r,q):v for (s,r,q),v in delayed.items()}
-    yield from decoder(n,bank,values,final,short,repair)
+        yield from decoder(n,bank,values,final,short,repair,flip)
 
     def spare(live,count):
         return [i for i in range(n) if i not in live][:count]
@@ -140,19 +173,19 @@ def construct(p, drift, repair=True):
     yield from decoder(n,last,perfect,6)
 
 
-def witness(case,drift,repair=True):
+def witness(case,drift,version=3):
     kind,seed,nodes,wires = case
     p = tuple(map(tuple,nodes)),tuple(wires)
     masks,edits = [old.measure(p,drift)],[]
     failed = False
-    steps = construct(p,drift,repair)
+    steps = construct(p,drift,version)
     while masks[-1]!=FULL and len(edits)<256:
         try:
             item = next(steps)
         except StopIteration:
             break
         except IndexError as exc:
-            if repair or str(exc)!="pop from empty list":
+            if version==3 or str(exc)!="pop from empty list":
                 raise
             failed = True
             break
@@ -168,8 +201,12 @@ def witness(case,drift,repair=True):
                 edits=edits,masks=masks,success=masks[-1]==FULL,exhausted=failed)
 
 
+def version(study):
+    return (STUDY,STUDY+"-repair",STUDY+"-flex").index(study)+1
+
+
 def evidence(study):
-    return dict(protocol(study),paths=[witness(c,d,study!=STUDY) for c in cases(False) for d in (0,1)])
+    return dict(protocol(study),paths=[witness(c,d,version(study)) for c in cases(False) for d in (0,1)])
 
 
 def verify(report, study):
@@ -184,8 +221,11 @@ def verify(report, study):
                 _,core,inside,outside,_ = layout(*c[2:])
                 early = row["early"]
                 needed = 2 if early==0 else 3-early
-                cost = len(core)+len(set(outside)|({needed}-set(inside)))+4
-                if study!=STUDY or len(core)!=16 or cost<=22:
+                reserve = set(outside)|({needed}-set(inside))
+                if len(core)!=16 or version(study)>1:
+                    reserve -= {0,3}
+                cost = len(core)+len(reserve)+(4 if len(core)==16 else 6)
+                if version(study)==3 or cost<=22:
                     raise EvidenceError("unexplained allocation failure")
             elif not row["success"] or len(row["edits"])>256:
                 raise EvidenceError("failed width-22 construction")
