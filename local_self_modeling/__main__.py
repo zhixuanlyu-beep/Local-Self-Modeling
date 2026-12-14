@@ -55,7 +55,8 @@ def main(argv: list[str] | None = None) -> int:
                       "erosion-low-search", "erosion-perfect-exits", "erosion-one-frontier", "erosion-one-component",
                       "erosion-permission-bound", "permission-origin", "permission-routing", "permission-window", "mutable-permission", "route-transfer-bypass", "route-transfer",
                       "route-directed", "route-directed-extended", "route-restart-bound", "route-padding", "active-monotone", "active-monotone-repair",
-                      "active-monotone-sharing", "active-monotone-sharing-repair", "active-monotone-sharing-flex",
+                      "active-monotone-sharing", "active-monotone-sharing-repair", "active-monotone-sharing-flex", "active-monotone-fold", "active-monotone-pairs",
+                      "active-monotone-release-alias", "active-monotone-release-sign",
                       "compact-forecast-equivalence", "compact-drift-neighbors",
                       "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
@@ -356,6 +357,16 @@ def main(argv: list[str] | None = None) -> int:
                 from .compact_drift_neighbors import evidence, verify as audit_study
             elif args.study == "compact-forecast-equivalence":
                 from .compact_forecast_equivalence import evidence, verify as audit_study
+            elif args.study in ("active-monotone-release-alias", "active-monotone-release-sign"):
+                from functools import partial
+                from . import active_monotone_alias as alias
+                evidence = partial(alias.evidence,args.study)
+                audit_study = partial(alias.verify,study=args.study)
+            elif args.study in ("active-monotone-fold", "active-monotone-pairs"):
+                from functools import partial
+                from . import active_monotone_fold as fold
+                evidence = partial(fold.evidence,args.study)
+                audit_study = partial(fold.verify,study=args.study)
             elif args.study in ("active-monotone-sharing", "active-monotone-sharing-repair", "active-monotone-sharing-flex"):
                 from functools import partial
                 from . import active_monotone_sharing as sharing

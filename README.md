@@ -1,5 +1,7 @@
 # Local Self-Modeling · 局部规则下的自我模型
 
+[全保护形成的新界](docs/MONOTONE_FOLD.md)证明在固定部署下，20 个单元已足以从任意程序逐步形成满分，且每一步都保住已成功的任务。
+
 [路线如何从失败中形成](docs/QUERY_POLICY.md)区分持续试错和冻结后复用。[单次成败](docs/CYCLE_RECEIPTS.md)与[未知切换周期](docs/CYCLE_INFERENCE.md)检验控制器能否自己调整失败记录的保留时间。
 
 [逐位置轮换出口](docs/LOCAL_ROTORS.md)无需预先排好全局路线，在有解的连通无向图上保证取得和恢复。

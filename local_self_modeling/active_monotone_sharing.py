@@ -57,11 +57,11 @@ def decoder(n, bank, values, final, short=False, repair=True, flip=None):
     yield n,3,out
 
 
-def construct(p, drift, version=3):
+def construct(p, drift, version=3, *, folded=False):
     repair = version>=2
     cells,ports = p
     n = len(cells)
-    if n < 22:
+    if n < 22 and not (folded and n in (20,21)):
         raise ValueError("width at least 22 required")
     fs,core,inside,outside,free = layout(cells,ports)
     socket,command,early = (fs[i] for i in ports[:3])
@@ -80,7 +80,7 @@ def construct(p, drift, version=3):
             for q in range(2):
                 delayed[s,r,q] = labels.get(4*(1-s)+2*(b if observed else 0)+q,0)
                 perfect[s,r,q] = (1-s,b)[q] ^ drift
-    flex = version==3 and len(core)==15 and early==0
+    flex = version==3 and len(core)==(n-7 if folded else 15) and early==0
     dependent = [(s,q) for s in range(2) for q in range(2)
                  if delayed[s,0,q]!=delayed[s,1,q]]
     if flex and dependent:
