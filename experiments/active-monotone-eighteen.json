@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Can every width-18 circuit reach full success without losing a single success? This is a stronger requirement than the existing moving-protection result at this width.",
+  "method": "Use first-response sharing, second-tick substitution at size 16 if needed, occupied compression down to size 12 and the six-cell code, with a seven-cell bridge before changing mixed release. Keep the size-13 query-independent shortcut when no external slots exist. Preserve first-tick leaf values, all issued probes and published commands during compression; require per-edit success inclusion everywhere. Audit the unmodified proposal interface and both deployment polarities, length at most 640. The path and labels remain offline.",
+  "domain": "At width 18 repeat 256 random seeds, 1024 boundary trees and 512 internal cases from active-cell-second-tick, four traps, 128 mixed trees from the first 128 boundary trees with alternating [1,0,1] and [1,0,4] release. Add 64 each of query, paired leaves, cross-depth, repeated roots and conflicting release variants based on the first 64 trees. Exercise the six-cell switch explicitly with all 256 pairs of two-receipt query functions and both sets of 64 mixed labels in the registered decoder study. Record failures, check each intermediate state by scalar replay, and do not infer minimality."
+}
