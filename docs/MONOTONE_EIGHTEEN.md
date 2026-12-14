@@ -47,3 +47,19 @@ c ≤ 11 时用原七节点构造即可。c=12 时，先将旧探测和核心输
 ```sh
 python -m local_self_modeling verify --study active-monotone-eighteen results/active-monotone-eighteen.json.gz
 ```
+
+## 分支选择的独立穷举
+
+单独检查连接拓扑，给深度三以内的重复节点统一编号，外部输入都记为空，发布节点可与动作树共用。只要两个位置表示同一节点且孩子都在观察深度内，两对有序孩子就必须相同。生成端按首次出现编号，复验端枚举哪些位置为空或复用更早的编号，再检查子节点一致性。每次模拟替换都调用实际分支选择算法，复验另按独占节点数量求解。选中父节点兼任发布时，只有在可以保持替换根首步值的范围内才允许改接。
+
+| 不同内部节点数 | 13 | 14 | 15 | 16 |
+|---|---:|---:|---:|---:|
+| 合法展开 | 109,810 | 4,690 | 107 | 1 |
+
+全部 114,608 种展开都在四次以内缩至十二个或更少的节点。中途有 59,764 步保持核心大小不变，3,742 步选择了兼任发布的父节点。这里检查的是连接与位置数量，未对每种展开再穷举所有布尔表。
+
+[拓扑预注册](../experiments/active-monotone-topology.json) · [枚举摘要与失败列表](../results/active-monotone-topology.json.gz)
+
+```sh
+python -m local_self_modeling verify --study active-monotone-topology results/active-monotone-topology.json.gz
+```

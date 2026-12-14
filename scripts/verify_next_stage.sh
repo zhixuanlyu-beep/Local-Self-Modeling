@@ -23,7 +23,7 @@ for study in joint-emergence joint-protection formation-barriers local-explorati
     permission-origin permission-routing permission-window mutable-permission route-transfer-bypass route-transfer \
     route-directed route-directed-extended route-restart-bound route-padding active-monotone active-monotone-repair \
     active-monotone-sharing active-monotone-sharing-repair active-monotone-sharing-flex \
-    active-monotone-fold active-monotone-pairs active-monotone-release-alias active-monotone-release-sign active-monotone-inplace active-monotone-decoder active-monotone-eighteen \
+    active-monotone-fold active-monotone-pairs active-monotone-release-alias active-monotone-release-sign active-monotone-inplace active-monotone-decoder active-monotone-eighteen active-monotone-topology \
     compact-forecast-equivalence compact-drift-neighbors active-cell-width \
     active-cell-width-residual active-cell-width-retry; do
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"

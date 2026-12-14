@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
                       "erosion-permission-bound", "permission-origin", "permission-routing", "permission-window", "mutable-permission", "route-transfer-bypass", "route-transfer",
                       "route-directed", "route-directed-extended", "route-restart-bound", "route-padding", "active-monotone", "active-monotone-repair",
                       "active-monotone-sharing", "active-monotone-sharing-repair", "active-monotone-sharing-flex", "active-monotone-fold", "active-monotone-pairs",
-                      "active-monotone-release-alias", "active-monotone-release-sign", "active-monotone-inplace", "active-monotone-decoder", "active-monotone-eighteen",
+                      "active-monotone-release-alias", "active-monotone-release-sign", "active-monotone-inplace", "active-monotone-decoder", "active-monotone-eighteen", "active-monotone-topology",
                       "compact-forecast-equivalence", "compact-drift-neighbors",
                       "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
@@ -357,6 +357,8 @@ def main(argv: list[str] | None = None) -> int:
                 from .compact_drift_neighbors import evidence, verify as audit_study
             elif args.study == "compact-forecast-equivalence":
                 from .compact_forecast_equivalence import evidence, verify as audit_study
+            elif args.study == "active-monotone-topology":
+                from .active_monotone_topology import evidence, verify as audit_study
             elif args.study == "active-monotone-eighteen":
                 from .active_monotone_eighteen import evidence, verify as audit_study
             elif args.study == "active-monotone-decoder":
