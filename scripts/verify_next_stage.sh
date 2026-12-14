@@ -27,6 +27,7 @@ for study in joint-emergence joint-protection formation-barriers local-explorati
     active-monotone-inplace active-monotone-decoder active-monotone-eighteen active-monotone-topology \
     active-monotone-five-code active-monotone-five-feedback active-monotone-five-constants \
     active-monotone-five-bound active-monotone-five-self \
+    active-monotone-one-signal active-monotone-one-carry active-monotone-four-bound \
     compact-forecast-equivalence compact-drift-neighbors active-cell-width \
     active-cell-width-residual active-cell-width-retry; do
     python -m local_self_modeling verify --study "$study" "results/$study.json.gz"

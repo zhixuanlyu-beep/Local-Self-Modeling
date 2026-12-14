@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
                       "active-monotone-sharing", "active-monotone-sharing-repair", "active-monotone-sharing-flex", "active-monotone-fold", "active-monotone-pairs",
                       "active-monotone-release-alias", "active-monotone-release-sign", "active-monotone-inplace", "active-monotone-decoder",
                       "active-monotone-eighteen", "active-monotone-topology", "active-monotone-five-code", "active-monotone-five-feedback",
-                      "active-monotone-five-constants", "active-monotone-five-bound", "active-monotone-five-self",
+                      "active-monotone-five-constants", "active-monotone-five-bound", "active-monotone-five-self", "active-monotone-one-signal", "active-monotone-one-carry", "active-monotone-four-bound",
                       "compact-forecast-equivalence", "compact-drift-neighbors",
                       "active-cell-width", "active-cell-width-residual", "active-cell-width-retry",
                       "active-cell-protection", "active-cell-latches")
@@ -359,6 +359,13 @@ def main(argv: list[str] | None = None) -> int:
                 from .compact_drift_neighbors import evidence, verify as audit_study
             elif args.study == "compact-forecast-equivalence":
                 from .compact_forecast_equivalence import evidence, verify as audit_study
+            elif args.study == "active-monotone-four-bound":
+                from .active_monotone_four_bound import evidence, verify as audit_study
+            elif args.study in ("active-monotone-one-signal", "active-monotone-one-carry"):
+                from functools import partial
+                from . import active_monotone_one_signal as single
+                evidence = partial(single.evidence,args.study)
+                audit_study = partial(single.verify,study=args.study)
             elif args.study in ("active-monotone-five-bound", "active-monotone-five-self"):
                 from functools import partial
                 from . import active_monotone_five_bound as five_bound

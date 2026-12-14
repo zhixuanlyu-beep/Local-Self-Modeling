@@ -51,3 +51,21 @@ for suffix in code feedback constants bound self; do
   python -m local_self_modeling verify --study "$s" "results/$s.json.gz"
 done
 ```
+
+## 再保留一个首步响应的精确代价
+
+对上述 12 张表，**要求只提供 s 或只提供 1−s 时，最少五个节点。要求同时提供两者时，最少六个节点。** 只要求一种时仍可以同时提供首步常量零和一。这里的代价来自必须向其他线路保留两种旧响应，命令表 D、回执和目标时序都没有变化。
+
+保留 U、L、R、B、H 五个节点。U 读自己的旧值和回执，L 读旧 U 和查询，B 合并旧 L、R，H 不变。第一次让 R 读旧 L 和查询，每个方向都还缺编号 29、46、209、226。第二次只改 R 的输入，让它读取旧 L 和旧 U。两次各枚举 32,768 张电路。第二次在两种首步方向下均实现了全部 12 张表，接上原有 244 个见证就覆盖全部 256 张。
+
+以 29 和首步 s 为例，U 直接复制回执，L 是旧 U 与查询的或非，R 是旧 L 与旧 U 的合取，B 对旧 L、R 取异或。第二步后 U=r，L=1−s。第一次查询后 L=(1−r) 且 (1−q)，R=(1−s) 且 r。第二次查询后 B 在四种回执历史下依次给出 (1,0)、(1,1)、(1,0)、(0,0)。R 完全不读查询，保留了区别两次回执所需的信息。
+
+**四节点下界。** 对至少有三种结果对的表，延用前面的因果限制，必须分别有数据节点 U、查询门 L、合并门 B、最终门 H。若 B 的第二输入是 U，则 U 必须在第三步携带一个随历史变化的位，只能读旧 U、L 或 B 和当前回执。若 B 读自己，U 第二步还可以读外部或 H 给出的常量。允许两个常量都可自由选择，得到可能高估可行域的放宽。H 作为第二输入时只能提供常量。穷举两种首步方向共 49,152 种放宽配置，每个方向均排除了 90 张表，两个排除集合的交集有 80 张，均包含原来这 12 张。已经允许反转编号。故这 12 张表在两种单独要求下都至少需要五个节点。
+
+[单响应预注册](../experiments/active-monotone-one-signal.json) · [查询对照](../results/active-monotone-one-signal.json.gz) · [历史通路预注册](../experiments/active-monotone-one-carry.json) · [构造证书](../results/active-monotone-one-carry.json.gz) · [四节点预注册](../experiments/active-monotone-four-bound.json) · [排除证书](../results/active-monotone-four-bound.json.gz)
+
+```sh
+for s in active-monotone-one-signal active-monotone-one-carry active-monotone-four-bound; do
+  python -m local_self_modeling verify --study "$s" "results/$s.json.gz"
+done
+```
