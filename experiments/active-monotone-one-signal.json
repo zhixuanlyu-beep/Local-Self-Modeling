@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "question": "Is the six-cell obstruction for 12 functions intrinsic to late decoding, or can removing one of the two first-response obligations eliminate it?",
+  "domain": "First keep all existing 244 witnesses with both signs. For the twelve remaining labels, try five cells U,L,R,B,H. U reads its own previous value and the receipt, L reads old U and query, R reads old L and query, B reads old L and R, H reads B and late goal. Enumerate U with initial s or 1-s, all tables at L,R,B; report coverage for each sign separately and whether constant 0 and 1 are simultaneously available among L,R,B. Replay all witnesses including the existing fallback on both goals and 16 final tables.",
+  "scope": "Count new solutions and retain any failure even when only one orientation works. Supplying both signs together must stay distinguished from meeting either individual obligation. No width-17 claim. Only if an entire sign column is feasible infer sufficiency under that requirement."
+}
