@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "previous": "active-monotone-sharing-repair",
+  "failure": "The two shared delay nodes suffice for the maximal tree, but the second version still runs out of space at query tree 1. The first archive has 180 exhausted maximal trees and 740 exhausted query trees. Reconstruct both incomplete attempts with the same stopped prefixes. Recheck both classes of exhaustion instead of assuming only maximal trees fail.",
+  "change": "Keep the 22-cell domain, both polarities and 256-edit limit. At 15 core nodes with no early release, if the old command number ignores the second receipt, use a smaller single-table decoder. Otherwise orient the first signal so a dependent row is at zero, complement the relevant table if needed to implement the opposite first-step representative, and redirect its users before finishing the decoder. All original paths and counterexamples stay independently replayable."
+}
