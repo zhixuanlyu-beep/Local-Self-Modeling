@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "question": "Can the second query gate instead recompute a function of the receipt history to cover 29,46,209 and 226? Both single-sign experiments missed those four functions.",
+  "design": "Repeat the exact one-signal census changing R only: read old L and old U in place of old L and query. Test both signs, all 32768 circuits, against all twelve prior failures. Combine the new certificates with the previous single-sign and shared-sign witnesses. Verify every chosen witness by a scalar history, both goals and all H tables. Retain any missing labels and whether the two initial constants are also available. Never infer a width bound for entire programs from the isolated code."
+}
