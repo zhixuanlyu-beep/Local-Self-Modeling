@@ -35,7 +35,7 @@ def write(i,x,y,table):
     yield i,2,table
 
 
-def decoder(n, bank, values, final, short=False):
+def decoder(n, bank, values, final, short=False, repair=True):
     a,u,left,right = bank[:4]
     def table(q):
         return sum(values[x,r,q] << (2*x+r) for x in range(2) for r in range(2))
@@ -43,7 +43,9 @@ def decoder(n, bank, values, final, short=False):
     if short:
         check_replay(table(0),table(1),"maximal tree cannot read query")
         yield from write(left,4+u,0,12)
-        yield from write(right,4+left,0,12)
+        yield from write(right,4+left,0,3 if repair else 12)
+        if repair:
+            final = (final>>2) | ((final&3)<<2)
         both,out = right,bank[4]
     else:
         v,both,out = bank[4:]
@@ -55,7 +57,7 @@ def decoder(n, bank, values, final, short=False):
     yield n,3,out
 
 
-def construct(p, drift):
+def construct(p, drift, repair=True):
     cells,ports = p
     n = len(cells)
     if n < 22:
@@ -85,12 +87,10 @@ def construct(p, drift):
 
     # Stage the two query gates before their data inputs exist. Each can
     # replace a constant leaf, including for the two probe selectors.
-    if short:
-        left,right = free.pop(),free.pop()
-    else:
-        left,right = free.pop(),free.pop()
-        yield from write(left,0,2,4)
-        yield from write(right,0,2,7)
+    left,right = free.pop(),free.pop()
+    if not short or repair:
+        yield from write(left,0,0 if short else 2,12 if short else 4)
+        yield from write(right,0,0 if short else 2,3 if short else 7)
         for f,i in ((0,left),(3,right)):
             if f in outside and outside[f]!=a:
                 reps[f] = i
@@ -116,7 +116,7 @@ def construct(p, drift):
         values = {(x,r,q):delayed[r,0,q] for x,r,q in delayed}
     else:
         values = {(first>>s & 1,r,q):v for (s,r,q),v in delayed.items()}
-    yield from decoder(n,bank,values,final,short)
+    yield from decoder(n,bank,values,final,short,repair)
 
     def spare(live,count):
         return [i for i in range(n) if i not in live][:count]
@@ -140,38 +140,54 @@ def construct(p, drift):
     yield from decoder(n,last,perfect,6)
 
 
-def witness(case,drift):
+def witness(case,drift,repair=True):
     kind,seed,nodes,wires = case
     p = tuple(map(tuple,nodes)),tuple(wires)
     masks,edits = [old.measure(p,drift)],[]
-    for item in construct(p,drift):
+    failed = False
+    steps = construct(p,drift,repair)
+    while masks[-1]!=FULL and len(edits)<256:
+        try:
+            item = next(steps)
+        except StopIteration:
+            break
+        except IndexError as exc:
+            if repair or str(exc)!="pop from empty list":
+                raise
+            failed = True
+            break
         for move in encode(p,item):
-            if masks[-1]==FULL or len(edits)>=256:
-                break
             p = variant(*p,move)
             edits.append(move)
             masks.append(old.measure(p,drift))
-            if masks[-2] & ~masks[-1]:
+            if masks[-1]==FULL or len(edits)>=256 or masks[-2] & ~masks[-1]:
                 break
-        if masks[-1]==FULL or len(edits)>=256 or masks[0] & ~masks[-1] or (
-                len(masks)>1 and masks[-2] & ~masks[-1]):
+        if len(masks)>1 and masks[-2] & ~masks[-1]:
             break
     return dict(kind=kind,seed=seed,early=signature(nodes[wires[2]]),
-                edits=edits,masks=masks,success=masks[-1]==FULL)
+                edits=edits,masks=masks,success=masks[-1]==FULL,exhausted=failed)
 
 
-def evidence():
-    return dict(protocol(STUDY),paths=[witness(c,d) for c in cases(False) for d in (0,1)])
+def evidence(study):
+    return dict(protocol(study),paths=[witness(c,d,study!=STUDY) for c in cases(False) for d in (0,1)])
 
 
-def verify(report):
-    check_replay(report,evidence(),"construction")
+def verify(report, study):
+    check_replay(report,evidence(study),"construction")
     count = 0
     for c in cases(True):
         for d in (0,1):
-            row = report["paths"][count]
+            row = report["paths"][count].copy()
+            exhausted = row.pop("exhausted")
             old.replay(c,row,d)
-            if not row["success"] or len(row["edits"])>256:
+            if exhausted:
+                _,core,inside,outside,_ = layout(*c[2:])
+                early = row["early"]
+                needed = 2 if early==0 else 3-early
+                cost = len(core)+len(set(outside)|({needed}-set(inside)))+4
+                if study!=STUDY or len(core)!=16 or cost<=22:
+                    raise EvidenceError("unexplained allocation failure")
+            elif not row["success"] or len(row["edits"])>256:
                 raise EvidenceError("failed width-22 construction")
             count += 1
     return count
