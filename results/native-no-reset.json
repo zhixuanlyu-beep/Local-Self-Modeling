@@ -1,0 +1,21 @@
+{
+  "categories": {
+    "impossible/impossible/possible": {
+      "independent_cases": 150,
+      "native_executions": 300,
+      "trace_sha256": "d77c3cf6ab60a7ba5157c759503563fc53d15a7b11c0c124fce39f4cc161e8f0"
+    },
+    "possible/impossible/possible": {
+      "independent_cases": 150,
+      "native_executions": 300,
+      "trace_sha256": "cf81051e669f3629d5d02ffb163264c29a52b02a6767f418748ae1bd469d6f3a"
+    },
+    "possible/possible/possible": {
+      "independent_cases": 150,
+      "native_executions": 300,
+      "trace_sha256": "13f3718abef95dd26efc2eefca6384233872fc9f60e84134579afe8acb907790"
+    }
+  },
+  "upstream": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "witness_source_sha256": "d059d27e377b15a454024f387bc95e4f45614f072f9306995e94a8fd6054ee6f"
+}
