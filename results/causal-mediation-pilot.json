@@ -1,0 +1,13 @@
+{
+  "action_wire_spoof": 32064,
+  "compiled_policy": 10688,
+  "entire_policy_swap": 32064,
+  "held_out": 10688,
+  "held_out_matrices": 167,
+  "identity_only": 2624,
+  "intervention_cases": 32064,
+  "model": 10688,
+  "one_coordinate": 32064,
+  "predicted_error_pattern": 32064,
+  "sham_invariant": 32064
+}
