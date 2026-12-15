@@ -1,0 +1,28 @@
+{
+  "archive_md5": "61029a290d4512382cd6a11e53def18a",
+  "archive_sha256": "15e5af2cba6ee3fd559ab7c9c66884e3105e59b7dde49c3430df2ae8327b625c",
+  "cell_count": 52,
+  "cell_count_range": [
+    4,
+    11
+  ],
+  "cell_size_distribution": {
+    "4": 16,
+    "6": 32,
+    "11": 4
+  },
+  "development_packet_size": 0,
+  "duplicate_jpeg_cross_split_groups": 0,
+  "duplicate_jpeg_groups": 0,
+  "jpeg_dimensions": {
+    "221x381": 300
+  },
+  "labels_opened": false,
+  "slot_counts": {
+    "1": 75,
+    "2": 75,
+    "3": 75,
+    "4": 75
+  },
+  "trials": 300
+}
