@@ -1,0 +1,375 @@
+{
+  "cases": 3480,
+  "examples": {
+    "impossible/impossible/possible": {
+      "costs": [
+        null,
+        null,
+        4
+      ],
+      "laws": [
+        [
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          1
+        ],
+        [
+          [
+            0,
+            1,
+            2,
+            2,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          0
+        ]
+      ],
+      "menu": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          1
+        ]
+      ],
+      "strategies": [
+        null,
+        null,
+        {
+          "if_observed": {
+            "0": {
+              "if_observed": {
+                "0": {
+                  "if_observed": {
+                    "0": {
+                      "if_observed": {
+                        "0": {
+                          "identify_law": 0
+                        },
+                        "1": {
+                          "identify_law": 1
+                        }
+                      },
+                      "probe": 1
+                    }
+                  },
+                  "probe": 0
+                }
+              },
+              "probe": 0
+            }
+          },
+          "probe": 1
+        }
+      ]
+    },
+    "possible/impossible/possible": {
+      "costs": [
+        4,
+        null,
+        4
+      ],
+      "laws": [
+        [
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          1
+        ],
+        [
+          [
+            0,
+            1,
+            0,
+            2,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          0
+        ]
+      ],
+      "menu": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ]
+      ],
+      "strategies": [
+        {
+          "if_observed": {
+            "0": {
+              "if_observed": {
+                "1": {
+                  "if_observed": {
+                    "0": {
+                      "if_observed": {
+                        "0": {
+                          "commit": [
+                            1,
+                            1,
+                            0,
+                            1
+                          ]
+                        },
+                        "1": {
+                          "commit": [
+                            1,
+                            1,
+                            1,
+                            1
+                          ]
+                        }
+                      },
+                      "probe": 1
+                    }
+                  },
+                  "probe": 1
+                }
+              },
+              "probe": 1
+            }
+          },
+          "probe": 1
+        },
+        null,
+        {
+          "if_observed": {
+            "0": {
+              "if_observed": {
+                "1": {
+                  "if_observed": {
+                    "0": {
+                      "if_observed": {
+                        "0": {
+                          "identify_law": 0
+                        },
+                        "1": {
+                          "identify_law": 1
+                        }
+                      },
+                      "probe": 1
+                    }
+                  },
+                  "probe": 0
+                }
+              },
+              "probe": 1
+            }
+          },
+          "probe": 1
+        }
+      ]
+    },
+    "possible/possible/possible": {
+      "costs": [
+        3,
+        3,
+        4
+      ],
+      "laws": [
+        [
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          1
+        ],
+        [
+          [
+            0,
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          0
+        ]
+      ],
+      "menu": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ]
+      ],
+      "strategies": [
+        {
+          "if_observed": {
+            "0": {
+              "if_observed": {
+                "1": {
+                  "if_observed": {
+                    "0": {
+                      "commit": [
+                        1,
+                        1,
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "probe": 0
+                }
+              },
+              "probe": 1
+            }
+          },
+          "probe": 1
+        },
+        {
+          "if_observed": {
+            "masked": {
+              "if_observed": {
+                "masked": {
+                  "if_observed": {
+                    "masked": {
+                      "commit": [
+                        1,
+                        1,
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "probe": 0
+                }
+              },
+              "probe": 1
+            }
+          },
+          "probe": 1
+        },
+        {
+          "if_observed": {
+            "0": {
+              "if_observed": {
+                "1": {
+                  "if_observed": {
+                    "0": {
+                      "if_observed": {
+                        "0": {
+                          "identify_law": 0
+                        },
+                        "1": {
+                          "identify_law": 1
+                        }
+                      },
+                      "probe": 1
+                    }
+                  },
+                  "probe": 0
+                }
+              },
+              "probe": 1
+            }
+          },
+          "probe": 1
+        }
+      ]
+    }
+  },
+  "group_order": [
+    "observed_control",
+    "masked_control",
+    "diagnosis"
+  ],
+  "groups": {
+    "impossible/impossible/possible": 44,
+    "possible/impossible/possible": 340,
+    "possible/possible/possible": 3096
+  },
+  "histogram": {
+    "diagnosis": {
+      "4": 3480
+    },
+    "masked_control": {
+      "1": 2080,
+      "2": 504,
+      "3": 476,
+      "4": 36,
+      "impossible": 384
+    },
+    "observed_control": {
+      "1": 2080,
+      "2": 504,
+      "3": 476,
+      "4": 360,
+      "6": 16,
+      "impossible": 44
+    }
+  }
+}
