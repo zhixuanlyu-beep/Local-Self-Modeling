@@ -1,0 +1,635 @@
+{
+  "archive_md5": "4d3fc96dd31f8e15c8ceaac6e6f0e838",
+  "archive_sha256": "9059ab6729aaadfb21b462fbc69d5bf0587b2f35fdefbfe8cedf4e1d630433a1",
+  "day_recording_length_range": {
+    "1": [
+      996,
+      1013
+    ],
+    "2": [
+      996,
+      1013
+    ],
+    "3": [
+      996,
+      1013
+    ],
+    "4": [
+      996,
+      1013
+    ],
+    "5": [
+      996,
+      1013
+    ],
+    "6": [
+      996,
+      1013
+    ]
+  },
+  "day_support": {
+    "1": {
+      "false": 82,
+      "true": 18
+    },
+    "2": {
+      "false": 30,
+      "true": 2
+    },
+    "3": {
+      "false": 15,
+      "true": 1
+    },
+    "4": {
+      "false": 87,
+      "true": 29
+    },
+    "5": {
+      "false": 30,
+      "true": 30
+    },
+    "6": {
+      "false": 143,
+      "true": 57
+    }
+  },
+  "directions": {
+    "5->6": {
+      "length-offline": {
+        "balanced_correct_fraction": 0.4907986750092013,
+        "false_confirmation_rate": 0.7552447552447552,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 35,
+            "success": 108
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 15,
+            "success": 42
+          }
+        },
+        "success_confirmation_rate": 0.7368421052631579,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      },
+      "majority-128": {
+        "balanced_correct_fraction": 0.0,
+        "false_confirmation_rate": 0.0,
+        "matrix": {
+          "failure": {
+            "abstain": 143,
+            "failure": 0,
+            "success": 0
+          },
+          "success": {
+            "abstain": 57,
+            "failure": 0,
+            "success": 0
+          }
+        },
+        "success_confirmation_rate": 0.0,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      },
+      "majority-256": {
+        "balanced_correct_fraction": 0.0,
+        "false_confirmation_rate": 0.0,
+        "matrix": {
+          "failure": {
+            "abstain": 143,
+            "failure": 0,
+            "success": 0
+          },
+          "success": {
+            "abstain": 57,
+            "failure": 0,
+            "success": 0
+          }
+        },
+        "success_confirmation_rate": 0.0,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      },
+      "majority-64": {
+        "balanced_correct_fraction": 0.0,
+        "false_confirmation_rate": 0.0,
+        "matrix": {
+          "failure": {
+            "abstain": 143,
+            "failure": 0,
+            "success": 0
+          },
+          "success": {
+            "abstain": 57,
+            "failure": 0,
+            "success": 0
+          }
+        },
+        "success_confirmation_rate": 0.0,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      },
+      "ordered-128": {
+        "balanced_correct_fraction": 0.49171880750828123,
+        "false_confirmation_rate": 0.27972027972027974,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 103,
+            "success": 40
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 42,
+            "success": 15
+          }
+        },
+        "success_confirmation_rate": 0.2631578947368421,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      },
+      "ordered-256": {
+        "balanced_correct_fraction": 0.47595387069071277,
+        "false_confirmation_rate": 0.2937062937062937,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 101,
+            "success": 42
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 43,
+            "success": 14
+          }
+        },
+        "success_confirmation_rate": 0.24561403508771928,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      },
+      "ordered-64": {
+        "balanced_correct_fraction": 0.4812292970187707,
+        "false_confirmation_rate": 0.3006993006993007,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 100,
+            "success": 43
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 42,
+            "success": 15
+          }
+        },
+        "success_confirmation_rate": 0.2631578947368421,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      },
+      "ordered-offline": {
+        "balanced_correct_fraction": 0.47405226352594776,
+        "false_confirmation_rate": 0.2097902097902098,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 113,
+            "success": 30
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 48,
+            "success": 9
+          }
+        },
+        "success_confirmation_rate": 0.15789473684210525,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      },
+      "permuted-128": {
+        "balanced_correct_fraction": 0.4829468776837198,
+        "false_confirmation_rate": 0.27972027972027974,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 103,
+            "success": 40
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 43,
+            "success": 14
+          }
+        },
+        "success_confirmation_rate": 0.24561403508771928,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      },
+      "permuted-256": {
+        "balanced_correct_fraction": 0.4619065145380935,
+        "false_confirmation_rate": 0.2867132867132867,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 102,
+            "success": 41
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 45,
+            "success": 12
+          }
+        },
+        "success_confirmation_rate": 0.21052631578947367,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      },
+      "permuted-64": {
+        "balanced_correct_fraction": 0.47595387069071277,
+        "false_confirmation_rate": 0.2937062937062937,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 101,
+            "success": 42
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 43,
+            "success": 14
+          }
+        },
+        "success_confirmation_rate": 0.24561403508771928,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          143,
+          57
+        ],
+        "train_eligible": [
+          30,
+          30
+        ]
+      }
+    },
+    "6->5": {
+      "length-offline": {
+        "balanced_correct_fraction": 0.3833333333333333,
+        "false_confirmation_rate": 0.36666666666666664,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 19,
+            "success": 11
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 26,
+            "success": 4
+          }
+        },
+        "success_confirmation_rate": 0.13333333333333333,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      },
+      "majority-128": {
+        "balanced_correct_fraction": 0.5,
+        "false_confirmation_rate": 0.0,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 30,
+            "success": 0
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 30,
+            "success": 0
+          }
+        },
+        "success_confirmation_rate": 0.0,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      },
+      "majority-256": {
+        "balanced_correct_fraction": 0.5,
+        "false_confirmation_rate": 0.0,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 30,
+            "success": 0
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 30,
+            "success": 0
+          }
+        },
+        "success_confirmation_rate": 0.0,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      },
+      "majority-64": {
+        "balanced_correct_fraction": 0.5,
+        "false_confirmation_rate": 0.0,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 30,
+            "success": 0
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 30,
+            "success": 0
+          }
+        },
+        "success_confirmation_rate": 0.0,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      },
+      "ordered-128": {
+        "balanced_correct_fraction": 0.48333333333333334,
+        "false_confirmation_rate": 0.5666666666666667,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 13,
+            "success": 17
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 14,
+            "success": 16
+          }
+        },
+        "success_confirmation_rate": 0.5333333333333333,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      },
+      "ordered-256": {
+        "balanced_correct_fraction": 0.45,
+        "false_confirmation_rate": 0.5666666666666667,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 13,
+            "success": 17
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 16,
+            "success": 14
+          }
+        },
+        "success_confirmation_rate": 0.4666666666666667,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      },
+      "ordered-64": {
+        "balanced_correct_fraction": 0.4666666666666667,
+        "false_confirmation_rate": 0.5666666666666667,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 13,
+            "success": 17
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 15,
+            "success": 15
+          }
+        },
+        "success_confirmation_rate": 0.5,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      },
+      "ordered-offline": {
+        "balanced_correct_fraction": 0.43333333333333335,
+        "false_confirmation_rate": 0.5,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 15,
+            "success": 15
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 19,
+            "success": 11
+          }
+        },
+        "success_confirmation_rate": 0.36666666666666664,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      },
+      "permuted-128": {
+        "balanced_correct_fraction": 0.48333333333333334,
+        "false_confirmation_rate": 0.5666666666666667,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 13,
+            "success": 17
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 14,
+            "success": 16
+          }
+        },
+        "success_confirmation_rate": 0.5333333333333333,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      },
+      "permuted-256": {
+        "balanced_correct_fraction": 0.45,
+        "false_confirmation_rate": 0.5666666666666667,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 13,
+            "success": 17
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 16,
+            "success": 14
+          }
+        },
+        "success_confirmation_rate": 0.4666666666666667,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      },
+      "permuted-64": {
+        "balanced_correct_fraction": 0.43333333333333335,
+        "false_confirmation_rate": 0.6666666666666666,
+        "matrix": {
+          "failure": {
+            "abstain": 0,
+            "failure": 10,
+            "success": 20
+          },
+          "success": {
+            "abstain": 0,
+            "failure": 14,
+            "success": 16
+          }
+        },
+        "success_confirmation_rate": 0.5333333333333333,
+        "sufficient_class_support": true,
+        "test_eligible": [
+          30,
+          30
+        ],
+        "train_eligible": [
+          143,
+          57
+        ]
+      }
+    }
+  },
+  "recordings": 524
+}
