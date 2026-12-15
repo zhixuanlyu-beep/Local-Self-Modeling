@@ -23,6 +23,7 @@ def read_trials(path):
     support, lengths, trials, seen = {}, {}, {5: [], 6: []}, set()
     with path.open(newline="", encoding="utf-8-sig") as f:
         rows = csv.DictReader(f)
+        rows.fieldnames = [name.strip().lower() for name in rows.fieldnames or ()]
         if not {"idx", "label", "meas_id", *CHANNELS} <= set(rows.fieldnames or ()):
             raise ValueError(f"unexpected field names: {rows.fieldnames}")
         for idx, group in groupby(rows, lambda r: int(r["idx"])):
