@@ -1,0 +1,29 @@
+{
+  "bodies_remaining": 0,
+  "checkpoint_sha256": "178f2268547de66a2ac39d2408023e5841c8f596877e1bb29b37be42ed0f1d53",
+  "complete": true,
+  "families": {
+    "lossy": {
+      "active_visible_per_scheduler": 128,
+      "bodies": 64,
+      "cases_per_scheduler": 4096,
+      "late_spoofs_per_scheduler": 128,
+      "native_executions": 8192,
+      "shams_unchanged_per_scheduler": 1024
+    },
+    "reversible": {
+      "active_visible_per_scheduler": 128,
+      "bodies": 64,
+      "cases_per_scheduler": 4096,
+      "late_spoofs_per_scheduler": 128,
+      "native_executions": 8192,
+      "shams_unchanged_per_scheduler": 1024
+    }
+  },
+  "source": {
+    "bridge": "014760db5fc72bed721afe9a2ab23ed8589555b48fd3930b5bfd7f10f602e3b6",
+    "oracle": "d3ea2927d21e040b2673b55c5cd92d9762eb85327bcca5d7e26241d134910b73",
+    "schema": "native-composition-campaign-v1",
+    "upstream": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6"
+  }
+}
