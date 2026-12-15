@@ -10,6 +10,7 @@ DELIVERED = ((), ())
 
 
 def online(laws, menu):
+    menu = frozenset(map(tuple, menu))
     start = tuple((i, w[2]) for i, w in enumerate(laws)), ()
     graph = {}
     pending = deque([start])

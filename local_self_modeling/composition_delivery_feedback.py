@@ -11,6 +11,7 @@ DONE = ((), ())
 
 
 def game(laws, menu, errors, reports=1):
+    menu = frozenset(map(tuple, menu))
     if reports < 1:
         raise ValueError('need at least one report')
     full_mask = (1 << reports) - 1
