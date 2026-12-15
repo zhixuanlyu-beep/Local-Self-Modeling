@@ -1,0 +1,56 @@
+{
+  "lossy": {
+    "active_changes": 2048,
+    "compiled_mask_correct": 4096,
+    "conflict_goals": 448,
+    "conflict_initial_states": 224,
+    "exact_intervention_vectors": 12288,
+    "interventions": 12288,
+    "order_blind_mask_correct": 3648,
+    "output_spoof_matches_active": 2048,
+    "output_spoof_path_rejected": 2048,
+    "planned_mask_correct": 4096,
+    "queries": 4096,
+    "sham_unchanged": 12288,
+    "smallest_in_loop_counterexample": {
+      "bias": [
+        0,
+        0
+      ],
+      "goal": 0,
+      "initial": 1,
+      "world_masks": [
+        1,
+        2
+      ]
+    },
+    "transit_effect_erased": 512
+  },
+  "reversible": {
+    "active_changes": 2688,
+    "compiled_mask_correct": 4096,
+    "conflict_goals": 448,
+    "conflict_initial_states": 224,
+    "exact_intervention_vectors": 12288,
+    "interventions": 12288,
+    "order_blind_mask_correct": 3648,
+    "output_spoof_matches_active": 2688,
+    "output_spoof_path_rejected": 2688,
+    "planned_mask_correct": 4096,
+    "queries": 4096,
+    "sham_unchanged": 12288,
+    "smallest_in_loop_counterexample": {
+      "bias": [
+        0,
+        0
+      ],
+      "goal": 6,
+      "initial": 3,
+      "world_masks": [
+        1,
+        2
+      ]
+    },
+    "transit_effect_erased": 0
+  }
+}
