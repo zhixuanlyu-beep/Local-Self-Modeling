@@ -1,0 +1,47 @@
+{
+  "lossy": {
+    "budgets_histogram": {
+      "affine": {
+        "2/4/6/8": 16,
+        "3/4/7/8": 16,
+        "4/8/12/16": 32
+      },
+      "fixed": {
+        "0/0/0/0": 64
+      },
+      "global": {
+        "1/2/3/4": 64
+      },
+      "independent": {
+        "2/4/6/8": 16,
+        "4/8/12/16": 48
+      }
+    },
+    "distinguishable_states_histogram": {
+      "2": 16,
+      "4": 48
+    }
+  },
+  "reversible": {
+    "budgets_histogram": {
+      "affine": {
+        "3/6/9/12": 32,
+        "4/8/12/16": 32
+      },
+      "fixed": {
+        "0/0/0/0": 64
+      },
+      "global": {
+        "1/2/3/4": 64
+      },
+      "independent": {
+        "3/6/9/12": 32,
+        "4/8/12/16": 32
+      }
+    },
+    "distinguishable_states_histogram": {
+      "3": 32,
+      "4": 32
+    }
+  }
+}
