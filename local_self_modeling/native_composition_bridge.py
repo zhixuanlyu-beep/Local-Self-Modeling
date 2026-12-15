@@ -70,29 +70,30 @@ def run_one(Net, macros, learned, order, x, mode, last, target):
     return pre, out
 
 
+def study_body(Net, macros, family, bias, last=False):
+    learned = tuple(tuple(environment(family, bias, x, (act,)) for x in S) for act in (0,1))
+    s = Counter()
+    for x, order, mode in product(S, ((0,1),(1,0)), BRANCHES):
+        base = environment(family, bias, x, order)
+        at = x
+        for act in order:
+            y = environment(family, bias, at, (act,))
+            at = y ^ int(act == 0 and at == ROW)
+        edited = at
+        pre, out = run_one(Net, macros, learned, order, x, mode, last, edited)
+        expected = edited if mode == "real" else base, edited if mode in ("real", "late") else base
+        if (pre,out) != expected:
+            raise AssertionError((family,bias,x,order,mode,(pre,out),expected))
+        s["cases"] += 1
+        s["true_port_changes"] += mode == "real" and pre != base
+        s["late_output_spoofs"] += mode == "late" and out != pre
+        s["sham_unchanged"] += mode == "sham" and pre == out == base
+    return dict(s)
+
+
 def study(upstream, last=False):
     primitive, _, _, macros = modules(upstream, REV, extra=("lafont_ic_macro_builder",))
-    summary = {}
-    for family in FAMILIES:
-        learned = tuple(tuple(environment(family, (0,0), x, (act,)) for x in S) for act in (0,1))
-        s = Counter()
-        for x, order, mode in product(S, ((0,1),(1,0)), BRANCHES):
-            base = environment(family, (0,0), x, order)
-            at = x
-            for act in order:
-                y = environment(family, (0,0), at, (act,))
-                at = y ^ int(act == 0 and at == ROW)
-            edited = at
-            pre, out = run_one(primitive.Net, macros, learned, order, x, mode, last, edited)
-            expected = edited if mode == "real" else base, edited if mode in ("real", "late") else base
-            if (pre,out) != expected:
-                raise AssertionError((family,x,order,mode,(pre,out),expected))
-            s["cases"] += 1
-            s["true_port_changes"] += mode == "real" and pre != base
-            s["late_output_spoofs"] += mode == "late" and out != pre
-            s["sham_unchanged"] += mode == "sham" and pre == out == base
-        summary[family] = dict(s)
-    return summary
+    return {f: study_body(primitive.Net, macros, f, (0,0), last) for f in FAMILIES}
 
 
 def main():
