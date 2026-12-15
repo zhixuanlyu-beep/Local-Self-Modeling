@@ -10,7 +10,10 @@ from .composition_online_delivery import online
 DONE = ((), ())
 
 
-def game(laws, menu, errors):
+def game(laws, menu, errors, reports=1):
+    if reports < 1:
+        raise ValueError('need at least one report')
+    full_mask = (1 << reports) - 1
     start = tuple((i, law[2], errors) for i, law in enumerate(laws)), ()
     graph = {}
     queue = deque([start])
@@ -25,9 +28,9 @@ def game(laws, menu, errors):
             moves = tuple((i, laws[i][0][2*q+a], k, laws[i][1][2*q+a])
                           for i,q,k in belief)
             successors = {}
-            for reported in (0,1):
-                eligible = [(i, q, k-(b!=reported), b) for i,q,k,b in moves
-                            if k >= (b!=reported)]
+            for reported in range(full_mask+1):
+                distance = (reported.bit_count(), (reported ^ full_mask).bit_count())
+                eligible = [(i,q,k-distance[b],b) for i,q,k,b in moves if k >= distance[b]]
                 if eligible:
                     successors[reported] = (
                         DONE if word in menu and all(m[3] == 1 for m in eligible)
