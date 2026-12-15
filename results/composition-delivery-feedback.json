@@ -1,0 +1,506 @@
+{
+  "boundary_comparison": {
+    "separate_loses/noisy_online_loses": 44,
+    "separate_wins/noisy_online_wins": 3436
+  },
+  "examples": {
+    "impossible": {
+      "commands": null,
+      "laws": [
+        [
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          1
+        ],
+        [
+          [
+            0,
+            1,
+            2,
+            2,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          0
+        ]
+      ],
+      "menu": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          1
+        ]
+      ],
+      "policy": null,
+      "zero_error": 7
+    },
+    "worst_finite": {
+      "commands": 14,
+      "laws": [
+        [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          0
+        ],
+        [
+          [
+            1,
+            1,
+            2,
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          0
+        ]
+      ],
+      "menu": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ]
+      ],
+      "policy": {
+        "action": 0,
+        "reported": {
+          "0": {
+            "action": 0,
+            "reported": {
+              "0": {
+                "action": 1,
+                "reported": {
+                  "0": {
+                    "action": 0,
+                    "reported": {
+                      "0": {
+                        "action": 1,
+                        "reported": {
+                          "0": {
+                            "action": 0,
+                            "reported": {
+                              "1": {
+                                "action": 1,
+                                "reported": {
+                                  "0": {
+                                    "action": 1,
+                                    "reported": {
+                                      "1": "delivered"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "1": "delivered"
+                    }
+                  }
+                }
+              },
+              "1": {
+                "action": 1,
+                "reported": {
+                  "0": {
+                    "action": 0,
+                    "reported": {
+                      "0": {
+                        "action": 0,
+                        "reported": {
+                          "0": {
+                            "action": 1,
+                            "reported": {
+                              "0": {
+                                "action": 1,
+                                "reported": {
+                                  "1": {
+                                    "action": 0,
+                                    "reported": {
+                                      "1": {
+                                        "action": 1,
+                                        "reported": {
+                                          "0": {
+                                            "action": 1,
+                                            "reported": {
+                                              "1": "delivered"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "1": {
+                            "action": 1,
+                            "reported": {
+                              "0": {
+                                "action": 0,
+                                "reported": {
+                                  "0": {
+                                    "action": 1,
+                                    "reported": {
+                                      "0": {
+                                        "action": 0,
+                                        "reported": {
+                                          "0": {
+                                            "action": 1,
+                                            "reported": {
+                                              "0": {
+                                                "action": 1,
+                                                "reported": {
+                                                  "1": "delivered"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "1": {
+                                            "action": 1,
+                                            "reported": {
+                                              "0": {
+                                                "action": 1,
+                                                "reported": {
+                                                  "0": "delivered",
+                                                  "1": "delivered"
+                                                }
+                                              },
+                                              "1": {
+                                                "action": 1,
+                                                "reported": {
+                                                  "1": "delivered"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "1": {
+                                        "action": 0,
+                                        "reported": {
+                                          "1": {
+                                            "action": 1,
+                                            "reported": {
+                                              "0": {
+                                                "action": 1,
+                                                "reported": {
+                                                  "1": "delivered"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "1": {
+                                    "action": 0,
+                                    "reported": {
+                                      "1": {
+                                        "action": 1,
+                                        "reported": {
+                                          "0": {
+                                            "action": 0,
+                                            "reported": {
+                                              "0": {
+                                                "action": 1,
+                                                "reported": {
+                                                  "0": {
+                                                    "action": 0,
+                                                    "reported": {
+                                                      "1": {
+                                                        "action": 1,
+                                                        "reported": {
+                                                          "0": {
+                                                            "action": 1,
+                                                            "reported": {
+                                                              "1": "delivered"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "1": "delivered"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "1": {
+                                "action": 1,
+                                "reported": {
+                                  "1": {
+                                    "action": 0,
+                                    "reported": {
+                                      "1": {
+                                        "action": 1,
+                                        "reported": {
+                                          "0": {
+                                            "action": 1,
+                                            "reported": {
+                                              "1": "delivered"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "1": {
+                        "action": 0,
+                        "reported": {
+                          "0": {
+                            "action": 1,
+                            "reported": {
+                              "0": {
+                                "action": 0,
+                                "reported": {
+                                  "1": "delivered"
+                                }
+                              }
+                            }
+                          },
+                          "1": {
+                            "action": 1,
+                            "reported": {
+                              "0": {
+                                "action": 0,
+                                "reported": {
+                                  "0": {
+                                    "action": 0,
+                                    "reported": {
+                                      "1": {
+                                        "action": 1,
+                                        "reported": {
+                                          "0": {
+                                            "action": 0,
+                                            "reported": {
+                                              "0": {
+                                                "action": 1,
+                                                "reported": {
+                                                  "0": {
+                                                    "action": 0,
+                                                    "reported": {
+                                                      "1": {
+                                                        "action": 1,
+                                                        "reported": {
+                                                          "0": {
+                                                            "action": 1,
+                                                            "reported": {
+                                                              "1": "delivered"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "1": "delivered"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "1": "delivered"
+                                }
+                              },
+                              "1": {
+                                "action": 0,
+                                "reported": {
+                                  "1": "delivered"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "1": {
+                    "action": 0,
+                    "reported": {
+                      "0": {
+                        "action": 1,
+                        "reported": {
+                          "0": {
+                            "action": 0,
+                            "reported": {
+                              "1": {
+                                "action": 1,
+                                "reported": {
+                                  "0": {
+                                    "action": 1,
+                                    "reported": {
+                                      "1": "delivered"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "1": "delivered"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1": {
+            "action": 0,
+            "reported": {
+              "1": {
+                "action": 1,
+                "reported": {
+                  "0": {
+                    "action": 0,
+                    "reported": {
+                      "0": {
+                        "action": 1,
+                        "reported": {
+                          "0": {
+                            "action": 0,
+                            "reported": {
+                              "1": {
+                                "action": 1,
+                                "reported": {
+                                  "0": {
+                                    "action": 1,
+                                    "reported": {
+                                      "1": "delivered"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "1": "delivered"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "zero_error": 8
+    }
+  },
+  "matrix": {
+    "5": {
+      "10": 8,
+      "5": 2080,
+      "6": 102,
+      "7": 236,
+      "8": 68,
+      "9": 22
+    },
+    "6": {
+      "10": 8,
+      "11": 12,
+      "12": 2,
+      "6": 402,
+      "7": 166,
+      "8": 60,
+      "9": 52
+    },
+    "7": {
+      "10": 6,
+      "11": 20,
+      "13": 24,
+      "7": 96,
+      "9": 48,
+      "impossible": 22
+    },
+    "8": {
+      "10": 6,
+      "11": 4,
+      "12": 4,
+      "14": 8,
+      "9": 2,
+      "impossible": 22
+    }
+  },
+  "one_error": {
+    "10": 28,
+    "11": 36,
+    "12": 6,
+    "13": 24,
+    "14": 8,
+    "5": 2080,
+    "6": 504,
+    "7": 498,
+    "8": 128,
+    "9": 124,
+    "impossible": 44
+  },
+  "total": 3480
+}
