@@ -1,0 +1,47 @@
+{
+  "archive_step_agreements": 8224,
+  "best_mixed_positive_probability": "2/3",
+  "disjoint_closed_intervals_only_below_half_gap": [
+    "0",
+    "1/4"
+  ],
+  "endpoint_error": [
+    [
+      "5/16",
+      "1/16"
+    ],
+    [
+      "5/16",
+      "7/16"
+    ]
+  ],
+  "endpoints": [
+    [
+      "1/2",
+      "3/4"
+    ],
+    [
+      "1/2",
+      "5/4"
+    ]
+  ],
+  "max_regret_by_action": [
+    "1/4",
+    "1/8"
+  ],
+  "mixed_worst_expected_regret": "1/12",
+  "oracle_actions": [
+    "1/2",
+    "-1/2"
+  ],
+  "regret_by_plant": [
+    [
+      "1/4",
+      "0"
+    ],
+    [
+      "0",
+      "1/8"
+    ]
+  ]
+}
