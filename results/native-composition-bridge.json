@@ -1,0 +1,14 @@
+{
+  "lossy": {
+    "cases": 64,
+    "late_output_spoofs": 1,
+    "sham_unchanged": 16,
+    "true_port_changes": 1
+  },
+  "reversible": {
+    "cases": 64,
+    "late_output_spoofs": 2,
+    "sham_unchanged": 16,
+    "true_port_changes": 2
+  }
+}
