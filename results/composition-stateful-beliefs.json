@@ -1,0 +1,98 @@
+{
+  "known_static": {
+    "after_first_read_zero": [
+      [
+        "hold",
+        0,
+        false
+      ]
+    ],
+    "guaranteed_probe_count": 1,
+    "reachable_beliefs": 3,
+    "unresolved_beliefs": 0
+  },
+  "mixed_four_laws": {
+    "after_first_read_zero": [
+      [
+        "always",
+        1,
+        false
+      ],
+      [
+        "first_read",
+        1,
+        true
+      ],
+      [
+        "hold",
+        0,
+        false
+      ],
+      [
+        "on_read",
+        1,
+        false
+      ]
+    ],
+    "guaranteed_probe_count": 3,
+    "reachable_beliefs": 31,
+    "unresolved_beliefs": 0
+  },
+  "no_visible_result": {
+    "after_first_read_zero": [],
+    "guaranteed_probe_count": null,
+    "reachable_beliefs": 1,
+    "unresolved_beliefs": 1
+  },
+  "static_or_every_step_flip": {
+    "after_first_read_zero": [
+      [
+        "always",
+        1,
+        false
+      ],
+      [
+        "hold",
+        0,
+        false
+      ]
+    ],
+    "guaranteed_probe_count": 2,
+    "reachable_beliefs": 9,
+    "unresolved_beliefs": 0
+  },
+  "static_or_flip_on_read": {
+    "after_first_read_zero": [
+      [
+        "hold",
+        0,
+        false
+      ],
+      [
+        "on_read",
+        1,
+        false
+      ]
+    ],
+    "guaranteed_probe_count": 2,
+    "reachable_beliefs": 7,
+    "unresolved_beliefs": 0
+  },
+  "static_or_flip_once_on_read": {
+    "after_first_read_zero": [
+      [
+        "first_read",
+        1,
+        true
+      ],
+      [
+        "hold",
+        0,
+        false
+      ]
+    ],
+    "guaranteed_probe_count": 2,
+    "reachable_beliefs": 7,
+    "unresolved_beliefs": 0
+  }
+}
