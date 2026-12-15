@@ -1,0 +1,515 @@
+{
+  "controllers": [
+    "ilqr_tvlqr_lqr",
+    "sac_lqr",
+    "MC-PILCO"
+  ],
+  "matched_ids": [
+    [
+      2,
+      3,
+      6,
+      7,
+      8,
+      9
+    ],
+    [
+      5,
+      8,
+      9
+    ],
+    [
+      3,
+      5,
+      7
+    ]
+  ],
+  "matched_start": [
+    0.0001907377737087046,
+    0.0001907377737087046,
+    0.005494505494507251,
+    0.005494505494507251
+  ],
+  "table": {
+    "all_official": [
+      8,
+      4,
+      10
+    ],
+    "all_missing": [
+      1,
+      6,
+      0
+    ],
+    "all_terminal": [
+      8,
+      4,
+      10
+    ],
+    "all_last_second": [
+      8,
+      4,
+      10
+    ],
+    "exact_official": [
+      6,
+      1,
+      3
+    ],
+    "exact_missing": [
+      0,
+      2,
+      0
+    ],
+    "exact_terminal": [
+      6,
+      1,
+      3
+    ],
+    "exact_last_second": [
+      6,
+      1,
+      3
+    ]
+  },
+  "favorite_training_only": {
+    "selected_folds": [
+      54,
+      0,
+      0
+    ],
+    "passes": 54,
+    "folds": 54,
+    "geometry_passes": 54,
+    "geometry_missing": 0
+  },
+  "uniform_controller_success": "7/9",
+  "trials_in_index_order": {
+    "ilqr_tvlqr_lqr": [
+      {
+        "start": [
+          -0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 7.592276096343994,
+        "last_logged_height": -0.4438806219002223,
+        "official": false,
+        "terminal": null,
+        "last_second": null,
+        "sha256": "4d328a20a43e0fbd52d7201486397c24e7e04bfe0bbfa794cd8c9396fe76e1c3"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.998205184936523,
+        "last_logged_height": 0.4954719119154179,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "6646f08ddead3c82613fcfd1b48ee5ebf7a2fa7edd5d5aa3abe7929c9ab275ce"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.998734951019287,
+        "last_logged_height": 0.4999964196845067,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "8bdb8a3df70e7480fcf2fcaf979447aca74ed2b782848b0c170cfc9650e79611"
+      },
+      {
+        "start": [
+          -0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.999107122421265,
+        "last_logged_height": -0.15833695311733964,
+        "official": false,
+        "terminal": false,
+        "last_second": false,
+        "sha256": "3de8a6223ad988358001daf2ccff77ecf05a573a563f995ca82658d84070fd4d"
+      },
+      {
+        "start": [
+          -0.0001907377737087046,
+          0.0005722133211261138,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.998311758041382,
+        "last_logged_height": 0.4933243152504865,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "b5e6eb3899ff8c7a022fff89552bbf9de7db4a2f4ffacc3f322eaed647707756"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.999605178833008,
+        "last_logged_height": 0.4995824038282496,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "ba4f49aa2f25767862bccef35a4b8a70cee64f997e77b5372b0c06d49cffeac0"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.999865770339966,
+        "last_logged_height": 0.4969565437349188,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "f31b9d66ac695519f81948964b6604ea4e57403223d7f0e225fb34c9c5340db2"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.998535633087158,
+        "last_logged_height": 0.4973778038201858,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "b4237bb2f85a4d7e75cbca3fd43d4c0a533c56064694cf5ac60d53de3d2d39ee"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.998562335968018,
+        "last_logged_height": 0.49941286385658096,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "656b1c0c50f4cb8bb4f132ad2352fad218484a5146abbc0156a823d1841888fb"
+      },
+      {
+        "start": [
+          -0.0001907377737087046,
+          0.0001907377737087046,
+          -0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.998018980026245,
+        "last_logged_height": 0.48892429097941137,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "8a290bc545d9acf700e340e90370eb632889d711ee037b57d4508c25b4fa8888"
+      }
+    ],
+    "sac_lqr": [
+      {
+        "start": [
+          0.0001907377737087046,
+          -0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 1.256127119064331,
+        "last_logged_height": 0.07621168968593947,
+        "official": false,
+        "terminal": null,
+        "last_second": null,
+        "sha256": "01e9cbb2968d4feacf939c2e717def7df0613347cf23691acc287d7f4ca49834"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0005722133211261138,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 1.2039551734924316,
+        "last_logged_height": 0.13462849074397998,
+        "official": false,
+        "terminal": null,
+        "last_second": null,
+        "sha256": "57090132962cf3aea45fd3e0e95eee0461ae4ca9e3c97fff2b4182f73dbacd4f"
+      },
+      {
+        "start": [
+          0.0005722133211261138,
+          -0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.999938726425171,
+        "last_logged_height": 0.49164185350194856,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "71fa94e29725356563dbe7d440b58498b5df3134b618d899b095c28780ef727a"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0005722133211261138,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 1.2150514125823975,
+        "last_logged_height": 0.11376407081069478,
+        "official": false,
+        "terminal": null,
+        "last_second": null,
+        "sha256": "6ebc247c0a3b050e6cafbc28a560fbf05c7833e22c545a1cc53533eb23bcd867"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.999330997467041,
+        "last_logged_height": 0.4981562765284482,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "1c5bf1a69fa5b2b9541d7bf7e5f962752ddb0ea9abe6e078e2c7e205ee7a989f"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          -0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 1.229020118713379,
+        "last_logged_height": 0.08861980892512833,
+        "official": false,
+        "terminal": null,
+        "last_second": null,
+        "sha256": "207005ccec00f6c2c718239d28ebeb5cc56700d29634047d7529156297ad449f"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0005722133211261138,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.997786045074463,
+        "last_logged_height": 0.49301214667573007,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "42037c1345496ea4ae6db9ac9735f255ec59964e095d8b44b66179314adb7ba4"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 1.2363758087158203,
+        "last_logged_height": 0.11967973024617021,
+        "official": false,
+        "terminal": null,
+        "last_second": null,
+        "sha256": "9975c79f283e8115cae2356ff4bf4d32923df8acdee7cd79a9a5aaa9e9f84b6a"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 1.7710816860198975,
+        "last_logged_height": 0.1881975414590566,
+        "official": false,
+        "terminal": null,
+        "last_second": null,
+        "sha256": "f6f8dff0830edf197830a0ceb8414b58b5e1a1319846b08020e670ed0c34de54"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0005722133211261138,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.999459743499756,
+        "last_logged_height": 0.4955981903811451,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "8f18d1007032c5194b53c391b15e4d656821cc75d90d20160d623ad450a3db3b"
+      }
+    ],
+    "MC-PILCO": [
+      {
+        "start": [
+          0.0001907377737087046,
+          -0.0001907377737087046,
+          0.005494505494507251,
+          -0.005494505494507251
+        ],
+        "end_time": 9.978273153305054,
+        "last_logged_height": 0.49998364233850323,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "07522189332c480ec1d855f063a72d1dee04316fe185352b3f79ad6f2dbd4e91"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0005722133211261138,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.978283166885376,
+        "last_logged_height": 0.4999482635515804,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "33dfa89dce12adf2c2bb515660d97dc2bcc6fb8a59cec1716c00bf8edf0ecd09"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.975205898284912,
+        "last_logged_height": 0.4996722181929761,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "0df1955ec451132dce42e9c19abcf96a2dce990d8dea3022981de89ea1b21127"
+      },
+      {
+        "start": [
+          -0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.979608297348022,
+        "last_logged_height": 0.49999065983232405,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "87d7cdc4f1ee54798d99e4534914eda76681329ffdd19ba8d98bf84e8e5e8420"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.974171161651611,
+        "last_logged_height": 0.4996456132093588,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "691bbdde510e2283da08a82bff9a7e61db67e963e7e024762cd39211c863d6d1"
+      },
+      {
+        "start": [
+          0.0005722133211261138,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.974840641021729,
+        "last_logged_height": 0.499686535509254,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "6a8128c1aa3a85e6270bfb6771116a1c193e107891038b1854c99c5c1da05b0d"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.979789018630981,
+        "last_logged_height": 0.49969624047681904,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "1216561d539af6253d5448beba59460223192e96563534a99296332820138096"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          -0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.973875045776367,
+        "last_logged_height": 0.49998134557440393,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "4d5643cb59e6460e308912a05da2cf7ed5a39b56dc2077d0300b5fa85dda0379"
+      },
+      {
+        "start": [
+          0.0001907377737087046,
+          -0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.975376605987549,
+        "last_logged_height": 0.49993221005917393,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "fb2a1a4464cd3d09669362c5c02771a9218e2b8213abdbce66ea476d17393957"
+      },
+      {
+        "start": [
+          0.0005722133211261138,
+          0.0001907377737087046,
+          0.005494505494507251,
+          0.005494505494507251
+        ],
+        "end_time": 9.973962783813477,
+        "last_logged_height": 0.49933349947853223,
+        "official": true,
+        "terminal": true,
+        "last_second": true,
+        "sha256": "0ce6dfb83be670cb0b8323f44d58e72e43424a85f781a0bba4692e889748e5d7"
+      }
+    ]
+  }
+}
