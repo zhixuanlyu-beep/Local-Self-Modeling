@@ -1,0 +1,85 @@
+{
+  "word_error_pairs": 2040,
+  "audit": [
+    {
+      "commands": 1,
+      "strict_error_boundary": "1/8",
+      "open_loop_words_that_separate": {
+        "below": 2,
+        "at": 0,
+        "above": 0,
+        "quarter": 0
+      }
+    },
+    {
+      "commands": 2,
+      "strict_error_boundary": "11/72",
+      "open_loop_words_that_separate": {
+        "below": 2,
+        "at": 0,
+        "above": 0,
+        "quarter": 0
+      }
+    },
+    {
+      "commands": 3,
+      "strict_error_boundary": "109/632",
+      "open_loop_words_that_separate": {
+        "below": 2,
+        "at": 0,
+        "above": 0,
+        "quarter": 0
+      }
+    },
+    {
+      "commands": 4,
+      "strict_error_boundary": "1019/5448",
+      "open_loop_words_that_separate": {
+        "below": 2,
+        "at": 0,
+        "above": 0,
+        "quarter": 0
+      }
+    },
+    {
+      "commands": 5,
+      "strict_error_boundary": "9181/46328",
+      "open_loop_words_that_separate": {
+        "below": 2,
+        "at": 0,
+        "above": 0,
+        "quarter": 0
+      }
+    },
+    {
+      "commands": 6,
+      "strict_error_boundary": "80651/389832",
+      "open_loop_words_that_separate": {
+        "below": 2,
+        "at": 0,
+        "above": 0,
+        "quarter": 0
+      }
+    },
+    {
+      "commands": 7,
+      "strict_error_boundary": "695629/3253112",
+      "open_loop_words_that_separate": {
+        "below": 2,
+        "at": 0,
+        "above": 0,
+        "quarter": 0
+      }
+    },
+    {
+      "commands": 8,
+      "strict_error_boundary": "5917979/26966088",
+      "open_loop_words_that_separate": {
+        "below": 2,
+        "at": 0,
+        "above": 0,
+        "quarter": 0
+      }
+    }
+  ]
+}
