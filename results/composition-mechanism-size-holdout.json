@@ -1,0 +1,94 @@
+{
+  "counts": {
+    "compatible_out_of_class": 2364,
+    "rejected_at_calibration": 8988,
+    "two_state_equivalent": 148,
+    "uniquely_wrong_choice": 714,
+    "unreachable_when_predicted_reachable": 17256,
+    "wrong_terminal_prediction_at_depth_four": 2364,
+    "wrong_unique_menu_pairs": 3480
+  },
+  "distinct_behaviors": 11500,
+  "enumeration": 46656,
+  "two_state_behaviors": 148,
+  "witness": {
+    "calibration": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "menu": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        0,
+        1
+      ]
+    ],
+    "model_terminal": [
+      1,
+      0
+    ],
+    "shortest_separator": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "two_state_law": [
+      [
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      1
+    ],
+    "withheld_law": [
+      [
+        0,
+        1,
+        0,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      0
+    ],
+    "withheld_terminal": [
+      0,
+      1
+    ]
+  }
+}
