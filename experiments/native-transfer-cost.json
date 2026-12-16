@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "question": "Can an IC network infer the coefficients of a new joint action from success alone, and does reuse of an earlier body decoder matter on held-out addresses?",
+  "addresses": "Three-bit address c. Physical x=c or x=c with addresses 3 and 7 interchanged. These encodings coincide on the calibration basis and differ only on held-out addresses.",
+  "old_tasks": "At every address and each of three coordinates try command 0 for goal 0. Learn the three single-lane predictions from 24 success packets. Freeze before any joint outcomes.",
+  "new_tasks": "All 16 affine functions indexed by bit 3 for the offset and low three bits for weights, plus nonlinear control x0 AND x1. For each, probe only 0,1,2,4 at goal 0 with command 0. Infer four coefficient packets inside the network. The ordered basis and affine family are supplied, not the weights.",
+  "test": "At addresses 3,5,6,7 freeze a predicted effect before either late goal. Compare reuse, raw address bypass, inversion of predicted coordinate 2 and inversion of learned weight 2. Record all commands and physical outputs. No update from held-out outcomes.",
+  "predictions": "Reuse succeeds on all affine tests. Raw bypass fails on the swapped pair exactly for rules using coordinate 2. Coordinate inversion flips answers precisely for these rules. Weight inversion flips answers iff physical bit 2 is set. The nonlinear control mimics the zero rule during training and fails on the pair even with reuse.",
+  "audit": "First active pair for generation and last for replay. Check complete terminal graphs. Independently fit the unique affine rule consistent with training outcomes and evaluate each counterfactual."
+}

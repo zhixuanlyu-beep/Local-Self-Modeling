@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "question": "Do correct old task tables keep saving probes after two tasks? Distinguish early benefits, a period with no guaranteed savings, and the long-run worst-case cost.",
+  "protocol": "One unknown fixed permutation of all N=2^n binary bodies. Each task must be learned completely from success-only queries before the next arrives. Tasks are arbitrary and can repeat. Each announced family is a downward closed set of monomials with all singletons and no full term. Known coefficients, resets to other encodings and feedback from later tasks are excluded.",
+  "predictions": [
+    "If no proper subcollection of k task families covers the variables by one term each, exact total k*N-2^k+1 plus 1 iff the whole collection covers. The algorithm must also handle groups that do not split.",
+    "For all tasks of degree at most d with 2*d>=n, any k<=n costs k*(N-1). For even n>=4, d=n-2 the same holds at k=n+1 despite old tables that jointly distinguish every address.",
+    "For a repeated family of maximum degree d, delta=2^(n-d) and dimension M, the optimal limiting worst cost per task is B=N-delta+1. Total cost lies between k*B and k*B+(delta-2)*min(k,M-1). A four-bit quadratic family restricted to edges sharing a center has exact cost 13*k+3 for k>=2."
+  ],
+  "checks": [
+    "Enumerate joint weight histories on the same physical cube and solve three-task adaptive minimax without the predictions for all affine/quadratic triples on three bits and affine, single-edge triples on four bits. Keep the old addresses fixed.",
+    "Check all ordered two-address ambiguities after a fully separating history for n=4,6 and verify polynomial membership of the whole alternative history. Verify early cover witnesses and no-saving witnesses by explicit truth vectors.",
+    "Replay online controllers on split and unsplit histories, dependent and independent tasks and a changed-permutation failure. Test independent rank, distance and cost checks. Any in-contract discrepancy rejects the corresponding prediction."
+  ],
+  "limits": "The analytic conditions are sufficient regimes, not a proposed finite-horizon formula for every sequence. Numerical tests are not external replication. The new controllers execute in Python."
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "question": "How many new action outcomes does an already learned body model save? Separate distinguishability of records from knowledge of their meaning.",
+  "contract": "All 2^n opaque records can be selected by address. The unknown bijection to n physical bits is stable. Exactly r independent coordinates are already decoded on every address. Each new trial reveals one success bit for a binary command and goal under an unknown affine Boolean effect of the physical bits. Require correct control at every address and goal. Do not count past training as free in total cost comparisons.",
+  "matrix": "For n=1,2,3 and every r from 0 to n, group addresses by known low r bits. Enumerate every compatible permutation and every affine rule. Minimize worst-case trials over adaptive policies. Archive a winning policy and lower-bound witnesses for every shorter budget.",
+  "predictions": "With L=2^(n-r) and H=2^r, the exact worst-case cost is H*(L-1) for L>=4, H+1 for L=2, n+1 for L=1. Even a single discrepancy falsifies the formula. All 24 two-bit encodings preserve affine transfer, but only 1344 of 40320 three-bit encodings do. Classify each by number of affine rules transferred perfectly from the raw address basis.",
+  "audit": "Independently generate the possible label tables by balance within fibers or affine dependence on decoded coordinates. Check the policy and adversary recursively. Recount transferable rules from independent tests of affine identities.",
+  "limits": "No noise, no hidden changes, selectable records, zero error. Nonlinear physical effects can agree at all training addresses and disagree elsewhere."
+}

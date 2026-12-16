@@ -10,6 +10,10 @@
 - [固定单元池](NATIVE_BOUNDED.md)检验回收、容量预留、推迟清理的增长反例和跨轮保持。
 - [原生接入许可](NATIVE_CREDITS.md)验证局部回执能否代替全局容量判断，以及虚假释放何时破坏保证。
 - [原生成败学习与联合迁移](NATIVE_LEARNED_MODELS.md)比较显式命令表和原生关系更新，检验新任务是否实际调用冻结的内部状态。
+- [旧模型的迁移代价](TRANSFER_COST.md)给出任意位数的单项与连续任务代价、预学成本、在线算法与原生干预。
+- [非线性迁移](INTERACTION_TRANSFER.md)区分已知坐标与准确的旧操作表，给出组内插值和两项操作覆盖的匹配上下界。
+- [连续非线性任务](INTERACTION_HORIZON.md)给出早期精确代价、已分开所有地址后仍无节省的见证和长期增量稳定的证明。
+- [四位完整二次族](QUADRATIC_FOUR.md)验证所有期限的最优最坏学习成本，区分一般稳定界与最早稳定点。
 - 原生机制见[形成](FRAMEWORK_NATIVE_FORMATION.md)、[探索](FRAMEWORK_NATIVE_EXPLORATION.md)、[恢复](FRAMEWORK_NATIVE_RECOVERY.md)和[归因](FRAMEWORK_NATIVE_ATTRIBUTION.md)。
 - 证明范围见[系统条件](CONDITIONS.md)、[研究验收](RESEARCH_CLOSURE.md)与[证据账本](CLAIM_LEDGER.md)。
 - [独立物理记录的解码上界](PHYSICAL_EVIDENCE_AUDIT.md)复用既有实测数据，区分冻结标记、事后解码和机内干预。

@@ -26,9 +26,11 @@ def main(argv: list[str] | None = None) -> int:
     framework_trace.add_argument("--seed", type=int, required=True)
     framework_trace.add_argument("--output", type=Path, required=True)
     native_studies = ("native-cycle", "native-cycle-closure", "native-overlap", "native-bounded",
-                      "native-credits", "native-goal-relation", "native-free-transfer")
+                      "native-credits", "native-goal-relation", "native-free-transfer",
+                      "native-transfer-cost")
     finite_studies = ("local-emergence", "free-cells", "outcome-memory", "active-outcomes",
-                      "goal-relation", "late-capacity", "physical-evidence-audit")
+                      "goal-relation", "late-capacity", "physical-evidence-audit", "transfer-cost",
+                      "transfer-sequence", "interaction-transfer", "interaction-horizon")
     studies = ("baseline", *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
@@ -197,6 +199,8 @@ def main(argv: list[str] | None = None) -> int:
                 from . import native_credits as native_study
             elif args.study == "native-goal-relation":
                 from . import native_goal_relation as native_study
+            elif args.study == "native-transfer-cost":
+                from . import native_transfer_cost as native_study
             else:
                 from . import native_free_transfer as native_study
             from .validation import read_validation, write_validation
@@ -227,6 +231,17 @@ def main(argv: list[str] | None = None) -> int:
                 from .outcome_memory_reference import verify as audit_study
             elif args.study == "physical-evidence-audit":
                 from .physical_evidence_audit import evidence, verify as audit_study
+            elif args.study == "interaction-horizon":
+                from .interaction_horizon import evidence
+                from .horizon_reference import verify as audit_study
+            elif args.study == "interaction-transfer":
+                from .interaction_transfer import evidence
+                from .interaction_reference import verify as audit_study
+            elif args.study == "transfer-sequence":
+                from .transfer_sequence import evidence, verify as audit_study
+            elif args.study == "transfer-cost":
+                from .transfer_cost import evidence
+                from .transfer_cost_reference import verify as audit_study
             elif args.study == "late-capacity":
                 from .late_capacity import evidence, verify as audit_study
             else:

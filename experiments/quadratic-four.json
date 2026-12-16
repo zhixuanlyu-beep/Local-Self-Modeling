@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "status": "Computational certificate assembled after exploration. Not a blind prediction.",
+  "question": "What is the exact minimax total V(k) for the four-bit full quadratic family at every horizon?",
+  "protocol": "One fixed unknown permutation of all sixteen addresses onto the binary cube. Every task may independently be any affine or quadratic function, including repeats. One binary success bit per trial, selected address, exact delivery before the next task, all past observations retained.",
+  "claims": "V(k)=min(15k,13k+15). The smallest K with V(k+1)-V(k)=13 for all k>=K is 8.",
+  "obligations": "Prove every state feasible, exhaust all possible next cosets, certify exclusions by dual balance, and check a uniform upper potential plus separate lower potentials for horizons seven and eight. Stop on any failed obligation.",
+  "limits": "Exact integer calculation for this protocol. No cost for computation, unknown changes, noise or independent real-world reproduction."
+}

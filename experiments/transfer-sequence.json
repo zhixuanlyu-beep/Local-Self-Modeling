@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "parent": "transfer-cost",
+  "question": "Does the saving survive when a raw-address learner retains all past answers and advance training is charged?",
+  "protocol": "Same unknown bijection throughout. Complete one arbitrary affine joint task on every address before the next task arrives. All previous task tables may be reused. No access to future tasks or extra coordinate probes during the sequence. Repeated or dependent tasks are possible. Charge one per new binary outcome. Compare separately to an advance course of n*2^n coordinate outcomes.",
+  "prediction": "Write V(r,k) for k remaining tasks, n fixed, L=2^(n-r), H=2^r. V(r,0)=0. V(n,k)=(n+1)k. Otherwise V(r,k)=max(r+1+L/2+V(r,k-1), Q+V(r+1,k-1)) where Q=H+1 for L=2 and H*(L-1) otherwise. For n=3,r=0 expect 7 for k=1 and 5k+3 for k>=2. The native 24-outcome advance course should strictly beat the untrained minimax cost first at k=22.",
+  "checks": "For n=1,2,3, all r and horizons 0..32 solve the full query recursion with continuation costs. Independently derive values by enumerating rank histories. For every initial r and every first label table, directly enumerate possible second tables with the exact same permutation. Check that their canonical version space depends only on the new rank. Any disagreement rejects the prediction.",
+  "limits": "This follow-up was designed after single-task results. No claim of average savings, optimal advance training or net benefit when coordinate tasks are unavailable."
+}
