@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "prior": "The restricted C++ search with a fixed reference repair found zero one-bit solutions. It does not cover flag updates on the reference path, or alternate reference edits. No unrestricted one-bit synthesis has yet been run.",
+  "scope": "Remove the restriction on reference edits. At each failure the controller reads flag, m, g, a. Each of 16 octal digits indexed by 8*flag+4*g+2*m+a specifies flips of the current E, current D and flag, using bits 0,1,2. Success makes no changes. Arbitrary initial tables and flag, both copy and invert, exactly two auxiliary representatives, reference-only extra bodies. Seek a certificate covering every number of bodies n>=2.",
+  "test": "Either exhibit a rule with all error paths finite for every n and give an explicit bound, or give a finite obstruction. Search the n=2 and n=3 requirements first, using exact cycle elimination and/or finite ranks. If n=3 fails, carry its cycle to every larger n. If there are solutions for small n only, test n=4,5 and avoid inference without a general proof.",
+  "method": "Apply symmetry only with an explicit equivalence. In a negative proof preserve sufficient certificates for checking the elimination of all 7^16 nonzero digit assignments besides the immediate zero-edit obstruction. In a positive proof verify each reachable update by a literal implementation plus independent graph ranks. If neither completes, record the exact search scope.",
+  "limits": "This is distinct from a total-bit or physical-space lower bound. Additional sensors, success updates, new addresses, trial counters and randomized or history-dependent host control change the class."
+}
