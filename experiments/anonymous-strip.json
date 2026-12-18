@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "prior": "Tables with N=3 at k=2 and N=5 at k=3 have been found. The N=5 witness uses transitions depending on m. An unrestricted SAT trial with N=4,k=3 has returned unsatisfiable, requiring certification. A token-pair argument suggests a universal 2k error lower bound from arbitrary locals even with trusted memory, so try for exact matches in self-stabilizing controllers.",
+ "class": "All k bodies have both goals. Each shared state q uses a decoder m XOR d(q,g) with two orientation bits, one per goal. On a failure the next q and the decision to flip m depend only on q and g. With fixed relation r the number e of incorrect encodings (m!=z) characterizes every enabled failure. If d XOR r*g is zero, e must be positive and a flip reduces e. If one, e<k and a flip increases it.",
+ "prediction": "Try to attain 2k-1 shared states for k>=2, or find a better family. Check whether the universal 2k mistake bound can be attained from arbitrary global states. Seek a matching structural lower bound in this restricted class and test n>k separately. A timeout proves nothing.",
+ "checks": "Search the strip games k=2..6 for positive rules, verify any survivors on the original labelled quotient. Audit negative cases independently. State all differences between restricted and general anonymous machines."
+}
