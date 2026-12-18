@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "prior": "The k-representative scan for k=2..8 yielded 3k+5 total errors when n=k and the switch threshold was k, over all class multiplicities and relations. Threshold k-1 always produced a cycle. These are explanatory and extrapolation checks after that scan.",
+  "claim": "For any number n>=k>=2 of bodies and representatives from both classes, with arbitrary initial count, guess, E and D, switching on the s-th auxiliary encoder conflict bounds total mistakes iff s>=k. Predict exact worst error n+2s+5 for this rule when finite. Construct a maximizing trace for every class multiplicity and an error-only loop when s<k using s+1 representatives.",
+  "check": "Retain the previous k=2..8 panel. Independently replay general constructive paths or cycles for n=k and n=k+3, k=2..12, s=1..k+3, every class multiplicity and both relations. Exhaust all initial states explicitly for the small extension n=k+1, k=2..5 and s through k+2. Retain any contradiction and restrict claims if found."
+}
