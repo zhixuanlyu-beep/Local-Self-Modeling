@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "motivation": "The five-block theorem provides no absolute mistake bound under arbitrarily long delays. The existing rule 43625 can alternate the two auxiliary representatives from blank before reference coverage, producing an arbitrarily long string of mistakes. This is known before the scan.",
+  "domain": "Two to four bodies for the finite scan, binary goals 0 and 1. The reference label z_b is the correct command at goal 0. Require z_0!=z_1. Goal 1 requires z_b XOR r. The relation r is copy (0) or invert (1). Train every body at goal 0 and bodies 0 and 1 at goal 1. At each time an adversary can choose any training question including infinite repetitions. Actual feedback is one bit of failure. All training questions correct implies all held-out predictions correct under this interface.",
+  "rules": "Same 65536 stationary simultaneous active-cell edit tables as stationary-formation, with only m,g,a available at error. Success leaves all cells unchanged. Every error counts, including no-op failures. Measure the supremum of cumulative mistakes on any finite stream, without any coverage assumption. Compare blank and all memory starts. A finite mistake bound concerns only the played questions until coverage occurs.",
+  "predictions": [
+    "Conjecture that no single stationary table in this class has a finite mistake bound for both copy and invert, even from blank on two bodies. If false, retain the full survivor list and find the sharp worst bound as n increases. Do not equate all-fair convergence with a finite mistake bound.",
+    "When r is given to the rule, correct E if m != (1-a) XOR (r*g), else correct D. Expect at most n+3 mistakes from arbitrary tables and sharpness via one calibrated reference cell and every E inverted. Determine the minimax value over all rules for n=2,3,4.",
+    "For unknown r, even if the previous negative prediction holds, a finite counter can switch the hypothesis after n+4 failures. Allow an arbitrary starting guess, arbitrary valid starting count and arbitrary E,D, with no read of the trial index. Predict at most 3n+10 mistakes and fair transfer. Check where this bound is loose."
+  ],
+  "methods": "Exhaustively classify by backwards ranks over error edges, using simultaneous masks. Independent graph or explicit finite certificates for every negative classification. Include cycles, exact minimax rules and initial states on small panels. For the two guesses plus cyclic counter, solve the complete error graph up to n=4. Verify against distinct literal-list trajectories, including an arbitrarily long unfair prefix extended to a fair stream.",
+  "body_counts": [2,3,4],
+  "relations": [0,1],
+  "extensions": "Classify the 256 goal-anonymous rules in each panel and check the proposed known-relation rule by a direct general argument for n>=2. Report negative and positive findings with the prior and new control-state costs explicit. Purely mathematical and software evidence."
+}
