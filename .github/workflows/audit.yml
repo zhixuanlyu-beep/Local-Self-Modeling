@@ -43,6 +43,10 @@ jobs:
         run: |
           python scripts/audit_stationary_closure.py
           python -m local_self_modeling.stationary_closure --upstream upstream-ic
+      - name: Verify finite-memory action bounds with independent elimination
+        run: |
+          python -m local_self_modeling verify --study frozen-action results/frozen-action.json.gz
+          python scripts/audit_frozen_action.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz

@@ -9,7 +9,7 @@ from .validation import canonical_json, read_json, read_validation, write_valida
 CORE = ("irreversible-certification", "self-model-frontier", "autonomous-composition",
         "causal-self-model", "cross-mechanism-holdout")
 STUDIES = CORE + ("support-information", "mixed-probe-horizon", "stationary-formation",
-                  "stationary-closure")
+                  "stationary-closure", "frozen-action")
 PLAN = Path(__file__).resolve().parents[1] / "experiments/self-model-program.json"
 
 
