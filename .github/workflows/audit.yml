@@ -29,6 +29,8 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Verify finite and native self-modeling milestones
         run: sh scripts/verify_core.sh upstream-ic
+      - name: Check irreversible control, formation and native interventions
+        run: sh scripts/verify_self_model_program.sh upstream-ic
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz

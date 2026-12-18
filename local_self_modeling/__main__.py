@@ -29,7 +29,8 @@ def main(argv: list[str] | None = None) -> int:
                       "native-credits", "native-goal-relation", "native-free-transfer")
     finite_studies = ("local-emergence", "free-cells", "outcome-memory", "active-outcomes",
                       "goal-relation", "late-capacity", "physical-evidence-audit")
-    studies = ("baseline", *native_studies, *finite_studies,
+    from .research_program import STUDIES, program
+    studies = ("baseline", *STUDIES, *native_studies, *finite_studies,
                "formation", "validation", "origin", "origin-audit", "origin-extension", "framework",
                "framework-noise", "framework-drift", "framework-local-check", "framework-permit",
                "framework-local-progress", "framework-fair-admission", "framework-native-admission",
@@ -183,6 +184,9 @@ def main(argv: list[str] | None = None) -> int:
             evidence = build_origin_trace(args.origin_report, args.arm, args.seed)
             write_validation(args.output, evidence)
             print(f"Wrote {len(evidence['events'])} origin events to {args.output}")
+            return 0
+        if args.study in STUDIES:
+            program(args)
             return 0
         if args.study in native_studies:
             if args.study == "native-cycle":

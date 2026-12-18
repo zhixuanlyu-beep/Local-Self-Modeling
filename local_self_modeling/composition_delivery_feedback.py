@@ -12,6 +12,10 @@ DONE = ((), ())
 
 def game(laws, menu, errors, reports=1):
     menu = frozenset(map(tuple, menu))
+    lengths = {len(word) for word in menu}
+    if len(lengths) != 1 or 0 in lengths or errors < 0:
+        raise ValueError('need equal nonempty words and nonnegative errors')
+    width = lengths.pop()
     if reports < 1:
         raise ValueError('need at least one report')
     full_mask = (1 << reports) - 1
@@ -35,7 +39,7 @@ def game(laws, menu, errors, reports=1):
                 if eligible:
                     successors[reported] = (
                         DONE if word in menu and all(m[3] == 1 for m in eligible)
-                        else (tuple(m[:3] for m in eligible), word[-3:]))
+                        else (tuple(m[:3] for m in eligible), word[1:] if len(word) == width else word))
             graph[node].append(successors)
             queue.extend(v for v in successors.values() if v != DONE)
     ranks = {DONE: 0}
