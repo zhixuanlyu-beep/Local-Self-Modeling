@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "prior": "Explanatory follow-up before numerical checks. An attempted extension of the arbitrary-start lower bound to a prescribed blank start suggests a counterexample. Initially one fixed guess and all active bits zero. While guessing copy, the first error at a one-valued local bit proves copy wrong under the specified updates. Thereafter predict inversion forever.",
+  "prediction": "For n>=k>=2 and k auxiliary representatives including both classes, two shared states suffice from the prescribed blank start regardless of k. Predict m XOR h*g with h=0 initially. On any failure while h=0 and m=1, enter h=1 permanently. Set the active E to the correct label inferred under the resulting hypothesis at every failure. Predict sharp worst n+k mistakes. From arbitrary starts with this same rule show an error-only cycle. For N=1 test all possible rules independently, and seek an unlimited-k impossibility from blank even permitting changes on success.",
+  "checks": "Evaluate all class multiplicities for k=2..9 with n=k and n=k+2 including reference-only labels, every initial h and both relations. Check the maximizing blank word, a damaged-start cycle, and zero-error eventual answers under fairness. State clearly which parts use success absorption."
+}
