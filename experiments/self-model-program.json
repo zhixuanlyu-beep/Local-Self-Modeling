@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "upstream": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "irreversible-certification": {
+    "known": "3480 two/three-state cases. Compare separate commitment with noiseless and one-error online games. The 44 losses are known.",
+    "prediction": "An optimal policy needs only a common word until joint success or report distance > 2f, then a feasible completion in each law. Check exact depth including terminal step.",
+    "search": "Binary Mealy tables with starts 0, both laws of size 1 or 2, two distinct equal-length menu words of length 1 to 3, opposite unique initial choices. Order witnesses by total states, length, tables, menu. Search both directions of disagreement with clean separate commitment.",
+    "audit": "Use a separate full feedback game. Archive a witness for each outcome and the order and depths of all baseline cases."
+  },
+  "self-model-frontier": {
+    "model": "one hidden bit, early readings, late binary goal, required command goal XOR bit. Repeated bit reads use one charge, reset refills at cost one. No clock, reset has no output. Count read, reset and two frozen answer states.",
+    "charges": [1, 2, 3],
+    "errors": [0, 1],
+    "reset": [false, true],
+    "horizons": [0, 1, 2, 3, 4, 5],
+    "prediction": "At least 2f+1 readings plus necessary refills. Compare the exact state cost of all feasible horizons and replay every allowed error."
+  },
+  "autonomous-composition": {
+    "inputs": "Two local zero-command effect receipts x,y then late binary goal g. Score a by whether x XOR y XOR a = g. Training exposes only success. Evaluate both goals on all bodies after freezing.",
+    "train": "All four bodies for goal 0, plus 00 and 01 for goal 1. Ablation omits 01 at goal 1.",
+    "arms": "A fixed parity and decoder. B learned four-bit encoder, fixed decoder. C learned encoder and decoder. D two candidate encoder cells, learned selection wire and decoder. E arbitrary direct eight-bit action table with raw two-bit memory. Also compare one-bit direct policy indexing, exactly C's class.",
+    "formation": "All bit tables including blank. One bit edit per step. Absorb full training score. Compare strict improvements with nondecreasing moves, reachability, all paths and probability one under uniform allowed moves.",
+    "prediction": "One frozen bit plus two distinct goal-one examples forces transfer at perfect score. The ablation and the unconstrained direct policy can fail. Do not assume blank formation."
+  },
+  "causal-self-model": {
+    "upstream": "pinned",
+    "protocol": "Native IC. For C use initially blank tables and a feedback-driven local toggle learner. Issue current command on each training trial. Correct encoder on goal-zero failures and decoder on goal-one failures, initialize goal-zero decoder as identity or compare with blank. No held-out feedback. Check frozen state, commanded action, actual outcome, matched shadow, live bit substitution and terminal spoof with pre-output tap. Replay opposite schedules.",
+    "prediction": "If the frozen bit encodes parity and both decoder rows are learned, a live flip reverses all actions, a shadow edit changes none, terminal substitution matches changed outputs but not the internal read."
+  },
+  "cross-mechanism-holdout": {
+    "finite": "Three vs four states, 64 pairs using Random(47021), uniform binary tables then menu {001,110}, no filtering, errors 0,1,2. Predict minimax depths before comparison.",
+    "continuous": "Two stable scalar laws y'=a*y+b*u+w, starts zero, u=+/-1, (a,b)=(1/3,1/4),(2/3,3/4). Bounded independent process and sensor disturbances. At horizons 1..5 check exact separation for process alone, measurement alone and equal radii, at and +/- 1/1000000 around predicted threshold. Exhaust open-loop words.",
+    "limits": "Structural software holdouts only. No claim of independent authors, blind physical trials, spontaneous formation in arbitrary materials or priority."
+  }
+}
