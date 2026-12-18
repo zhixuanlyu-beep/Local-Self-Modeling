@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "contract": "Deterministic binary Mealy candidates with known starts, no reset, one report per action, global adversarial report-bit budget f, immediate stopping only on real success at a permitted suffix. The raw controller sees the reports. The reduced controller sees the exact history of survivor ID sets after filtering from those reports, its own actions and the known laws. The filter is an external oracle in this comparison. No limit on clock or policy memory.",
+  "predictions": [
+    "Pairwise solvability need not imply joint solvability even with three candidates. Require a new sequential example and compare against the existing static intersection obstruction.",
+    "For any at most three candidates, the reduced controller preserves the optimal worst command count including infinity. More generally, predict the result if every emission split leaves a side with at most one candidate. Prove by comparing sums of residual budgets.",
+    "Four candidates suffice to separate the two observation interfaces. For each f>=1 construct an experiment requiring f+1 distinct controller states at an instant where all supports have remained identical. This is a cut bound given access to raw reports, not a claim about total machine size."
+  ],
+  "triple_panel": {
+    "universe": "All unordered triples of distinct depth-three behaviors of at-most-two-state binary Mealy machines, start zero, first representative in transition/output lexicographic order. No scoring filters. Single-letter menu {A,B} with f=0 and 1. Also menu {AA,BB} with f=1.",
+    "checks": "Solve both minimax games exactly, with explicit sets of budget vectors in the reduced game. Compare all pair subgames against the two-law principle. Preserve joint and pairwise results, depths, mismatches and first examples. Classify minimum witnesses within this universe by sum of minimal state counts, then canonical triple order.",
+    "menus": ["A B", "AA BB"]
+  },
+  "four_panel": {
+    "universe": "All unordered quadruples of distinct behaviors from the same universe with at least two one-state behaviors. Compare both games at f=1 on the same two menus. Do not require a gap in this restricted class."
+  },
+  "construction": {
+    "family": "Four candidates in two pairs. First f outputs reveal group subject to error. Pick a mode k in 0..f with ceil(log2(f+1)) actions followed by 2f+2 fixed binary diagnostic outputs and a two-action terminal choice. In mode k assign within-pair distances 2(f-k)+1 and 2k+1 and all cross distances >= f+1. Wrong modes must have a common record with opposite required choices. Realize the finite horizon using a same-length menu and absorbing failure.",
+    "enumeration": "Compute feasible modes from raw tape intersections for f=1..4. Test actual binary machines by unlimited-horizon games for f=1,2. Check the formula by distances for f=1..32. Compare f=1 with a clean run. Test a static four-string counterexample to pairwise and triple tape intersection.",
+    "general_limit": "One report per action, deterministic laws, common physical updates under both interfaces. No independent hardware or statistical inference."
+  }
+}
