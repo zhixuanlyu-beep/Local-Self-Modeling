@@ -90,3 +90,5 @@ python -m unittest discover -s tests -p test_stationary_formation.py -v
 ```
 
 不加 `--all` 时第二条只核对 256 条不读目标的规则。脚本只需标准库。第一条重建所有面板和原生轨迹。原生每行依次是原八位、两位身体读数、m、目标、命令、新八位、出错、写 E、写 D。
+
+[后续错误总数研究](STATIONARY_MISTAKES.md)检验任意延迟下的重复错误，并给出增加两位控制状态后的有限错误界。
