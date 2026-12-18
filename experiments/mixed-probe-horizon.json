@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "contract": "Two deterministic scalar laws with additive process noise bounded by P e, exact initial states zero, a common input in [-1,1] chosen before each new report, independent sensor noise bounded by Q e per candidate per step. All noise choices are adversarial; no distribution. Parameters 0<=a<=c, 0<=b<=d, d>0; no stability restriction at finite H. All reports are available. Equality counts as a shared history.",
+  "prediction": "Write G_t=d S(c,t)-b S(a,t), N_t=S(c,t)+S(a,t), S(r,t)=sum of powers 0 through t-1. Threshold is max of G_H/(P N_H+2Q) and (G_H-a^(H-s) G_s)/(P(N_H-a^(H-s) N_s)+2Q(1+a^(H-s))) over 0<s<H. Constant positive commands guarantee identification strictly below. At and above, there is an online common history against every adaptive strategy. Compare the endpoint criterion to the path criterion and retain every discrepancy.",
+  "proof_check": "Separately implement forward exact paired-state polygons for constant input and backward finite-horizon viability using convex hulls, axis boxes and preimages of both input signs. Backward nonemptiness is a sufficient adversarial certificate. Its failure alone does not prove adaptive distinguishability.",
+  "slopes": ["0","1/3","2/3","1","4/3"],
+  "gains": ["0","1/4","3/4","1"],
+  "scales": [["1","0"],["0","1"],["1","1/64"],["1","1/4"],["1","1"],["1","4"]],
+  "horizons": [1,2,3,4,5,6],
+  "offset": "1/1000000",
+  "checks": "All ordered parameter pairs and all listed horizons and scales. Test at edge, edge+offset, and max(0,edge-offset) when edge>0. Store exact rational edge, first maximizing cut, forward and backward decisions. Recheck the earlier process-only and sensor-only limits. Verify all +/-1 words on the previous (1/3,1/4),(2/3,3/4) pair for all six scales through H=7. Check the primary mixed counterexample H=2, P=1, Q=1/64, endpoint 88/291 versus path 6/19.",
+  "outside_contract": "With (a,b)=(0,1),(c,d)=(1/2,3/4), P e=1/32,Q e=3/16, H=2, predict that a sign change separates while equal signs fail.",
+  "limits": "Proof and exact simulations of a bounded-noise contract only. Sensor radius is not estimated. No hardware claim or independent laboratory run."
+}
