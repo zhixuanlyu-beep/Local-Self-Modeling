@@ -47,6 +47,10 @@ jobs:
         run: |
           python -m local_self_modeling verify --study frozen-action results/frozen-action.json.gz
           python scripts/audit_frozen_action.py
+      - name: Check feedback parity and attainable terminal errors
+        run: |
+          python -m local_self_modeling verify --study terminal-tracking results/terminal-tracking.json.gz
+          python scripts/audit_terminal_tracking.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
