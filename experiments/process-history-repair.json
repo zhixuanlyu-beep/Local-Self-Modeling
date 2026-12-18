@@ -1,0 +1,5 @@
+{
+  "trigger": "Endpoint overlap failed for process-only noise at horizons 2 through 5. Preserve the original score.",
+  "prediction": "For exact state observations, U=sum(c^j,j=0..H-2), e=((d-b)+(c-a)dU)/(2+(c-a)U) with c=2/3,d=3/4,a=1/3,b=1/4. At least one open-loop word separates below e and none at or above e.",
+  "evaluation": "Recheck H=1..5 and extend to previously unscored H=6..8, all binary words and offsets -1e-6, 0, +1e-6. Exact rational polygons. No sensor error in this repair."
+}
