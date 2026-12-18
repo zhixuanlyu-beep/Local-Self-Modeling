@@ -59,6 +59,11 @@ jobs:
         run: |
           python -m local_self_modeling verify --study one-bit-repair results/one-bit-repair.json.gz
           python scripts/audit_one_bit.py --exhaustive
+      - name: Verify shared memory, damaged resets and online local faults
+        run: |
+          python -m local_self_modeling verify --study anonymous-memory results/anonymous-memory.json.gz
+          python -m local_self_modeling verify --study anonymous-faults results/anonymous-faults.json.gz
+          python scripts/audit_anonymous_memory.py --exhaustive
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
