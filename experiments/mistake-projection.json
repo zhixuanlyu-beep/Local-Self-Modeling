@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "prior": "After measuring maxima 11,12,13,14 for n=2..5 in the two-bit learner, a two-anchor graph augmented by free reference calibrations gave maximum 11 for z=(0,1), both relations. This is an explanatory follow-up.",
+  "claim": "Every nonanchor edit either changes that body's E once at most, or calibrates a shared reference D cell. Deleting all nonanchor E edits and projecting shared D calibrations to extra edges gives a path in the augmented two-anchor graph. Check all four combinations of reference orientation and relation with every start, archive all heights, independently verify the Bellman equations, and extend the maximizing two-body path by n-2 fresh bodies with incorrect E to obtain the exact n+9 maximum for all n>=2.",
+  "scope": "Two auxiliary training representatives, one of each class, with any number of reference-only bodies. A third representative already caused cycles in the earlier trial. No claim about the minimum number of extra states across other architectures."
+}
