@@ -33,6 +33,8 @@ jobs:
         run: sh scripts/verify_self_model_program.sh upstream-ic
       - name: Verify candidate-set and raw-feedback games
         run: python -m local_self_modeling verify --study support-information results/support-information.json.gz
+      - name: Verify mixed-noise control histories
+        run: python -m local_self_modeling verify --study mixed-probe-horizon results/mixed-probe-horizon.json.gz
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz

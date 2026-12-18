@@ -6,14 +6,15 @@ from pathlib import Path
 from .evidence import check_replay
 from .validation import canonical_json, read_json, read_validation, write_validation
 
-STUDIES = ("irreversible-certification", "self-model-frontier", "autonomous-composition",
-           "causal-self-model", "cross-mechanism-holdout", "support-information")
+CORE = ("irreversible-certification", "self-model-frontier", "autonomous-composition",
+        "causal-self-model", "cross-mechanism-holdout")
+STUDIES = CORE + ("support-information", "mixed-probe-horizon")
 PLAN = Path(__file__).resolve().parents[1] / "experiments/self-model-program.json"
 
 
 def program(args):
     name = args.study
-    protocol = PLAN.with_name(name + ".json") if name == "support-information" else PLAN
+    protocol = PLAN if name in CORE else PLAN.with_name(name+".json")
     raw = protocol.read_bytes()
     plan = read_json(raw)
     if name == "causal-self-model" and args.upstream is None:
