@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "scope": "Extend the mixed-probe-horizon theorem to many ordered scalar plants. For H probes, starting at zero, use any adaptive input with absolute value at most one. Process and sensor disturbances are independently bounded in magnitude by P*e and Q*e each step, with no probabilistic assumption. Keep at most M memory values at the cut, lose all observations and access to the plant, then receive a real goal g in [-1,1]. Output a constant action u in [-1,1] for L steps. Score worst absolute error between g and the causal response relative to zero action over L steps from the same state with the same additive disturbances, i.e. beta*u, beta=b*sum(a**i for i in range(L)). Do not score the absolute final state. The probing controller may use unlimited memory before the cut.",
+  "finite_prediction": "Positive b, nonnegative ordered a and b. Form all pairs, including singletons, with radius at or above their mixed critical identification radius (all pairs for H=0). At tolerance t in [0,1], each such pair requires a code point u in [(1-t)/beta_min, min(1,(1+t)/beta_max)]. Predict minimum M equals minimum stabbing number of these intervals, with an empty interval infeasible. Constant +1 probing is minimax for all M. The optimal t is one of 0, saturation deficits and normalized pair gaps. Independently compare against all possible subsets of endpoints and the dual packing of strictly separated interval constraints. Reconstruct compatibility using rational forward and backward reachability.",
+  "strict_prediction": "With slopes zero, gains (1,3/2,9/4,27/8), P=Q=1, e=9/32, H=L=1, a single bit after probing costs error 5/13. With unlimited memory or with perfect pre-cut identification, each separate error is only 1/5. Seek proof of a sharp upper bound for the combined loss and check whether three or fewer laws can separate. Include a negative example for absolute terminal tracking.",
+  "finite_panels": [
+    [["0","1"],["0","3/2"],["0","9/4"],["0","27/8"]],
+    [["0","2"],["0","3"],["0","4"],["0","5"]],
+    [["0","1/2"],["1/4","2/3"],["1/2","1"],["2/3","3/2"],["1","3"]],
+    [["1/3","1"],["1/3","1"],["1/2","1"],["2/3","1"],["3/4","1"]],
+    [["0","1"],["1/4","1"],["1/3","3/2"],["2/3","7/4"],["1","2"],["3/2","3"]],
+    [["0","1/4"],["1/2","3/4"],["2/3","3/4"],["5/4","1"]]
+  ],
+  "scales": [["1","0"],["0","1"],["1","1"],["1","1/64"]],
+  "probe_horizons": [0,1,2,4],
+  "response_lengths": [1,3],
+  "radii": "For each panel, horizon and scale, use zero and all exact pair critical radii. Also check the strict interior midpoints between successive radii. Enumerate M=1 to n. Exhaust all tolerance candidates for each finite case. Store witnesses and exact optimal errors.",
+  "continuous_prediction": "Common known a, continuum of gains, effective causal responses in [B,C] with 1<=B<C. Let d be the compatible span in beta, capped at C-B. For any finite M, predict optimal tolerance via r=(1+t)/(1-t) >= 1+d/B and [B*(r-1)-d]*sum(r**i for i in range(M)) >= C-B-d. At d=0 expect O(1/M) error. At positive d<C-B expect an exponentially decaying excess over a positive nonattained finite-memory floor. Verify the exact inequalities by rational bisection and compare to independent finite uniform grids, including zero and saturated spans.",
+  "continuous_panels": [["1","4","0"],["1","4","1/4"],["1","4","1"],["1","4","2"],["1","4","3"],["2","9","3/2"]],
+  "budgets": [1,2,3,4,8,16,32],
+  "grid_divisions": [8,32,128],
+  "precision_bits": 64,
+  "falsification": "Reject the prediction if a feasible budget contradicts interval packing, if common-history tests disagree with the mixed-noise formula, if the proposed joint bound is violated, or if any continuous solution is outside the certified finite-grid bracket. Do not merge a failure into an amended protocol."
+}
