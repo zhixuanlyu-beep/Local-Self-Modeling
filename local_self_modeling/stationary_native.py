@@ -86,32 +86,37 @@ def fixture(net, macros, effect):
     expose(net, macros, tap(net, macros, error, "failed"), "feedback")
 
 
-def tick(Net, macros, net, body, goal, effect, reverse):
+def tick(Net, macros, net, body, goal, effect, reverse, *, steps=None):
+    def settle():
+        count = len(normalize(net, last=reverse))
+        if steps is not None:
+            steps.append(count)
+
     x, y = divmod(body, 2)
     sense(net, macros)
     supply(net, macros, "input_x", x)
     supply(net, macros, "input_y", y)
-    normalize(net, last=reverse)
+    settle()
     ports = CELLS + ("input_x_key", "input_y_key")
     old = read_pair(Net, net, ports+("m",))
     dispatch(net, macros)
     supply(net, macros, "late_goal", goal)
-    normalize(net, last=reverse)
+    settle()
     command = read_pair(Net, net, ports+("model_key", "goal_key", "command"))
     check_replay(command[:-1], old+[goal], "goal supplied after frozen representation")
     fixture(net, macros, effect)
     # Rename the two saved copies before the controller consumes them.
     for source, label in (("issued", "command"), ("target", "goal_key")):
         expose(net, macros, ("F", source), label)
-    normalize(net, last=reverse)
+    settle()
     feedback = read_pair(Net, net, ports+("model_key", "goal_key", "command", "failed", "feedback"))
     check_replay(feedback, command+[feedback[-1]]*2, "fixture has a single error return")
     update(net, macros)
-    normalize(net, last=reverse)
+    settle()
     after = read_pair(Net, net, CELLS+AUDIT)
     for name in AUDIT:
         erase(net, macros, name)
-    normalize(net, last=reverse)
+    settle()
     check_replay(read_pair(Net, net, CELLS), after[:8], "no persistent side channels")
     return command + after
 
