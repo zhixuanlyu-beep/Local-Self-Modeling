@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "question": "Can a fixed probe word compete with feedback when the actual terminal state must attain a late goal and positioning the plant counts? Does the answer depend on the parity of the horizon?",
+  "contract": "Unknown constant b from a finite strictly increasing positive list with b>=1. True integrator x(t+1)=x(t)+b*u(t+1) from zero, real actions |u|<=1, observation x(t+1) plus sensor error bounded by q after each of H probes, no process error. The plant keeps its physical position. The controller retains only one of M labels, receives no further observation, then sees g in [-1,1] and chooses a last command in [-1,1]. Minimize worst absolute final-state error. Allow arbitrary deterministic feedback and arbitrary endpoint decoding. Compare to fixed probe words (the final label may still use all reports). Treat infima and attained guarantees separately.",
+  "predictions": [
+    "If H=2m even, m positive and m negative probes suffice. Any successful accuracy below one forces every path's peak cumulative input to be at most m. The memory curve reduces to the static coverage of pairs with m*gain gap <=2q.",
+    "If H=2m+1, only step m+1 can have magnitude of cumulative input exceeding m. For H>=3 let G be a group that can share the first m reports at unit input. A peak m+v (0<=v<1) forces at least v residual absolute displacement in cumulative input. A shared surviving pair i,j requires a frozen decoder half-difference c in [L_i,U_j], L_i=(1-t)/b_i, U_j=(1+t)/b_j at accuracy t. Predict that v<=min(1-L_i,1+U_j-2c) exactly characterizes the extra restriction. Lower c to left endpoints and allow final braking to max(v,1-c). For fixed probe words and H=1 use residual v and the common constraint v+c<=1.",
+    "With gains 1,3,4, H=2m+1>=3, q=(m+1/2)/2 and M=3, predict feedback achieves zero error, but the best fixed word has error 1/7. No strictly better feedback for one or two gains. Test the earlier unattained zero infimum with H=1, gains 1,2, q=0 and one bit. Include positive-noise unattained cases."
+  ],
+  "gains": [["1"],["1","2"],["1","3","4"],["1","3/2","9/4","27/8"],["1","5/4","2","3","4"],["2","5/2","7/2","4","5"],["1","4/3","3/2","2","7/2","4"],["1","2","3","4","5","6"]],
+  "horizons": [0,1,2,3,4,5],
+  "noise": ["0","1/4","1/2","3/4","1","5/4","3/2","2","3","4"],
+  "budgets": "All label counts 1..number of gains. Evaluate both probe classes. Retain exact optima, attainment flags, policies or explicit witnesses for t plus a small rational offset below one, and all failures of the parity or minimality predictions.",
+  "offset": "1/10000",
+  "verification": "Derive the direct threshold formula from the largest usable peaks and interval constraints. Separately enumerate peak regimes in each compatible window, evaluate actual endpoint actions and position in lexicographic infinitesimal arithmetic just below, at, and just above every recorded optimum, combine all compatible code choices. Check deployed policies on extremal reports that share each designated pair with full prefixes, plus actual sensor trajectories. Retain bounds only for this exact clock, gain family and noise source. No result concerns a physical actuator."
+}
