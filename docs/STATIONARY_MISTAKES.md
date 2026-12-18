@@ -84,3 +84,5 @@ python -m unittest discover -s tests -p test_stationary_mistakes.py -v
 ```
 
 [主扫描](../local_self_modeling/stationary_mistakes.py)和[控制状态计算](../local_self_modeling/mistake_memory.py)生成逐层掩码和反例。[独立复核](../scripts/audit_stationary_mistakes.py)不用项目模块，重建所有规则在空白和任意起点下的类别、474 组反例、140 个扩展控制图和 1,024 个投影高度。这些是离散软件与有限证明证据，未用实际装置。
+
+[追加的单比特研究](ONE_BIT_REPAIR.md)给出了另一条只用一位的可行规则，并证明了任意代表数下切换阈值的分界。
