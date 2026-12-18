@@ -8,7 +8,7 @@ from .validation import canonical_json, read_json, read_validation, write_valida
 
 CORE = ("irreversible-certification", "self-model-frontier", "autonomous-composition",
         "causal-self-model", "cross-mechanism-holdout")
-STUDIES = CORE + ("support-information", "mixed-probe-horizon")
+STUDIES = CORE + ("support-information", "mixed-probe-horizon", "stationary-formation")
 PLAN = Path(__file__).resolve().parents[1] / "experiments/self-model-program.json"
 
 
@@ -17,8 +17,8 @@ def program(args):
     protocol = PLAN if name in CORE else PLAN.with_name(name+".json")
     raw = protocol.read_bytes()
     plan = read_json(raw)
-    if name == "causal-self-model" and args.upstream is None:
-        raise ValueError("causal-self-model requires --upstream")
+    if name in ("causal-self-model", "stationary-formation") and args.upstream is None:
+        raise ValueError(f"{name} requires --upstream")
     module = import_module("." + name.replace("-", "_"), __package__)
     result = module.study(plan, upstream=args.upstream, reverse=args.command == "verify")
     evidence = read_json(canonical_json(dict(study=name, protocol=plan[name] if protocol == PLAN else plan,

@@ -35,6 +35,10 @@ jobs:
         run: python -m local_self_modeling verify --study support-information results/support-information.json.gz
       - name: Verify mixed-noise control histories
         run: python -m local_self_modeling verify --study mixed-probe-horizon results/mixed-probe-horizon.json.gz
+      - name: Verify stationary formation and fair counterexamples
+        run: |
+          python -m local_self_modeling verify --study stationary-formation --upstream upstream-ic results/stationary-formation.json.gz
+          python scripts/audit_stationary_rules.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
