@@ -1,0 +1,7 @@
+{
+  "status": "Follow-up after the blank six-trial learner failed and the identity-initialized learner passed. Separate cost, no revision to primary scores.",
+  "revision": "75e2201b4bbbf484ed2bb2260581b9b8ae8368e6",
+  "treatment": "Start eight zero packets. Learn the encoder with four goal-zero trials. Repeat these four trials, now updating only the decoder. Then use the same two goal-one examples as before. No outcome access during deployment.",
+  "control": "Repeat the first four trials updating only the encoder. Match ten training trials.",
+  "prediction": "When goal-one calibration covers both effect classes, the two-pass treatment succeeds everywhere. If the omitted class requires action 1 there will be an error. Compare all 16 Boolean effects by table calculation. Run the native parity treatment and control, each with all four interventions and both reduction orders."
+}
