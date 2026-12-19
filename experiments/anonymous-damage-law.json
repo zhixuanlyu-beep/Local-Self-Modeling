@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "prior": "The two-state trusted scan yielded 80 finite learners from zero on two representatives and none with one corrupted bit. The first signed-walk proof used N initial ones for 2N-1 bodies and could start the abstract path from either local bit.",
+  "prediction": "Improve to N-1 initial ones for 2N-1 bodies when N>=2. This would match N=B+2 for the whole region k>=2B+1, including B=0. Preserve the current weaker guarantee if the extremal path argument fails.",
+  "argument": "Start the walk at the prescribed q and m=0. The number of required initial ones of either class cannot exceed required initial zeros of the other class. Thus it suffices to use at most 2N-1 bodies. A two-hold zero cycle tying 2N demands an alternating prefix leaving two vertices with the same m, contrary to balanced vertex multiplicities. For a zero self-loop at distance 2N-1, the alternate first edge either goes to itself or to the same successor. In the latter case choose the first goal different from the second, then fix r so the first two labels agree and reuse their body.",
+  "validation": "Test the two extremal cases, replay fixed-world question sequences with prescribed first node, check N=1 directly. Compare to all normalized three-state survivors and upper rules for both pure initial and online faults."
+}
