@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "context": "Trusted orientation-only controllers need k+1 states. For arbitrary starts the two-representative three-state orientation table has cost 4 and a three-representative six-state orientation table has cost 8. The arbitrary-update suffix result is 7 at (3,3) and 9 at (4,3),(4,4). The strike controller gives n+2k. No orientation-only suffix calculation has yet been run.",
+  "question": "Does the update restriction alone raise the minimax error count with arbitrary starts even at unlimited shared capacity? Test a strict obstruction at (3,3), (4,3) and (4,4), then look for analytic forms. Compare with trusted shared history. Test whether any claim about orientation-only capacity minima also supplies an exact error optimum.",
+  "method": "Use suffix safety games in the two mismatch counters: the learner sees only g, chooses d=a XOR m and f=b XOR m on failure, but no m-dependent choice. Every new abstract suffix admits every physical world at its start. For a lower bound certify all four outputs on actual body states. For an upper bound report a concrete closed response table and its physical maximum. Never infer impossibility from search time.",
+  "predictions": "Tentatively test min(2n+2,n+2k) for k>=3. If it fails, report actual costs and look for parity or a larger penalty. For k=2 test n+4 at n>=3. Any new conjecture after these inputs should be labelled as such."
+}
