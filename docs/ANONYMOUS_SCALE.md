@@ -1,5 +1,7 @@
 # 任意启动时，四名双目标代表的完整错误曲线
 
+**后续结果。** [上次写入约束下的证明](ANONYMOUS_PROVER.md)已将下表中七身体、五或六代表的区间都收紧为 17，并给出五名代表时全部规模的精确值。下文保留这批证书单独支持的范围。
+
 [早期预测](../experiments/anonymous-orientation-cost.json) · [五身体预测](../experiments/anonymous-suffix-scale.json) · [筛选后清单](../experiments/anonymous-scale-checks.json) · [策略图与控制表](../results/certificates/anonymous-scale.json.gz) · [两端核对](../local_self_modeling/anonymous_suffix_scale.py) · [独立重放](../scripts/audit_anonymous_scale.py) · [结果](../results/anonymous-suffix-scale.json.gz)
 
 **四名代表时，四、五、六个身体的最小最坏错误数分别为 9、12、14。此后每增加一个只能接受目标 0 的身体，恰好多错一次。** 允许任意多的共享状态。所有共享状态与全部局部位的初值任意，确定性规则看不到身体身份，标签与目标关系固定，训练中无外部故障。计数口径与[后缀博弈](ANONYMOUS_SUFFIX.md)相同。

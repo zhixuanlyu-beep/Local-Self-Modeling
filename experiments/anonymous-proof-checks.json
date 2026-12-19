@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "timing": "Post-search manifest of selected adversaries. All early and final questions follow the most recent write. All four command and replacement branches are archived.",
+  "graphs": "9af99436928ad1a5b32377303a4f27c853e5e69865f4ad6d2ca373b5a87065dd",
+  "upper": "96a11588ce8fbc27fdbb4c06a504a8b2103b1628a6b4dcd52f0fc2e0eb688142",
+  "fields": [
+    "n",
+    "k",
+    "forced_errors",
+    "nodes"
+  ],
+  "cases": [
+    [
+      3,
+      2,
+      7,
+      267
+    ],
+    [
+      4,
+      3,
+      9,
+      323
+    ],
+    [
+      5,
+      3,
+      11,
+      607
+    ],
+    [
+      5,
+      4,
+      12,
+      4219
+    ],
+    [
+      6,
+      4,
+      14,
+      15037
+    ],
+    [
+      7,
+      5,
+      17,
+      315907
+    ]
+  ]
+}
