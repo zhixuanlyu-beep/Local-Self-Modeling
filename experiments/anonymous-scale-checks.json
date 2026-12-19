@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "timing": "Post-search manifest. The hypotheses are in anonymous-orientation-cost.json and anonymous-suffix-scale.json. The selected graphs are inputs to two verifiers, not an enumeration of all solvers or all efficient controllers.",
+  "certificate": "96a11588ce8fbc27fdbb4c06a504a8b2103b1628a6b4dcd52f0fc2e0eb688142",
+  "lower_fields": ["orientation_only", "n", "k", "excluded_ceiling", "nodes"],
+  "lower": [[false,5,4,11,7755],[false,6,4,13,31707],[true,7,7,16,251579],[true,7,5,15,3663],[true,8,5,17,6475]],
+  "upper_fields": ["n", "minimum_tested_k", "cost", "states"],
+  "upper": [[3,3,7,32],[4,3,9,68],[5,4,12,67],[6,4,14,128],[7,5,17,136]],
+  "scope": "Only n=k inherits a general lower bound from the orientation simulation. For k<n, orientation lower bounds are separately labeled. Upper tables are tested with every k from minimum_tested_k to n, on both relations and every legal label distribution."
+}

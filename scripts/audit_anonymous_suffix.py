@@ -32,16 +32,32 @@ def indexed(n, k):
     return (1 << len(states))-1, moves
 
 
-def refutation(proof):
+def indexed_orientation(n, k):
+    """Track every mismatch bit. Choose any fixed covering labels once."""
+    moves = [[{} for _ in range(4)] for _ in range(2)]
+    for r, x in product(BITS, range(1 << n)):
+        idx = (r << n)+x
+        for i in range(n):
+            u = (x >> i) & 1
+            for g in range(1+int(i < k)):
+                d = 1 ^ u ^ (g*r)
+                for f in BITS:
+                    delta = ((x ^ (f << i))-x)
+                    masks = moves[g][2*d+f]
+                    masks[delta] = masks.get(delta, 0) | (1 << idx)
+    return (1 << (2 << n))-1, moves
+
+
+def refutation(proof, orientation=False):
     n, k, wanted = proof["n"], proof["k"], proof["ceiling"]+1
-    full, moves = indexed(n, k)
+    full, moves = (indexed_orientation if orientation else indexed)(n, k)
     nodes = proof["nodes"]
     require(proof["root"] == len(nodes), "root")
     # Maintain only suffix lengths that some descendant leaf will read.
     needed = [{wanted}]
     shortest, longest = [0], [0]
     for idx, (question, *children) in enumerate(nodes, start=1):
-        require(question in range(4) and len(children) == 4, "question")
+        require(question in range(len(moves)) and len(children) == 4, "question")
         require(all(0 <= c < idx for c in children), "cyclic or missing proof node")
         needed.append({length-1 for c in children for length in needed[c] if length > 1})
         shortest.append(1+min(shortest[c] for c in children))
