@@ -100,4 +100,4 @@ python scripts/audit_anonymous_tree.py --large
 python -m local_self_modeling verify --study anonymous-tree results/anonymous-tree.json.gz
 ```
 
-该结果依赖可靠共享历史、固定的标签和关系、成败正确、身体身份不可见。若能读出身份、随机化命令、在错误后获得额外观测，或只比较期望错误数，需要重新建立下界。
+该结果依赖可靠共享历史、固定的标签和关系、成败正确、身体身份不可见。[任意共享初值的后缀博弈](ANONYMOUS_SUFFIX.md)说明了去掉可靠起点后哪些代价会增加。若能读出身份、随机化命令、在错误后获得额外观测，或只比较期望错误数，需要重新建立下界。
