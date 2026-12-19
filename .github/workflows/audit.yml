@@ -85,6 +85,10 @@ jobs:
         run: |
           python -m local_self_modeling verify --study anonymous-walk results/anonymous-walk.json.gz
           python scripts/audit_anonymous_walk.py
+      - name: Verify smaller controllers and their memory versus error tradeoff
+        run: |
+          python -m local_self_modeling verify --study anonymous-ramp results/anonymous-ramp.json.gz
+          python scripts/audit_anonymous_ramp.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
