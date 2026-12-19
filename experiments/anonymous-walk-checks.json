@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "prior": "The first implementation of the intersecting-cycle construction passed 256 single-state checks and random stress tables. The occupancy proof predicts k>=2N-1 with at most N initial ones. In the orientation-only class the same walk uses k=N representatives and at most one initial one, or k=N+1 from all zero. The new scan tests whether these qualifications can be reduced.",
+  "domains": "Use both a replayable certificate suite and a separate exhaustive two-state check. On 8^8 tables with two shared states, fix q=0 by relabelling. For (n,k)=(2,2),(3,3) count finite learners with all-zero, at most one, or at most two corrupted bits, allowing cycles not reachable from those starts. Compare all-zero orientation-only rules. Independently check a positive rule if found. No conclusion about larger populations from a successful small rule.",
+  "predicted": "At most two initial corruptions force a counterexample for (3,3). Try to sharpen to one and to test k=2. The conjectured sharp fault frontier for abundant representatives is N=B+2. Treat it as open without a proof.",
+  "records": "Every one-state rule, all 4872 normalized finite two-body learners with three shared states, the earlier 98 stress rules, deterministic orientation and unrestricted tests with a signed overlap case. Use the first and last shared states on the earlier panel and all shared states on the normalized survivors. Independent replay should need only the integer table and body questions."
+}
