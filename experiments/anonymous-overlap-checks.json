@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "timing": "After exploratory checks of the main threshold on n=2..25, four variants through n=10 and both explicit maximum paths through n=119. No tests of the complete threshold curve have been run.",
+  "prediction": "Generalize the threshold to each integer L from 1 through n-1. The worst cost of this family at n=k should be exactly 2n-1+max(L,n-L) for each relation. The lower witness starts in the true phase with zero mismatches, n up steps and then a downward excursion in the gap. Arrange the returning boundary to attain either D=-L+delta on retention or D=-L-(1-delta) on reversal.",
+  "controls": "With L=ceil(n/2), ignoring the boundary hold should cost one more. Keeping the same direction throughout or always reversing should cost 3n-1. These values are to be reported as finite checks unless proved.",
+  "coverage": "Test both relations, every threshold through n=14 and the optimal threshold through n=32. Check every arithmetic boundary case through n=128 or more. Preserve physically executed maxima for both relations and actual words for the controls. Full-population upper bounds extend to partial populations by deleting admissible questions. Do not infer universal lower bounds from a single controller."
+}
