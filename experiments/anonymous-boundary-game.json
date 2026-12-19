@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "prior": "The full-population overlap upper and simulation are proved. Independently checked unrestricted suffix DAGs at (5,4),(6,4) have costs 12 and 14. Orientation-only DAGs were checked at (7,5),(8,5) up to lower bounds 16 and 18. A full indexed attempt at (7,6) is in progress.",
+  "hypothesis": "A weaker version of simulation may still prove large lower bounds with k<n. Simulate original rules via the previous written bit. Only ask a goal one if its boundary index belongs to a set of at most k slots in an alternating lineup that eventually covers both labels. The set of allowed representatives may be chosen once after the abstract suffix is known. First test a single interval of k adjacent slots, then an arbitrary cover. A positive policy in this restricted game need not be a valid learner.",
+  "predictions": "Test whether the overlap/strike minimum holds exactly for arbitrary shared starts in mixed populations, especially (7,5), (7,6), (8,5). Seek a structural lower argument applying beyond the measured range. Keep every distinction between a restricted adversary, a restricted learner, and a general lower bound.",
+  "checks": "Negative instances require a complete adversary DAG with an independent physical interpretation or an analytic proof. Recheck empirical upper policies on all label populations and arbitrary shared and local starts. Neither timeouts nor failure of one adversary family justify conclusions in the full game."
+}
