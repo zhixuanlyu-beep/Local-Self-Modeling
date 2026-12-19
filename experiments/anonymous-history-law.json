@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "prior": "A quotient belief DP suggested 2n errors when k=n or n-1, including (n,k)=(3,2),(4,3),(5,4),(6,5),(7,6). Expanding to 2<=k<=n<=8 uncovered a one-mistake saving precisely at (4,2),(6,3),(8,4). This is an exploratory conjecture formed from the small cases while the last n=8 rows were still running. k=2 with n>=5 and k=3 with n>=7 appeared to cost n+2k. Prior pair-token reasoning yields a proof for n=k.",
+  "prediction": "The trusted-history minimax number of errors is n+min(n,2k)-1[n=2k] for all n>=k>=2, where [statement] is one if the statement holds and zero otherwise. A total-error counter suffices for 2n and the arbitrary-start 2k-state learner for n+2k. Seek a sharper threshold or history-dependent update at exact equality. The learner sees m,g and success only. It never sees the active identity or eligibility, even after a query.",
+  "tests": "Try n>8, prioritizing the points 2k-1,2k,2k+1 for k=5,6 and long reference-only tails k=2,3. Optimize using a proved sufficient statistic or a matching adversary, if full DP is expensive. Independently verify any finite minimax claims. Keep any refutation as evidence. Distinguish transitions under unrestricted initialized histories and arbitrary shared-state corruption. Seek simple explicit upper and lower algorithms parameterized by n and k."
+}
