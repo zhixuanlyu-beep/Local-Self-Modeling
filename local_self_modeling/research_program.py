@@ -10,7 +10,8 @@ CORE = ("irreversible-certification", "self-model-frontier", "autonomous-composi
         "causal-self-model", "cross-mechanism-holdout")
 STUDIES = CORE + ("support-information", "mixed-probe-horizon", "stationary-formation",
                   "stationary-closure", "frozen-action", "terminal-tracking", "stationary-mistakes",
-                  "one-bit-repair", "anonymous-memory", "anonymous-faults", "native-one-bit")
+                  "one-bit-repair", "anonymous-memory", "anonymous-faults", "native-one-bit",
+                  "anonymous-tree")
 NATIVE = ("causal-self-model", "stationary-formation", "stationary-closure", "native-one-bit")
 PLAN = Path(__file__).resolve().parents[1] / "experiments/self-model-program.json"
 
