@@ -93,6 +93,10 @@ jobs:
         run: |
           python -m local_self_modeling verify --study anonymous-strip-extension results/anonymous-strip-extension.json.gz
           python scripts/audit_anonymous_strip.py
+      - name: Verify orientation simulation and partial-population failure
+        run: |
+          python -m local_self_modeling verify --study anonymous-simulation results/anonymous-simulation.json.gz
+          python scripts/audit_anonymous_simulation.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
