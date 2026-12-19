@@ -10,7 +10,8 @@ CORE = ("irreversible-certification", "self-model-frontier", "autonomous-composi
         "causal-self-model", "cross-mechanism-holdout")
 STUDIES = CORE + ("support-information", "mixed-probe-horizon", "stationary-formation",
                   "stationary-closure", "frozen-action", "terminal-tracking", "stationary-mistakes",
-                  "one-bit-repair", "anonymous-memory", "anonymous-faults")
+                  "one-bit-repair", "anonymous-memory", "anonymous-faults", "native-one-bit")
+NATIVE = ("causal-self-model", "stationary-formation", "stationary-closure", "native-one-bit")
 PLAN = Path(__file__).resolve().parents[1] / "experiments/self-model-program.json"
 
 
@@ -19,7 +20,7 @@ def program(args):
     protocol = PLAN if name in CORE else PLAN.with_name(name+".json")
     raw = protocol.read_bytes()
     plan = read_json(raw)
-    if name in ("causal-self-model", "stationary-formation", "stationary-closure") and args.upstream is None:
+    if name in NATIVE and args.upstream is None:
         raise ValueError(f"{name} requires --upstream")
     module = import_module("." + name.replace("-", "_"), __package__)
     result = module.study(plan, upstream=args.upstream, reverse=args.command == "verify")
