@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "timing": "After the first orientation-only safety trials. For n=k=3,4,5 explicit orientation tables attained 7,9,12, respectively. A small apparent obstruction forces twelve at (5,4). These rules need independent checking. Exploratory larger blind runs have begun. The unrestricted cap of eleven at five bodies is undecided.",
+  "question": "Does letting observed local values control updates save a worst-case mistake at n=k=5 even with arbitrary shared starts and unlimited states? Try to construct a closed unrestricted 11-error rule, or to rule one out via suffixes. Look for universal constructions or lower bounds and isolate the first divergence without treating timeouts as impossibility.",
+  "predictions": "Test S(n,k)<=min(2n+1,n+2k) in unrestricted controllers for k=n and near it. For orientation-only, the first points suggest min(floor((5n-1)/2),n+2k), replacing the earlier min(2n+2,n+2k) guess. Compare both against fresh n and the full-goal lower games.",
+  "methods": "Use suffixes of compatible failure sets. A policy search may collapse world/label/bit symmetries or prune via trusted history, but all positive results require physically checked transition tables with no initialization assumptions. A lower claim requires a finite adversary DAG for every action and write with indexed replay, or an analytic proof. Search-domain formulas do not count as evidence until checked."
+}
