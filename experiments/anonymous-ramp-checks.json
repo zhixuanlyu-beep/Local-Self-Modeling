@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "prior": "The ramp in anonymous-ramp.json passed k=4..40. Observed orientation-specific longest paths suggested quadratic costs. The formulas below were derived after those observations. The k=4 table has worst 18 rather than the 21 of the first search witness. The t+1 and extra-body changes produce cycles.",
+  "identities": "Put a=ceil(k/2). Conjectured exact costs at each r, maximized over all shared and local starts, are W0=a(2k-a+1)+k-2 and W1=a(a-1)+(k-a)(k+1)+k+2. Test both formulas to k=128, archive actual maximizing paths and prove optimality within the architecture. Check the thresholds at k=2,3 separately. No inference about other architectures from the quadratic growth.",
+  "validation": "Iterate mismatch graphs at all k and use a second interpreter with indexed bodies, including physical fixed labels, initial local bits and cycles. Compare the derived sums against an independent longest path algorithm. Check all restricted fourth-body cases by separate five-state enumeration or a verified refutation before declaring exact minima.",
+  "followup": "Investigate whether the quadratic cost can be reduced at the same memory. Test a possible tradeoff, and look for a proof or counterexample to 3k/2 as the leading state constant. Include both arbitrary and trusted starts. Treat solver timeouts as inconclusive."
+}
