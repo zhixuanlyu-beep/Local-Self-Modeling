@@ -89,6 +89,10 @@ jobs:
         run: |
           python -m local_self_modeling verify --study anonymous-ramp results/anonymous-ramp.json.gz
           python scripts/audit_anonymous_ramp.py
+      - name: Exhaust both decoder signs for four bodies and five orientation states
+        run: |
+          python -m local_self_modeling verify --study anonymous-strip-extension results/anonymous-strip-extension.json.gz
+          python scripts/audit_anonymous_strip.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
