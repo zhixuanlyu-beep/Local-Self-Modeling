@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "prior": "Exploratory SAT with order witnesses reported no orientation-only five-state controller at four bodies and three representatives, for both signs. The unrestricted bounded-rank searches ended without an answer. One orientation-only six-state controller works for four representatives when n=k, with a failure cycle as soon as a goal-zero body is added.",
+  "question": "Can the restricted result be certified by graph enumeration instead of archiving large solver traces? Can those arguments yield a universal linear lower bound or a family improving the leading constant of the 2k upper bound? Keep unrestricted and orientation-only results distinct.",
+  "method": "For N=5,k=3,n=4 enumerate orientation tables at the two named decoders, using first-use labelling for the remaining states justified by the exact four-state lower bound. Compare the mask of enabled error edges in each (q,e,t) state with indexed tests, and verify impossibility independently. Try smaller strip widths, search for a seven or eight state witness at k=5 and for regular graph patterns. Investigate bounded signed walks in the unrestricted (q,m) diagram.",
+  "prediction": "k+2 might suffice when n=k in the orientation class, with two extra nodes responsible for tests at the counter boundaries. At n>k test 2k as the still open capacity. Compare the table families before drawing conclusions about all k. A failed search is inconclusive."
+}
