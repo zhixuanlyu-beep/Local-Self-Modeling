@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "timing": "Post-search certificate and candidate freeze. The exploration and hypotheses are in anonymous-exact.json, anonymous-small-scan.json and anonymous-strip.json. This file fixes inputs to an independent replay, not a prospective prediction.",
+  "scan": "N=3. Use both signs for the inversion decoder. Preserve all normalized finite rules at (2,2) with their costs. For each, store an explicit repeatable failure cycle after adding one goal-zero body. Cross-check all rows on indexed worlds. Verify the full normalized scan by independent recursion.",
+  "proof": "N=4, n=k=3. Regenerate the finite order constraints and check every reverse unit propagation addition in the compressed LRAT witness. Export DIMACS to allow third-party checking. Use no solver result as a negative claim.",
+  "formula_sha256": "b3afd18d8cf09e0350780afaed67a7153cbcd846a829780251e59564ae98b6bf",
+  "proof_sha256": "99fafc5a5bc3aab043861c2dd5abe971f681ea78ddff03f7878c1daf0c54ae07",
+  "rule_encoding": "Full rule at 4q+2m+g is a+2b+4q'. An orientation slot at 2q+g is (a XOR m)+2(b XOR m)+4q'. Test all candidates at n=k and with up to three extra bodies trained only on goal zero. Retain a physical counterexample for each failed extrapolation.",
+  "candidates": [
+    {
+      "k": 2,
+      "slots": [
+        2,
+        4,
+        2,
+        11,
+        5,
+        11
+      ]
+    },
+    {
+      "k": 3,
+      "rule": [
+        6,
+        14,
+        5,
+        13,
+        6,
+        11,
+        5,
+        8,
+        10,
+        17,
+        9,
+        18,
+        1,
+        14,
+        2,
+        13,
+        2,
+        18,
+        1,
+        17
+      ]
+    },
+    {
+      "k": 3,
+      "slots": [
+        10,
+        4,
+        10,
+        11,
+        14,
+        15,
+        17,
+        17,
+        18,
+        2
+      ]
+    },
+    {
+      "k": 3,
+      "slots": [
+        10,
+        10,
+        14,
+        15,
+        18,
+        18,
+        22,
+        23,
+        6,
+        4,
+        2,
+        1
+      ]
+    },
+    {
+      "k": 4,
+      "slots": [
+        10,
+        10,
+        2,
+        15,
+        17,
+        17,
+        11,
+        15,
+        6,
+        20,
+        6,
+        11
+      ]
+    },
+    {
+      "k": 4,
+      "slots": [
+        8,
+        8,
+        12,
+        13,
+        2,
+        19,
+        23,
+        7,
+        26,
+        7,
+        9,
+        19,
+        26,
+        2
+      ]
+    }
+  ]
+}
