@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "baseline": "The post-search physical replay found cycles at n=4 k=3 for both n=k=3 five-state witnesses, while one six-state orientation table survived through n=6. There is no all-table claim here.",
+  "question": "Does a single goal-zero body force six rather than five shared states when k=3? More generally is 2k necessary as soon as k<n? Search for counterexamples before investing in a lower proof. Separate minimum-error and minimum-memory questions.",
+  "tests": "First seek witnesses at (4,3), both general and orientation-only. Use bounded or unbounded rank/order constraints or direct cycle exclusion. To bound N from below require an independently checked proof. After (4,3), seek an analytic population threshold from bounded counter walks, including arbitrary versus trusted shared starts.",
+  "symmetry": "When a lower bound has already ruled out N-1 states, a finite N-state machine has strongly connected shared transition graph on failures. A proper sink component would give a smaller finite machine. Thus outside the two named decoders, states can be labelled by first reference in table order even past the decoder rows. Keep both decoder signs if a goal-zero body exists.",
+  "reporting": "Only replayed feasible machines and proved lower bounds change the region. Solver timeouts are inconclusive."
+}
