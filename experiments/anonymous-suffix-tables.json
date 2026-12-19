@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "prior": "Post-search candidate freeze. The two-representative solutions come from the earlier N=3 search and an N=4 rank search. For n=k=3 a bounded-lookahead suffix game yielded a closed 2908-state learner. Recomputing reachable error heights, reassigning incoming transitions and removing unused states reduced it to 32 states. The claim concerns the number of errors. The state count of a witness is only an upper bound on the necessary capacity.",
+  "encoding": "lower rows are [n,k,proposed impossible ceiling,adversary search lookahead]. Each upper rule gives digits a+2*new bit+4*new q indexed by 4*q+2*m+g. Missing rules refer to the 2k-state strike construction. Successful trials are ignored.",
+  "lower": [
+    [3, 2, 6, 8],
+    [4, 2, 7, 5],
+    [3, 3, 6, 6],
+    [4, 3, 8, 7],
+    [5, 3, 10, 8],
+    [6, 3, 11, 7],
+    [4, 4, 8, 7],
+    [5, 4, 10, 8],
+    [5, 5, 10, 8]
+  ],
+  "upper": [
+    {"n": 2, "k": 2, "cost": 4, "rule": [6, 10, 5, 9, 6, 1, 5, 2, 1, 10, 2, 9]},
+    {"n": 3, "k": 2, "cost": 7, "rule": [2, 8, 1, 11, 6, 13, 5, 14, 10, 7, 9, 4, 14, 2, 13, 1]},
+    {"n": 3, "k": 3, "cost": 7, "rule": [83, 107, 44, 104, 107, 83, 104, 44, 70, 94, 69, 89, 10, 3, 9, 0, 63, 98, 52, 57, 94, 70, 89, 69, 7, 22, 4, 21, 102, 67, 101, 84, 66, 103, 85, 100, 43, 35, 40, 32, 99, 62, 56, 53, 75, 79, 36, 36, 0, 107, 3, 104, 123, 26, 24, 25, 27, 122, 24, 25, 27, 26, 120, 25, 14, 15, 113, 48, 126, 126, 125, 125, 43, 17, 52, 18, 33, 67, 34, 32, 39, 39, 72, 76, 114, 51, 13, 12, 118, 110, 125, 125, 126, 126, 117, 109, 27, 26, 24, 121, 14, 15, 13, 12, 39, 39, 36, 36, 16, 42, 19, 41, 70, 9, 69, 10, 66, 28, 29, 31, 21, 4, 22, 7, 30, 42, 29, 41]},
+    {"n": 4, "k": 2, "cost": 8},
+    {"n": 4, "k": 3, "cost": 10},
+    {"n": 5, "k": 3, "cost": 11},
+    {"n": 6, "k": 3, "cost": 12},
+    {"n": 4, "k": 4, "cost": 12},
+    {"n": 5, "k": 4, "cost": 13},
+    {"n": 5, "k": 5, "cost": 15}
+  ]
+}
