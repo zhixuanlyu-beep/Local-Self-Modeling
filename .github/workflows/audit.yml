@@ -81,6 +81,10 @@ jobs:
           python -m local_self_modeling verify --study anonymous-exact results/anonymous-exact.json.gz
           python scripts/audit_anonymous_exact.py --exhaustive
           python scripts/audit_anonymous_order.py
+      - name: Verify signed walks, prescribed starts and sharp damage thresholds
+        run: |
+          python -m local_self_modeling verify --study anonymous-walk results/anonymous-walk.json.gz
+          python scripts/audit_anonymous_walk.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz

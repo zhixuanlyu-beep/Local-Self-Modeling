@@ -16,6 +16,8 @@
 
 [初值可靠，能省多少记忆？](docs/ANONYMOUS_MEMORY.md) 每个身体只能读写自己的一位记忆时，可信全零启动只需两个共享状态。初值任意时，共享状态数须随双目标代表数线性增长。[固定解码表接口的单比特修复](docs/ONE_BIT_REPAIR.md) · [即使记得全部历史，最少还会错几次？](docs/ANONYMOUS_HISTORY.md) · [共享状态再多也无法抵消的启动代价](docs/ANONYMOUS_SUFFIX.md) · [最少需要几种共享状态？](docs/ANONYMOUS_EXACT.md)
 
+[损坏 B 位要增加多少记忆？](docs/ANONYMOUS_WALK.md) 双目标代表数 $k\ge 2B+1$ 时，容许 B 次局部位翻转恰好需要 B+2 个共享状态。[限制更新依据](docs/ANONYMOUS_ORIENTATION.md)会使全零无故障时的最小状态数从 2 提高到 k+1。
+
 [试探后只准留一位记忆，会多错多少？](docs/FROZEN_ACTION.md) 对一个四候选系统，单独限制观察精度或记忆时最小最坏误差都是 1/5。两项一起限制就升到 5/13。
 
 [试探本身会改变位置时](docs/TERMINAL_TRACKING.md)，三次试探的反馈策略能把末态误差从 1/7 降到零。对同类积分器，偶数次试探总有固定动作达到最优。
