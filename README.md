@@ -14,7 +14,7 @@
 
 [能否撤掉主机的阶段选择？](docs/STATIONARY_FORMATION.md) 一条固定规则从任意损坏的表出发，至多五轮完整覆盖就能恢复。若更新器看不到目标编号，一条七步循环就能卡住全部 256 条候选规则。
 
-[初值可靠，能省多少记忆？](docs/ANONYMOUS_MEMORY.md) 每个身体只能读写自己的一位记忆时，可信全零启动只需两个共享状态。初值任意时，共享状态数须随双目标代表数线性增长。[固定解码表接口的单比特修复](docs/ONE_BIT_REPAIR.md) · [即使记得全部历史，最少还会错几次？](docs/ANONYMOUS_HISTORY.md) · [共享状态再多也无法抵消的启动代价](docs/ANONYMOUS_SUFFIX.md)
+[初值可靠，能省多少记忆？](docs/ANONYMOUS_MEMORY.md) 每个身体只能读写自己的一位记忆时，可信全零启动只需两个共享状态。初值任意时，共享状态数须随双目标代表数线性增长。[固定解码表接口的单比特修复](docs/ONE_BIT_REPAIR.md) · [即使记得全部历史，最少还会错几次？](docs/ANONYMOUS_HISTORY.md) · [共享状态再多也无法抵消的启动代价](docs/ANONYMOUS_SUFFIX.md) · [最少需要几种共享状态？](docs/ANONYMOUS_EXACT.md)
 
 [试探后只准留一位记忆，会多错多少？](docs/FROZEN_ACTION.md) 对一个四候选系统，单独限制观察精度或记忆时最小最坏误差都是 1/5。两项一起限制就升到 5/13。
 

@@ -76,6 +76,11 @@ jobs:
         run: |
           python -m local_self_modeling verify --study anonymous-suffix results/anonymous-suffix.json.gz
           python scripts/audit_anonymous_suffix.py
+      - name: Check all normalized small controllers and replay the four-state refutation
+        run: |
+          python -m local_self_modeling verify --study anonymous-exact results/anonymous-exact.json.gz
+          python scripts/audit_anonymous_exact.py --exhaustive
+          python scripts/audit_anonymous_order.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
