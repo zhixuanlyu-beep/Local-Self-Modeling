@@ -1,5 +1,7 @@
 # 两种关系共用一次错误，能节省多少次试探？
 
+后续的[中点策略证明](ANONYMOUS_EDGE_GAME.md)给出全部身体都是代表时与这里相等的一般下界。
+
 [原问题](../experiments/anonymous-overlap-law.json) · [阈值曲线预测](../experiments/anonymous-overlap-checks.json) · [构造](../local_self_modeling/anonymous_overlap_law.py) · [独立计算](../scripts/audit_anonymous_overlap.py) · [结果](../results/anonymous-overlap-law.json.gz)
 
 共享记忆和所有局部位的初值都可能出错。n 个身体中有 k 个能收到两个目标，其余只收到目标 0。固定标签覆盖两类代表。沿用[任意启动的最小最坏错误数 S](ANONYMOUS_SUFFIX.md)。对所有 $n\ge k\ge2$，

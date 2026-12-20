@@ -109,6 +109,10 @@ jobs:
         run: |
           python -m local_self_modeling verify --study anonymous-proof-search results/anonymous-proof-search.json.gz
           python scripts/audit_anonymous_prover.py
+      - name: Replay the all-size midpoint lower bound and indexed failures
+        run: |
+          python -m local_self_modeling verify --study anonymous-edge-game results/anonymous-edge-game.json.gz
+          python scripts/audit_anonymous_edges.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
