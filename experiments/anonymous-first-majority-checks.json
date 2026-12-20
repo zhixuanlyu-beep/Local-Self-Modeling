@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "status": "Validation specified after exploratory elimination of words up to length nine. The short ordered list, opening prefix, exceptional patterns and rescue sequence were derived using that exploration. The opening and seed statistics are discovery data.",
+  "certificate": "e80c8ca26819307ef319dd6391650f720ef011f4f914bb208b5a5e34e695861e",
+  "claim": "S(2k-1,k)=4k-1 for every k>=2, also for the orientation restriction. The existing general suffix certificates cover k=2,3. Use the new argument from k=4.",
+  "validation": [
+    "Check the 141 instructions in order. Every reply has to reach a proved seed or use a strictly earlier instruction on a suffix. Check normalized histories against the unnormalized symmetries, all opening choices, and the stable alternation invariant. Reject corrupted or circular certificates.",
+    "Check the full response tree on k=4 from all distinct terminal seeds, tracking real widths and peaks through virtual clipping. Treat the unmarked double hold separately. Include independent checks using the two coordinate systems.",
+    "Exercise both overflow families and both orientations beyond the finite tree, including each possible first failure to continue the growth, the final hold, the two-step extension and selection of the physical suffix. Keep negative controls for missing revisions.",
+    "Replay labelled, indexed physical mistakes on upper-bound controllers and general rules. Check both choices for the first read. Separate finite cross-checks from the all-size argument."
+  ]
+}
