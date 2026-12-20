@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "prior": "At n>=2k the worst-case number of mistakes from an arbitrary state is n+2k. At n=2k-1 the trusted optimum is 2n and the arbitrary-start upper is 2n+1. Suffix certificates solve k<=5. The full-population midpoint strategy can temporarily exhaust representatives in mixed populations.",
+  "question": "Does one extra mistake follow for every odd n=2k-1? Can the opening of the critical-ratio proof be extended to another missing body?",
+  "plan": [
+    "Test alignments against intervals with one less unit of room. Separate elimination of a representative class from ordinary interval overflow. Use arbitrary shared starts to restart after short patterns if necessary.",
+    "Protect the coverage of both labels. Check any general argument against indexed failure histories. For a computer-assisted reduction include all short choices and an independent checker.",
+    "If the one-step extension fails, look for a counterexample to the proposed strategy and report the actual range proved. A counterexample to a strategy need not refute the minimax conjecture."
+  ]
+}
