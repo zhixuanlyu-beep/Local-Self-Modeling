@@ -145,9 +145,9 @@ def advance(state, g, d, f, *, step=update):
     return Position(axes, worlds, event[3], again)
 
 
-def clip(state, t, a):
+def clip(state, t, a, *, excess=-1):
     """Omit one endpoint for choosing future goals. Keep all population demands."""
-    if state.excess(t) != -1 or t <= a:
+    if state.excess(t) != excess or t <= a:
         return state
     for side in (0, 1):
         for r in (0, 1):

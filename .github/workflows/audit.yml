@@ -125,6 +125,10 @@ jobs:
         run: |
           python -m local_self_modeling verify --study anonymous-critical results/anonymous-critical.json.gz
           python scripts/audit_anonymous_critical.py
+      - name: Replay the first majority proof and both exceptional histories
+        run: |
+          python -m local_self_modeling verify --study anonymous-first-majority results/anonymous-first-majority.json.gz
+          python scripts/audit_anonymous_first_majority.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
