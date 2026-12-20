@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "origin": "Post-search controls and proof manifest. The five-state example comes from the four-body study. The six- and 24-state orientation tables were found using rank constraints and response profiles, respectively.",
+  "archive": {
+    "branch": "research/anonymous-proof-archive",
+    "commit": "877481d4a91398166485a7b9efa8b03978a14515"
+  },
+  "generator": "CaDiCaL 1.9.5 via python-sat 1.9.dev27, see scripts/anonymous_refutations.py",
+  "four_state": {
+    "variables": 1272,
+    "clauses": 19472,
+    "additions": 61794,
+    "hints": 2268638,
+    "formula": "b3afd18d8cf09e0350780afaed67a7153cbcd846a829780251e59564ae98b6bf",
+    "proof": "99fafc5a5bc3aab043861c2dd5abe971f681ea78ddff03f7878c1daf0c54ae07"
+  },
+  "tables": {
+    "two": [
+      2,
+      4,
+      1,
+      7,
+      2,
+      11,
+      1,
+      8,
+      5,
+      11,
+      6,
+      8
+    ],
+    "five": [
+      2,
+      10,
+      1,
+      9,
+      2,
+      15,
+      1,
+      12,
+      10,
+      16,
+      9,
+      19,
+      5,
+      15,
+      6,
+      12,
+      6,
+      19,
+      5,
+      16
+    ],
+    "six_slots": [
+      10,
+      10,
+      14,
+      15,
+      18,
+      16,
+      22,
+      21,
+      6,
+      7,
+      2,
+      2
+    ],
+    "seven_mistakes": [
+      10,
+      14,
+      14,
+      10,
+      22,
+      18,
+      18,
+      22,
+      58,
+      64,
+      68,
+      62,
+      76,
+      1,
+      5,
+      80,
+      2,
+      79,
+      83,
+      6,
+      26,
+      35,
+      39,
+      30,
+      34,
+      27,
+      31,
+      38,
+      50,
+      43,
+      47,
+      54,
+      42,
+      51,
+      55,
+      46,
+      65,
+      59,
+      91,
+      87,
+      87,
+      91,
+      75,
+      95,
+      95,
+      75,
+      63,
+      69
+    ]
+  },
+  "cases": [
+    {
+      "name": "three representatives with five states and a nine-error ceiling",
+      "formula": {
+        "states": 5,
+        "budget": 9,
+        "variables": 1368,
+        "clauses": 43656,
+        "sha256": "a48922cae36f5e7b0c0017fe8468ae721c4b472e9c18121a8775bdd3f6217803"
+      },
+      "additions": 4558889,
+      "deletions": 4558493,
+      "size": 551012415,
+      "sha256": "4065e8a84a6245a40a92611d8209be1085c99ae97b0d4749c3eb2698c185d9b3",
+      "xz_sha256": "70ea61e0b429992287c78006c4e4bc79b936c602f796f420be08b9f04c3fa0fb",
+      "parts": [
+        {
+          "file": "three-body/budget-nine.drup.xz.00",
+          "size": 33554432,
+          "sha256": "b85409195f4d67d32a385374bdbf330c99c0837e54a87e13085b27035355e22b"
+        },
+        {
+          "file": "three-body/budget-nine.drup.xz.01",
+          "size": 33554432,
+          "sha256": "e5321e8243e23178e5eaf2fddc1ca081f7e1ca1fffa7b51ac8788a752bab3a78"
+        },
+        {
+          "file": "three-body/budget-nine.drup.xz.02",
+          "size": 33554432,
+          "sha256": "04be7a8556c79f207d4401773e51fb5bdb2c74913ede0884882c2fad0ff66429"
+        },
+        {
+          "file": "three-body/budget-nine.drup.xz.03",
+          "size": 33554432,
+          "sha256": "34ed4cff0ae927ed96113b7f4e71e95cb3f3ad8478e493835fa9e00d307e3d44"
+        },
+        {
+          "file": "three-body/budget-nine.drup.xz.04",
+          "size": 33554432,
+          "sha256": "da5eba73fd60c6b4cd3ba6335aca278d270012efa9ac25e9ae7b4f693acf660f"
+        },
+        {
+          "file": "three-body/budget-nine.drup.xz.05",
+          "size": 19470924,
+          "sha256": "6df4e625cfc92d42d85b64313d99e8d790cd6fdc508d4cc2258545697417e099"
+        }
+      ]
+    }
+  ]
+}

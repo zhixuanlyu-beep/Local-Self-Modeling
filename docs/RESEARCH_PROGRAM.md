@@ -29,7 +29,7 @@
 2. [混合误差定理](MIXED_PROBE_HORIZON.md)已给出同向参数下有限期限与无限期限的边界。[冻结记忆与行动精度](FROZEN_ACTION.md)给出有序多候选和连续增益的精确代价。[绝对末态交付](TERMINAL_TRACKING.md)已给出积分器上的奇偶性与严格边界。下一步检查命令分辨率和过程扰动如何改变结果。
 3. [固定规则的形成与恢复](STATIONARY_FORMATION.md)已撤去阶段选择器，证明全零两块、任意起点五块的界，保留失败顺序和因果对照。[原生单步闭合](STATIONARY_CLOSURE.md)把恢复界推广到每段内任意归约次序。[任意次序的错误总数](STATIONARY_MISTAKES.md)已给出原接口的三身体障碍和两位构造的精确界。[最少附加状态与多代表扩展](ONE_BIT_REPAIR.md)已给出一位足够且必要的条件，以及切换阈值的精确代价。[原生标志位](NATIVE_ONE_BIT.md)已逐行验证九包闭合、38 次错误上界和旧地址的必要性。下一步检验静止接入前提能否减弱。
 4. [共享状态与复位可信度](ANONYMOUS_MEMORY.md)及[后续有界游走证明](ANONYMOUS_WALK.md)已给出 $k\ge 2B+1$ 时容忍 B 次局部故障的精确共享状态数。[更新不能依据局部位分支时](ANONYMOUS_ORIENTATION.md)，可信全零启动也要 k+1 个状态。[最小共享状态数](ANONYMOUS_EXACT.md)已解决任意起点下两名代表和三个身体全为代表的情形。[全代表构造](ANONYMOUS_RAMP.md)给出任意初值下 $\lceil3k/2\rceil$ 个状态的上界。下一步查明节省记忆是否必然增加最坏错误的增长阶。
-5. [可信共享历史的错误下界](ANONYMOUS_HISTORY.md)已给出全代表的通式和双目标代表不超过八名时的精确值。[后缀博弈](ANONYMOUS_SUFFIX.md)对任意共享初值给出两名或三名代表的精确错误数。[方向规则的双重枚举](ANONYMOUS_STRIP_EXTENSION.md)和[一般规则的两份反证](ANONYMOUS_GENERAL_EXTENSION.md)证明三个代表再增加一个身体，恰需六种共享状态。下一步查明最少共享状态和最少错误是否能同时取得。
+5. [可信共享历史的错误下界](ANONYMOUS_HISTORY.md)已给出全代表的通式和双目标代表不超过八名时的精确值。[方向规则的双重枚举](ANONYMOUS_STRIP_EXTENSION.md)和[一般规则的两份反证](ANONYMOUS_GENERAL_EXTENSION.md)证明三个代表再增加一个身体，恰需六种共享状态。[记忆与错误的权衡](ANONYMOUS_MEMORY_COST.md)表明三个代表上五状态的精确代价是十次，高于[不限容量的七次](ANONYMOUS_SUFFIX.md)。下一步查明达到七次的最小共享容量。
 6. 准备独立作者复现与封存留出。实体研究仍暂停，取得可干预控制器和独立同事件读数之后再启动硬件协议。
 
 在全代表情形，[模拟定理](ANONYMOUS_SIMULATION.md)把不限共享容量的错误优化归约为两个方向的计数问题。[共用边界](ANONYMOUS_OVERLAP.md)将任意起点的错误上界降至 $\min(n+2k,\lfloor(5n-1)/2\rfloor)$。下一步检验这一上界在哪些规模最优，以及达到该值所需的共享状态数。
