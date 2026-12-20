@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "origin": "Validation targets following exploratory enumeration and derivation of the clock bounds. The survival calculation for n=2 through n=8 and the costs of both constructions through n=16 were inspected before setting these checks.",
+  "predictions": [
+    "On n representatives the least finite period is 2n-1. At this period every successful word has the same block structure up to rotations and the two sign choices. The two costs are 5n-4 and 7n-6.",
+    "Among clocks of any size the optimal cost is 3n-1, attained with 2n states. Every word of 4n-2 rows has a consecutive feasible error interval of 3n-1 rows for at least one fixed relation.",
+    "The 4n-2 lookahead is sharp. The two-block clock admits a prefix of length 4n-3 avoiding such an interval."
+  ],
+  "validation": {
+    "exact_periods": [2, 3, 4],
+    "exact_windows": [2, 3, 4, 5, 6, 7, 8],
+    "full_physical": [2, 3, 4, 5],
+    "constructions_through": 64,
+    "check_proof_cases": "Enumerate short words of involuntary flips and tests. Cross-check the parity obstruction and the short-period classification. Use a separate implementation for the recurrence, witnesses and both constructions."
+  }
+}
