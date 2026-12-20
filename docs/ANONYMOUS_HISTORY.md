@@ -1,5 +1,7 @@
 # 如果共享记忆可靠，最少还会错几次？
 
+后续[对齐策略](ANONYMOUS_ALIGNMENT.md)已证明下文的 $M=U$ 对任意 $n\le 2k$ 成立。对 $n>2k$，它也将一般下界提高至 $n+2k-1$。下文保留初始证书的覆盖范围。
+
 [原始问题](../experiments/anonymous-tree.json) · [边界猜想](../experiments/anonymous-history-law.json) · [显式策略协议](../experiments/anonymous-credit.json) · [策略和博弈](../local_self_modeling/anonymous_tree.py) · [提问策略合成](../scripts/solve_anonymous_history.cpp) · [结果与证书](../results/anonymous-tree.json.gz)
 
 **任意数量的身体，只要每个身体都能被问两个目标，就恰好要承担 $2n$ 次最坏错误。** 比较两个同样有四个身体的系统。允许四个身体都被问两种目标，最少最坏错误数为 8。把其中两个限制为目标 0，最少最坏错误数降为 7。这个差别需要利用身体标签的两类覆盖条件。

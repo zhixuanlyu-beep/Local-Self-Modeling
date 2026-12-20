@@ -14,7 +14,7 @@ STUDIES = CORE + ("support-information", "mixed-probe-horizon", "stationary-form
                   "anonymous-tree", "anonymous-suffix", "anonymous-exact", "anonymous-walk",
                   "anonymous-ramp", "anonymous-strip-extension", "anonymous-simulation",
                   "anonymous-overlap-law", "anonymous-suffix-scale", "anonymous-proof-search",
-                  "anonymous-edge-game")
+                  "anonymous-edge-game", "anonymous-alignment")
 NATIVE = ("causal-self-model", "stationary-formation", "stationary-closure", "native-one-bit")
 PLAN = Path(__file__).resolve().parents[1] / "experiments/self-model-program.json"
 

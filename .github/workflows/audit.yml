@@ -113,6 +113,10 @@ jobs:
         run: |
           python -m local_self_modeling verify --study anonymous-edge-game results/anonymous-edge-game.json.gz
           python scripts/audit_anonymous_edges.py
+      - name: Check mixed goal alignment and physical population reconstruction
+        run: |
+          python -m local_self_modeling verify --study anonymous-alignment results/anonymous-alignment.json.gz
+          python scripts/audit_anonymous_alignment.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
