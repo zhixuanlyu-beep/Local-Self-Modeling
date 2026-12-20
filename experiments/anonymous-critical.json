@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "prior": "At n=2k trusted initialization gives 4k-1 for general controllers. Orientation rules and general controllers without a trusted state are known to need 4k for small k, with the 2k-state strikes upper bound for every k.",
+  "questions": [
+    "Does forbidding relative predictions and edits from depending on the observed bit cost exactly one at every critical size?",
+    "Does permitting an arbitrary starting state cost exactly one at every critical size? Can a short initial segment or a forced local pattern be combined with the trusted alignment policies?"
+  ],
+  "plan": [
+    "Separate two issues: labels can be freely assigned to offset errors for orientation rules, but a product of random initial states does not let us ignore either label for a general rule.",
+    "Search for a general proof, using exact small decision games to falsify candidate restrictions. For an explicit policy use all-answer exploration and physical replay against unrestricted or orientation-only tables as appropriate.",
+    "State the quantifiers separately, avoid stronger finite-state claims without checks, and record any unresolved range."
+  ]
+}
