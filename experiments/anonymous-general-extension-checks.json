@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "origin": "Post-search validation manifest. Each archived binary is a second derivation of the same DIMACS formula. The exploratory Glucose text proofs are identified for provenance only.",
+  "archive": {
+    "branch": "research/anonymous-proof-archive",
+    "commit": "a63ac28522e12d368a4637ce195154bc633ddaf0"
+  },
+  "generator": "CaDiCaL 1.9.5 via python-sat 1.9.dev27, see scripts/anonymous_refutations.py",
+  "four_state": {
+    "variables": 1272,
+    "clauses": 19472,
+    "additions": 61794,
+    "hints": 2268638,
+    "formula": "b3afd18d8cf09e0350780afaed67a7153cbcd846a829780251e59564ae98b6bf",
+    "proof": "99fafc5a5bc3aab043861c2dd5abe971f681ea78ddff03f7878c1daf0c54ae07"
+  },
+  "cases": [
+    {
+      "name": "four bodies, three representatives, sign 0",
+      "formula": {
+        "sign": 0,
+        "variables": 19688,
+        "clauses": 696504,
+        "sha256": "9837e3371ac6c2ef6c53778609ef0bc6768dd47abe20d703967b60ad6ab4faf3"
+      },
+      "additions": 2269289,
+      "deletions": 2140689,
+      "size": 218505162,
+      "sha256": "e4cca00f0e3f478a38a8aa8093a6ec98b42ca83cd36a0a846bc1c8fbf15a679c",
+      "xz_sha256": "0879679da9deb84ce7ef5fe0a7808003ae9cdb59f460b6539aa2442286aab550",
+      "parts": [
+        {
+          "file": "four-body/sign-0.drup.xz.00",
+          "size": 33554432,
+          "sha256": "96e90be4f852c78776db2b740ed114f5035871063212dc0fbb2dc97689eaf1b5"
+        },
+        {
+          "file": "four-body/sign-0.drup.xz.01",
+          "size": 33554432,
+          "sha256": "e33eaa14c55ea87327e2491714c5d810fa855d25450174074ba72f4b0c380236"
+        },
+        {
+          "file": "four-body/sign-0.drup.xz.02",
+          "size": 22523004,
+          "sha256": "2debe0f9e9e0ede47b1c8d447078675481c1d2eb3b9ed523e24f6ce388799bdf"
+        }
+      ],
+      "exploratory_glucose42": {
+        "text_sha256": "0941c76ea6d303c763e4ddea5c6059359bc0869094ab3842963dfb970c2d8e7f",
+        "conflicts": 8525028,
+        "checked_additions": 8723709
+      }
+    },
+    {
+      "name": "four bodies, three representatives, sign 1",
+      "formula": {
+        "sign": 1,
+        "variables": 19688,
+        "clauses": 696504,
+        "sha256": "0f7016dcfe6a62fbe6303c9e932122be2190aa3ad371d42caa6121a3fe81be09"
+      },
+      "additions": 3973969,
+      "deletions": 3851820,
+      "size": 470276666,
+      "sha256": "9ef85cd234531ec3e822dae947886ac59db50dc6e580f3e9bbee620f78342e01",
+      "xz_sha256": "9290f51dfeb2c3c91ab1a408f954df08fd97410ffa7fd0619a21f98fddb2edaa",
+      "parts": [
+        {
+          "file": "four-body/sign-1.drup.xz.00",
+          "size": 33554432,
+          "sha256": "8b6e7c95d23c3d8596481207452925e6ab360fb9836c355ca2454ed54c2354b0"
+        },
+        {
+          "file": "four-body/sign-1.drup.xz.01",
+          "size": 33554432,
+          "sha256": "b1672e4ea54d6f301d4dc155f53465014f1eee1ba157f902550929b03c5e7e4e"
+        },
+        {
+          "file": "four-body/sign-1.drup.xz.02",
+          "size": 33554432,
+          "sha256": "793f1a20264a8d87c22c83f9ee374fe9f123069a5fa4d8db71d37b39a99e84be"
+        },
+        {
+          "file": "four-body/sign-1.drup.xz.03",
+          "size": 33554432,
+          "sha256": "97449bdd42afa763b528145bc0c12d83fd2e771a6d7f4a9bbcb293971504157f"
+        },
+        {
+          "file": "four-body/sign-1.drup.xz.04",
+          "size": 33554432,
+          "sha256": "ca96f3cbc19a382d4fe80372da844a6f4dcbe6ada3d41379c76df60f73ebeb5b"
+        },
+        {
+          "file": "four-body/sign-1.drup.xz.05",
+          "size": 9294872,
+          "sha256": "7633a792fc66f88d15dbbc4686490b1465e0a714608201b36a7dfa506661c11c"
+        }
+      ],
+      "exploratory_glucose42": {
+        "text_sha256": "461a93516e000dfe2d3718872ce07604b8adb02b9b950430f90f89a963e30c52",
+        "conflicts": 6432520,
+        "checked_additions": 6632187
+      }
+    }
+  ]
+}

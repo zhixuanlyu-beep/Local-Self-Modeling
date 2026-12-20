@@ -129,6 +129,10 @@ jobs:
         run: |
           python -m local_self_modeling verify --study anonymous-first-majority results/anonymous-first-majority.json.gz
           python scripts/audit_anonymous_first_majority.py
+      - name: Check both unrestricted four-body formulas and indexed controls
+        run: |
+          python -m local_self_modeling verify --study anonymous-general-extension results/anonymous-general-extension.json.gz
+          python scripts/audit_anonymous_general.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
