@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "origin": "The memory and mistake minima are distinct objectives. The all-representative three-body case has a five-state rule with cost ten and an unrestricted optimum of seven. The known optimal-cost rules do not certify their own state minima.",
+  "questions": [
+    "At n=k=3, can five shared states achieve seven mistakes? What is the least worst-case number with five states?",
+    "If the two minima are incompatible, can small explicit rules reduce either upper bound? How many states are provably required at a given budget?"
+  ],
+  "plan": [
+    "Encode an upper bound on the rank of each physical configuration under every failure edge. Search by budget starting at seven. First compare orientation-only and unrestricted rules. Retain a rule only after checking every indexed world and a realizing worst-case trajectory.",
+    "For infeasibility require either a finite verified proof or a mathematical obstruction valid for every rule in the stated class. Verify both the formula encoding and refutation with separate code. Treat all search limits as inconclusive.",
+    "Compare with the two-body control and adjacent mixed cases if feasible. Do not infer a universal growth rate from small populations."
+  ]
+}
