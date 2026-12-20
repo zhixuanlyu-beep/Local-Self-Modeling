@@ -36,6 +36,6 @@
 
 后续[两端核对的证明图](ANONYMOUS_SCALE.md)与[限制为读上次写入的提问策略](ANONYMOUS_PROVER.md)已给出 $k\le5$ 或 $n\le7$ 的精确最坏错误数。[双坐标的中点策略](ANONYMOUS_EDGE_GAME.md)进一步对每个 $n=k\ge2$ 证明 $S(n,n)=\lfloor(5n-1)/2\rfloor$。下一步检验部分代表时能否达到同样精确的一般下界，并分别查明最优错误代价所需的共享容量。
 
-[对齐策略与代表计数](ANONYMOUS_ALIGNMENT.md)和[少数代表证明](ANONYMOUS_MINORITY.md)给出全部可信启动规模的精确值 $M(n,k)=n+\min(n,2k)-\mathbf1_{\{n=2k\}}$。对 $n>2k$，任意共享初值时也有 $S(n,k)=n+2k$。下一步检验临界点 $n=2k$ 上，禁止根据局部值改变更新方式或失去可信起点，是否都会恰好多错一次。
+[对齐策略与代表计数](ANONYMOUS_ALIGNMENT.md)和[少数代表证明](ANONYMOUS_MINORITY.md)给出全部可信启动规模的精确值 $M(n,k)=n+\min(n,2k)-\mathbf1_{\{n=2k\}}$。[临界点证明](ANONYMOUS_CRITICAL.md)表明方向规则的可信启动代价为 $n+\min(n,2k)$，任意共享初值时对 $n\ge2k$ 有 $S(n,k)=n+2k$。下一步向 $n<2k$ 推进，考察已用的边有多少可以不再影响将来选题。
 
 每周保留一条可重放记录。每两周检查撤掉的前提，每月检查文献重合和负结果。若连续两轮只增加规模，暂停该方向并重写能区分解释的预测。
