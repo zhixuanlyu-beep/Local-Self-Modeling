@@ -137,6 +137,10 @@ jobs:
         run: |
           python -m local_self_modeling verify --study anonymous-memory-cost results/anonymous-memory-cost.json.gz
           python scripts/audit_anonymous_memory_cost.py
+      - name: Check shortest clocks, sharp error windows and indexed witnesses
+        run: |
+          python -m local_self_modeling verify --study anonymous-clock results/anonymous-clock.json.gz
+          python scripts/audit_anonymous_clock.py
       - run: python -m local_self_modeling verify results/v1.json
       - run: python -m local_self_modeling verify --study formation results/formation.json
       - run: python -m local_self_modeling verify --study validation --upstream upstream-ic results/validation.json.gz
