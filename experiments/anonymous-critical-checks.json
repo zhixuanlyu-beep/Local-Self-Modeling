@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "status": "Checks fixed after discovery of the single-class alignment argument, the two-step outward-label inequality, and a suffix proof by short forbidden patterns. Dynamic games informed the discovery. The time-based clipping step is new.",
+  "claims": [
+    "Trusted orientation-only controllers need exactly n+min(n,2k) mistakes. They can choose one of the existing upper rules.",
+    "For every k>=2 the arbitrary-start general minimum at n=2k is 4k. The last-write strategy can extract a physical window from a finite paper play."
+  ],
+  "validation": [
+    "For the orientation bound, compare the one-class peak test with indexed offset worlds, replay arbitrary orientation tables and both upper rules, and enumerate every answer tree through threshold 9.",
+    "For arbitrary starts, enumerate all short responses to the forced questions including recursive suffix restarts. Check the reduction to aligned positions or an immediately feasible finish. Test all branches from normalized seeds for at least k=2,3,4.",
+    "Separate endpoint clipping in the geometric proof from deletion of a paper prefix. Track the real body constraints unmodified. Check both directions, holds, clipped and unclipped branches, and complete physical windows on general controllers, strikes, and large cases.",
+    "Cross-check from a stand-alone implementation, include negative controls and make the proof independent of a cutoff on population or controller size."
+  ]
+}
