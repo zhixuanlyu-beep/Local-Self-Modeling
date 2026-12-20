@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "status": "Validation panel fixed after exploration of the midpoint strategy, before implementing the published replays. Small size counts and the candidate formula are already known. This is not an unseen test.",
+  "hypothesis": "For every n=k>=2 and every failure table, the midpoint strategy without switches to a finishing rule finds H=2n+floor((n-1)/2) realizable consecutive failures in at most 3*n+3*floor((n-1)/2)-1 paper questions. A witness uses the last written bit and fixed alternating labels.",
+  "checks": [
+    "Enumerate the policy graph, including holds and both choices of active relation, for n=2..6. Stop only if one suffix alone must survive H questions even against arbitrary continuation. Compare to a separate replay that uses full suffix interval endpoints.",
+    "Check the depth and center transition inequalities used in the proof. Recompute explicit failures from every paper starting state of the overlap rule for n=2..12, from the first state through n=32 and on selected larger populations, and against general tables.",
+    "Replay failures of simplified policies which forget the individual lifetimes, the most recent extreme at a tie, or all but n events. Verify loops for the stronger optional alternating finish as well.",
+    "Construct a learner against each periodic goal word of lengths 1..8. Check synchronization, the directional increments on the recurrent part and the resulting bound, separately handling alternation."
+  ],
+  "limits": "Graph enumeration and local identities are regression checks. The general claim depends on the mathematical proof. Any counterexample to the age inequality, feasibility of the lift, or time bound must be reported."
+}
