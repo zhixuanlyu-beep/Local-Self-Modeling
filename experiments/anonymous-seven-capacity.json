@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "origin": "Follow-up to anonymous-memory-cost. Exploratory searches found a 24-state orientation rule of cost seven on three representatives. A relaxation tracking the last bit and common responses excludes up to 21 states in exploratory SAT runs. The cases above 21 are still under study.",
+  "questions": [
+    "How many shared states are necessary to achieve the unrestricted optimum of seven mistakes on three representatives, starting from any configuration?",
+    "Can a finite graph of feasible response histories certify a stronger lower bound than the direct five-state obstruction?"
+  ],
+  "checks": [
+    "Use an adversary restricted to the last written bit as a necessary condition. Preserve the two bit classes and their separate capacities in the lower bound for arbitrary controllers.",
+    "Establish soundness for controllers using several different states with the same actions or even the same set of feasible continuations. Never infer feasibility of an actual rule from a relaxed assignment.",
+    "Cross-check the reduction of histories and possible common responses by separate constructions. Require independent regeneration of the final formula, a replayable refutation and a positive model induced by an actual rule above the cutoff.",
+    "Measure the physical cost of every claimed upper table for each fixed world, independently of the adversary restriction. State any remaining interval without extrapolating."
+  ]
+}

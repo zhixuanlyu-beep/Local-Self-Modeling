@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "origin": "A six-state three-representative table of cost eight has a single cycle of shared updates, independent of which goal failed. A possible generalization resembles the constant-direction control in anonymous-overlap-law.",
+  "question": "With one bit per body, how much does a fixed sequence of shared failure updates cost? In particular, can such a clock attain optimal worst-case mistakes, and what period is needed to keep total mistakes finite?",
+  "plan": [
+    "Consider orientation rules on n representatives. On failure, require the next shared state to depend only on the old shared state. Keep the prediction relative to the local bit, and the write decision, free to depend on the goal. Allow every starting phase.",
+    "Analyze a period of twice the population with one shared phase boundary. Try to force many errors for every possible clock by choosing one fixed relation and a realizing sequence of goals.",
+    "Use finite exhaustive controls and replays to distinguish universal claims from observations on small cycles. Publish counterexamples to the proposed thresholds if found."
+  ]
+}
