@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "origin": "Follow-up to anonymous-extension.json. Orientation-only tables have been classified at n=4,k=3. Exploratory general strict-order SAT runs found no five-state table in either sign and produced large Glucose refutations. Recorded after solving, during proof checking.",
+  "question": "Do unrestricted deterministic controllers with arbitrary shared and local starts need six states on four bodies with three representatives? In particular does that settle n=k=4 as well?",
+  "standards": [
+    "Justify the reductions independently of solver behavior, including both signs, state naming and the extra ordering of one goal-zero transition. Verify the reduction on small tables.",
+    "Recover the constraints from a separate implementation. Require an independently checked derivation of infeasibility or a fully replayed feasible table. Preserve hashes of large artifacts and a regeneration route. Seek a compact independently checkable certificate.",
+    "Only extend to larger populations by legal embeddings. Report bounds on shared states separately from bounds on mistakes, and state the assumptions on initialization and successful responses."
+  ]
+}
