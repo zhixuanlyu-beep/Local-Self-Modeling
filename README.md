@@ -26,7 +26,7 @@
 
 [共享初值不可信，究竟会多错几次？](docs/ANONYMOUS_EDGE_GAME.md) 对任意 $n\ge2$，每个身体都能接受两个目标时，最优最坏错误数从 $2n$ 升至 $\lfloor(5n-1)/2\rfloor$。给定任意控制表，提取器可在线性步数内找出迫使它连续犯这么多次错误的固定世界和问题串。
 
-[有些身体只能接受一个目标](docs/ANONYMOUS_ALIGNMENT.md) 共享初态可信时，双目标身体超过一半，最优最坏错误数为 $2n$，恰好一半时为 $2n-1$。两种规模都可以从指定共享状态构造逐题可查的反例。
+[可信起点的完整错误公式](docs/ANONYMOUS_MINORITY.md) n 个身体中有 k 个接受两个目标。共享初态可信时，最优最坏错误数恰为 $n+\min(n,2k)-\mathbf1_{\{n=2k\}}$。[至少一半能接受两个目标时的证明](docs/ANONYMOUS_ALIGNMENT.md)和[少于一半时的证明](docs/ANONYMOUS_MINORITY.md#2策略)都能从指定起点提取逐题可查的训练串。少于一半时，任意共享初值也达到同一最优值。
 
 [只找上次写出的位，就能逼出最坏结果吗？](docs/ANONYMOUS_PROVER.md) 当代表数不超过五名，或身体数不超过七个时，上面的错误上界恰好最优。输入任意控制表可以[提取真实的全错训练串](docs/ANONYMOUS_PROVER.md#3复验和提取一条训练串)。[先前的四代表证明与交叉核查](docs/ANONYMOUS_SCALE.md)
 

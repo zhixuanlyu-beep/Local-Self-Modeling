@@ -1,5 +1,7 @@
 # 有些身体只能接受一个目标，可信启动时能少错几次？
 
+后续[少数代表证明](ANONYMOUS_MINORITY.md)已补齐 $n>2k$ 时的最后一次错误。下文记录本阶段先得到的界与计数引理。
+
 [原问题](../experiments/anonymous-partial-edges.json) · [推导后的验证方案](../experiments/anonymous-alignment.json) · [策略与实例](../local_self_modeling/anonymous_alignment.py) · [身体分配](../local_self_modeling/anonymous_population.py) · [有限检查](../local_self_modeling/anonymous_alignment_checks.py) · [独立复验](../scripts/audit_anonymous_alignment.py) · [记录](../results/anonymous-alignment.json.gz)
 
 **定理。** n 个身体中有 k 个能接受两个目标。共享初态可信，局部位初值任意。设 $M(n,k)$ 是允许记住全部可见历史时，最小的最坏累计错误数。对所有 $n\ge k\ge2$，

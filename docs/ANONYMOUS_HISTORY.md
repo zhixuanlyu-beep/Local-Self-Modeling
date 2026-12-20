@@ -1,6 +1,6 @@
 # 如果共享记忆可靠，最少还会错几次？
 
-后续[对齐策略](ANONYMOUS_ALIGNMENT.md)已证明下文的 $M=U$ 对任意 $n\le 2k$ 成立。对 $n>2k$，它也将一般下界提高至 $n+2k-1$。下文保留初始证书的覆盖范围。
+后续[对齐策略](ANONYMOUS_ALIGNMENT.md)和[少数代表证明](ANONYMOUS_MINORITY.md)已证明下文的 $M=U$ 对任意 $n\ge k\ge2$ 成立。下文保留初始证书的覆盖范围。
 
 [原始问题](../experiments/anonymous-tree.json) · [边界猜想](../experiments/anonymous-history-law.json) · [显式策略协议](../experiments/anonymous-credit.json) · [策略和博弈](../local_self_modeling/anonymous_tree.py) · [提问策略合成](../scripts/solve_anonymous_history.cpp) · [结果与证书](../results/anonymous-tree.json.gz)
 

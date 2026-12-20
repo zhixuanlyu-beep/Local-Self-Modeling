@@ -75,6 +75,11 @@ def force(n, k, answer, bit=0):
         m = b
     if stop is None or stop > 2*budget:
         raise ValueError("alignment deadline exceeded")
+    return materialize(n, k, bit, stop, relation, events)
+
+
+def materialize(n, k, bit, stop, relation, events):
+    """Assign the fixed world and check it from the first question to the last."""
     z, local, word = realize(n, k, events, relation)
     actual = local.copy()
     for (m, g, a, b), (i, goal) in zip(events, word, strict=True):
@@ -88,6 +93,10 @@ def force(n, k, answer, bit=0):
 
 def challenge(rule, n, k, start=0, bit=0):
     """The chosen shared state is also the actual start. No prefix is discarded."""
+    return challenge_with(force, rule, n, k, start, bit)
+
+
+def challenge_with(strategy, rule, n, k, start, bit):
     if (not rule or len(rule) % 4 or type(start) is not int or not 0 <= start < len(rule)//4
             or any(type(v) is not int or not 0 <= v < len(rule) for v in rule)):
         raise ValueError("invalid rule or start")
@@ -99,7 +108,7 @@ def challenge(rule, n, k, start=0, bit=0):
         q = digit//4
         return digit % 2, digit//2 % 2
 
-    result = force(n, k, answer, bit)
+    result = strategy(n, k, answer, bit)
     final = replay(rule, result["r"], result["z"], start, result["local"], result["word"])
     if final != [q, result["final_local"]]:
         raise ValueError("bad final state")
