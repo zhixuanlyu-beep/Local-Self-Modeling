@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "prior": "The two-range policy proves n+2k-1 from a trusted start for n>2k, one below the upper construction. Earlier finite decision graphs give equality for 2<=k<=8. Several greedy repairs after a dangerous mark were tried unsuccessfully during discovery.",
+  "question": "Is M(2k+1,k)=4k+1 for all k>=2? Is the same bound possible using only the last written bit as the next read?",
+  "plan": [
+    "Study tight alignments where increasing the number of required representatives would eliminate a relation one step before a finish. Allow a threshold on the maximum distance to either endpoint, with a proof of its validity. Explore variations by minimax and counterexamples.",
+    "If a universal policy is found, separate the mathematical proof from finite checks. Compare with explicit indexed worlds on small instances, test both reads, general failure tables, and the upper strategy on larger instances. Keep examples refuting tempting simplifications.",
+    "If a learner refutes the conjecture, certify the upper rule on all possible worlds for that size. Distinguish failure of a particular adversary from failure of the lower bound."
+  ]
+}
