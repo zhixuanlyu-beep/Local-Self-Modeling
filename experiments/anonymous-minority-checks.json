@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "status": "Validation specification after discovery. Exploratory C++ search found the last two amendments and tested the resulting policy for k=2..8. Do not count these instances as unseen.",
+  "claim": "For every n>2k>=4 and any deterministic learner with a prescribed initial history, consecutive mistakes of length n+2k can be forced. The first read is specified in advance and all later reads equal the preceding write.",
+  "policy": [
+    "Use the two-axis alignment policy with A=2k. Finish when t minus the greatest vertex-to-endpoint distance is at least A on a feasible axis.",
+    "At alignment ask zero if an outward mark would require a (k+1)st representative on an axis X with U_X=A-1. Keep the early hold correction. When E=t+1-wX-wY is -1 and both U are at least A-2 after a regular aligned one, repeat one once.",
+    "Stop using the alignment invariants after the late repeat. Verify that a feasible axis can finish after at most two further questions."
+  ],
+  "checks": [
+    "Two implementations cover all answer trees through k=5. Track the invariant at alignments, the lower bound on E and the terminal deadline. Also enumerate marked numbered worlds at the smallest minoritarian size, with both initial reads and all zero tails.",
+    "Verify all normalized late terminal geometries and test the ablations separately. Replay finite rules for sizes beyond discovery, including general rules and the matching upper controller. Check negative controls without inferring that a counterplay to one policy refutes the theorem."
+  ]
+}
