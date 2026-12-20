@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "prior": "For n=k the two edge walks force H=floor((5n-1)/2) by a midpoint strategy. Indexed decision graphs solve the mixed problem at k<=5 or n<=7. Appending single-goal bodies gives S>=n+k+floor((k-1)/2). Two upper constructions give S<=min(n+2k,H).",
+  "question": "Is the upper bound exact for every mixed population? Which trajectories in the midpoint proof really require all the bodies to be representatives? Can trusted histories with n<2k also reach 2n under the same restrictions?",
+  "protocol": [
+    "Try the fixed midpoint strategy with an optional final block of goal zero, then variations that account for the scarcity of dual-goal bodies. Seek a proof for all sizes or a new range.",
+    "Allow the representative set and a physical assignment to be selected once for the window. Distinguish counts of goal-one steps, distinct touched boundary positions, and the true minimum under reallocations. Enforce coverage of both labels. Never infer learner optimality from a cycle against a restricted strategy.",
+    "For a general statement supply a mathematical argument, or an exhaustively replayable finite certificate with a valid extension argument. Validate failed restrictions by explicit loops or witnesses and positive instances by direct physical execution."
+  ]
+}
