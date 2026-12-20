@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "origin": "Generalization of anonymous-clock. The all-representative shortest clock has two hold tests. Reusing one single-goal body might invalidate one test on every lap. In the faster clock, every failure on a single-goal body permanently fixes it.",
+  "questions": [
+    "At n>k>=2, does the minimum finite clock period jump from 2k-1 to exactly 2k?",
+    "What is the exact cost of the two-block period 2k, and can any equally short clock do better?",
+    "How does using longer clocks change the best uniform guarantee with partial representation?"
+  ],
+  "predictions": [
+    "One single-goal body suffices to break every shortest all-representative clock.",
+    "The period-2k construction has worst cost 3k-1+2k(n-k). Each extra body can pay for one complete period.",
+    "Explore periods between 2k and 2n separately. A bound for one explicit table does not prove optimality over all finite clocks."
+  ],
+  "checks": [
+    "Analyze the two population counts separately. Require physical witnesses with fixed labels, correct access and a replay from the recorded start.",
+    "Cross-check period and cost predictions on small mixed clocks. Test both signs and boundary decisions. Require a general proof for any extrapolation."
+  ]
+}
