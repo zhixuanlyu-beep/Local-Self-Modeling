@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "source": "Follow-up to anonymous-partial-edges. The two-axis midpoint strategy is exact for arbitrary shared initialization in full populations. With a trusted initial shared state, previous decision graphs prove the conjecture for k<=8 or n<=15.",
+  "status": "Validation plan after deriving the invariant. Small cases were used in discovery. The 211 local cases were tried in a scratch checker.",
+  "claim": "For every n>=k>=2, n+min(n,2k-1) consecutive errors are possible from any specified shared state, with each read after the first equal to the preceding write. This meets the trusted upper whenever n<=2k. The case n>2k still has a one-error gap from this proof.",
+  "policy": "First ask goal zero. Thereafter ask one when both vertices are at the same end of their respective full ranges. After a hold on such a question ask one again if, before that question, the expanding side had width equal to the number of questions already asked. When one feasible prefix has length minus width at least min(n,2k-1), end with zeros.",
+  "checks": [
+    "Verify every normalized block type in the induction analytically and in two implementations. Explicitly include readiness, coverage of each label, the first width, both realignments, and holds.",
+    "Explore every possible learner answer until the zero finish for thresholds 2..10. Recheck small terminal worlds with indexed bodies. Validate a linear-time physical assignment from the five counts, separately from the policy.",
+    "Replay actual rules, including general tables, the published trusted upper, and strikes. Include n above 100 and test an unbounded family where removing the repeated one leaves neither relation possible."
+  ]
+}
