@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "origin": "Post-derivation validation plan. Small two-block cost sequences suggested the general formula. Exploratory finite calculations on the two-representative case used a 44-state frontier, or 122 states with weaker pruning.",
+  "predictions": [
+    "For n>k every finite period-2k clock is a rotation of the two-block rule with one common sign and one of two priority orders. With phase marked this gives 4k distinct words.",
+    "For a block length h>=k, set y=n-k and write y=m(h-k+1)+b with 0<=b<h-k+1. The exact cost is 2hm+h-1+2k+b.",
+    "Among all clocks the exact cost is 2n+k-1. Every 2n+2k-2 consecutive rows admit 2n+k-1 consecutive errors in a fixed relation, using at most n-k fresh single-goal bodies. The observation length is sharp."
+  ],
+  "checks": {
+    "period_census": [[3, 2], [4, 3]],
+    "all_cases_through_n": 12,
+    "indexed_through_n": 5,
+    "large_cases": [[33, 2, 2], [47, 6, 17], [63, 32, 47], [64, 63, 64], [65, 4, 73]],
+    "interval_packing_through_length": 8,
+    "representative_counts": [3, 4, 5],
+    "two_representative_pruning": [4, 20, 74, 102, 90, 106, 122, 122],
+    "failure_obstruction": "Cross-check deletion duality, signed interval clipping, sharp starting phases and the tight seam cases on short words. Require independent fixed-world replays and a separate finite-state check for k=2."
+  }
+}
