@@ -41,19 +41,23 @@ def acyclic(edges):
 
 
 def census(n):
-    """Exclude every pair of half-words making a loop, then test longer cycles."""
-    identity = frozenset((i, i) for i in range(2*n+2))
-    parts = [Counter({identity: 1})]
     edges = [frozenset((i, j) for i, dest in enumerate(adjacency(n, row)) for j in dest)
              for row in ROWS]
-    for _ in range(n):
+    return period_counts(edges, 2*n+2, 2*n-1)
+
+
+def period_counts(edges, width, limit):
+    """Exclude every pair of half-words making a loop, then test longer cycles."""
+    identity = frozenset((i, i) for i in range(width))
+    parts = [Counter({identity: 1})]
+    for _ in range((limit+1)//2):
         layer = Counter()
         for suffix in edges:
             for prefix, mult in parts[-1].items():
                 layer[join(prefix, suffix)] += mult
         parts.append(layer)
     totals = []
-    for length in range(1, 2*n):
+    for length in range(1, limit+1):
         left = parts[length//2]
         right = list(parts[length-length//2].items())
         forbid = {}
